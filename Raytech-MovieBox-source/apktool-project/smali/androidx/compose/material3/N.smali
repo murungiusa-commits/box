@@ -1,0 +1,95 @@
+.class public final Landroidx/compose/material3/N;
+.super Lkotlin/jvm/internal/l;
+.source "SourceFile"
+
+# interfaces
+.implements Li4/e;
+
+
+# instance fields
+.field final synthetic $height:F
+
+.field final synthetic $width:F
+
+
+# direct methods
+.method public constructor <init>(FF)V
+    .locals 0
+
+    iput p1, p0, Landroidx/compose/material3/N;->$width:F
+
+    iput p2, p0, Landroidx/compose/material3/N;->$height:F
+
+    const/4 p1, 0x2
+
+    invoke-direct {p0, p1}, Lkotlin/jvm/internal/l;-><init>(I)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public bridge synthetic invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 0
+
+    .line 1
+    check-cast p1, Landroidx/compose/runtime/n;
+
+    check-cast p2, Ljava/lang/Number;
+
+    invoke-virtual {p2}, Ljava/lang/Number;->intValue()I
+
+    move-result p2
+
+    invoke-virtual {p0, p1, p2}, Landroidx/compose/material3/N;->invoke(Landroidx/compose/runtime/n;I)V
+
+    sget-object p0, LX3/w;->a:LX3/w;
+
+    return-object p0
+.end method
+
+.method public final invoke(Landroidx/compose/runtime/n;I)V
+    .locals 1
+
+    and-int/lit8 p2, p2, 0x3
+
+    const/4 v0, 0x2
+
+    if-ne p2, v0, :cond_1
+
+    .line 2
+    move-object p2, p1
+
+    check-cast p2, Landroidx/compose/runtime/u;
+
+    invoke-virtual {p2}, Landroidx/compose/runtime/u;->B()Z
+
+    move-result v0
+
+    if-nez v0, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    invoke-virtual {p2}, Landroidx/compose/runtime/u;->R()V
+
+    return-void
+
+    :cond_1
+    :goto_0
+    iget p2, p0, Landroidx/compose/material3/N;->$width:F
+
+    iget p0, p0, Landroidx/compose/material3/N;->$height:F
+
+    sget-object v0, Landroidx/compose/ui/q;->a:Landroidx/compose/ui/q;
+
+    invoke-static {v0, p2, p0}, Landroidx/compose/foundation/layout/T0;->m(Landroidx/compose/ui/t;FF)Landroidx/compose/ui/t;
+
+    move-result-object p0
+
+    const/4 p2, 0x0
+
+    invoke-static {p0, p1, p2}, Landroidx/compose/foundation/layout/t;->a(Landroidx/compose/ui/t;Landroidx/compose/runtime/n;I)V
+
+    return-void
+.end method

@@ -1,0 +1,12 @@
+# local upload cache
+.cloud-attachments/
+
+# build outputs
+Raytech-MovieBox-source/build-raytech.apk
+Raytech-MovieBox-source/build-raytech-aligned.apk
+Raytech-MovieBox-source/MovieBox-Raytech-*.apk
+Raytech-MovieBox-source/RTMovies-*.apk
+Raytech-MovieBox-source/raytech-module/build/
+
+# apktool intermediate output
+Raytech-MovieBox-source/apktool-project/build/

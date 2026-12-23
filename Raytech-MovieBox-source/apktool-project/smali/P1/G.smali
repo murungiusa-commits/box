@@ -1,0 +1,336 @@
+.class public final LP1/G;
+.super Li0/b;
+.source "SourceFile"
+
+
+# instance fields
+.field public final d:LP1/H;
+
+.field public final e:Ljava/util/WeakHashMap;
+
+
+# direct methods
+.method public constructor <init>(LP1/H;)V
+    .locals 1
+
+    invoke-direct {p0}, Li0/b;-><init>()V
+
+    new-instance v0, Ljava/util/WeakHashMap;
+
+    invoke-direct {v0}, Ljava/util/WeakHashMap;-><init>()V
+
+    iput-object v0, p0, LP1/G;->e:Ljava/util/WeakHashMap;
+
+    iput-object p1, p0, LP1/G;->d:LP1/H;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)Z
+    .locals 1
+
+    iget-object v0, p0, LP1/G;->e:Ljava/util/WeakHashMap;
+
+    invoke-virtual {v0, p1}, Ljava/util/WeakHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Li0/b;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0, p1, p2}, Li0/b;->a(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)Z
+
+    move-result p0
+
+    return p0
+
+    :cond_0
+    iget-object p0, p0, Li0/b;->a:Landroid/view/View$AccessibilityDelegate;
+
+    invoke-virtual {p0, p1, p2}, Landroid/view/View$AccessibilityDelegate;->dispatchPopulateAccessibilityEvent(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)Z
+
+    move-result p0
+
+    return p0
+.end method
+
+.method public final b(Landroid/view/View;)Li0/o;
+    .locals 1
+
+    iget-object v0, p0, LP1/G;->e:Ljava/util/WeakHashMap;
+
+    invoke-virtual {v0, p1}, Ljava/util/WeakHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Li0/b;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0, p1}, Li0/b;->b(Landroid/view/View;)Li0/o;
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_0
+    invoke-super {p0, p1}, Li0/b;->b(Landroid/view/View;)Li0/o;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method public final c(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
+    .locals 1
+
+    iget-object v0, p0, LP1/G;->e:Ljava/util/WeakHashMap;
+
+    invoke-virtual {v0, p1}, Ljava/util/WeakHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Li0/b;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0, p1, p2}, Li0/b;->c(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
+
+    return-void
+
+    :cond_0
+    invoke-super {p0, p1, p2}, Li0/b;->c(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
+
+    return-void
+.end method
+
+.method public final d(Landroid/view/View;Lj0/c;)V
+    .locals 4
+
+    iget-object v0, p2, Lj0/c;->a:Landroid/view/accessibility/AccessibilityNodeInfo;
+
+    iget-object v1, p0, LP1/G;->d:LP1/H;
+
+    iget-object v2, v1, LP1/H;->d:Landroidx/recyclerview/widget/RecyclerView;
+
+    iget-object v1, v1, LP1/H;->d:Landroidx/recyclerview/widget/RecyclerView;
+
+    invoke-virtual {v2}, Landroidx/recyclerview/widget/RecyclerView;->p()Z
+
+    move-result v2
+
+    iget-object v3, p0, Li0/b;->a:Landroid/view/View$AccessibilityDelegate;
+
+    if-nez v2, :cond_1
+
+    invoke-virtual {v1}, Landroidx/recyclerview/widget/RecyclerView;->getLayoutManager()LP1/t;
+
+    move-result-object v2
+
+    if-eqz v2, :cond_1
+
+    invoke-virtual {v1}, Landroidx/recyclerview/widget/RecyclerView;->getLayoutManager()LP1/t;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    invoke-static {p1}, Landroidx/recyclerview/widget/RecyclerView;->o(Landroid/view/View;)V
+
+    iget-object p0, p0, LP1/G;->e:Ljava/util/WeakHashMap;
+
+    invoke-virtual {p0, p1}, Ljava/util/WeakHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object p0
+
+    check-cast p0, Li0/b;
+
+    if-eqz p0, :cond_0
+
+    invoke-virtual {p0, p1, p2}, Li0/b;->d(Landroid/view/View;Lj0/c;)V
+
+    return-void
+
+    :cond_0
+    invoke-virtual {v3, p1, v0}, Landroid/view/View$AccessibilityDelegate;->onInitializeAccessibilityNodeInfo(Landroid/view/View;Landroid/view/accessibility/AccessibilityNodeInfo;)V
+
+    return-void
+
+    :cond_1
+    invoke-virtual {v3, p1, v0}, Landroid/view/View$AccessibilityDelegate;->onInitializeAccessibilityNodeInfo(Landroid/view/View;Landroid/view/accessibility/AccessibilityNodeInfo;)V
+
+    return-void
+.end method
+
+.method public final e(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
+    .locals 1
+
+    iget-object v0, p0, LP1/G;->e:Ljava/util/WeakHashMap;
+
+    invoke-virtual {v0, p1}, Ljava/util/WeakHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Li0/b;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0, p1, p2}, Li0/b;->e(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
+
+    return-void
+
+    :cond_0
+    invoke-super {p0, p1, p2}, Li0/b;->e(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
+
+    return-void
+.end method
+
+.method public final f(Landroid/view/ViewGroup;Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)Z
+    .locals 1
+
+    iget-object v0, p0, LP1/G;->e:Ljava/util/WeakHashMap;
+
+    invoke-virtual {v0, p1}, Ljava/util/WeakHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Li0/b;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0, p1, p2, p3}, Li0/b;->f(Landroid/view/ViewGroup;Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)Z
+
+    move-result p0
+
+    return p0
+
+    :cond_0
+    iget-object p0, p0, Li0/b;->a:Landroid/view/View$AccessibilityDelegate;
+
+    invoke-virtual {p0, p1, p2, p3}, Landroid/view/View$AccessibilityDelegate;->onRequestSendAccessibilityEvent(Landroid/view/ViewGroup;Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)Z
+
+    move-result p0
+
+    return p0
+.end method
+
+.method public final g(Landroid/view/View;ILandroid/os/Bundle;)Z
+    .locals 2
+
+    iget-object v0, p0, LP1/G;->d:LP1/H;
+
+    iget-object v1, v0, LP1/H;->d:Landroidx/recyclerview/widget/RecyclerView;
+
+    iget-object v0, v0, LP1/H;->d:Landroidx/recyclerview/widget/RecyclerView;
+
+    invoke-virtual {v1}, Landroidx/recyclerview/widget/RecyclerView;->p()Z
+
+    move-result v1
+
+    if-nez v1, :cond_2
+
+    invoke-virtual {v0}, Landroidx/recyclerview/widget/RecyclerView;->getLayoutManager()LP1/t;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_2
+
+    iget-object v1, p0, LP1/G;->e:Ljava/util/WeakHashMap;
+
+    invoke-virtual {v1, p1}, Ljava/util/WeakHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Li0/b;
+
+    if-eqz v1, :cond_0
+
+    invoke-virtual {v1, p1, p2, p3}, Li0/b;->g(Landroid/view/View;ILandroid/os/Bundle;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_1
+
+    goto :goto_0
+
+    :cond_0
+    invoke-super {p0, p1, p2, p3}, Li0/b;->g(Landroid/view/View;ILandroid/os/Bundle;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_1
+
+    :goto_0
+    const/4 p0, 0x1
+
+    return p0
+
+    :cond_1
+    invoke-virtual {v0}, Landroidx/recyclerview/widget/RecyclerView;->getLayoutManager()LP1/t;
+
+    move-result-object p0
+
+    iget-object p0, p0, LP1/t;->b:Landroidx/recyclerview/widget/RecyclerView;
+
+    iget-object p0, p0, Landroidx/recyclerview/widget/RecyclerView;->c:LP1/z;
+
+    const/4 p0, 0x0
+
+    return p0
+
+    :cond_2
+    invoke-super {p0, p1, p2, p3}, Li0/b;->g(Landroid/view/View;ILandroid/os/Bundle;)Z
+
+    move-result p0
+
+    return p0
+.end method
+
+.method public final h(Landroid/view/View;I)V
+    .locals 1
+
+    iget-object v0, p0, LP1/G;->e:Ljava/util/WeakHashMap;
+
+    invoke-virtual {v0, p1}, Ljava/util/WeakHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Li0/b;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0, p1, p2}, Li0/b;->h(Landroid/view/View;I)V
+
+    return-void
+
+    :cond_0
+    invoke-super {p0, p1, p2}, Li0/b;->h(Landroid/view/View;I)V
+
+    return-void
+.end method
+
+.method public final i(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
+    .locals 1
+
+    iget-object v0, p0, LP1/G;->e:Ljava/util/WeakHashMap;
+
+    invoke-virtual {v0, p1}, Ljava/util/WeakHashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Li0/b;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0, p1, p2}, Li0/b;->i(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
+
+    return-void
+
+    :cond_0
+    invoke-super {p0, p1, p2}, Li0/b;->i(Landroid/view/View;Landroid/view/accessibility/AccessibilityEvent;)V
+
+    return-void
+.end method

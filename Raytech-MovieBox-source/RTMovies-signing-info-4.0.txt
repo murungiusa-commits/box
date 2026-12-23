@@ -1,0 +1,14 @@
+RT MOVIES 4.0 - SIGNING KEYS
+=============================
+
+1) rtmovies-release.keystore   (NEW key - same one 3.1 used)
+   alias : rtmovies   store/key pass : rtmovies
+   -> RTMovies-4.0.apk
+   Install this one if you are on the 3.1 (new key) build or a fresh install.
+
+2) raytech-release.keystore    (OLD key, untouched)
+   alias : raytech   store/key pass : raytech
+   -> RTMovies-4.0-update.apk
+   Same code, old key - installs straight over the 3.0.1 / v2 build already on the phone.
+
+Both APKs are versionCode 32 / versionName 4.0.

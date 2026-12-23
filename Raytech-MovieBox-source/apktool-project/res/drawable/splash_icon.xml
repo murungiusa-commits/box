@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset android:drawable="@drawable/splash_logo" android:insetLeft="26.0%" android:insetRight="26.0%" android:insetTop="26.0%" android:insetBottom="26.0%"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

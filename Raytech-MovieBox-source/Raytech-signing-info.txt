@@ -1,0 +1,34 @@
+RAYTECH SIGNING KEY (MovieBox 3.0.1 / Raytech)
+=============================================
+Keep raytech-release.keystore safe. Every future update of this app MUST be
+signed with this same key, otherwise Android refuses to install it over the
+existing copy.
+
+  keystore file : raytech-release.keystore
+  keystore type : PKCS12
+  alias         : raytech
+  storepass     : raytech
+  keypass       : raytech
+
+  owner         : CN=Raytech, O=Raytech, OU=Raytech MovieBox, C=US
+  algorithm     : RSA 2048, SHA256withRSA
+  validity      : 10000 days (until 2054)
+
+Certificate fingerprints
+  SHA-256 : 18:36:CB:28:FD:FE:CF:94:9A:78:D6:CE:19:D5:7B:F9:C8:B0:3E:45:88:5B:6E:FC:6C:2B:BC:0E:8E:2D:B9:91
+  SHA-1   : 52:F6:6E:DC:DA:CC:33:DB:76:A2:49:D2:9A:FD:2E:D3:82:9D:1B:35:7
+  MD5     : F0:91:A3:E9:22:2A:50:27:0B:46:A0:23:E3:DA:28:AA
+
+Signing a build
+  zipalign -p -f 4 build-raytech.apk build-raytech-aligned.apk
+  apksigner sign --ks raytech-release.keystore --ks-pass pass:raytech \
+     --key-pass pass:raytech --ks-key-alias raytech \
+     --out MovieBox-Raytech-v2.apk build-raytech-aligned.apk
+  apksigner verify --print-certs MovieBox-Raytech-v2.apk
+
+Install notes
+  MovieBox-Raytech-v2.apk            -> new Raytech certificate, uninstall the
+                                        old app once before installing.
+  MovieBox-Raytech-v2-legacykey.apk  -> identical code signed with the previous
+                                        test key, installs straight over the
+                                        build that is already on the phone.
