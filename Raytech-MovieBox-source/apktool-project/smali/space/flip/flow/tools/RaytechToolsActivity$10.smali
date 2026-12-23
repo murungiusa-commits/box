@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->itemCard(Lspace/flip/flow/tools/RtDownloads$Item;)Landroid/view/View;
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->buildQueueChrome(Ljava/util/List;Ljava/util/List;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,22 +20,13 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-.field final synthetic val$it:Lspace/flip/flow/tools/RtDownloads$Item;
-
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Lspace/flip/flow/tools/RtDownloads$Item;)V
-    .registers 3
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+    .registers 2
 
-    .line 448
+    .line 508
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$10;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$10;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -45,15 +36,59 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 3
+    .registers 5
 
-    .line 451
+    .line 511
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$10;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
+
+    .line 512
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$10;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$10;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mbulkDelete(Lspace/flip/flow/tools/RaytechToolsActivity;)I
 
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mitemMenu(Lspace/flip/flow/tools/RaytechToolsActivity;Lspace/flip/flow/tools/RtDownloads$Item;)V
+    move-result p1
 
-    .line 452
+    .line 513
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$10;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    if-nez p1, :cond_12
+
+    const-string p1, "Nothing to delete in the selection"
+
+    goto :goto_2b
+
+    .line 514
+    :cond_12
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v2, "Deleted "
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    const-string v1, " download(s)"
+
+    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    .line 513
+    :goto_2b
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+
+    .line 515
     return-void
 .end method

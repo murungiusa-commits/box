@@ -149,7 +149,7 @@
 
     move-result v1
 
-    invoke-static {v0, v1}, Lspace/flip/flow/ui/settings/a;->c(Landroidx/compose/runtime/n;I)V
+    invoke-static {v0, v1}, Lspace/flip/flow/rtx/RtCounter;->c(Landroidx/compose/runtime/n;I)V
 
     sget-object v0, LX3/w;->a:LX3/w;
 

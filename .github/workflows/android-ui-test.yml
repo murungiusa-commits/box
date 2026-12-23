@@ -1,0 +1,150 @@
+name: UI screenshots and touch test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Raytech-MovieBox-source/raytech-module/**'
+      - 'Raytech-MovieBox-source/apktool-project/**'
+      - 'Raytech-MovieBox-source/tests/ui_tour.py'
+      - '.github/workflows/android-ui-test.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  ui:
+    name: Emulator tour (touches + screenshots)
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK (platform 36 + build-tools 36.0.0)
+        run: |
+          set -euo pipefail
+          SDK="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$SDK/platforms" "$SDK/build-tools"
+          curl -fsSL -o "$RUNNER_TEMP/build-tools.zip" https://dl.google.com/android/repository/build-tools_r36_linux.zip
+          curl -fsSL -o "$RUNNER_TEMP/platform-36.zip" https://dl.google.com/android/repository/platform-36_r02.zip
+          unzip -q "$RUNNER_TEMP/build-tools.zip" -d "$SDK/build-tools"
+          unzip -q "$RUNNER_TEMP/platform-36.zip" -d "$SDK/platforms"
+          mv "$SDK/build-tools/android-16" "$SDK/build-tools/36.0.0"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/build-tools/36.0.0" >> "$GITHUB_PATH"
+
+      - name: Install baksmali
+        run: |
+          mkdir -p "$RUNNER_TEMP/smali-tools/bin"
+          curl -fsSL -o "$RUNNER_TEMP/smali-tools/baksmali.jar" \
+            https://github.com/baksmali/smali/releases/download/3.0.10/baksmali-3.0.10-fat-release.jar
+          printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$RUNNER_TEMP/smali-tools/baksmali.jar" > "$RUNNER_TEMP/smali-tools/bin/baksmali"
+          chmod +x "$RUNNER_TEMP/smali-tools/bin/baksmali"
+          echo "$RUNNER_TEMP/smali-tools/bin" >> "$GITHUB_PATH"
+
+      - name: Build the signed APK
+        working-directory: Raytech-MovieBox-source
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Enable KVM (hardware acceleration for the emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Emulator tour - install, touch, screenshot
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          ram-size: 2048M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: |
+            set -euo pipefail
+            mkdir -p screenshots
+            APK="$(ls Raytech-MovieBox-source/RTMovies-*.apk | grep -v -- '-update' | head -1)"
+            echo "Installing $APK"
+            adb install -r "$APK"
+            adb shell pm grant space.flip.flow android.permission.POST_NOTIFICATIONS || true
+            adb shell settings put global window_animation_scale 1.0 || true
+            adb shell settings put global transition_animation_scale 1.0 || true
+            adb shell settings put global animator_duration_scale 1.0 || true
+            adb logcat -c
+            python3 Raytech-MovieBox-source/tests/ui_tour.py screenshots
+            adb logcat -d > screenshots/logcat.txt || true
+            adb shell dumpsys activity activities > screenshots/activities.txt || true
+
+      - name: Check for crashes in logcat
+        run: |
+          set -euo pipefail
+          if grep -nE "FATAL EXCEPTION|AndroidRuntime: .*space\.flip\.flow|Process: space\.flip\.flow" screenshots/logcat.txt; then
+            echo "A crash from space.flip.flow was found in logcat" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Crash detected in logcat - see the screenshots artifact"
+            exit 1
+          fi
+          echo "No crash in logcat" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish screenshots to the website folder
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, glob, json, os, subprocess
+          repo = os.environ["GITHUB_REPOSITORY"]
+          def put(path, data, message):
+              url = f"repos/{repo}/contents/{path}"
+              sha = subprocess.run(["gh", "api", f"{url}?ref=main", "--jq", ".sha"],
+                                   capture_output=True, text=True).stdout.strip()
+              args = ["gh", "api", "-X", "PUT", url, "-f", f"message={message}",
+                      "-f", f"content={base64.b64encode(data).decode()}",
+                      "-f", "branch=main"]
+              if sha:
+                  args += ["-f", f"sha={sha}"]
+              r = subprocess.run(args, capture_output=True, text=True)
+              print(path, "ok" if r.returncode == 0 else r.stderr[:200])
+          shots = sorted(glob.glob("screenshots/*.png"))
+          names = []
+          for p in shots:
+              name = os.path.basename(p)
+              with open(p, "rb") as f:
+                  put(f"site/screenshots/{name}", f.read(), f"UI screenshots: {name}")
+              names.append(name)
+          with open("screenshots/manifest.json", "w") as f:
+              json.dump({"screenshots": names}, f, indent=2)
+          with open("screenshots/manifest.json", "rb") as f:
+              put("site/screenshots/manifest.json", f.read(), "UI screenshots: manifest")
+          PY

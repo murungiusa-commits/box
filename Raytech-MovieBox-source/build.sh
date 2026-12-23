@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # RT Movies 4.x - rebuild script
 #
-#   ./build.sh                compile the Java module, rebuild, align, sign both APKs
-#   ./build.sh --no-module    skip the Java step, just rebuild the APKs
+#   ./build.sh                compile the Java module, rebuild, align, sign the APK
+#   ./build.sh --no-module    skip the Java step, just rebuild the APK
 #
 # Needs: JDK 17+, Android SDK (build-tools: d8, zipalign, apksigner; any
 # platforms/android-*/android.jar), baksmali on PATH.
@@ -17,23 +17,18 @@ BUILD_MODULE=1
 
 APKTOOL="${APKTOOL:-$ROOT/tools/apktool_2.12.0.jar}"
 
-# Two keys ship with the build (see RTMovies-signing-info-4.0.txt):
-#   1) rtmovies-release.keystore -> RTMovies-<ver>.apk          (new key)
-#   2) raytech-release.keystore  -> RTMovies-<ver>-update.apk   (old key, in-place update)
+# One key ships with the build:
+#   rtmovies-release.keystore -> RTMovies-<ver>.apk
+# RT Movies only ships this keystore from 4.2 on (no separate "-update" APK).
 KS_NEW="${KS_NEW:-$ROOT/rtmovies-release.keystore}"
 KS_NEW_PASS="${KS_NEW_PASS:-rtmovies}"
 KS_NEW_ALIAS="${KS_NEW_ALIAS:-rtmovies}"
 
-KS_OLD="${KS_OLD:-$ROOT/raytech-release.keystore}"
-KS_OLD_PASS="${KS_OLD_PASS:-raytech}"
-KS_OLD_ALIAS="${KS_OLD_ALIAS:-raytech}"
-
 # Version comes from apktool.yml so the APK and the file names never drift apart.
 VERSION_NAME="$(sed -n 's/^  versionName: *//p' apktool-project/apktool.yml | head -1)"
-VERSION_NAME="${VERSION_NAME:-4.1}"
+VERSION_NAME="${VERSION_NAME:-4.2}"
 VERSION_CODE="$(sed -n 's/^  versionCode: *//p' apktool-project/apktool.yml | head -1)"
 OUT_MAIN="$ROOT/RTMovies-${VERSION_NAME}.apk"
-OUT_UPDATE="$ROOT/RTMovies-${VERSION_NAME}-update.apk"
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
 ANDROID_JAR="$(ls -1 "$SDK"/platforms/*/android.jar 2>/dev/null | sort -V | tail -1 || true)"
@@ -54,7 +49,6 @@ command -v apksigner >/dev/null || die "apksigner not found (Android SDK build-t
 command -v baksmali  >/dev/null || die "baksmali not found"
 [ -f "$APKTOOL" ] || die "apktool jar missing: $APKTOOL (download apktool 2.12.0 or set APKTOOL=...)"
 [ -f "$KS_NEW" ] || die "keystore missing: $KS_NEW"
-[ -f "$KS_OLD" ] || die "keystore missing: $KS_OLD"
 
 say "RT Movies ${VERSION_NAME} (versionCode ${VERSION_CODE})"
 
@@ -92,24 +86,16 @@ java -jar "$APKTOOL" b apktool-project -o build-raytech.apk
 say "Aligning"
 zipalign -p -f 4 build-raytech.apk build-raytech-aligned.apk
 
-# ---------------------------------------------------------------- 4. Sign (two keys)
+# ---------------------------------------------------------------- 4. Sign
 say "Signing RTMovies-${VERSION_NAME}.apk (rtmovies key)"
 apksigner sign --ks "$KS_NEW" --ks-pass "pass:$KS_NEW_PASS" --key-pass "pass:$KS_NEW_PASS" \
                --ks-key-alias "$KS_NEW_ALIAS" \
                --out "$OUT_MAIN" build-raytech-aligned.apk
 
-say "Signing RTMovies-${VERSION_NAME}-update.apk (raytech key)"
-apksigner sign --ks "$KS_OLD" --ks-pass "pass:$KS_OLD_PASS" --key-pass "pass:$KS_OLD_PASS" \
-               --ks-key-alias "$KS_OLD_ALIAS" \
-               --out "$OUT_UPDATE" build-raytech-aligned.apk
-
 # ---------------------------------------------------------------- 5. Verify
-say "Verifying both APKs"
+say "Verifying the APK"
 apksigner verify --print-certs "$OUT_MAIN"
-apksigner verify --print-certs "$OUT_UPDATE"
 
 say "Done"
 printf '    %s  (%s)\n' "$OUT_MAIN" "$(du -h "$OUT_MAIN" | cut -f1)"
-printf '    %s  (%s)\n' "$OUT_UPDATE" "$(du -h "$OUT_UPDATE" | cut -f1)"
-printf '    Both are versionCode %s / versionName %s.\n' "$VERSION_CODE" "$VERSION_NAME"
-printf '    Main = new rtmovies key (fresh install / 3.1+), -update = old raytech key (installs over v2/3.0.1).\n'
+printf '    versionCode %s / versionName %s, signed with the rtmovies key.\n' "$VERSION_CODE" "$VERSION_NAME"

@@ -42,6 +42,19 @@ public final class RtDownloads {
     /** per-key speed sampling: [bytes, timestamp] */
     private static final Map<String, long[]> SAMPLES = new HashMap<String, long[]>();
 
+    /** Cache of the parsed queue JSON; it only changes when the raw string changes. */
+    private static volatile String cachedRaw;
+    private static volatile JSONArray cachedArr;
+
+    private static JSONArray parsedItems(String raw) throws Exception {
+        JSONArray arr = cachedArr;
+        if (arr != null && raw.equals(cachedRaw)) return arr;
+        arr = new JSONArray(raw);
+        cachedRaw = raw;
+        cachedArr = arr;
+        return arr;
+    }
+
     public static final class Item {
         public String key = "";
         public String title = "";
@@ -119,7 +132,7 @@ public final class RtDownloads {
             SharedPreferences items = ctx.getSharedPreferences(P_ITEMS, Context.MODE_PRIVATE);
             String raw = items.getString("items", "[]");
             if (raw == null || raw.length() == 0) raw = "[]";
-            JSONArray arr = new JSONArray(raw);
+            JSONArray arr = parsedItems(raw);
             SharedPreferences prog = ctx.getSharedPreferences(P_PROG, Context.MODE_PRIVATE);
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.optJSONObject(i);
@@ -232,6 +245,8 @@ public final class RtDownloads {
             e.putString(it.key + "_status", "paused");
             e.putString(it.key + "_reason", auto ? "Paused (network)" : "Paused");
             e.putLong(it.key + "_got", realGot);
+            // Tells the engine's failure writer that this cancel is a pause.
+            e.putBoolean(it.key + "_rt_pause", true);
             if (auto) {
                 e.putBoolean(it.key + "_rt_auto", true);
             } else {
@@ -340,6 +355,7 @@ public final class RtDownloads {
                                 p.edit()
                                         .putString(key + "_status", "paused")
                                         .putString(key + "_reason", "Paused")
+                                        .putBoolean(key + "_rt_pause", true)
                                         .commit();
                             } else if ("paused".equals(st)) {
                                 return;
@@ -401,6 +417,7 @@ public final class RtDownloads {
                     .putString(it.key + "_status", "queued")
                     .putString(it.key + "_reason", "Queued")
                     .remove(it.key + "_rt_auto")
+                    .remove(it.key + "_rt_pause")
                     .apply();
         } catch (Throwable t) {
             try {
@@ -433,8 +450,8 @@ public final class RtDownloads {
 
     public static void cancel(Context ctx, Item it) {
         try {
-            sendCancel(ctx, it.key);
-            setStatus(ctx, it.key, "paused", "Cancelled", it.got, it.total);
+            // Kept for callers of the old API. A stop is a pause, never "Cancelled".
+            pause(ctx, it, false);
         } catch (Throwable ignored) {
         }
     }
@@ -451,6 +468,7 @@ public final class RtDownloads {
             p.remove(it.key + "_total");
             p.remove(it.key + "_reason");
             p.remove(it.key + "_rt_auto");
+            p.remove(it.key + "_rt_pause");
             p.remove(it.key + "_retries");
             p.commit();
         } catch (Throwable ignored) {

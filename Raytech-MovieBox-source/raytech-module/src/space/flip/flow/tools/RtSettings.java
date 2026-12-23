@@ -1,5 +1,6 @@
 package space.flip.flow.tools;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -10,13 +11,15 @@ import android.widget.Toast;
 import java.util.List;
 
 /**
- * RT Movies 4.1 - download rows shown inside the app's own Settings screen.
+ * RT Movies 4.2 - download rows shown inside the app's own Settings screen.
  *
- * Every switch and one-tap action that used to live in the separate tools
- * screen is exposed here by a short string key. The smali composable rows call
- * value() / set() / tap() / label(); the real state stays in the same prefs
- * files the rest of the download layer already uses (RtGuard, RtControlService,
- * RtPolicy, RtStats, RtQueue), so both screens always agree.
+ * Every switch and one-tap action is exposed here by a short string key. The
+ * smali composable rows call value() / set() / tap() / label(); the real state
+ * stays in the same prefs files the rest of the download layer already uses.
+ *
+ * 4.2: rows that used to only cycle now open a chooser with presets and a
+ * custom value (RtSheets); new rows open the Import & Export centre, the
+ * stats dashboard, the update centre and the two feature switches.
  */
 public final class RtSettings {
 
@@ -32,8 +35,10 @@ public final class RtSettings {
     public static final String K_BOOT = "policy_boot_resume";
     public static final String K_STORAGE = "policy_storage";
     public static final String K_DEDUPE = "policy_dedupe";
+    public static final String K_COMPLETE_ALERT = "complete_alert";
+    public static final String K_HAPTIC = "haptic_feedback";
 
-    // Cycle keys (tap row to move the value forward)
+    // Choice keys (tap row to open the preset + custom sheet)
     public static final String K_SCHED_START = "sched_start";
     public static final String K_SCHED_END = "sched_end";
     public static final String K_BATTERY_MIN = "battery_min";
@@ -48,8 +53,10 @@ public final class RtSettings {
     public static final String K_SAVE_QUEUE = "save_queue";
     public static final String K_LOAD_QUEUE = "load_queue";
     public static final String K_INTEGRITY = "integrity";
+    public static final String K_IMPORT_EXPORT = "import_export";
+    public static final String K_UPDATES = "updates";
 
-    /** 1 = toggle switch, 2 = cycle value, 3 = action, 0 = unknown. */
+    /** 1 = toggle switch, 2 = choice value, 3 = action, 0 = unknown. */
     public static int kindOf(String key) {
         if (key == null) return 0;
         switch (key) {
@@ -64,6 +71,8 @@ public final class RtSettings {
             case K_BOOT:
             case K_STORAGE:
             case K_DEDUPE:
+            case K_COMPLETE_ALERT:
+            case K_HAPTIC:
                 return 1;
             case K_SCHED_START:
             case K_SCHED_END:
@@ -78,6 +87,8 @@ public final class RtSettings {
             case K_SAVE_QUEUE:
             case K_LOAD_QUEUE:
             case K_INTEGRITY:
+            case K_IMPORT_EXPORT:
+            case K_UPDATES:
                 return 3;
             default:
                 return 0;
@@ -121,6 +132,10 @@ public final class RtSettings {
                     return RtPolicy.storageGuardOn(c);
                 case K_DEDUPE:
                     return RtPolicy.dedupeOn(c);
+                case K_COMPLETE_ALERT:
+                    return RtFeatures.completeAlert(c);
+                case K_HAPTIC:
+                    return RtFeatures.haptic(c);
                 default:
                     return false;
             }
@@ -177,6 +192,12 @@ public final class RtSettings {
                 case K_DEDUPE:
                     RtPolicy.setDedupeOn(c, on);
                     break;
+                case K_COMPLETE_ALERT:
+                    RtFeatures.set(c, RtFeatures.K_COMPLETE_ALERT, on);
+                    break;
+                case K_HAPTIC:
+                    RtFeatures.set(c, RtFeatures.K_HAPTIC, on);
+                    break;
                 default:
                     return;
             }
@@ -187,7 +208,7 @@ public final class RtSettings {
 
     // -------------------------------------------------------------------- tap
 
-    /** Handles a tap on any Settings row (switch, cycle value or action). */
+    /** Handles a tap on any Settings row (switch, choice value or action). */
     public static void tap(Context c, String key) {
         if (c == null || key == null) return;
         int kind = kindOf(key);
@@ -199,7 +220,11 @@ public final class RtSettings {
                     toast(c, labelOfToggle(key) + (next ? " on" : " off"));
                 }
             } else if (kind == 2) {
-                cycle(c, key);
+                if (c instanceof Activity) {
+                    RtSheets.show(c, key);
+                } else {
+                    cycle(c, key);
+                }
             } else if (kind == 3) {
                 action(c, key);
             }
@@ -207,38 +232,19 @@ public final class RtSettings {
         }
     }
 
+    /** Last-resort cycle for a context that cannot show a dialog. */
     private static void cycle(Context c, String key) {
-        switch (key) {
-            case K_SCHED_START: {
-                int next = (RtPolicy.schedStart(c) + 1) % 24;
-                RtPolicy.setSchedule(c, RtPolicy.scheduleOn(c), next, RtPolicy.schedEnd(c));
-                toast(c, "Quiet hours from " + two(next) + ":00");
+        int[] vals = optionValues(c, key);
+        if (vals == null || vals.length == 0) return;
+        int cur = optionCurrent(c, key);
+        int next = vals[0];
+        for (int i = 0; i < vals.length; i++) {
+            if (vals[i] == cur) {
+                next = vals[(i + 1) % vals.length];
                 break;
             }
-            case K_SCHED_END: {
-                int next = (RtPolicy.schedEnd(c) + 1) % 24;
-                RtPolicy.setSchedule(c, RtPolicy.scheduleOn(c), RtPolicy.schedStart(c), next);
-                toast(c, "Quiet hours until " + two(next) + ":00");
-                break;
-            }
-            case K_BATTERY_MIN: {
-                int cur = RtPolicy.batteryMin(c);
-                int next = cur <= 10 ? 15 : (cur <= 15 ? 20 : (cur <= 20 ? 30 : 10));
-                RtPolicy.setBatteryGuard(c, RtPolicy.batteryGuardOn(c), next);
-                toast(c, "Pause downloads below " + next + "%");
-                break;
-            }
-            case K_STORAGE_MIN: {
-                int cur = RtPolicy.storageMinMb(c);
-                int next = cur < 1024 ? 1024 : (cur < 2048 ? 2048 : 500);
-                RtPolicy.setStorageGuard(c, RtPolicy.storageGuardOn(c), next);
-                toast(c, "Keep " + (next >= 1024 ? (next / 1024) + " GB" : next + " MB") + " free");
-                break;
-            }
-            default:
-                break;
         }
-        RtControlService.nudge(c);
+        choose(c, key, next);
     }
 
     private static void action(Context c, String key) {
@@ -267,14 +273,9 @@ public final class RtSettings {
                 RtMediaExport.shareDownload(c, last);
                 break;
             }
-            case K_DASHBOARD: {
-                RtStats.Snapshot st = RtStats.read(c);
-                toast(c, "Today " + RtIntegrity.pretty(st.todayBytes)
-                        + " · peak " + RtIntegrity.pretty(st.peakSpeed) + "/s"
-                        + " · " + st.sessions + " sessions"
-                        + " · " + st.dupes + " duplicates skipped");
+            case K_DASHBOARD:
+                RtBridge.open(c, RtBridge.TAB_STATS);
                 break;
-            }
             case K_RESET_STATS:
                 RtStats.reset(c);
                 toast(c, "Counters cleared");
@@ -283,14 +284,14 @@ public final class RtSettings {
                 try {
                     Uri u = RtQueue.export(c);
                     RtQueue.share(c, u);
-                    toast(c, "Saved to Downloads/RT Movies");
+                    toast(c, "Saved to Downloads/" + RtQueue.FOLDER);
                 } catch (Throwable t) {
                     toast(c, "Could not save the queue file");
                 }
                 break;
             case K_LOAD_QUEUE:
-                RtBridge.open(c, RtBridge.TAB_DOWNLOADS);
-                toast(c, "Open Downloads to pick a queue file");
+                RtBridge.open(c, RtBridge.TAB_BACKUP);
+                toast(c, "Open Backup to pick a queue file");
                 break;
             case K_INTEGRITY: {
                 int repaired = RtIntegrity.repairAll(c);
@@ -300,10 +301,152 @@ public final class RtSettings {
                 else toast(c, "All downloads look healthy");
                 break;
             }
+            case K_IMPORT_EXPORT:
+                openPage(c, RtTransferActivity.class);
+                break;
+            case K_UPDATES:
+                openPage(c, RtUpdateActivity.class);
+                break;
             default:
                 break;
         }
         RtControlService.nudge(c);
+    }
+
+    private static void openPage(Context c, Class<?> cls) {
+        try {
+            Intent i = new Intent(c, cls);
+            if (!(c instanceof Activity)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        } catch (Throwable t) {
+            toast(c, "Could not open the page");
+        }
+    }
+
+    // --------------------------------------------------------- choice options
+
+    public static String titleOf(String key) {
+        switch (key) {
+            case K_SCHED_START:
+                return "Quiet hours start";
+            case K_SCHED_END:
+                return "Quiet hours end";
+            case K_BATTERY_MIN:
+                return "Battery guard level";
+            case K_STORAGE_MIN:
+                return "Storage guard limit";
+            default:
+                return "Download setting";
+        }
+    }
+
+    public static String[] optionLabels(Context c, String key) {
+        if (key == null) return new String[0];
+        switch (key) {
+            case K_SCHED_START:
+                return new String[]{"20:00 (evening)", "21:00", "22:00 (night)",
+                        "23:00", "00:00 (midnight)", "01:00"};
+            case K_SCHED_END:
+                return new String[]{"05:00 (early)", "06:00", "07:00 (morning)",
+                        "08:00", "09:00"};
+            case K_BATTERY_MIN:
+                return new String[]{"10% (low battery)", "15%", "20%",
+                        "30% (balanced)", "40%", "50% (strict)"};
+            case K_STORAGE_MIN:
+                return new String[]{"500 MB", "1 GB", "2 GB", "4 GB", "8 GB"};
+            default:
+                return new String[0];
+        }
+    }
+
+    public static int[] optionValues(Context c, String key) {
+        if (key == null) return new int[0];
+        switch (key) {
+            case K_SCHED_START:
+                return new int[]{20, 21, 22, 23, 0, 1};
+            case K_SCHED_END:
+                return new int[]{5, 6, 7, 8, 9};
+            case K_BATTERY_MIN:
+                return new int[]{10, 15, 20, 30, 40, 50};
+            case K_STORAGE_MIN:
+                return new int[]{500, 1024, 2048, 4096, 8192};
+            default:
+                return new int[0];
+        }
+    }
+
+    public static int optionCurrent(Context c, String key) {
+        if (c == null || key == null) return 0;
+        try {
+            switch (key) {
+                case K_SCHED_START:
+                    return RtPolicy.schedStart(c);
+                case K_SCHED_END:
+                    return RtPolicy.schedEnd(c);
+                case K_BATTERY_MIN:
+                    return RtPolicy.batteryMin(c);
+                case K_STORAGE_MIN:
+                    return RtPolicy.storageMinMb(c);
+                default:
+                    return 0;
+            }
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    /** Applies one of the presets, or a custom value. False when out of range. */
+    public static boolean choose(Context c, String key, int value) {
+        if (c == null || key == null) return false;
+        try {
+            switch (key) {
+                case K_SCHED_START: {
+                    if (value < 0 || value > 23) return false;
+                    RtPolicy.setSchedule(c, RtPolicy.scheduleOn(c), value, RtPolicy.schedEnd(c));
+                    toast(c, "Quiet hours from " + two(value) + ":00");
+                    break;
+                }
+                case K_SCHED_END: {
+                    if (value < 0 || value > 23) return false;
+                    RtPolicy.setSchedule(c, RtPolicy.scheduleOn(c), RtPolicy.schedStart(c), value);
+                    toast(c, "Quiet hours until " + two(value) + ":00");
+                    break;
+                }
+                case K_BATTERY_MIN: {
+                    if (value < 5 || value > 60) return false;
+                    RtPolicy.setBatteryGuard(c, RtPolicy.batteryGuardOn(c), value);
+                    toast(c, "Pause downloads below " + value + "%");
+                    break;
+                }
+                case K_STORAGE_MIN: {
+                    if (value < 100 || value > 20480) return false;
+                    RtPolicy.setStorageGuard(c, RtPolicy.storageGuardOn(c), value);
+                    toast(c, "Keep " + prettyStorage(value) + " free");
+                    break;
+                }
+                default:
+                    return false;
+            }
+            RtControlService.nudge(c);
+            bumpCompose();
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Tells the Settings screen to recompose after a dialog changed a value. */
+    public static void bumpCompose() {
+        try {
+            Class<?> cls = Class.forName("space.flip.flow.rtx.RtSwitchState");
+            cls.getMethod("bump").invoke(null);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static String prettyStorage(int mb) {
+        return mb >= 1024 ? ((mb % 1024 == 0) ? (mb / 1024) + " GB"
+                : String.format(java.util.Locale.US, "%.1f GB", mb / 1024f)) : mb + " MB";
     }
 
     // ------------------------------------------------------------------ label
@@ -330,9 +473,9 @@ public final class RtSettings {
                 case K_SCHEDULE:
                     return "Pause downloads overnight · " + RtPolicy.windowLabel(c);
                 case K_SCHED_START:
-                    return "Tap to change · From " + two(RtPolicy.schedStart(c)) + ":00";
+                    return "From " + two(RtPolicy.schedStart(c)) + ":00 · tap to pick a preset or custom";
                 case K_SCHED_END:
-                    return "Tap to change · To " + two(RtPolicy.schedEnd(c)) + ":00";
+                    return "Until " + two(RtPolicy.schedEnd(c)) + ":00 · tap to pick a preset or custom";
                 case K_BATTERY:
                     return "Stops under the level while unplugged and resumes when charging";
                 case K_BATTERY_MIN: {
@@ -347,14 +490,18 @@ public final class RtSettings {
                     return "When space drops under the limit, the oldest finished download is cleared";
                 case K_STORAGE_MIN: {
                     int mb = RtPolicy.storageMinMb(c);
-                    return "Keep " + (mb >= 1024 ? (mb / 1024) + " GB" : mb + " MB")
+                    return "Keep " + prettyStorage(mb)
                             + " free · " + RtIntegrity.pretty(RtIntegrity.freeBytes(c))
                             + " on this device";
                 }
                 case K_DEDUPE:
                     return "Never queue the same title twice · " + RtPolicy.lastNote(c);
+                case K_COMPLETE_ALERT:
+                    return "Get a notification with Play and Share when a download finishes";
+                case K_HAPTIC:
+                    return "Light vibration on taps and switches";
                 case K_OPEN:
-                    return "Queue, backups and advanced download controls";
+                    return "Queue, stats and backup in one place";
                 case K_EXPORT_MOVIES:
                     return RtMediaExport.exportedCount(c)
                             + " file(s) already in Movies/RT Movies";
@@ -364,8 +511,7 @@ public final class RtSettings {
                     RtStats.Snapshot st = RtStats.read(c);
                     return "Today " + RtIntegrity.pretty(st.todayBytes)
                             + " · peak " + RtIntegrity.pretty(st.peakSpeed) + "/s"
-                            + " · " + st.sessions + " sessions"
-                            + " · " + st.dupes + " duplicates skipped";
+                            + " · tap to open the dashboard";
                 }
                 case K_RESET_STATS:
                     return "Clear today's bytes, peak speed, sessions and duplicate counts";
@@ -375,6 +521,10 @@ public final class RtSettings {
                     return "Pick a queue file and add its entries to this queue";
                 case K_INTEGRITY:
                     return "Check every finished file against its real size";
+                case K_IMPORT_EXPORT:
+                    return "Settings, queue and full backup — export, import, reset";
+                case K_UPDATES:
+                    return RtUpdate.counterLine(c);
                 default:
                     return "";
             }
@@ -407,6 +557,10 @@ public final class RtSettings {
                 return "Storage guard";
             case K_DEDUPE:
                 return "Duplicate guard";
+            case K_COMPLETE_ALERT:
+                return "Download finished alerts";
+            case K_HAPTIC:
+                return "Haptic feedback";
             default:
                 return "Download setting";
         }

@@ -2,8 +2,11 @@ import java.util.Locale;
 
 import space.flip.flow.tools.RtBridge;
 import space.flip.flow.tools.RtDownloads;
+import space.flip.flow.tools.RtFeatures;
 import space.flip.flow.tools.RtIntegrity;
 import space.flip.flow.tools.RtSettings;
+import space.flip.flow.tools.RtTransfer;
+import space.flip.flow.tools.RtUpdate;
 
 /**
  * Small JVM unit tests for the pure (no-Android) parts of the download layer.
@@ -99,9 +102,72 @@ public final class RtUnitTests {
         it.status = "";
         check("idle with url is resumable", it.canResume());
 
+        // ---- 4.2: new settings row kinds
+        eq("complete_alert is a toggle", 1, RtSettings.kindOf(RtSettings.K_COMPLETE_ALERT));
+        eq("haptic_feedback is a toggle", 1, RtSettings.kindOf(RtSettings.K_HAPTIC));
+        eq("import_export is an action", 3, RtSettings.kindOf(RtSettings.K_IMPORT_EXPORT));
+        eq("updates is an action", 3, RtSettings.kindOf(RtSettings.K_UPDATES));
+        eq("schedule start stays a choice", 2, RtSettings.kindOf(RtSettings.K_SCHED_START));
+        eq("title of quiet start", "Quiet hours start", RtSettings.titleOf(RtSettings.K_SCHED_START));
+        eq("three quiet-start presets+", true, RtSettings.optionLabels(null, RtSettings.K_SCHED_START).length >= 5);
+        eq("battery presets", 6, RtSettings.optionLabels(null, RtSettings.K_BATTERY_MIN).length);
+        eq("storage values sorted", 500, RtSettings.optionValues(null, RtSettings.K_STORAGE_MIN)[0]);
+        eq("quiet start presets are valid hours", true,
+                RtSettings.optionValues(null, RtSettings.K_SCHED_START)[0] >= 0
+                        && RtSettings.optionValues(null, RtSettings.K_SCHED_START)[0] <= 23);
+
+        // ---- 4.2: queue filters, search and sort
+        RtDownloads.Item a = new RtDownloads.Item();
+        a.key = "a"; a.title = "Dune Part Two"; a.fileName = "dune.mp4"; a.quality = "720p";
+        a.status = "running"; a.total = 5000L; a.got = 2500L;
+        RtDownloads.Item b = new RtDownloads.Item();
+        b.key = "b"; b.title = "Arrival"; b.fileName = "arrival.mp4"; b.quality = "1080p";
+        b.status = "done"; b.total = 9000L; b.got = 9000L;
+        RtDownloads.Item c = new RtDownloads.Item();
+        c.key = "c"; c.title = "Sicario"; c.fileName = "sicario.mp4";
+        c.status = "paused"; c.total = 3000L; c.got = 1500L;
+        check("all filter", RtFeatures.matches(a, RtFeatures.F_ALL));
+        check("active filter", RtFeatures.matches(a, RtFeatures.F_ACTIVE) && !RtFeatures.matches(b, RtFeatures.F_ACTIVE));
+        check("paused filter", RtFeatures.matches(c, RtFeatures.F_PAUSED) && !RtFeatures.matches(a, RtFeatures.F_PAUSED));
+        check("done filter", RtFeatures.matches(b, RtFeatures.F_DONE));
+        check("failed filter", !RtFeatures.matches(b, RtFeatures.F_FAILED));
+        check("null item never matches", !RtFeatures.matches(null, RtFeatures.F_ALL));
+        check("query title", RtFeatures.matchesQuery(a, "dune") && !RtFeatures.matchesQuery(b, "dune"));
+        check("query multiple words", RtFeatures.matchesQuery(b, "arrival 1080"));
+        check("query file name", RtFeatures.matchesQuery(c, "sicario.mp4"));
+        check("empty query matches all", RtFeatures.matchesQuery(c, "  "));
+        check("sort by name", RtFeatures.compare(a, b, RtFeatures.S_NAME) > 0);
+        check("sort by size", RtFeatures.compare(a, b, RtFeatures.S_SIZE) > 0);
+        check("sort by progress", RtFeatures.compare(b, a, RtFeatures.S_PROGRESS) < 0);
+        eq("recent sort keeps order", 0, RtFeatures.compare(a, b, RtFeatures.S_RECENT));
+
+        // ---- 4.2: update gate + counter formatting
+        RtUpdate.Info older = new RtUpdate.Info();
+        older.latestCode = 34; older.minCode = 34;
+        check("gate blocks an older install", RtUpdate.gateRequired(older, 33));
+        check("gate lets the current install in", !RtUpdate.gateRequired(older, 34));
+        check("gate lets a newer install in", !RtUpdate.gateRequired(older, 35));
+        RtUpdate.Info none = new RtUpdate.Info();
+        check("no config -> no gate", !RtUpdate.gateRequired(none, 33));
+        check("null info -> no gate", !RtUpdate.gateRequired(null, 33));
+        eq("format 0", "0", RtUpdate.formatCount(0L));
+        eq("format 1234567", "1,234,567", RtUpdate.formatCount(1234567L));
+
+        // ---- 4.2: settings-file keys
+        check("key pause_on_mobile exported", RtTransfer.isSettingKey("pause_on_mobile"));
+        check("key policy_schedule exported", RtTransfer.isSettingKey("policy_schedule"));
+        check("key policy_auto_keys skipped", !RtTransfer.isSettingKey("policy_auto_keys"));
+        check("key queue is not a setting", !RtTransfer.isSettingKey("items"));
+        check("key complete_alert exported", RtTransfer.isSettingKey("complete_alert"));
+        check("key overlay position skipped", !RtTransfer.isSettingKey("overlay_x"));
+
         // ---- bridge tab constants stay stable for already-compiled smali
         eq("TAB_DOWNLOADS", 0, RtBridge.TAB_DOWNLOADS);
         eq("TAB_BACKUP", 1, RtBridge.TAB_BACKUP);
+        eq("TAB_STATS", 3, RtBridge.TAB_STATS);
+        eq("pageFor legacy extras", 0, RtBridge.pageFor(RtBridge.TAB_EXTRAS));
+        eq("pageFor stats", 3, RtBridge.pageFor(RtBridge.TAB_STATS));
+        eq("pageFor backup", 1, RtBridge.pageFor(RtBridge.TAB_BACKUP));
 
         System.out.println("RtUnitTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);

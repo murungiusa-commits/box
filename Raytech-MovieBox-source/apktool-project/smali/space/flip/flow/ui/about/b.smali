@@ -776,7 +776,7 @@
 
     move v4, v8
 
-    const-string v8, "RT Movies Inception"
+    const-string v8, "RT Movies"
 
     const/4 v9, 0x0
 

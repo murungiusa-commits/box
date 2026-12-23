@@ -9763,7 +9763,7 @@
 
     move-object v4, v5
 
-    const-string v5, "RT Movies Inception"
+    const-string v5, "RT Movies"
 
     move/from16 v22, v7
 

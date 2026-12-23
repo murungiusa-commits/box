@@ -3,12 +3,12 @@
 .source "RaytechToolsActivity.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Landroid/text/TextWatcher;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->renderQueue()V
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->buildQueueChrome(Ljava/util/List;Ljava/util/List;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 258
+    .line 378
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -35,57 +35,63 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 5
+.method public afterTextChanged(Landroid/text/Editable;)V
+    .registers 4
 
-    .line 261
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RtDownloads;->resumeAll(Landroid/content/Context;)I
-
-    move-result p1
-
-    .line 262
+    .line 389
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    if-nez p1, :cond_d
+    const-string v1, ""
 
-    const-string p1, "Nothing to resume"
+    if-nez p1, :cond_8
 
-    goto :goto_20
+    move-object p1, v1
 
-    :cond_d
-    new-instance v1, Ljava/lang/StringBuilder;
+    goto :goto_c
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v2, "Resuming "
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    :cond_8
+    invoke-virtual {p1}, Ljava/lang/Object;->toString()Ljava/lang/String;
 
     move-result-object p1
 
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    :goto_c
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputquery(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    move-result-object p1
-
-    :goto_20
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 263
+    .line 390
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RtControlService;->nudge(Landroid/content/Context;)V
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    .line 264
+    invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetquery(Lspace/flip/flow/tools/RaytechToolsActivity;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtFeatures;->setQuery(Landroid/content/Context;Ljava/lang/String;)V
+
+    .line 391
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {p1, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+
+    .line 392
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 265
+    .line 393
+    return-void
+.end method
+
+.method public beforeTextChanged(Ljava/lang/CharSequence;III)V
+    .registers 5
+
+    .line 381
+    return-void
+.end method
+
+.method public onTextChanged(Ljava/lang/CharSequence;III)V
+    .registers 5
+
+    .line 385
     return-void
 .end method

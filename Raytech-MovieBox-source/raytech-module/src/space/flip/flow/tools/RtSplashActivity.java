@@ -10,6 +10,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -17,6 +18,8 @@ import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Launcher splash: the app's own icon and its own name, then straight into the
@@ -31,6 +34,10 @@ public final class RtSplashActivity extends Activity {
     private static boolean launched = false;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final AtomicBoolean checkDone = new AtomicBoolean(false);
+    private volatile RtUpdate.Info info;
+    private volatile boolean decided = false;
+    private long created = 0L;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -100,12 +107,67 @@ public final class RtSplashActivity extends Activity {
         name.animate().alpha(1f).setStartDelay(120L).setDuration(300L).start();
         tag.animate().alpha(1f).setStartDelay(240L).setDuration(300L).start();
 
+        created = SystemClock.uptimeMillis();
+        // Ask GitHub for update.json + release download counts on a worker thread.
+        final android.content.Context app = getApplicationContext();
+        Thread check = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    info = RtUpdate.fetch(app);
+                } catch (Throwable ignored) {
+                } finally {
+                    checkDone.set(true);
+                }
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        decide();
+                    }
+                });
+            }
+        });
+        check.setDaemon(true);
+        check.start();
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                go();
+                decide();
             }
         }, HOLD_MS);
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                decide();
+            }
+        }, HOLD_MS + 1200L);
+    }
+
+    /**
+     * Leaves the splash only after the minimum hold time AND either the update
+     * check finished or its short deadline passed. When a newer build is out,
+     * the blocking update screen opens instead of the app.
+     */
+    private void decide() {
+        if (decided || isFinishing()) return;
+        long elapsed = SystemClock.uptimeMillis() - created;
+        if (elapsed < HOLD_MS) return;
+        if (!checkDone.get() && elapsed < HOLD_MS + 1150L) return;
+        decided = true;
+        try {
+            RtUpdate.Info i = info;
+            if (i == null) i = RtUpdate.cached(this);
+            if (RtUpdate.gateRequired(i, RtUpdate.versionCode(this))) {
+                Intent gate = new Intent(this, RtUpdateActivity.class);
+                gate.putExtra("gate", true);
+                startActivity(gate);
+                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+                finish();
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
+        go();
     }
 
     private String appName() {

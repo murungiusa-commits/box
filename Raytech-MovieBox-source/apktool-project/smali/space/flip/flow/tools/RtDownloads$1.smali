@@ -36,7 +36,7 @@
         }
     .end annotation
 
-    .line 259
+    .line 274
     iput-wide p1, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$atPause:J
 
     iput-object p3, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$app:Landroid/content/Context;
@@ -55,14 +55,14 @@
 .method public run()V
     .registers 12
 
-    .line 263
+    .line 278
     :try_start_0
     iget-wide v0, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$atPause:J
 
-    .line 264
+    .line 279
     nop
 
-    .line 265
+    .line 280
     const/4 v2, 0x3
 
     new-array v3, v2, [J
@@ -71,7 +71,7 @@
     :try_end_9
     .catchall {:try_start_0 .. :try_end_9} :catchall_bc
 
-    .line 266
+    .line 281
     const/4 v4, 0x0
 
     move v5, v4
@@ -86,17 +86,17 @@
     :try_start_10
     aget-wide v8, v3, v5
 
-    .line 267
+    .line 282
     invoke-static {v8, v9}, Ljava/lang/Thread;->sleep(J)V
 
-    .line 268
+    .line 283
     iget-object v8, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$app:Landroid/content/Context;
 
     invoke-virtual {v8, v7, v4}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
 
     move-result-object v7
 
-    .line 269
+    .line 284
     iget-object v8, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$key:Ljava/lang/String;
 
     new-instance v9, Ljava/lang/StringBuilder;
@@ -123,7 +123,7 @@
 
     move-result-wide v7
 
-    .line 270
+    .line 285
     const-wide/16 v9, 0x800
 
     add-long/2addr v0, v9
@@ -141,32 +141,32 @@
     :cond_40
     move v0, v4
 
-    .line 271
+    .line 286
     :goto_41
     nop
 
-    .line 272
+    .line 287
     if-nez v0, :cond_47
 
     if-nez v6, :cond_47
 
     goto :goto_50
 
-    .line 273
+    .line 288
     :cond_47
     if-nez v6, :cond_50
 
-    .line 274
+    .line 289
     nop
 
-    .line 275
+    .line 290
     iget-object v0, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$app:Landroid/content/Context;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtDownloads;->-$$Nest$smhardStop(Landroid/content/Context;)V
 
     move v6, v1
 
-    .line 266
+    .line 281
     :cond_50
     :goto_50
     add-int/lit8 v5, v5, 0x1
@@ -175,23 +175,23 @@
 
     goto :goto_c
 
-    .line 278
+    .line 293
     :cond_54
     if-eqz v6, :cond_62
 
-    .line 279
+    .line 294
     const-wide/16 v0, 0x190
 
     invoke-static {v0, v1}, Ljava/lang/Thread;->sleep(J)V
 
-    .line 280
+    .line 295
     iget-object v0, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$app:Landroid/content/Context;
 
     iget-object v1, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$key:Ljava/lang/String;
 
     invoke-static {v0, v1}, Lspace/flip/flow/tools/RtDownloads;->-$$Nest$smrestoreOthers(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 282
+    .line 297
     :cond_62
     iget-object v0, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$app:Landroid/content/Context;
 
@@ -201,14 +201,14 @@
 
     move-result-object v0
 
-    .line 283
+    .line 298
     if-eqz v0, :cond_71
 
     iget-object v1, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$app:Landroid/content/Context;
 
     invoke-static {v1, v0}, Lspace/flip/flow/tools/RtIntegrity;->repair(Landroid/content/Context;Lspace/flip/flow/tools/RtDownloads$Item;)Ljava/lang/String;
 
-    .line 284
+    .line 299
     :cond_71
     iget-object v0, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$app:Landroid/content/Context;
 
@@ -242,7 +242,7 @@
 
     const-string v2, "paused"
 
-    .line 285
+    .line 300
     invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v0
@@ -267,7 +267,7 @@
 
     move-result-object v1
 
-    .line 286
+    .line 301
     iget-boolean v2, p0, Lspace/flip/flow/tools/RtDownloads$1;->val$auto:Z
 
     if-eqz v2, :cond_b2
@@ -284,19 +284,19 @@
 
     move-result-object v0
 
-    .line 287
+    .line 302
     invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->commit()Z
     :try_end_bb
     .catchall {:try_start_10 .. :try_end_bb} :catchall_bc
 
-    .line 289
+    .line 304
     goto :goto_bd
 
-    .line 288
+    .line 303
     :catchall_bc
     move-exception v0
 
-    .line 290
+    .line 305
     :goto_bd
     return-void
 

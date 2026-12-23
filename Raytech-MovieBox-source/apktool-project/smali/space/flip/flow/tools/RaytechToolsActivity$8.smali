@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->itemCard(Lspace/flip/flow/tools/RtDownloads$Item;)Landroid/view/View;
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->buildQueueChrome(Ljava/util/List;Ljava/util/List;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,22 +20,13 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-.field final synthetic val$it:Lspace/flip/flow/tools/RtDownloads$Item;
-
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Lspace/flip/flow/tools/RtDownloads$Item;)V
-    .registers 3
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+    .registers 2
 
-    .line 413
+    .line 487
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -47,80 +38,49 @@
 .method public onClick(Landroid/view/View;)V
     .registers 5
 
-    .line 416
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
+    .line 490
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-virtual {p1}, Lspace/flip/flow/tools/RtDownloads$Item;->isRunning()Z
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
+
+    .line 491
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mbulkPause(Lspace/flip/flow/tools/RaytechToolsActivity;)I
 
     move-result p1
 
-    if-eqz p1, :cond_35
+    .line 492
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    .line 417
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    if-nez p1, :cond_12
 
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
+    const-string p1, "Nothing running in the selection"
 
-    const/4 v1, 0x1
+    goto :goto_25
 
-    invoke-static {p1, v0, v1}, Lspace/flip/flow/tools/RtDownloads;->pause(Landroid/content/Context;Lspace/flip/flow/tools/RtDownloads$Item;Z)V
-
-    .line 418
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
-
-    invoke-virtual {v0}, Lspace/flip/flow/tools/RtDownloads$Item;->percent()I
-
-    move-result v0
-
+    :cond_12
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v2, "Paused - "
+    const-string v2, "Paused "
 
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v1
 
-    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    move-result-object v0
+    move-result-object p1
 
-    const-string v1, "% kept on disk"
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object p1
 
-    move-result-object v0
+    :goto_25
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    goto :goto_3c
-
-    .line 420
-    :cond_35
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    const-string v0, "Not downloading right now"
-
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 422
-    :goto_3c
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RtControlService;->nudge(Landroid/content/Context;)V
-
-    .line 423
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-
-    .line 424
+    .line 493
     return-void
 .end method

@@ -42,44 +42,44 @@
 .method public constructor <init>()V
     .registers 3
 
-    .line 45
+    .line 58
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 46
+    .line 59
     const-string v0, ""
 
     iput-object v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->key:Ljava/lang/String;
 
-    .line 47
+    .line 60
     iput-object v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->title:Ljava/lang/String;
 
-    .line 48
+    .line 61
     iput-object v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->subtitle:Ljava/lang/String;
 
-    .line 49
+    .line 62
     iput-object v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->quality:Ljava/lang/String;
 
-    .line 50
+    .line 63
     iput-object v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->fileName:Ljava/lang/String;
 
-    .line 51
+    .line 64
     iput-object v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->url:Ljava/lang/String;
 
-    .line 52
+    .line 65
     iput-object v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->uri:Ljava/lang/String;
 
-    .line 53
+    .line 66
     iput-object v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->status:Ljava/lang/String;
 
-    .line 54
+    .line 67
     iput-object v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->reason:Ljava/lang/String;
 
-    .line 55
+    .line 68
     const-wide/16 v0, 0x0
 
     iput-wide v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->got:J
 
-    .line 56
+    .line 69
     const-wide/16 v0, -0x1
 
     iput-wide v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->total:J
@@ -92,7 +92,7 @@
 .method public canResume()Z
     .registers 2
 
-    .line 83
+    .line 96
     iget-object v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->url:Ljava/lang/String;
 
     if-eqz v0, :cond_14
@@ -125,7 +125,7 @@
 .method public isDone()Z
     .registers 3
 
-    .line 67
+    .line 80
     const-string v0, "done"
 
     iget-object v1, p0, Lspace/flip/flow/tools/RtDownloads$Item;->status:Ljava/lang/String;
@@ -140,7 +140,7 @@
 .method public isFailed()Z
     .registers 3
 
-    .line 75
+    .line 88
     const-string v0, "failed"
 
     iget-object v1, p0, Lspace/flip/flow/tools/RtDownloads$Item;->status:Ljava/lang/String;
@@ -155,7 +155,7 @@
 .method public isPaused()Z
     .registers 3
 
-    .line 71
+    .line 84
     const-string v0, "paused"
 
     iget-object v1, p0, Lspace/flip/flow/tools/RtDownloads$Item;->status:Ljava/lang/String;
@@ -170,7 +170,7 @@
 .method public isRunning()Z
     .registers 3
 
-    .line 79
+    .line 92
     const-string v0, "running"
 
     iget-object v1, p0, Lspace/flip/flow/tools/RtDownloads$Item;->status:Ljava/lang/String;
@@ -209,7 +209,7 @@
 .method public kind()I
     .registers 2
 
-    .line 88
+    .line 101
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtDownloads$Item;->isRunning()Z
 
     move-result v0
@@ -220,7 +220,7 @@
 
     return v0
 
-    .line 89
+    .line 102
     :cond_8
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtDownloads$Item;->isPaused()Z
 
@@ -232,7 +232,7 @@
 
     return v0
 
-    .line 90
+    .line 103
     :cond_10
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtDownloads$Item;->isDone()Z
 
@@ -244,7 +244,7 @@
 
     return v0
 
-    .line 91
+    .line 104
     :cond_18
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtDownloads$Item;->isFailed()Z
 
@@ -256,7 +256,7 @@
 
     return v0
 
-    .line 92
+    .line 105
     :cond_20
     const/4 v0, 0x0
 
@@ -266,7 +266,7 @@
 .method public percent()I
     .registers 11
 
-    .line 59
+    .line 72
     iget-wide v0, p0, Lspace/flip/flow/tools/RtDownloads$Item;->total:J
 
     const-wide/16 v2, 0x0
@@ -279,7 +279,7 @@
 
     return v1
 
-    .line 60
+    .line 73
     :cond_a
     iget-wide v4, p0, Lspace/flip/flow/tools/RtDownloads$Item;->got:J
 
@@ -291,14 +291,14 @@
 
     div-long/2addr v4, v8
 
-    .line 61
+    .line 74
     cmp-long v0, v4, v2
 
     if-gez v0, :cond_17
 
     return v1
 
-    .line 62
+    .line 75
     :cond_17
     cmp-long v0, v4, v6
 
@@ -308,7 +308,7 @@
 
     return v0
 
-    .line 63
+    .line 76
     :cond_1e
     long-to-int v0, v4
 
@@ -318,37 +318,37 @@
 .method public statusLabel()Ljava/lang/String;
     .registers 3
 
-    .line 96
+    .line 109
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtDownloads$Item;->kind()I
 
     move-result v0
 
     packed-switch v0, :pswitch_data_24
 
-    .line 106
+    .line 119
     const-string v0, "Waiting"
 
     return-object v0
 
-    .line 104
+    .line 117
     :pswitch_a
     const-string v0, "Failed"
 
     return-object v0
 
-    .line 102
+    .line 115
     :pswitch_d
     const-string v0, "Downloaded"
 
     return-object v0
 
-    .line 100
+    .line 113
     :pswitch_10
     const-string v0, "Paused"
 
     return-object v0
 
-    .line 98
+    .line 111
     :pswitch_13
     const-string v0, "queued"
 

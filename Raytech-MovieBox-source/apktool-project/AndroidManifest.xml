@@ -24,6 +24,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/rt_shortcuts"/>
         </activity>
         <activity android:exported="true" android:name="space.flip.flow.MainActivity" android:theme="@style/Theme.FilmyFlow.Starting" android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -42,6 +43,18 @@
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="filmy_updates"/>
         <service android:exported="false" android:foregroundServiceType="dataSync" android:name="space.flip.flow.cloud.DownloadService"/>
         <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:label="Downloads" android:name="space.flip.flow.tools.RaytechToolsActivity" android:theme="@style/Theme.FilmyFlow"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:label="Import &amp; Export" android:name="space.flip.flow.tools.RtTransferActivity" android:theme="@style/Theme.FilmyFlow"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:label="Update" android:name="space.flip.flow.tools.RtUpdateActivity" android:theme="@style/Theme.FilmyFlow"/>
+        <activity android:exported="true" android:name="space.flip.flow.tools.RtShortcutActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="space.flip.flow.shortcut.DOWNLOADS"/>
+                <action android:name="space.flip.flow.shortcut.STATS"/>
+                <action android:name="space.flip.flow.shortcut.TRANSFER"/>
+                <action android:name="space.flip.flow.shortcut.PAUSE_ALL"/>
+                <action android:name="space.flip.flow.shortcut.UPDATE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
         <service android:exported="false" android:name="space.flip.flow.tools.RtControlService"/>
         <receiver android:exported="false" android:name="space.flip.flow.tools.RtActionsReceiver"/>
         <receiver android:exported="false" android:name="space.flip.flow.tools.RtNetReceiver"/>

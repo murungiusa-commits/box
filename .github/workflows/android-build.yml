@@ -10,6 +10,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Tests
@@ -61,7 +64,7 @@ jobs:
         run: ./tests/run-tests.sh
 
   build:
-    name: Build APKs
+    name: Build APK
     runs-on: ubuntu-latest
     needs: test
     permissions:
@@ -102,39 +105,38 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/smali-tools/baksmali.jar" \
             https://github.com/baksmali/smali/releases/download/3.0.10/baksmali-3.0.10-fat-release.jar
           printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$RUNNER_TEMP/smali-tools/baksmali.jar" > "$RUNNER_TEMP/smali-tools/bin/baksmali"
-          chmod +x "$RUNNER_TEMP/smali-tools/bin/baksmali"
+          chmod +x "$RUNNER_TEMP/smali-tools/bin/"
           echo "$RUNNER_TEMP/smali-tools/bin" >> "$GITHUB_PATH"
 
-      - name: Build, align and sign both APKs
+      - name: Build, align and sign the APK (rtmovies key)
         working-directory: Raytech-MovieBox-source
         run: |
           chmod +x build.sh
           ./build.sh
 
-      - name: Check APK outputs
+      - name: Check APK output
         working-directory: Raytech-MovieBox-source
         run: |
           set -euo pipefail
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           export PATH="$BT:$PATH"
           version="$(sed -n 's/^  versionName: *//p' apktool-project/apktool.yml | head -1)"
+          code="$(sed -n 's/^  versionCode: *//p' apktool-project/apktool.yml | head -1)"
           main="RTMovies-${version}.apk"
-          update="RTMovies-${version}-update.apk"
-          ls -lh "$main" "$update"
+          ls -lh "$main"
+          test ! -e "RTMovies-${version}-update.apk"
           apksigner verify --print-certs "$main"
-          apksigner verify --print-certs "$update"
-          echo "Built RT Movies ${version}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Built RT Movies ${version} (versionCode ${code})" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload APKs
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RTMovies-apks
-          path: |
-            Raytech-MovieBox-source/RTMovies-*.apk
+          name: RTMovies-apk
+          path: Raytech-MovieBox-source/RTMovies-*.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish GitHub release
+      - name: Publish GitHub release from release branch
         if: startsWith(github.ref, 'refs/heads/release/')
         working-directory: Raytech-MovieBox-source
         env:
@@ -142,14 +144,43 @@ jobs:
         run: |
           set -euo pipefail
           version="$(sed -n 's/^  versionName: *//p' apktool-project/apktool.yml | head -1)"
+          code="$(sed -n 's/^  versionCode: *//p' apktool-project/apktool.yml | head -1)"
           tag="v${version}"
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag already exists; uploading assets"
-            gh release upload "$tag" "RTMovies-${version}.apk" "RTMovies-${version}-update.apk" --clobber
+            echo "Release $tag already exists; replacing the APK"
+            gh release upload "$tag" "RTMovies-${version}.apk" --clobber
           else
-            gh release create "$tag" "RTMovies-${version}.apk" "RTMovies-${version}-update.apk" \
+            gh release create "$tag" "RTMovies-${version}.apk" \
               --target "$GITHUB_SHA" \
               --title "RT Movies ${version}" \
               --notes-file ../RELEASE-NOTES.md
           fi
+          release_url="$(gh release view "$tag" --json url --jq .url)"
           gh release view "$tag" --json url,assets --jq '.url, (.assets[] | .name)'
+
+          # update.json tells every installed copy the newest build. minVersionCode
+          # equals the new build, so older installs show the blocking update screen.
+          python3 - "$version" "$code" "$release_url" <<'PY'
+          import json, sys
+          version, code, url = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+          doc = {
+              "latestVersionCode": code,
+              "latestVersionName": version,
+              "minVersionCode": code,
+              "url": url,
+              "message": "Please update RT Movies to continue using it.",
+          }
+          with open("../update.json", "w") as f:
+              json.dump(doc, f, indent=2)
+              f.write("\n")
+          PY
+          sha="$(gh api "repos/${GITHUB_REPOSITORY}/contents/update.json?ref=main" --jq .sha 2>/dev/null || true)"
+          if [ -n "$sha" ]; then
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/update.json" \
+              -f message="Release RT Movies ${version}: update update.json" \
+              -f content="$(base64 -w0 ../update.json)" -f sha="$sha" -f branch=main >/dev/null
+          else
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/update.json" \
+              -f message="Release RT Movies ${version}: add update.json" \
+              -f content="$(base64 -w0 ../update.json)" -f branch=main >/dev/null
+          fi

@@ -129,4 +129,14 @@
     <string name="switch_role">Switch</string>
     <string name="tab">Tab</string>
     <string name="template_percent">%1$d percent.</string>
+    <string name="rt_shortcut_downloads">Downloads</string>
+    <string name="rt_shortcut_downloads_long">Open Downloads</string>
+    <string name="rt_shortcut_stats">Stats</string>
+    <string name="rt_shortcut_stats_long">Open download stats</string>
+    <string name="rt_shortcut_transfer">Import &amp; Export</string>
+    <string name="rt_shortcut_transfer_long">Move settings, queue and backups</string>
+    <string name="rt_shortcut_pause">Pause all</string>
+    <string name="rt_shortcut_pause_long">Pause all downloads</string>
+    <string name="rt_shortcut_update">Updates</string>
+    <string name="rt_shortcut_update_long">Check for updates</string>
 </resources>

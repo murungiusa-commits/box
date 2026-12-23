@@ -1788,7 +1788,9 @@
 
     move-result-object v2
 
-    const-string v3, "failed"
+    invoke-static {v6, v8}, Lspace/flip/flow/tools/RtPause;->failStatus(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
 
     invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
@@ -1818,6 +1820,10 @@
     const-string v0, "Download failed"
 
     :goto_21
+    invoke-static {v6, v8, v0}, Lspace/flip/flow/tools/RtPause;->fixReason(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
     invoke-interface {v1, v2, v0}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v0

@@ -38,7 +38,7 @@ public final class RtBackup {
 
     public static final int SCHEMA = 1;
     public static final String SET_TAG = "__set";
-    private static final String RELATIVE_PATH = "Download/Raytech";
+    private static final String RELATIVE_PATH = "Download/RT Movies";
     private static final String SKIP_PREFS = "raytech_tools";
 
     private RtBackup() {
@@ -48,7 +48,7 @@ public final class RtBackup {
 
     public static String export(Context ctx) throws Exception {
         JSONObject root = new JSONObject();
-        root.put("tool", "Raytech Tools");
+        root.put("tool", "RT Movies");
         root.put("schema", SCHEMA);
         root.put("package", ctx.getPackageName());
         root.put("created", System.currentTimeMillis());
@@ -99,7 +99,7 @@ public final class RtBackup {
         dl.put("items", ctx.getSharedPreferences("downloads", Context.MODE_PRIVATE).getString("items", "[]"));
         root.put("downloads", dl);
 
-        String name = "RaytechBackup-"
+        String name = "RTMoviesBackup-"
                 + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".json";
         String json = root.toString(2);
         byte[] bytes = json.getBytes("UTF-8");

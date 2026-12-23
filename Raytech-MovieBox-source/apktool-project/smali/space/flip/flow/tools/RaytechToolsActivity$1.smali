@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 47
+    .line 81
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$1;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +38,7 @@
 .method public run()V
     .registers 4
 
-    .line 51
+    .line 85
     :try_start_0
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$1;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
@@ -54,15 +54,15 @@
     :try_end_d
     .catchall {:try_start_0 .. :try_end_d} :catchall_e
 
-    .line 53
+    .line 87
     :cond_d
     goto :goto_f
 
-    .line 52
+    .line 86
     :catchall_e
     move-exception v0
 
-    .line 54
+    .line 88
     :goto_f
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$1;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
@@ -70,10 +70,10 @@
 
     move-result-object v0
 
-    const-wide/16 v1, 0x3e8
+    const-wide/16 v1, 0x384
 
     invoke-virtual {v0, p0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 
-    .line 55
+    .line 89
     return-void
 .end method

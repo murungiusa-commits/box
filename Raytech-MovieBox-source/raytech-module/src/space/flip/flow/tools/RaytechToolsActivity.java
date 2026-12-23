@@ -1,17 +1,33 @@
 package space.flip.flow.tools;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -19,19 +35,27 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.io.File;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Downloads - the queue screen.
+ * RT Movies 4.2 - Downloads.
  *
- * RT Movies 4.1 moved every switch and policy toggle into the app's own
- * Settings screen ("Downloads" section), so this screen now only shows the
- * live queue and the backup tools. It uses the same palette as the host app
- * (cream background, rounded Material 3 cards, accent + ripple in light, dark
- * and amoled modes).
+ * Three pages in one screen:
+ *   Queue  - search, filter chips, sort, bulk select, per-item sheet menu
+ *   Stats  - animated 7-day chart, totals, peak speed, sessions, completed,
+ *            storage bar and a reset button (the old "dashboard" toast)
+ *   Backup - backup/restore, queue file, storage, link to Import & Export
+ *
+ * Uses the app's palette (cream/dark cards, accent + ripple) and shared motion
+ * helpers so it looks and feels like the rest of RT Movies.
  */
 public final class RaytechToolsActivity extends Activity {
 
@@ -40,9 +64,19 @@ public final class RaytechToolsActivity extends Activity {
     private LinearLayout body;
     private final Map<String, ItemRow> rows = new HashMap<String, ItemRow>();
     private String listSignature = "";
+    private String statsSig = "";
+    private long statsBuiltAt = 0L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean paused;
-    private LinearLayout dialog;
+    private AlertDialog dialog;
+
+    private EditText searchBox;
+    private String query = "";
+    private String filter = RtFeatures.F_ALL;
+    private String sort = RtFeatures.S_RECENT;
+    private boolean selectMode;
+    private final Set<String> selected = new HashSet<String>();
+    private TextView selectBar;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -51,7 +85,7 @@ public final class RaytechToolsActivity extends Activity {
                 if (!paused) refresh();
             } catch (Throwable ignored) {
             }
-            handler.postDelayed(this, 1000L);
+            handler.postDelayed(this, 900L);
         }
     };
 
@@ -60,6 +94,9 @@ public final class RaytechToolsActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        filter = RtFeatures.filter(this);
+        sort = RtFeatures.sort(this);
+        query = RtFeatures.query(this);
         readTab(getIntent());
         drawShell();
         RtControlService.start(this);
@@ -70,13 +107,15 @@ public final class RaytechToolsActivity extends Activity {
         super.onResume();
         paused = false;
         refresh();
-        handler.postDelayed(tick, 1000L);
+        handler.removeCallbacks(tick);
+        handler.postDelayed(tick, 900L);
     }
 
     @Override
     protected void onPause() {
         paused = true;
         handler.removeCallbacks(tick);
+        dismissDialog();
         super.onPause();
     }
 
@@ -84,18 +123,27 @@ public final class RaytechToolsActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         readTab(intent);
-        dialog = null;
+        dismissDialog();
+        selectMode = false;
+        selected.clear();
         drawShell();
         refresh();
     }
 
     private void readTab(Intent intent) {
         try {
-            int t = intent.getIntExtra("tab", RtBridge.TAB_DOWNLOADS);
-            tab = t == RtBridge.TAB_BACKUP ? RtBridge.TAB_BACKUP : RtBridge.TAB_DOWNLOADS;
+            tab = RtBridge.pageFor(intent.getIntExtra("tab", RtBridge.TAB_DOWNLOADS));
         } catch (Throwable ignored) {
             tab = RtBridge.TAB_DOWNLOADS;
         }
+    }
+
+    private void dismissDialog() {
+        try {
+            if (dialog != null && dialog.isShowing()) dialog.dismiss();
+        } catch (Throwable ignored) {
+        }
+        dialog = null;
     }
 
     private void drawShell() {
@@ -127,15 +175,15 @@ public final class RaytechToolsActivity extends Activity {
             LinearLayout head = new LinearLayout(this);
             head.setOrientation(LinearLayout.HORIZONTAL);
             head.setGravity(Gravity.CENTER_VERTICAL);
-            head.setPadding(pad, dp(22), dp(12), dp(10));
+            head.setPadding(pad, dp(22), dp(12), dp(8));
 
             LinearLayout titles = new LinearLayout(this);
             titles.setOrientation(LinearLayout.VERTICAL);
-            TextView title = label("Downloads", 24f, RtTheme.text(this), true);
+            TextView title = label("Downloads", 25f, RtTheme.text(this), true);
             title.setLetterSpacing(0.01f);
             titles.addView(title);
-            TextView sub = label("Queue and backup", 12f, RtTheme.dim(this), false);
-            titles.addView(sub, top(4));
+            TextView sub = label("Queue \u00b7 stats \u00b7 backup", 12f, RtTheme.dim(this), false);
+            titles.addView(sub, top(3));
             head.addView(titles, new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -145,6 +193,7 @@ public final class RaytechToolsActivity extends Activity {
             close.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
                     finish();
                 }
             });
@@ -156,9 +205,10 @@ public final class RaytechToolsActivity extends Activity {
             ScrollView sc = new ScrollView(this);
             sc.setFillViewport(true);
             sc.setClipToPadding(false);
+            sc.setOverScrollMode(View.OVER_SCROLL_NEVER);
             body = new LinearLayout(this);
             body.setOrientation(LinearLayout.VERTICAL);
-            body.setPadding(pad, dp(6), pad, dp(40));
+            body.setPadding(pad, dp(6), pad, dp(44));
             sc.addView(body);
             root.addView(sc, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -168,36 +218,65 @@ public final class RaytechToolsActivity extends Activity {
         }
     }
 
+    /** Segmented pill switcher: Queue | Stats | Backup. */
     private View buildTabs() {
-        HorizontalScrollView hsv = new HorizontalScrollView(this);
-        hsv.setHorizontalScrollBarEnabled(false);
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setPadding(dp(20), 0, dp(20), dp(10));
-        addTab(bar, "Queue", RtBridge.TAB_DOWNLOADS);
-        addTab(bar, "Backup", RtBridge.TAB_BACKUP);
-        hsv.addView(bar);
-        return hsv;
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.HORIZONTAL);
+        wrap.setPadding(dp(20), 0, dp(20), dp(10));
+        wrap.setBackground(RtTheme.round(RtTheme.cardAlt(this), 24f, this));
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        wlp.leftMargin = dp(20);
+        wlp.rightMargin = dp(20);
+        wlp.bottomMargin = dp(8);
+        wrap.setLayoutParams(wlp);
+        addTab(wrap, "Queue", RtBridge.TAB_DOWNLOADS);
+        addTab(wrap, "Stats", RtBridge.TAB_STATS);
+        addTab(wrap, "Backup", RtBridge.TAB_BACKUP);
+        return wrap;
     }
 
     private void addTab(LinearLayout bar, String name, final int which) {
-        boolean selected = tab == which;
-        TextView t = label(name, 13f,
-                selected ? RtTheme.onAccent(this) : RtTheme.dim(this), selected);
-        t.setPadding(dp(16), dp(9), dp(16), dp(9));
-        t.setBackground(selected
-                ? RtTheme.btn(this, RtTheme.accent(this), RtTheme.alpha(0xFFFFFFFF, 50), 22f)
-                : RtTheme.btnGhost(this, 22f));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = dp(8);
+        final boolean sel = tab == which;
+        final TextView t = label(name, 13f,
+                sel ? RtTheme.onAccent(this) : RtTheme.dim(this), sel);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(10), dp(10), dp(10), dp(10));
+        t.setBackground(sel
+                ? RtTheme.btn(this, RtTheme.accent(this), RtTheme.alpha(0xFFFFFFFF, 50), 20f)
+                : RtTheme.btn(this, 0x00000000, RtTheme.accentSoft(this), 20f));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.leftMargin = dp(4);
+        lp.rightMargin = dp(4);
+        lp.topMargin = dp(4);
+        lp.bottomMargin = dp(4);
         t.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                if (which == tab) return;
                 tab = which;
-                dialog = null;
-                drawShell();
-                refresh();
+                selectMode = false;
+                selected.clear();
+                dismissDialog();
+                final int oldTab = tab;
+                RtAnim.pulse(t);
+                // small crossfade between pages
+                body.animate().alpha(0f).translationY(10f).setDuration(110L)
+                        .withEndAction(new Runnable() {
+                            @Override
+                            public void run() {
+                                drawShell();
+                                refresh();
+                                if (body != null) {
+                                    body.setAlpha(0f);
+                                    body.setTranslationY(16f);
+                                    body.animate().alpha(1f).translationY(0f)
+                                            .setDuration(230L).setInterpolator(RtAnim.EASE).start();
+                                }
+                            }
+                        }).start();
             }
         });
         bar.addView(t, lp);
@@ -208,142 +287,445 @@ public final class RaytechToolsActivity extends Activity {
     private void refresh() {
         if (body == null) return;
         if (tab == RtBridge.TAB_BACKUP) renderBackup();
-        else renderQueue();
+        else if (tab == RtBridge.TAB_STATS) renderStats();
+        else refreshQueue();
     }
 
     private final class ItemRow {
         ProgressBar bar;
         TextView status;
+        TextView badge;
         String kind;
     }
 
-    private void renderQueue() {
-        List<RtDownloads.Item> items = RtDownloads.list(this);
-        if (dialog != null) {
-            body.removeAllViews();
-            body.addView(dialog);
+    // ------------------------------------------------------------------ queue
+
+    private List<RtDownloads.Item> visibleItems(List<RtDownloads.Item> all) {
+        ArrayList<RtDownloads.Item> out = new ArrayList<RtDownloads.Item>();
+        for (RtDownloads.Item it : all) {
+            if (!RtFeatures.matches(it, filter)) continue;
+            if (!RtFeatures.matchesQuery(it, query)) continue;
+            out.add(it);
+        }
+        if (!RtFeatures.S_RECENT.equals(sort)) {
+            Collections.sort(out, new Comparator<RtDownloads.Item>() {
+                @Override
+                public int compare(RtDownloads.Item a, RtDownloads.Item b) {
+                    return RtFeatures.compare(a, b, sort);
+                }
+            });
+        }
+        return out;
+    }
+
+    private void refreshQueue() {
+        List<RtDownloads.Item> all = RtDownloads.list(this);
+        List<RtDownloads.Item> items = visibleItems(all);
+
+        if (dialog != null && dialog.isShowing()) {
+            // The per-item sheet is open: keep the background fresh next tick.
             return;
         }
+
         StringBuilder sig = new StringBuilder();
-        for (RtDownloads.Item it : items) {
-            sig.append(it.key).append('|').append(it.status).append('|')
-                    .append(it.isDone() ? "d" : "p").append(';');
+        sig.append(filter).append('|').append(sort).append('|').append(query)
+                .append('|').append(selectMode).append('|');
+        if (selectMode) {
+            for (String k : selected) sig.append(k).append(',');
         }
-        boolean structural = !sig.toString().equals(listSignature);
+        sig.append(';');
+        for (RtDownloads.Item it : items) {
+            sig.append(it.key).append(':').append(it.status).append(':')
+                    .append(it.isDone() ? 'd' : 'p').append(';');
+        }
+        boolean structural = !sig.toString().equals(listSignature) || body.getChildCount() == 0;
 
-        if (structural) {
-            listSignature = sig.toString();
-            body.removeAllViews();
-            rows.clear();
+        if (!structural) {
+            for (RtDownloads.Item it : items) updateRow(it);
+            return;
+        }
+        listSignature = sig.toString();
+        body.removeAllViews();
+        rows.clear();
+        buildQueueChrome(all, items);
 
-            body.addView(statsCard(items));
-
-            LinearLayout actions = new LinearLayout(this);
-            actions.setOrientation(LinearLayout.HORIZONTAL);
-            actions.setPadding(0, dp(14), 0, dp(4));
-
-            TextView pauseAll = pill("Pause all", true);
-            pauseAll.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    int n = RtDownloads.pauseAll(RaytechToolsActivity.this);
-                    toast(n == 0 ? "Nothing is running" : "Paused " + n);
-                    RtControlService.nudge(RaytechToolsActivity.this);
-                    refresh();
-                }
-            });
-            actions.addView(pauseAll, flex());
-
-            TextView resumeAll = pill("Resume all", false);
-            resumeAll.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    int n = RtDownloads.resumeAll(RaytechToolsActivity.this);
-                    toast(n == 0 ? "Nothing to resume" : "Resuming " + n);
-                    RtControlService.nudge(RaytechToolsActivity.this);
-                    refresh();
-                }
-            });
-            actions.addView(resumeAll, leftMargin(flex(), 10));
-            body.addView(actions);
-
-            LinearLayout actions2 = new LinearLayout(this);
-            actions2.setOrientation(LinearLayout.HORIZONTAL);
-            actions2.setPadding(0, dp(10), 0, dp(16));
-
-            TextView verify = pill("Check files", false);
-            verify.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    int repaired = RtIntegrity.repairAll(RaytechToolsActivity.this);
-                    int broken = RtIntegrity.verifyFinished(RaytechToolsActivity.this);
-                    String msg;
-                    if (broken > 0) msg = broken + " damaged file(s) queued again";
-                    else if (repaired > 0) msg = repaired + " item(s) re-synced";
-                    else msg = "All downloads look healthy";
-                    toast(msg);
-                    refresh();
-                }
-            });
-            actions2.addView(verify, flex());
-
-            TextView clean = pill("Clean finished", false);
-            clean.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    int n = RtDownloads.deleteFinished(RaytechToolsActivity.this);
-                    toast(n == 0 ? "Nothing finished yet" : "Removed " + n);
-                    refresh();
-                }
-            });
-            actions2.addView(clean, leftMargin(flex(), 10));
-            body.addView(actions2);
-
-            if (items.isEmpty()) {
-                LinearLayout empty = card();
-                TextView e1 = label("No downloads yet", 16f, RtTheme.text(this), true);
-                empty.addView(e1);
-                TextView e2 = label("Start a download from any movie, then pause or resume it "
-                        + "right here - or from the button on its card.",
-                        13f, RtTheme.dim(this), false);
-                empty.addView(e2, top(6));
-                body.addView(empty);
-                return;
-            }
-
-            for (RtDownloads.Item it : items) {
-                body.addView(itemCard(it));
-            }
-        } else {
-            for (RtDownloads.Item it : items) {
-                updateRow(it);
-            }
+        if (items.isEmpty()) {
+            body.addView(emptyCard(all));
+            return;
+        }
+        int i = 0;
+        for (RtDownloads.Item it : items) {
+            View card = itemCard(it);
+            body.addView(card);
+            RtAnim.reveal(card, Math.min(240, i * 36));
+            i++;
         }
     }
 
-    private View statsCard(List<RtDownloads.Item> items) {
+    private void buildQueueChrome(List<RtDownloads.Item> all, List<RtDownloads.Item> visible) {
+        // ---- search box
+        searchBox = new EditText(this);
+        searchBox.setSingleLine(true);
+        searchBox.setText(query == null ? "" : query);
+        searchBox.setHint("Search downloads");
+        searchBox.setTextSize(14f);
+        searchBox.setTextColor(RtTheme.text(this));
+        searchBox.setHintTextColor(RtTheme.dim(this));
+        searchBox.setPadding(dp(16), dp(12), dp(16), dp(12));
+        searchBox.setBackground(RtTheme.roundStroke(RtTheme.card(this), RtTheme.divider(this),
+                16f, 1, this));
+        searchBox.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        searchBox.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                query = s == null ? "" : s.toString();
+                RtFeatures.setQuery(RaytechToolsActivity.this, query);
+                listSignature = "";
+                refresh();
+            }
+        });
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.bottomMargin = dp(10);
+        body.addView(searchBox, slp);
+
+        // ---- filter chips
+        HorizontalScrollView hsv = new HorizontalScrollView(this);
+        hsv.setHorizontalScrollBarEnabled(false);
+        LinearLayout chips = new LinearLayout(this);
+        chips.setOrientation(LinearLayout.HORIZONTAL);
+        String[][] defs = {
+                {RtFeatures.F_ALL, "All"}, {RtFeatures.F_ACTIVE, "Active"},
+                {RtFeatures.F_PAUSED, "Paused"}, {RtFeatures.F_DONE, "Done"},
+                {RtFeatures.F_FAILED, "Failed"}
+        };
+        for (int i = 0; i < defs.length; i++) {
+            final String key = defs[i][0];
+            int count = countOf(all, key);
+            final boolean sel = key.equals(filter);
+            TextView chip = label(count > 0 ? defs[i][1] + " \u00b7 " + count : defs[i][1],
+                    12f, sel ? RtTheme.onAccent(this) : RtTheme.text(this), sel);
+            chip.setPadding(dp(14), dp(8), dp(14), dp(8));
+            chip.setSingleLine(true);
+            chip.setBackground(sel
+                    ? RtTheme.btn(this, RtTheme.accent(this), RtTheme.alpha(0xFFFFFFFF, 50), 18f)
+                    : RtTheme.btnGhost(this, 18f));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = dp(8);
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    RtAnim.pulse(v);
+                    filter = key;
+                    RtFeatures.setFilter(RaytechToolsActivity.this, filter);
+                    listSignature = "";
+                    refresh();
+                }
+            });
+            chips.addView(chip, lp);
+        }
+        // sort chip
+        final String[] sortNames = {"Recent", "Name", "Size", "Progress"};
+        final String[] sortKeys = {RtFeatures.S_RECENT, RtFeatures.S_NAME,
+                RtFeatures.S_SIZE, RtFeatures.S_PROGRESS};
+        String sortName = "Recent";
+        for (int i = 0; i < sortKeys.length; i++) {
+            if (sortKeys[i].equals(sort)) sortName = sortNames[i];
+        }
+        TextView sortChip = label("\u21c5 " + sortName, 12f, RtTheme.accent(this), true);
+        sortChip.setPadding(dp(14), dp(8), dp(14), dp(8));
+        sortChip.setSingleLine(true);
+        sortChip.setBackground(RtTheme.btn(this, RtTheme.accentSoft(this),
+                RtTheme.alpha(0xFFFFFFFF, 40), 18f));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sp.rightMargin = dp(8);
+        sortChip.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                RtAnim.pulse(v);
+                for (int i = 0; i < sortKeys.length; i++) {
+                    if (sortKeys[i].equals(sort)) {
+                        sort = sortKeys[(i + 1) % sortKeys.length];
+                        break;
+                    }
+                }
+                RtFeatures.setSort(RaytechToolsActivity.this, sort);
+                listSignature = "";
+                refresh();
+            }
+        });
+        chips.addView(sortChip, sp);
+        hsv.addView(chips);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.bottomMargin = dp(12);
+        body.addView(hsv, hlp);
+
+        // ---- selection bar (bulk actions)
+        selectBar = null;
+        if (selectMode) {
+            LinearLayout bar = cardAlt();
+            TextView head = label(selected.size() + " selected", 14f, RtTheme.text(this), true);
+            bar.addView(head);
+
+            LinearLayout r = new LinearLayout(this);
+            r.setOrientation(LinearLayout.HORIZONTAL);
+            r.setPadding(0, dp(12), 0, 0);
+            TextView pause = pill("Pause", false);
+            pause.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    int n = bulkPause();
+                    toast(n == 0 ? "Nothing running in the selection" : "Paused " + n);
+                }
+            });
+            r.addView(pause, flex());
+            TextView resume = pill("Resume", false);
+            resume.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    int n = bulkResume();
+                    toast(n == 0 ? "Nothing to resume in the selection" : "Resuming " + n);
+                }
+            });
+            r.addView(resume, left(flex(), 8));
+            TextView del = pill("Delete", false);
+            del.setTextColor(RtTheme.statusColor(this, 4));
+            del.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    int n = bulkDelete();
+                    toast(n == 0 ? "Nothing to delete in the selection"
+                            : "Deleted " + n + " download(s)");
+                }
+            });
+            r.addView(del, left(flex(), 8));
+            bar.addView(r);
+
+            TextView done = label("Done selecting", 12f, RtTheme.accent(this), true);
+            done.setGravity(Gravity.CENTER);
+            done.setPadding(0, dp(10), 0, dp(2));
+            done.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    selectMode = false;
+                    selected.clear();
+                    listSignature = "";
+                    refresh();
+                }
+            });
+            bar.addView(done, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            body.addView(bar);
+        } else {
+            body.addView(statsCard(all));
+        }
+
+        // ---- action row
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setPadding(0, dp(2), 0, dp(6));
+
+        TextView pauseAll = pill("Pause all", true);
+        pauseAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                int n = RtDownloads.pauseAll(RaytechToolsActivity.this);
+                toast(n == 0 ? "Nothing is running" : "Paused " + n);
+                RtControlService.nudge(RaytechToolsActivity.this);
+                listSignature = "";
+                refresh();
+            }
+        });
+        actions.addView(pauseAll, flex());
+
+        TextView resumeAll = pill("Resume all", false);
+        resumeAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                int n = RtDownloads.resumeAll(RaytechToolsActivity.this);
+                toast(n == 0 ? "Nothing to resume" : "Resuming " + n);
+                RtControlService.nudge(RaytechToolsActivity.this);
+                listSignature = "";
+                refresh();
+            }
+        });
+        actions.addView(resumeAll, left(flex(), 8));
+
+        TextView select = pill(selectMode ? "Cancel" : "Select", false);
+        select.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                selectMode = !selectMode;
+                selected.clear();
+                listSignature = "";
+                refresh();
+            }
+        });
+        actions.addView(select, left(flex(), 8));
+        body.addView(actions);
+
+        LinearLayout actions2 = new LinearLayout(this);
+        actions2.setOrientation(LinearLayout.HORIZONTAL);
+        actions2.setPadding(0, dp(4), 0, dp(14));
+
+        TextView verify = pill("Check files", false);
+        verify.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                int repaired = RtIntegrity.repairAll(RaytechToolsActivity.this);
+                int broken = RtIntegrity.verifyFinished(RaytechToolsActivity.this);
+                String msg;
+                if (broken > 0) msg = broken + " damaged file(s) queued again";
+                else if (repaired > 0) msg = repaired + " item(s) re-synced";
+                else msg = "All downloads look healthy";
+                toast(msg);
+                listSignature = "";
+                refresh();
+            }
+        });
+        actions2.addView(verify, flex());
+
+        TextView clean = pill("Clean finished", false);
+        clean.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                int n = RtDownloads.deleteFinished(RaytechToolsActivity.this);
+                toast(n == 0 ? "Nothing finished yet" : "Removed " + n);
+                listSignature = "";
+                refresh();
+            }
+        });
+        actions2.addView(clean, left(flex(), 8));
+        body.addView(actions2);
+    }
+
+    private int countOf(List<RtDownloads.Item> all, String key) {
+        int n = 0;
+        for (RtDownloads.Item it : all) if (RtFeatures.matches(it, key)) n++;
+        return n;
+    }
+
+    private int bulkPause() {
+        int n = 0;
+        for (RtDownloads.Item it : RtDownloads.list(this)) {
+            if (!selected.contains(it.key)) continue;
+            if (!it.isRunning()) continue;
+            RtDownloads.pause(this, it, false);
+            n++;
+        }
+        RtControlService.nudge(this);
+        listSignature = "";
+        refresh();
+        return n;
+    }
+
+    private int bulkResume() {
+        int n = 0;
+        for (RtDownloads.Item it : RtDownloads.list(this)) {
+            if (!selected.contains(it.key)) continue;
+            if (it.isDone() || it.isRunning() || !it.canResume()) continue;
+            RtDownloads.clearRetries(this, it.key);
+            RtDownloads.resume(this, it, true);
+            n++;
+        }
+        RtControlService.nudge(this);
+        listSignature = "";
+        refresh();
+        return n;
+    }
+
+    private int bulkDelete() {
+        int n = 0;
+        for (RtDownloads.Item it : RtDownloads.list(this)) {
+            if (!selected.contains(it.key)) continue;
+            RtDownloads.remove(this, it, true);
+            selected.remove(it.key);
+            n++;
+        }
+        RtControlService.nudge(this);
+        listSignature = "";
+        refresh();
+        return n;
+    }
+
+    private View emptyCard(List<RtDownloads.Item> all) {
+        LinearLayout card = card();
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setPadding(dp(18), dp(28), dp(18), dp(28));
+        TextView glyph = label("\u25c9", 34f, RtTheme.accent(this), true);
+        glyph.setGravity(Gravity.CENTER);
+        card.addView(glyph);
+        boolean filtered = all != null && !all.isEmpty();
+        TextView e1 = label(filtered ? "Nothing matches" : "No downloads yet",
+                17f, RtTheme.text(this), true);
+        e1.setGravity(Gravity.CENTER);
+        card.addView(e1, top(8));
+        TextView e2 = label(filtered
+                        ? "Try another search or pick a different filter chip above."
+                        : "Start a download from any movie, then pause, resume or move "
+                        + "it right here.",
+                13f, RtTheme.dim(this), false);
+        e2.setGravity(Gravity.CENTER);
+        card.addView(e2, top(6));
+        return card;
+    }
+
+    private LinearLayout statsCard(List<RtDownloads.Item> items) {
         RtDownloads.Stats s = RtDownloads.stats(this);
         long used = RtIntegrity.usedBytes(this);
         long free = RtIntegrity.freeBytes(this);
 
-        LinearLayout card = card();
-        card.setBackground(RtTheme.round(RtTheme.cardAlt(this), 20f, this));
-
+        LinearLayout card = cardAlt();
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
 
         top.addView(metric(s.running == 1 ? "1 active" : s.running + " active",
                 "downloading", RtTheme.accent(this)), flex());
         top.addView(metric(s.paused + " paused", "waiting on you",
-                RtTheme.statusColor(this, 2)), leftMargin(flex(), 8));
+                RtTheme.statusColor(this, 2)), left(flex(), 8));
         top.addView(metric(s.done + " done", "ready to watch",
-                RtTheme.statusColor(this, 3)), leftMargin(flex(), 8));
+                RtTheme.statusColor(this, 3)), left(flex(), 8));
         card.addView(top);
 
-        TextView space = label(RtIntegrity.pretty(used) + " used on device · "
+        // storage bar
+        ProgressBar sb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        sb.setMax(100);
+        long total = used + Math.max(0L, free);
+        int pct = total > 0 ? (int) Math.min(100L, (used * 100L) / total) : 0;
+        sb.setProgress(pct);
+        sb.setProgressTintList(android.content.res.ColorStateList.valueOf(RtTheme.accent(this)));
+        sb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(RtTheme.divider(this)));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(5));
+        blp.topMargin = dp(14);
+        card.addView(sb, blp);
+
+        TextView space = label(RtIntegrity.pretty(used) + " used by downloads \u00b7 "
                 + (free > 0 ? RtIntegrity.pretty(free) + " free" : "space unknown"),
                 12f, RtTheme.dim(this), false);
-        card.addView(space, top(12));
+        card.addView(space, top(8));
 
         if (s.failed > 0) {
             TextView fail = label(s.failed + " download(s) failed - retry is automatic",
@@ -356,7 +738,7 @@ public final class RaytechToolsActivity extends Activity {
     private View metric(String value, String caption, int color) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        TextView v = label(value, 18f, color, true);
+        TextView v = label(value, 19f, color, true);
         box.addView(v);
         TextView c = label(caption, 11f, RtTheme.dim(this), false);
         box.addView(c, top(2));
@@ -364,30 +746,41 @@ public final class RaytechToolsActivity extends Activity {
     }
 
     private View itemCard(final RtDownloads.Item it) {
-        LinearLayout card = card();
-
-        LinearLayout head = new LinearLayout(this);
-        head.setOrientation(LinearLayout.VERTICAL);
-
-        String title = it.title != null && it.title.length() > 0 ? it.title : it.fileName;
-        if (title == null || title.length() == 0) title = "Download";
-        TextView t = label(title, 15f, RtTheme.text(this), true);
-        t.setMaxLines(2);
-        t.setEllipsize(TextUtils.TruncateAt.END);
+        final boolean isSel = selectMode && selected.contains(it.key);
+        final LinearLayout card = card();
+        if (isSel) {
+            card.setBackground(RtTheme.roundStroke(RtTheme.cardAlt(this),
+                    RtTheme.accent(this), 20f, 2, this));
+        }
 
         LinearLayout titleRow = new LinearLayout(this);
         titleRow.setOrientation(LinearLayout.HORIZONTAL);
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        String title = RtFeatures.name(it);
+        TextView t = label(title, 15f, RtTheme.text(this), true);
+        t.setMaxLines(2);
+        t.setEllipsize(TextUtils.TruncateAt.END);
         titleRow.addView(t, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (selectMode) {
+            TextView check = label(isSel ? "\u2713" : "\u25cb", 16f,
+                    isSel ? RtTheme.accent(this) : RtTheme.dim(this), true);
+            check.setPadding(dp(8), 0, dp(2), 0);
+            titleRow.addView(check);
+        }
 
         TextView badge = label(it.statusLabel(), 10f,
                 RtTheme.statusColor(this, it.kind()), true);
         badge.setPadding(dp(8), dp(4), dp(8), dp(4));
         badge.setBackground(RtTheme.round(
                 RtTheme.alpha(RtTheme.statusColor(this, it.kind()), 40), 10f, this));
-        titleRow.addView(badge);
-        head.addView(titleRow);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bl.leftMargin = dp(6);
+        titleRow.addView(badge, bl);
+        card.addView(titleRow);
 
         ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
@@ -399,67 +792,87 @@ public final class RaytechToolsActivity extends Activity {
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
         blp.topMargin = dp(12);
-        head.addView(bar, blp);
+        card.addView(bar, blp);
 
         TextView status = label(statusLine(it), 12f, RtTheme.dim(this), false);
-        head.addView(status, top(8));
-        card.addView(head);
+        card.addView(status, top(8));
 
-        LinearLayout buttons = new LinearLayout(this);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        buttons.setPadding(0, dp(14), 0, 0);
-
-        final TextView pause = pill("Pause", it.isRunning());
-        pause.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (it.isRunning()) {
-                    RtDownloads.pause(RaytechToolsActivity.this, it, true);
-                    toast("Paused - " + it.percent() + "% kept on disk");
-                } else {
-                    toast("Not downloading right now");
+        if (selectMode) {
+            final View.OnClickListener toggle = new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    if (selected.contains(it.key)) selected.remove(it.key);
+                    else selected.add(it.key);
+                    listSignature = "";
+                    refresh();
                 }
-                RtControlService.nudge(RaytechToolsActivity.this);
-                refresh();
-            }
-        });
-        buttons.addView(pause, flex());
+            };
+            card.setOnClickListener(toggle);
+            card.setClickable(true);
+        } else {
+            LinearLayout buttons = new LinearLayout(this);
+            buttons.setOrientation(LinearLayout.HORIZONTAL);
+            buttons.setPadding(0, dp(14), 0, 0);
 
-        final TextView resume = pill(it.isDone() ? "Play" : "Resume", !it.isRunning());
-        resume.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (it.isDone()) {
-                    RtDownloads.open(RaytechToolsActivity.this, it);
-                } else if (it.isRunning()) {
-                    toast("Already running");
-                } else {
-                    RtDownloads.clearRetries(RaytechToolsActivity.this, it.key);
-                    RtDownloads.resume(RaytechToolsActivity.this, it, true);
-                    toast("Resuming from " + it.percent() + "%");
+            final TextView pause = pill("Pause", it.isRunning());
+            pause.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    if (it.isRunning()) {
+                        RtDownloads.pause(RaytechToolsActivity.this, it, false);
+                        toast("Paused - " + it.percent() + "% kept on disk");
+                    } else {
+                        toast("Not downloading right now");
+                    }
                     RtControlService.nudge(RaytechToolsActivity.this);
+                    listSignature = "";
+                    refresh();
                 }
-                refresh();
-            }
-        });
-        buttons.addView(resume, leftMargin(flex(), 10));
+            });
+            buttons.addView(pause, flex());
 
-        final TextView more = pill("...", false);
-        more.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                itemMenu(it);
-            }
-        });
-        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
-                dp(52), ViewGroup.LayoutParams.WRAP_CONTENT);
-        mlp.leftMargin = dp(10);
-        buttons.addView(more, mlp);
-        card.addView(buttons);
+            final TextView resume = pill(it.isDone() ? "Play" : "Resume", !it.isRunning());
+            resume.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    if (it.isDone()) {
+                        RtDownloads.open(RaytechToolsActivity.this, it);
+                    } else if (it.isRunning()) {
+                        toast("Already running");
+                    } else {
+                        RtDownloads.clearRetries(RaytechToolsActivity.this, it.key);
+                        RtDownloads.resume(RaytechToolsActivity.this, it, true);
+                        toast("Resuming from " + it.percent() + "%");
+                        RtControlService.nudge(RaytechToolsActivity.this);
+                    }
+                    listSignature = "";
+                    refresh();
+                }
+            });
+            buttons.addView(resume, left(flex(), 8));
+
+            final TextView more = pill("\u22ef", false);
+            more.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    itemMenu(it);
+                }
+            });
+            LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
+                    dp(54), ViewGroup.LayoutParams.WRAP_CONTENT);
+            mlp.leftMargin = dp(8);
+            buttons.addView(more, mlp);
+            card.addView(buttons);
+        }
 
         ItemRow holder = new ItemRow();
         holder.bar = bar;
         holder.status = status;
+        holder.badge = badge;
         holder.kind = it.isRunning() ? "run" : (it.isDone() ? "done" : "idle");
         rows.put(it.key, holder);
         return card;
@@ -469,11 +882,13 @@ public final class RaytechToolsActivity extends Activity {
         ItemRow r = rows.get(it.key);
         if (r == null) return;
         try {
-            r.bar.setProgress(it.percent());
+            int p = it.percent();
+            if (Build.VERSION.SDK_INT >= 24) r.bar.setProgress(p, true);
+            else r.bar.setProgress(p);
             r.status.setText(statusLine(it));
-            String kind = it.isRunning() ? "run" : (it.isDone() ? "done" : "idle");
+            String kind = it.status + "|" + (it.isRunning() ? "run" : (it.isDone() ? "done" : "idle"));
             if (!kind.equals(r.kind)) {
-                listSignature = ""; // forces a clean rebuild next tick
+                listSignature = ""; // clean rebuild next tick (badge + buttons change)
             }
         } catch (Throwable ignored) {
         }
@@ -483,7 +898,7 @@ public final class RaytechToolsActivity extends Activity {
         StringBuilder sb = new StringBuilder();
         if (it.total > 0) {
             sb.append(RtIntegrity.pretty(it.got)).append(" / ")
-                    .append(RtIntegrity.pretty(it.total)).append(" · ")
+                    .append(RtIntegrity.pretty(it.total)).append(" \u00b7 ")
                     .append(it.percent()).append('%');
         } else if (it.got > 0) {
             sb.append(RtIntegrity.pretty(it.got)).append(" received");
@@ -493,108 +908,419 @@ public final class RaytechToolsActivity extends Activity {
         if (it.isRunning()) {
             long sp = RtDownloads.speed(this, it);
             if (sp > 0) {
-                sb.append(" · ").append(RtIntegrity.pretty(sp)).append("/s");
+                sb.append(" \u00b7 ").append(RtIntegrity.pretty(sp)).append("/s");
                 long eta = RtDownloads.eta(it, sp);
-                if (eta > 0) sb.append(" · ").append(prettyEta(eta)).append(" left");
+                if (eta > 0) sb.append(" \u00b7 ").append(prettyEta(eta)).append(" left");
             }
         }
         if (it.reason != null && it.reason.length() > 0 && !"Paused".equals(it.reason)) {
             sb.append("\n").append(it.reason);
         }
         if (it.quality != null && it.quality.length() > 0) {
-            sb.insert(0, it.quality + " · ");
+            sb.insert(0, it.quality + " \u00b7 ");
         }
         return sb.toString();
     }
 
+    /** App-styled bottom sheet with the per-download actions. */
     private void itemMenu(final RtDownloads.Item it) {
-        final LinearLayout box = card();
-        box.addView(label(it.title == null || it.title.length() == 0
-                ? it.fileName : it.title, 15f, RtTheme.text(this), true));
-        box.addView(label("File: " + it.fileName, 11f, RtTheme.dim(this), false), top(4));
+        try {
+            LinearLayout box = new LinearLayout(this);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setBackground(RtTheme.round(RtTheme.card(this), 26f, this));
+            box.setPadding(dp(18), dp(18), dp(18), dp(14));
 
-        TextView restart = pill("Restart this download", false);
-        restart.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                File f = RtIntegrity.fileFor(RaytechToolsActivity.this, it);
-                if (f != null) RtIntegrity.truncate(f, 0L);
-                RtDownloads.setStatus(RaytechToolsActivity.this, it.key, "paused",
-                        "Restarted", 0L, it.total);
-                RtDownloads.clearRetries(RaytechToolsActivity.this, it.key);
-                RtDownloads.Item fresh = RtDownloads.find(RaytechToolsActivity.this, it.key);
-                if (fresh != null) RtDownloads.resume(RaytechToolsActivity.this, fresh);
-                toast("Restarting from zero");
-                dialog = null;
-                refresh();
+            box.addView(label(RtFeatures.name(it), 16f, RtTheme.text(this), true));
+            box.addView(label("File: " + it.fileName, 11f, RtTheme.dim(this), false), top(4));
+
+            final AlertDialog d = new AlertDialog.Builder(this).setView(box).create();
+            try {
+                Window w = d.getWindow();
+                if (w != null) {
+                    w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                    w.setDimAmount(0.55f);
+                    w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                }
+            } catch (Throwable ignored) {
             }
-        });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(12);
-        box.addView(restart, lp);
+            dialog = d;
 
-        TextView remove = pill("Remove from queue", false);
-        remove.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                RtDownloads.remove(RaytechToolsActivity.this, it, false);
-                toast("Removed (file kept)");
-                dialog = null;
-                refresh();
+            if (it.isDone()) {
+                box.addView(sheetRow("Play offline", true, new Runnable() {
+                    @Override
+                    public void run() {
+                        RtDownloads.open(RaytechToolsActivity.this, it);
+                    }
+                }), sheetTop(14));
+                box.addView(sheetRow("Share file", false, new Runnable() {
+                    @Override
+                    public void run() {
+                        RtMediaExport.shareDownload(RaytechToolsActivity.this, it);
+                    }
+                }), sheetTop(8));
             }
-        });
-        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp2.topMargin = dp(10);
-        box.addView(remove, lp2);
+            box.addView(sheetRow("Restart this download", false, new Runnable() {
+                @Override
+                public void run() {
+                    java.io.File f = RtIntegrity.fileFor(RaytechToolsActivity.this, it);
+                    if (f != null) RtIntegrity.truncate(f, 0L);
+                    RtDownloads.setStatus(RaytechToolsActivity.this, it.key, "paused",
+                            "Restarted", 0L, it.total);
+                    RtPause.clear(RaytechToolsActivity.this, it.key);
+                    RtDownloads.clearRetries(RaytechToolsActivity.this, it.key);
+                    RtDownloads.Item fresh = RtDownloads.find(RaytechToolsActivity.this, it.key);
+                    if (fresh != null) RtDownloads.resume(RaytechToolsActivity.this, fresh);
+                    toast("Restarting from zero");
+                    RtControlService.nudge(RaytechToolsActivity.this);
+                }
+            }), sheetTop(it.isDone() ? 8 : 14));
 
-        TextView delete = pill("Delete queue entry + file", false);
-        delete.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                RtDownloads.remove(RaytechToolsActivity.this, it, true);
-                toast("Deleted");
-                dialog = null;
-                refresh();
-            }
-        });
-        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp3.topMargin = dp(10);
-        box.addView(delete, lp3);
+            box.addView(sheetRow("Remove from queue (keep file)", false, new Runnable() {
+                @Override
+                public void run() {
+                    RtDownloads.remove(RaytechToolsActivity.this, it, false);
+                    toast("Removed (file kept)");
+                    RtControlService.nudge(RaytechToolsActivity.this);
+                }
+            }), sheetTop(8));
 
-        TextView dismiss = label("Cancel", 13f, RtTheme.dim(this), true);
-        dismiss.setPadding(0, dp(14), 0, dp(4));
-        dismiss.setGravity(Gravity.CENTER);
-        dismiss.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                dialog = null;
-                refresh();
-            }
-        });
-        box.addView(dismiss, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView del = sheetRow("Delete queue entry + file", false, new Runnable() {
+                @Override
+                public void run() {
+                    RtDownloads.remove(RaytechToolsActivity.this, it, true);
+                    toast("Deleted");
+                    RtControlService.nudge(RaytechToolsActivity.this);
+                }
+            });
+            del.setTextColor(RtTheme.statusColor(this, 4));
+            box.addView(del, sheetTop(8));
 
-        dialog = box;
-        refresh();
+            TextView dismiss = label("Close", 13f, RtTheme.dim(this), true);
+            dismiss.setGravity(Gravity.CENTER);
+            dismiss.setPadding(0, dp(14), 0, dp(4));
+            dismiss.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    d.dismiss();
+                }
+            });
+            box.addView(dismiss, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            d.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+                @Override
+                public void onDismiss(android.content.DialogInterface di) {
+                    if (dialog == d) dialog = null;
+                    listSignature = "";
+                    refresh();
+                }
+            });
+            d.show();
+            RtAnim.pop(box, 0);
+        } catch (Throwable ignored) {
+        }
     }
 
-    // ------------------------------------------------------------------ backup
+    private TextView sheetRow(String text, boolean primary, final Runnable run) {
+        TextView t = label(text, 14f,
+                primary ? RtTheme.onAccent(this) : RtTheme.text(this), true);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(10), dp(13), dp(10), dp(13));
+        t.setBackground(primary
+                ? RtTheme.btn(this, RtTheme.accent(this), RtTheme.alpha(0xFFFFFFFF, 60), 14f)
+                : RtTheme.btnGhost(this, 14f));
+        t.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                dismissDialog();
+                if (run != null) {
+                    try {
+                        run.run();
+                    } catch (Throwable ignored) {
+                    }
+                }
+                listSignature = "";
+                refresh();
+            }
+        });
+        return t;
+    }
+
+    private LinearLayout.LayoutParams sheetTop(int px) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(px);
+        return lp;
+    }
+
+    // ------------------------------------------------------------------ stats
+
+    private void renderStats() {
+        RtStats.Snapshot st = RtStats.read(this);
+        RtDownloads.Stats ds = RtDownloads.stats(this);
+        String sig = st.todayBytes + "|" + st.totalBytes + "|" + st.peakSpeed + "|" + st.sessions
+                + "|" + st.dupes + "|" + st.completed + "|" + ds.done + "|" + ds.running
+                + "|" + RtIntegrity.usedBytes(this) + "|" + RtIntegrity.freeBytes(this);
+        long now = System.currentTimeMillis();
+        if (sig.equals(statsSig) && body.getChildCount() > 0 && now - statsBuiltAt < 2500L) return;
+        if (sig.equals(statsSig) && body.getChildCount() > 0 && tab == RtBridge.TAB_STATS) {
+            return; // unchanged: keep the chart motion as it is
+        }
+        statsSig = sig;
+        statsBuiltAt = now;
+        body.removeAllViews();
+        rows.clear();
+
+        // ---- hero card with the 7-day chart
+        LinearLayout hero = card();
+        hero.addView(label("Today", 13f, RtTheme.dim(this), false));
+        LinearLayout todayRow = new LinearLayout(this);
+        todayRow.setOrientation(LinearLayout.HORIZONTAL);
+        todayRow.setGravity(Gravity.BOTTOM);
+        TextView today = label(RtIntegrity.pretty(st.todayBytes), 30f, RtTheme.text(this), true);
+        todayRow.addView(today);
+        TextView all = label("  of " + RtIntegrity.pretty(st.totalBytes) + " all time",
+                12f, RtTheme.dim(this), false);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        alp.bottomMargin = dp(5);
+        todayRow.addView(all, alp);
+        hero.addView(todayRow, top(4));
+
+        BarChart chart = new BarChart(this);
+        chart.setData(st.week, st.weekLabels);
+        chart.setAccent(RtTheme.accent(this), RtTheme.dim(this), RtTheme.divider(this));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(168));
+        clp.topMargin = dp(14);
+        hero.addView(chart, clp);
+        chart.animateBars();
+        body.addView(hero);
+        RtAnim.reveal(hero, 0);
+
+        // ---- 2x2 metric grid
+        LinearLayout row1 = new LinearLayout(this);
+        row1.setOrientation(LinearLayout.HORIZONTAL);
+        row1.addView(statTile("Peak speed", RtIntegrity.pretty(st.peakSpeed) + "/s",
+                "fastest transfer seen", RtTheme.accent(this)), flex());
+        row1.addView(statTile("Finished", String.valueOf(st.completed),
+                "downloads completed", RtTheme.statusColor(this, 3)), left(flex(), 10));
+        body.addView(row1);
+        RtAnim.reveal(row1, 70);
+
+        LinearLayout row2 = new LinearLayout(this);
+        row2.setOrientation(LinearLayout.HORIZONTAL);
+        row2.setPadding(0, dp(10), 0, 0);
+        row2.addView(statTile("Sessions", String.valueOf(st.sessions),
+                "download sessions", RtTheme.text(this)), flex());
+        row2.addView(statTile("Duplicates skipped", String.valueOf(st.dupes),
+                "kept the library tidy", RtTheme.statusColor(this, 2)), left(flex(), 10));
+        body.addView(row2);
+        RtAnim.reveal(row2, 120);
+
+        // ---- live queue + storage card
+        LinearLayout live = card();
+        live.addView(label("Right now", 15f, RtTheme.text(this), true));
+        live.addView(metricLine("Active", ds.running + "", RtTheme.accent(this)));
+        live.addView(metricLine("Paused", ds.paused + "", RtTheme.statusColor(this, 2)));
+        live.addView(metricLine("Done", ds.done + "", RtTheme.statusColor(this, 3)));
+        live.addView(metricLine("Failed", ds.failed + "", RtTheme.statusColor(this, 4)));
+        long used = RtIntegrity.usedBytes(this);
+        long free = RtIntegrity.freeBytes(this);
+        live.addView(metricLine("Downloads on device", RtIntegrity.pretty(used), RtTheme.text(this)));
+        live.addView(metricLine("Free space", free > 0 ? RtIntegrity.pretty(free) : "unknown",
+                RtTheme.dim(this)));
+        body.addView(live);
+        RtAnim.reveal(live, 170);
+
+        // ---- actions
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setPadding(0, dp(2), 0, dp(4));
+        TextView export = pill("Copy summary", true);
+        export.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                RtTransfer.copySummary(RaytechToolsActivity.this);
+                toast("Summary copied to the clipboard");
+            }
+        });
+        actions.addView(export, flex());
+        TextView reset = pill("Reset stats", false);
+        reset.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                RtSheets.confirm(RaytechToolsActivity.this, "Reset the dashboard?",
+                        "Today's bytes, the 7-day chart, peak speed, sessions, finished "
+                                + "counter and duplicate count go back to zero.",
+                        "Reset", new Runnable() {
+                            @Override
+                            public void run() {
+                                RtStats.reset(RaytechToolsActivity.this);
+                                statsSig = "";
+                                statsBuiltAt = 0L;
+                                refresh();
+                                toast("Dashboard counters cleared");
+                            }
+                        });
+            }
+        });
+        actions.addView(reset, left(flex(), 10));
+        body.addView(actions);
+    }
+
+    private View statTile(String title, String value, String sub, int color) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setPadding(dp(16), dp(16), dp(16), dp(16));
+        l.setBackground(RtTheme.round(RtTheme.card(this), 20f, this));
+        l.addView(label(title, 12f, RtTheme.dim(this), false));
+        l.addView(label(value, 22f, color, true), top(6));
+        l.addView(label(sub, 11f, RtTheme.dim(this), false), top(3));
+        return l;
+    }
+
+    private View metricLine(String name, String value, int color) {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setPadding(0, dp(8), 0, 0);
+        TextView n = label(name, 13f, RtTheme.dim(this), false);
+        r.addView(n, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView v = label(value, 14f, color, true);
+        r.addView(v);
+        return r;
+    }
+
+    /** Animated 7-day bar chart drawn with the app palette. */
+    private static final class BarChart extends View {
+        private long[] values = new long[7];
+        private String[] labels = new String[7];
+        private int accent = 0xFF6C5E0F;
+        private int dim = 0xFF6E675E;
+        private int divider = 0xFFE6DECE;
+        private float anim = 0f;
+        private final Paint pFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint pText = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF rect = new RectF();
+        private ValueAnimator running;
+
+        BarChart(Context c) {
+            super(c);
+            pText.setTextAlign(Paint.Align.CENTER);
+        }
+
+        void setData(long[] v, String[] l) {
+            values = v == null ? new long[7] : v;
+            labels = l == null ? new String[7] : l;
+        }
+
+        void setAccent(int accent, int dim, int divider) {
+            this.accent = accent;
+            this.dim = dim;
+            this.divider = divider;
+        }
+
+        void animateBars() {
+            try {
+                if (running != null) running.cancel();
+                anim = 0f;
+                running = ValueAnimator.ofFloat(0f, 1f);
+                running.setDuration(520L);
+                running.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+                    @Override
+                    public void onAnimationUpdate(ValueAnimator a) {
+                        anim = (Float) a.getAnimatedValue();
+                        invalidate();
+                    }
+                });
+                running.start();
+            } catch (Throwable t) {
+                anim = 1f;
+                invalidate();
+            }
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            try {
+                if (running != null) running.cancel();
+            } catch (Throwable ignored) {
+            }
+            super.onDetachedFromWindow();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            int n = Math.min(values.length, 7);
+            if (n <= 0) return;
+            float w = getWidth();
+            float h = getHeight();
+            float padB = dp(24f);
+            float padT = dp(16f);
+            float chartH = Math.max(1f, h - padB - padT);
+            long max = 1L;
+            for (int i = 0; i < n; i++) if (values[i] > max) max = values[i];
+
+            // baseline
+            pFill.setColor(divider);
+            float baseY = padT + chartH;
+            canvas.drawRect(0f, baseY, w, baseY + dp(1f), pFill);
+
+            float gap = dp(10f);
+            float bw = (w - gap * (n - 1)) / n;
+            if (bw <= 0f) return;
+            for (int i = 0; i < n; i++) {
+                float frac = (float) values[i] / (float) max;
+                float bh = Math.max(dp(3f), chartH * frac * anim);
+                float left = i * (bw + gap);
+                float right = left + bw;
+                float top = baseY - bh;
+                rect.set(left, top, right, baseY);
+                pFill.setShader(new LinearGradient(0f, top, 0f, baseY,
+                        withAlpha(accent, 255), withAlpha(accent, 120), Shader.TileMode.CLAMP));
+                canvas.drawRoundRect(rect, dp(8f), dp(8f), pFill);
+                pFill.setShader(null);
+
+                pText.setColor(dim);
+                pText.setTextSize(dp(10.5f));
+                String lab = i < labels.length && labels[i] != null ? labels[i] : "";
+                canvas.drawText(lab, (left + right) / 2f, h - dp(6f), pText);
+            }
+        }
+
+        private static int withAlpha(int color, int a) {
+            return Color.argb(a, Color.red(color), Color.green(color), Color.blue(color));
+        }
+
+        private float dp(float v) {
+            return v * getResources().getDisplayMetrics().density;
+        }
+    }
+
+    // ----------------------------------------------------------------- backup
 
     private void renderBackup() {
         body.removeAllViews();
 
         LinearLayout card = card();
-        card.addView(label("Backup & restore", 15f, RtTheme.text(this), true));
-        card.addView(label("Exports every download entry, queue state and setting to a single "
-                + "JSON file you can copy anywhere.", 12f, RtTheme.dim(this), false), top(6));
+        card.addView(label("Backup & restore", 16f, RtTheme.text(this), true));
+        card.addView(label("Exports every download entry, queue state, setting and library "
+                + "list to one JSON file you can copy anywhere.",
+                12f, RtTheme.dim(this), false), top(6));
 
+        LinearLayout r1 = new LinearLayout(this);
+        r1.setOrientation(LinearLayout.HORIZONTAL);
+        r1.setPadding(0, dp(14), 0, 0);
         TextView export = pill("Export backup", true);
         export.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
                 try {
                     String path = RtBackup.export(RaytechToolsActivity.this);
                     toast(path == null ? "Export failed" : "Backup saved: " + path);
@@ -603,15 +1329,12 @@ public final class RaytechToolsActivity extends Activity {
                 }
             }
         });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(14);
-        card.addView(export, lp);
-
-        TextView restore = pill("Restore a backup file", false);
+        r1.addView(export, flex());
+        TextView restore = pill("Restore backup", false);
         restore.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
                 try {
                     Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                     i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -622,27 +1345,27 @@ public final class RaytechToolsActivity extends Activity {
                 }
             }
         });
-        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp2.topMargin = dp(10);
-        card.addView(restore, lp2);
+        r1.addView(restore, left(flex(), 10));
+        card.addView(r1);
         body.addView(card);
+        RtAnim.reveal(card, 0);
 
         LinearLayout queue = card();
-        queue.addView(label("Queue file", 15f, RtTheme.text(this), true));
+        queue.addView(label("Queue file", 16f, RtTheme.text(this), true));
         queue.addView(label("Writes the whole queue, with the bytes each download already has, "
-                + "into one file you can move to a new phone.", 12f,
-                RtTheme.dim(this), false), top(6));
+                + "into one file you can move to a new phone.",
+                12f, RtTheme.dim(this), false), top(6));
         LinearLayout qRow = new LinearLayout(this);
         qRow.setOrientation(LinearLayout.HORIZONTAL);
-        qRow.setPadding(0, dp(12), 0, 0);
+        qRow.setPadding(0, dp(14), 0, 0);
         TextView exportQ = pill("Save queue file", true);
         exportQ.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
                 try {
-                    android.net.Uri u = RtQueue.export(RaytechToolsActivity.this);
-                    toast("Saved to Downloads/RT Movies");
+                    Uri u = RtQueue.export(RaytechToolsActivity.this);
+                    toast("Saved to Downloads/" + RtQueue.FOLDER);
                     RtQueue.share(RaytechToolsActivity.this, u);
                 } catch (Throwable t) {
                     toast("Could not save the queue file");
@@ -654,6 +1377,7 @@ public final class RaytechToolsActivity extends Activity {
         importQ.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
                 try {
                     Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                     i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -664,32 +1388,45 @@ public final class RaytechToolsActivity extends Activity {
                 }
             }
         });
-        qRow.addView(importQ, leftMargin(flex(), 10));
+        qRow.addView(importQ, left(flex(), 10));
         queue.addView(qRow);
         body.addView(queue);
+        RtAnim.reveal(queue, 70);
 
         LinearLayout storage = card();
-        storage.addView(label("Storage", 15f, RtTheme.text(this), true));
+        storage.addView(label("Storage", 16f, RtTheme.text(this), true));
         long used = RtIntegrity.usedBytes(this);
         long free = RtIntegrity.freeBytes(this);
         storage.addView(label(RtIntegrity.pretty(used) + " of downloads on this device",
                 12f, RtTheme.dim(this), false), top(6));
         storage.addView(label(free > 0 ? RtIntegrity.pretty(free) + " free" : "Unknown free space",
                 12f, RtTheme.dim(this), false), top(2));
-        TextView clean = pill("Delete finished downloads", false);
+        LinearLayout sRow = new LinearLayout(this);
+        sRow.setOrientation(LinearLayout.HORIZONTAL);
+        sRow.setPadding(0, dp(14), 0, 0);
+        TextView clean = pill("Delete finished", false);
         clean.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
                 int n = RtDownloads.deleteFinished(RaytechToolsActivity.this);
                 toast(n == 0 ? "Nothing to delete" : "Deleted " + n);
                 refresh();
             }
         });
-        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp3.topMargin = dp(12);
-        storage.addView(clean, lp3);
+        sRow.addView(clean, flex());
+        TextView transfer = pill("Import & Export", true);
+        transfer.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                startActivity(new Intent(RaytechToolsActivity.this, RtTransferActivity.class));
+            }
+        });
+        sRow.addView(transfer, left(flex(), 10));
+        storage.addView(sRow);
         body.addView(storage);
+        RtAnim.reveal(storage, 140);
     }
 
     private static final int REQ_RESTORE = 7712;
@@ -699,21 +1436,25 @@ public final class RaytechToolsActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         try {
-            if (req == REQ_IMPORT && res == RESULT_OK && data != null && data.getData() != null) {
-                java.io.InputStream in = getContentResolver().openInputStream(data.getData());
+            if (res != RESULT_OK || data == null || data.getData() == null) return;
+            Uri uri = data.getData();
+            if (req == REQ_IMPORT) {
+                InputStream in = getContentResolver().openInputStream(uri);
                 int added = RtQueue.importFrom(this, in);
                 toast(added == 0 ? "Queue already up to date"
                         : added + " download(s) added to the queue");
                 RtControlService.nudge(this);
+                listSignature = "";
                 refresh();
             }
-            if (req == REQ_RESTORE && res == RESULT_OK && data != null && data.getData() != null) {
-                RtBackup.Result r = RtBackup.restore(this, data.getData(), false);
+            if (req == REQ_RESTORE) {
+                RtBackup.Result r = RtBackup.restore(this, uri, false);
                 if (r == null || r.error != null) {
                     toast("Restore failed: " + (r == null ? "unreadable file" : r.error));
                 } else {
                     toast("Restored " + r.entries + " settings and " + r.files + " files");
                 }
+                listSignature = "";
                 refresh();
             }
         } catch (Throwable ignored) {
@@ -734,6 +1475,12 @@ public final class RaytechToolsActivity extends Activity {
         return l;
     }
 
+    private LinearLayout cardAlt() {
+        LinearLayout l = card();
+        l.setBackground(RtTheme.round(RtTheme.cardAlt(this), 20f, this));
+        return l;
+    }
+
     private TextView pill(String text, boolean primary) {
         TextView t = label(text, 13f,
                 primary ? RtTheme.onAccent(this) : RtTheme.text(this), true);
@@ -744,6 +1491,17 @@ public final class RaytechToolsActivity extends Activity {
                 : RtTheme.btnGhost(this, 14f));
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
+        t.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                int a = e.getAction();
+                if (a == MotionEvent.ACTION_DOWN) RtAnim.press(v, true);
+                else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                    RtAnim.press(v, false);
+                }
+                return false;
+            }
+        });
         return t;
     }
 
@@ -772,15 +1530,15 @@ public final class RaytechToolsActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
     }
 
-    private LinearLayout.LayoutParams leftMargin(LinearLayout.LayoutParams lp, int px) {
+    private LinearLayout.LayoutParams left(LinearLayout.LayoutParams lp, int px) {
         lp.leftMargin = dp(px);
         return lp;
     }
 
-    private LinearLayout.LayoutParams top(int dp) {
+    private LinearLayout.LayoutParams top(int px) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(dp);
+        lp.topMargin = dp(px);
         return lp;
     }
 

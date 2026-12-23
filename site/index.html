@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RT Movies — Movies, series and anime, offline ready</title>
+<meta name="description" content="RT Movies is a fast, free Android app for movies, series and anime. Queue downloads, pause and resume, pick quiet hours, and keep everything offline. Download the APK.">
+<meta name="theme-color" content="#07080d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23ffcf5c'/%3E%3Cstop offset='1' stop-color='%23ff6b4a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M25 19v26l21-13z' fill='%2307080d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav" id="top">
+  <a class="brand" href="#top" aria-label="RT Movies home">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </span>
+    <span>RT <em>Movies</em></span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#screens">Screens</a>
+    <a href="#whats-new">What's new</a>
+    <a href="#download">Download</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="nav-cta" id="nav-download" href="https://github.com/murungiusa-commits/box/releases/latest" target="_blank" rel="noopener">Get the APK</a>
+</header>
+
+<main>
+  <!-- ============================== HERO ============================== -->
+  <section class="hero">
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Version <span id="hero-version">4.2</span> · out now</p>
+      <h1>Your movies.<br><span class="grad">Offline ready.</span></h1>
+      <p class="lede">RT Movies is a fast, free Android app for movies, series and anime. Find something good, queue it, and watch it anywhere — no account needed.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" id="hero-download" href="https://github.com/murungiusa-commits/box/releases/latest" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+          Download APK
+        </a>
+        <a class="btn btn-ghost" href="#features">See what it can do</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <strong id="live-downloads" data-count="0">0</strong>
+          <span>downloads counted live</span>
+        </div>
+        <div class="stat">
+          <strong>8 MB</strong>
+          <span>small install</span>
+        </div>
+        <div class="stat">
+          <strong>Android 10+</strong>
+          <span>phones and tablets</span>
+        </div>
+        <div class="stat">
+          <strong>Free</strong>
+          <span>no sign up, no ads</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="stage" id="stage">
+        <div class="pedestal"></div>
+        <div class="phone-3d" id="phone">
+          <div class="phone-edge"></div>
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="screen">
+              <div class="app-top">
+                <div class="app-status"><span>9:41</span><span class="dots">●●●</span></div>
+                <div class="app-head">
+                  <span class="app-logo"><i></i> RT Movies</span>
+                  <span class="app-avatar"></span>
+                </div>
+              </div>
+              <div class="poster">
+                <div class="poster-shine"></div>
+                <div class="poster-meta">SCI-FI · 2024 · 2h 46m</div>
+                <div class="poster-title">Dune:<br>Part Two</div>
+                <div class="poster-actions">
+                  <span class="pill pill-play">▶ Play</span>
+                  <span class="pill pill-line">↓ Download</span>
+                </div>
+              </div>
+              <div class="app-section">
+                <span>Trending now</span><span class="app-more">See all</span>
+              </div>
+              <div class="tiles">
+                <div class="tile t1"></div>
+                <div class="tile t2"></div>
+                <div class="tile t3"></div>
+                <div class="tile t4"></div>
+              </div>
+              <div class="app-section">
+                <span>Continue offline</span>
+              </div>
+              <div class="dl-row">
+                <div class="dl-thumb"></div>
+                <div class="dl-info">
+                  <b>Arrival</b>
+                  <div class="dl-bar"><i style="width:72%"></i></div>
+                  <small>72% · 1.1 GB of 1.5 GB</small>
+                </div>
+              </div>
+              <div class="app-nav">
+                <span class="on">Home</span><span>Search</span><span>Library</span><span>Settings</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="float-card float-dl">
+            <div class="fc-head"><b>Downloads</b><span class="fc-badge">2 active</span></div>
+            <div class="fc-row">
+              <span class="fc-dot d1"></span>
+              <div><b>Dune: Part Two</b><div class="dl-bar"><i style="width:64%"></i></div></div>
+            </div>
+            <div class="fc-row">
+              <span class="fc-dot d2"></span>
+              <div><b>Sicario</b><div class="dl-bar"><i style="width:38%"></i></div></div>
+            </div>
+          </div>
+          <div class="float-card float-pause">
+            <span class="fc-pause">❚❚</span>
+            <div><b>Paused</b><small>Resume any time</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== FEATURE STRIP ============================== -->
+  <section class="strip" aria-label="Highlights">
+    <div class="strip-track">
+      <span>Pause and resume</span><i></i><span>Quiet hours</span><i></i><span>Battery guard</span><i></i><span>Import &amp; Export</span><i></i><span>Download stats</span><i></i><span>Finished alerts</span><i></i><span>Home screen shortcuts</span><i></i><span>Update centre</span><i></i>
+      <span>Pause and resume</span><i></i><span>Quiet hours</span><i></i><span>Battery guard</span><i></i><span>Import &amp; Export</span><i></i><span>Download stats</span><i></i><span>Finished alerts</span><i></i><span>Home screen shortcuts</span><i></i><span>Update centre</span><i></i>
+    </div>
+  </section>
+
+  <!-- ============================== FEATURES ============================== -->
+  <section class="section" id="features">
+    <div class="section-head reveal">
+      <p class="eyebrow">Built for real watching</p>
+      <h2>Small app. <span class="grad">Big set of tools.</span></h2>
+      <p>Everything is in the app, not hidden in menus. The Downloads area lives right in Settings, and every switch is on the same screen.</p>
+    </div>
+
+    <div class="cards">
+      <article class="card reveal">
+        <div class="ico i-gold"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></div>
+        <h3>Pause that really pauses</h3>
+        <p>Pressing pause keeps the item as Paused. It does not turn into "Cancelled" or "Failed" any more, and it does not crash the app.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico i-coral"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></div>
+        <h3>Quiet hours, your way</h3>
+        <p>Pick a start and end hour from ready presets, or choose Custom and pick any hour. Same for battery and storage limits: preset or custom value.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico i-mint"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+        <h3>Download dashboard</h3>
+        <p>One screen for the queue with search, filter chips, sort, and multi-select. Pause, resume or remove many items in a single tap.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico i-blue"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m6 14v-7m5 7V8"/></svg></div>
+        <h3>Stats that count</h3>
+        <p>A clean dashboard with tiles and a 7-day bar chart. See finished downloads, data saved and how your week went.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico i-gold"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></div>
+        <h3>Import &amp; Export centre</h3>
+        <p>Save your settings to a file, load them on another phone, copy a summary, reset to defaults, or move your queue and backups in one place.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico i-coral"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9zM10 21h4"/></svg></div>
+        <h3>Finished alerts</h3>
+        <p>Get a notification when a download is ready, with Play and Share buttons right on it. You can turn it off in Settings.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico i-mint"><svg viewBox="0 0 24 24"><path d="M13 3L4 14h6l-1 7 9-11h-6z"/></svg></div>
+        <h3>Smooth everywhere</h3>
+        <p>New animations and page transitions all through the app: tabs slide, cards fade in, charts grow, and buttons answer with a light haptic tap.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico i-blue"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div>
+        <h3>Always up to date</h3>
+        <p>An Update centre checks for new builds. If your version is too old to work well, the app asks you to update before you continue.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================== SCREENSHOTS (filled by CI) ============================== -->
+  <section class="section screens" id="screens" hidden>
+    <div class="section-head reveal">
+      <p class="eyebrow">Real screenshots</p>
+      <h2>Made by the app, <span class="grad">on a real emulator.</span></h2>
+      <p>GitHub Actions installs the APK, taps through the screens, and takes these pictures automatically.</p>
+    </div>
+    <div class="shots" id="shots"></div>
+  </section>
+
+  <!-- ============================== WHAT'S NEW ============================== -->
+  <section class="section whats" id="whats-new">
+    <div class="section-head reveal">
+      <p class="eyebrow">Release notes</p>
+      <h2>What's new in <span class="grad">4.2</span></h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <span class="tl-tag">Fix</span>
+        <h3>Pause no longer breaks</h3>
+        <p>Pause writes a pause flag that the download engine respects, so an item stays paused and never flips to failed or cancelled.</p>
+      </div>
+      <div class="tl-item reveal">
+        <span class="tl-tag">New</span>
+        <h3>Presets + Custom pickers</h3>
+        <p>Quiet hours start and end open a bottom sheet with hour presets and a Custom hour picker. Battery and storage limits open presets plus a custom number box.</p>
+      </div>
+      <div class="tl-item reveal">
+        <span class="tl-tag">New</span>
+        <h3>Import &amp; Export page</h3>
+        <p>A page in Settings with real buttons: export settings, import settings, copy summary, reset, save queue, load queue and open backup.</p>
+      </div>
+      <div class="tl-item reveal">
+        <span class="tl-tag">New</span>
+        <h3>Real download counter</h3>
+        <p>The old counter pointed to a dead service. The new one adds up the download count of every RT Movies APK on GitHub releases.</p>
+      </div>
+      <div class="tl-item reveal">
+        <span class="tl-tag">New</span>
+        <h3>Update gate</h3>
+        <p>A small update.json file holds the newest version. Older installs see "Please update RT Movies to continue using it." with a button to get the new APK.</p>
+      </div>
+      <div class="tl-item reveal">
+        <span class="tl-tag">New</span>
+        <h3>Home screen shortcuts</h3>
+        <p>Long-press the app icon to jump to Downloads, Stats, Import &amp; Export, Pause all or Updates.</p>
+      </div>
+      <div class="tl-item reveal">
+        <span class="tl-tag">Clean up</span>
+        <h3>One name, one APK</h3>
+        <p>"RT Movies Inception" is gone everywhere — the app is just RT Movies. Every build is signed with the same rtmovies key, and only one APK is published.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== DOWNLOAD ============================== -->
+  <section class="section download" id="download">
+    <div class="dl-card reveal">
+      <div class="dl-copy">
+        <p class="eyebrow">Free download</p>
+        <h2>Get RT Movies <span class="grad" id="dl-version">4.2</span></h2>
+        <p>Direct APK from the official GitHub release. No store, no tracking, no account.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-big" id="dl-link" href="https://github.com/murungiusa-commits/box/releases/latest" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+            Download RT Movies APK
+          </a>
+          <a class="btn btn-ghost" id="dl-releases" href="https://github.com/murungiusa-commits/box/releases" target="_blank" rel="noopener">All releases</a>
+        </div>
+        <p class="dl-meta"><span id="dl-count">Live download count loads from GitHub…</span></p>
+      </div>
+      <ol class="steps">
+        <li><b>1</b><div><strong>Tap Download</strong><span>The APK file saves to your phone.</span></div></li>
+        <li><b>2</b><div><strong>Allow install</strong><span>If asked, allow your browser to install unknown apps.</span></div></li>
+        <li><b>3</b><div><strong>Open and watch</strong><span>Install, sign in only if you want to, and start watching.</span></div></li>
+      </ol>
+    </div>
+    <p class="upgrade-note reveal">Already have an older RT Movies? Open it. The app will tell you when an update is needed and take you to the new APK.</p>
+  </section>
+
+  <!-- ============================== FAQ ============================== -->
+  <section class="section faq" id="faq">
+    <div class="section-head reveal">
+      <p class="eyebrow">Questions</p>
+      <h2>Good to know</h2>
+    </div>
+    <div class="faq-list">
+      <details class="reveal">
+        <summary>Is RT Movies free?</summary>
+        <p>Yes. The app is free to download and use. There is no sign-up wall on the download page.</p>
+      </details>
+      <details class="reveal">
+        <summary>Why does the app ask me to update?</summary>
+        <p>Some changes live outside the APK, like download sources and the download count. When an old version can no longer work correctly, RT Movies shows a screen that asks you to update, with a button to the new APK. Your settings and downloads stay on the phone.</p>
+      </details>
+      <details class="reveal">
+        <summary>Will installing an update remove my downloads?</summary>
+        <p>No. Updates use the same signing key, so Android installs over the old app and keeps your files, queue and settings.</p>
+      </details>
+      <details class="reveal">
+        <summary>How does the download counter work?</summary>
+        <p>The app and this page read the official GitHub releases and add up the download count of every APK file. If GitHub cannot be reached, the old number stays and nothing breaks.</p>
+      </details>
+      <details class="reveal">
+        <summary>Does it work on Android 10 and newer?</summary>
+        <p>Yes. RT Movies needs Android 10 (API 29) or newer. It is tested on a Pixel 6 emulator with Android 14 in GitHub Actions.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="foot-brand">
+    <span class="brand-mark small" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+    <div>
+      <b>RT Movies</b>
+      <p>Made with care. Built with GitHub Actions.</p>
+    </div>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/murungiusa-commits/box" target="_blank" rel="noopener">Source on GitHub</a>
+    <a href="https://github.com/murungiusa-commits/box/releases" target="_blank" rel="noopener">Releases</a>
+    <a href="https://github.com/murungiusa-commits/box/issues" target="_blank" rel="noopener">Report a bug</a>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

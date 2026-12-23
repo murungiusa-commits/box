@@ -12,7 +12,7 @@
 
 
 # static fields
-.field private static final RELATIVE_PATH:Ljava/lang/String; = "Download/Raytech"
+.field private static final RELATIVE_PATH:Ljava/lang/String; = "Download/RT Movies"
 
 .field public static final SCHEMA:I = 0x1
 
@@ -162,7 +162,7 @@
     .line 51
     const-string v1, "tool"
 
-    const-string v2, "Raytech Tools"
+    const-string v2, "RT Movies"
 
     invoke-virtual {v0, v1, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
@@ -555,7 +555,7 @@
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v6, "RaytechBackup-"
+    const-string v6, "RTMoviesBackup-"
 
     invoke-virtual {v3, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -1634,7 +1634,7 @@
     .line 166
     const-string p1, "relative_path"
 
-    const-string v1, "Download/Raytech"
+    const-string v1, "Download/RT Movies"
 
     invoke-virtual {v0, p1, v1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
 

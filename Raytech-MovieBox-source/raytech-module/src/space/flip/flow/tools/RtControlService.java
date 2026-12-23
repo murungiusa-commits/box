@@ -9,8 +9,10 @@ import android.os.IBinder;
 import android.os.Looper;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Watches the download queue while the app is alive and keeps two things in
@@ -41,6 +43,10 @@ public final class RtControlService extends Service {
     private boolean sessionCounted;
     private final Map<String, Long> lastRetry = new HashMap<String, Long>();
     private final Map<String, Long> startSnapshot = new HashMap<String, Long>();
+    /** Keys already announced as finished, so each download alerts once. */
+    private final Set<String> announced = new HashSet<String>();
+    private volatile boolean repairing = false;
+    private long tickDelay = TICK_MS;
 
     // ------------------------------------------------------------- lifecycle
 
@@ -82,6 +88,7 @@ public final class RtControlService extends Service {
         handler = new Handler(Looper.getMainLooper());
         RtNotify.ensureChannel(this);
         snapshot();
+        seedAnnounced();
         handler.postDelayed(loop, 600L);
     }
 
@@ -114,7 +121,7 @@ public final class RtControlService extends Service {
             } catch (Throwable ignored) {
             }
             try {
-                handler.postDelayed(this, TICK_MS);
+                handler.postDelayed(this, tickDelay);
             } catch (Throwable ignored) {
             }
         }
@@ -126,6 +133,19 @@ public final class RtControlService extends Service {
         try {
             for (RtDownloads.Item it : RtDownloads.list(this)) {
                 startSnapshot.put(it.key, it.got);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Downloads that finished before this service started are not announced again. */
+    private void seedAnnounced() {
+        try {
+            for (RtDownloads.Item it : RtDownloads.list(this)) {
+                if (it.isDone()) {
+                    announced.add(it.key);
+                    RtPause.clear(this, it.key);
+                }
             }
         } catch (Throwable ignored) {
         }
@@ -147,10 +167,19 @@ public final class RtControlService extends Service {
         }
         idleTicks = 0;
 
-        // every third tick, reconcile prefs with the bytes on disk
+        // busy queues refresh faster, quiet queues slower
+        boolean anyRunning = false;
+        for (RtDownloads.Item it : items) {
+            if (it.isRunning()) {
+                anyRunning = true;
+                break;
+            }
+        }
+        tickDelay = anyRunning ? 800L : TICK_MS;
+
+        // every third tick, reconcile prefs with the bytes on disk (off the main thread)
         if (ticks % 3 == 0) {
-            RtIntegrity.repairAll(this);
-            items = RtDownloads.list(this);
+            scheduleRepair();
         }
 
         if (!startChecked && ticks >= 3) {
@@ -160,6 +189,7 @@ public final class RtControlService extends Service {
         }
 
         maybeRetry(items);
+        announceDone(items);
 
         // policies: quiet hours, battery guard, storage guard, duplicate guard
         try {
@@ -182,6 +212,43 @@ public final class RtControlService extends Service {
 
         updateNotification(items);
         updateOverlay(items);
+    }
+
+    /** Background reconcile so the UI thread never touches the disk on a tick. */
+    private void scheduleRepair() {
+        if (repairing) return;
+        repairing = true;
+        final Context app = getApplicationContext();
+        Thread t = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    RtIntegrity.repairAll(app);
+                } catch (Throwable ignored) {
+                } finally {
+                    repairing = false;
+                }
+            }
+        });
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** First sighting of a finished download: count it and post the ready alert. */
+    private void announceDone(List<RtDownloads.Item> items) {
+        try {
+            Set<String> present = new HashSet<String>();
+            for (RtDownloads.Item it : items) {
+                present.add(it.key);
+                if (!it.isDone()) continue;
+                RtPause.clear(this, it.key);
+                if (!announced.add(it.key)) continue;
+                RtStats.bumpCompleted(this);
+                if (RtFeatures.completeAlert(this)) RtNotify.done(this, it);
+            }
+            announced.retainAll(present);
+        } catch (Throwable ignored) {
+        }
     }
 
     /**

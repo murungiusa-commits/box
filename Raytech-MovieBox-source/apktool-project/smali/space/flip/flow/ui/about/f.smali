@@ -479,7 +479,7 @@
 
     invoke-static {v8, v7}, Landroidx/compose/foundation/layout/b;->g(Landroidx/compose/runtime/n;Landroidx/compose/ui/t;)V
 
-    invoke-static {v8, v5}, Lspace/flip/flow/ui/settings/a;->c(Landroidx/compose/runtime/n;I)V
+    invoke-static {v8, v5}, Lspace/flip/flow/rtx/RtCounter;->c(Landroidx/compose/runtime/n;I)V
 
     invoke-static {v3, v4}, Landroidx/compose/foundation/layout/T0;->f(Landroidx/compose/ui/t;F)Landroidx/compose/ui/t;
 
@@ -503,17 +503,9 @@
 
     invoke-static {v8, v2}, Landroidx/compose/foundation/layout/b;->g(Landroidx/compose/runtime/n;Landroidx/compose/ui/t;)V
 
-    sget-object v2, Lspace/flip/flow/data/l0;->a:Lspace/flip/flow/data/l0;
+    const-string v2, ""
 
-    sget-object v2, Lspace/flip/flow/data/l0;->c:Landroidx/compose/runtime/A0;
-
-    invoke-virtual {v2}, Landroidx/compose/runtime/A0;->getValue()Ljava/lang/Object;
-
-    move-result-object v2
-
-    check-cast v2, Ljava/lang/String;
-
-    const-string v7, "Made with care by "
+    const-string v7, ""
 
     invoke-static {v7, v2}, Landroidx/compose/ui/semantics/J;->f(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
@@ -2322,11 +2314,13 @@
 
     invoke-static {v8, v1}, Landroidx/compose/foundation/layout/b;->g(Landroidx/compose/runtime/n;Landroidx/compose/ui/t;)V
 
-    const v1, 0x7f0801b9
+    const-wide/16 v1, 0x0
 
-    invoke-static {v8, v1}, Lcom/google/android/gms/internal/cast/n;->Q(Landroidx/compose/runtime/n;I)Landroidx/compose/ui/graphics/painter/c;
+    new-instance v3, Landroidx/compose/ui/graphics/ColorPainter;
 
-    move-result-object v1
+    invoke-direct {v3, v1, v2}, Landroidx/compose/ui/graphics/ColorPainter;-><init>(J)V
+
+    move-object v1, v3
 
     const/high16 v2, 0x3f800000    # 1.0f
 
@@ -2378,7 +2372,7 @@
 
     const/16 v10, 0x28
 
-    const-string v2, "Signature"
+    const-string v2, ""
 
     const/4 v4, 0x0
 

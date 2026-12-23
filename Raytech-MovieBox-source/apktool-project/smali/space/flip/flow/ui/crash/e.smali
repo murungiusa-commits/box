@@ -76,7 +76,7 @@
 
     const-string v3, "android.intent.extra.SUBJECT"
 
-    const-string v4, "RT Movies Inception crash log"
+    const-string v4, "RT Movies crash log"
 
     invoke-virtual {v2, v3, v4}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
 

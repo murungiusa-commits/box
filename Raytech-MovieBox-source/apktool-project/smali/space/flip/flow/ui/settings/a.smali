@@ -2170,7 +2170,7 @@
 
     move-object/from16 v21, v1
 
-    const-string v1, "people downloaded RT Movies Inception"
+    const-string v1, "downloads of RT Movies, counted live from GitHub"
 
     const/4 v2, 0x0
 

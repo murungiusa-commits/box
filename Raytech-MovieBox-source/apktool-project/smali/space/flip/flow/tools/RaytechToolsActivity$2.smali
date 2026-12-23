@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 145
+    .line 193
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$2;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -36,13 +36,18 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 2
+    .registers 3
 
-    .line 148
+    .line 196
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$2;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
+
+    .line 197
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$2;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-virtual {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->finish()V
 
-    .line 149
+    .line 198
     return-void
 .end method
