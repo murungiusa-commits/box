@@ -22,16 +22,27 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android platform
-        run: sdkmanager "platforms;android-36" >/dev/null
+      - name: Set up Android SDK (platform 36 + build-tools 36.0.0)
+        run: |
+          set -euo pipefail
+          SDK="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$SDK/platforms" "$SDK/build-tools"
+          curl -fsSL -o "$RUNNER_TEMP/build-tools.zip" https://dl.google.com/android/repository/build-tools_r36_linux.zip
+          curl -fsSL -o "$RUNNER_TEMP/platform-36.zip" https://dl.google.com/android/repository/platform-36_r02.zip
+          unzip -q "$RUNNER_TEMP/build-tools.zip" -d "$SDK/build-tools"
+          unzip -q "$RUNNER_TEMP/platform-36.zip" -d "$SDK/platforms"
+          mv "$SDK/build-tools/android-16" "$SDK/build-tools/36.0.0"
+          test -f "$SDK/platforms/android-36/android.jar"
+          test -x "$SDK/build-tools/36.0.0/d8"
+          test -x "$SDK/build-tools/36.0.0/apksigner"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/build-tools/36.0.0" >> "$GITHUB_PATH"
 
       - name: Install smali/baksmali
         run: |
@@ -61,16 +72,27 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - name: Set up Android SDK (platform 36 + build-tools 36.0.0)
+        run: |
+          set -euo pipefail
+          SDK="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$SDK/platforms" "$SDK/build-tools"
+          curl -fsSL -o "$RUNNER_TEMP/build-tools.zip" https://dl.google.com/android/repository/build-tools_r36_linux.zip
+          curl -fsSL -o "$RUNNER_TEMP/platform-36.zip" https://dl.google.com/android/repository/platform-36_r02.zip
+          unzip -q "$RUNNER_TEMP/build-tools.zip" -d "$SDK/build-tools"
+          unzip -q "$RUNNER_TEMP/platform-36.zip" -d "$SDK/platforms"
+          mv "$SDK/build-tools/android-16" "$SDK/build-tools/36.0.0"
+          test -f "$SDK/platforms/android-36/android.jar"
+          test -x "$SDK/build-tools/36.0.0/d8"
+          test -x "$SDK/build-tools/36.0.0/apksigner"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/build-tools/36.0.0" >> "$GITHUB_PATH"
 
       - name: Install baksmali
         run: |
