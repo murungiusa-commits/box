@@ -2314,14 +2314,6 @@
 
     invoke-static {v8, v1}, Landroidx/compose/foundation/layout/b;->g(Landroidx/compose/runtime/n;Landroidx/compose/ui/t;)V
 
-    const-wide/16 v1, 0x0
-
-    new-instance v3, Landroidx/compose/ui/graphics/ColorPainter;
-
-    invoke-direct {v3, v1, v2}, Landroidx/compose/ui/graphics/ColorPainter;-><init>(J)V
-
-    move-object v1, v3
-
     const/high16 v2, 0x3f800000    # 1.0f
 
     float-to-double v3, v2
@@ -2360,27 +2352,7 @@
 
     move-result-object v3
 
-    new-instance v7, Landroidx/compose/ui/graphics/i;
-
-    const/4 v2, 0x5
-
-    sget-wide v4, Lspace/flip/flow/ui/about/f;->c:J
-
-    invoke-direct {v7, v2, v4, v5}, Landroidx/compose/ui/graphics/i;-><init>(IJ)V
-
-    const v9, 0x186030
-
-    const/16 v10, 0x28
-
-    const-string v2, ""
-
-    const/4 v4, 0x0
-
-    sget-object v5, Landroidx/compose/ui/layout/k;->c:Landroidx/compose/ui/layout/W;
-
-    const/4 v6, 0x0
-
-    invoke-static/range {v1 .. v10}, Landroidx/compose/foundation/s;->b(Landroidx/compose/ui/graphics/painter/c;Ljava/lang/String;Landroidx/compose/ui/t;Landroidx/compose/ui/g;Landroidx/compose/ui/layout/l;FLandroidx/compose/ui/graphics/p;Landroidx/compose/runtime/n;II)V
+    invoke-static {v8, v3}, Landroidx/compose/foundation/layout/b;->g(Landroidx/compose/runtime/n;Landroidx/compose/ui/t;)V
 
     invoke-virtual {v8, v0}, Landroidx/compose/runtime/u;->p(Z)V
 

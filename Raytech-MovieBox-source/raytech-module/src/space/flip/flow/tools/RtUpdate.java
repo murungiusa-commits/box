@@ -20,16 +20,23 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * RT Movies 4.2 - update gate, update centre and real download counter.
+ * RT Movies 4.3 - update policy, announcements, update centre and real download counter.
  *
  * update.json lives in the public GitHub repo and is written by the release
- * workflow: latestVersionCode / latestVersionName / minVersionCode / url /
- * message. When a newer build is out, older installs show the blocking
- * "Please update RT Movies to continue using it" screen.
+ * workflow or by the web admin page: latestVersionCode / latestVersionName /
+ * minVersionCode / graceDays / url / message / updateTitle / updateNotes /
+ * announcement / announcementId / announcementTitle.
+ *
+ * Update rules:
+ *   - below minVersionCode            -> must update now (blocking screen).
+ *   - below latest but above min      -> "Update available" screen with
+ *                                        "Update now" and "Later". The first
+ *                                        time it shows, the grace clock starts.
+ *                                        After graceDays the update is required.
+ *   - graceDays 0                     -> the update is required at once.
  *
  * The download counter asks the GitHub Releases API for the total
- * download_count of the release assets - a real number for this repo's APK,
- * not a stat from somewhere else.
+ * download_count of the release assets - a real number for this repo's APK.
  */
 public final class RtUpdate {
 
@@ -40,6 +47,9 @@ public final class RtUpdate {
             "https://api.github.com/repos/" + REPO + "/releases?per_page=20";
     public static final String RELEASES_PAGE = "https://github.com/" + REPO + "/releases/latest";
     public static final String DEFAULT_MESSAGE = "Please update RT Movies to continue using it.";
+    public static final String DEFAULT_TITLE = "Update available";
+    public static final int DEFAULT_GRACE_DAYS = 7;
+    public static final long DAY_MS = 24L * 60L * 60L * 1000L;
 
     public static final String PREFS = "rtmovies_update";
 
@@ -51,9 +61,15 @@ public final class RtUpdate {
     public static final class Info {
         public int latestCode;
         public int minCode;
+        public int graceDays = DEFAULT_GRACE_DAYS;
         public String latestName = "";
         public String url = "";
         public String message = DEFAULT_MESSAGE;
+        public String updateTitle = DEFAULT_TITLE;
+        public String updateNotes = "";
+        public String announcement = "";
+        public String announcementId = "";
+        public String announcementTitle = "";
         public long downloads;
         public long checkedAt;
         public boolean hasConfig;
@@ -93,12 +109,23 @@ public final class RtUpdate {
             SharedPreferences p = prefs(c);
             i.latestCode = p.getInt("latestCode", 0);
             i.minCode = p.getInt("minCode", 0);
+            i.graceDays = Math.max(0, p.getInt("graceDays", DEFAULT_GRACE_DAYS));
             i.latestName = p.getString("latestName", "");
             if (i.latestName == null) i.latestName = "";
             i.url = p.getString("url", "");
             if (i.url == null) i.url = "";
             i.message = p.getString("message", DEFAULT_MESSAGE);
             if (i.message == null || i.message.length() == 0) i.message = DEFAULT_MESSAGE;
+            i.updateTitle = p.getString("updateTitle", DEFAULT_TITLE);
+            if (i.updateTitle == null || i.updateTitle.length() == 0) i.updateTitle = DEFAULT_TITLE;
+            i.updateNotes = p.getString("updateNotes", "");
+            if (i.updateNotes == null) i.updateNotes = "";
+            i.announcement = p.getString("announcement", "");
+            if (i.announcement == null) i.announcement = "";
+            i.announcementId = p.getString("announcementId", "");
+            if (i.announcementId == null) i.announcementId = "";
+            i.announcementTitle = p.getString("announcementTitle", "");
+            if (i.announcementTitle == null) i.announcementTitle = "";
             i.downloads = p.getLong("downloads", 0L);
             i.checkedAt = p.getLong("checkedAt", 0L);
             i.hasConfig = p.getBoolean("hasConfig", false);
@@ -112,9 +139,15 @@ public final class RtUpdate {
             prefs(c).edit()
                     .putInt("latestCode", i.latestCode)
                     .putInt("minCode", i.minCode)
+                    .putInt("graceDays", Math.max(0, i.graceDays))
                     .putString("latestName", i.latestName == null ? "" : i.latestName)
                     .putString("url", i.url == null ? "" : i.url)
                     .putString("message", i.message == null ? DEFAULT_MESSAGE : i.message)
+                    .putString("updateTitle", i.updateTitle == null ? DEFAULT_TITLE : i.updateTitle)
+                    .putString("updateNotes", i.updateNotes == null ? "" : i.updateNotes)
+                    .putString("announcement", i.announcement == null ? "" : i.announcement)
+                    .putString("announcementId", i.announcementId == null ? "" : i.announcementId)
+                    .putString("announcementTitle", i.announcementTitle == null ? "" : i.announcementTitle)
                     .putLong("downloads", i.downloads)
                     .putLong("checkedAt", i.checkedAt)
                     .putBoolean("hasConfig", i.hasConfig)
@@ -133,7 +166,7 @@ public final class RtUpdate {
             conn.setConnectTimeout(2200);
             conn.setReadTimeout(2200);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.2");
+            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.3");
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("Cache-Control", "no-cache");
             int code = conn.getResponseCode();
@@ -167,11 +200,18 @@ public final class RtUpdate {
             if (body != null && body.trim().length() > 0) {
                 JSONObject o = new JSONObject(body);
                 out.latestCode = o.optInt("latestVersionCode", out.latestCode);
-                out.minCode = o.optInt("minVersionCode", out.latestCode);
+                out.minCode = Math.max(0, o.optInt("minVersionCode", 0));
+                out.graceDays = Math.max(0, o.optInt("graceDays", out.graceDays));
                 out.latestName = o.optString("latestVersionName", out.latestName);
                 out.url = o.optString("url", out.url);
                 String msg = o.optString("message", "");
                 if (msg.length() > 0) out.message = msg;
+                String title = o.optString("updateTitle", "");
+                if (title.length() > 0) out.updateTitle = title;
+                out.updateNotes = o.optString("updateNotes", out.updateNotes);
+                out.announcement = o.optString("announcement", "");
+                out.announcementId = o.optString("announcementId", "");
+                out.announcementTitle = o.optString("announcementTitle", "");
                 out.hasConfig = true;
                 got = true;
             }
@@ -255,16 +295,141 @@ public final class RtUpdate {
         }
     }
 
-    /** True when this install must update before it can be used. */
-    public static boolean gateRequired(Info i, int currentCode) {
-        if (i == null) return false;
-        int need = Math.max(i.latestCode, i.minCode);
-        return need > 0 && currentCode > 0 && currentCode < need;
+    // -------------------------------------------------------------- policy
+
+    /** True when the newest release is newer than this install. Never looks at the grace clock. */
+    public static boolean updateAvailable(Info i, int currentCode) {
+        return i != null && i.latestCode > 0 && currentCode > 0 && currentCode < i.latestCode;
     }
 
+    /** True when this install is below minVersionCode: the update is required at once. */
+    public static boolean hardGate(Info i, int currentCode) {
+        if (i == null || currentCode <= 0) return false;
+        return i.minCode > 0 && currentCode < i.minCode;
+    }
+
+    /** True when the install must update before it can be used. */
+    public static boolean gateRequired(Info i, int currentCode) {
+        return hardGate(i, currentCode);
+    }
+
+    public static int graceDays(Info i) {
+        return i == null ? DEFAULT_GRACE_DAYS : Math.max(0, i.graceDays);
+    }
+
+    public static long graceMs(Info i) {
+        return (long) graceDays(i) * DAY_MS;
+    }
+
+    /**
+     * Grace state for an available update:
+     *   0 = no update or already too old (hard gate)
+     *   1 = update offered, user may pick Later
+     *   2 = update required (grace time is over or graceDays is 0)
+     */
+    public static int updateState(Info i, int currentCode, long firstSeenAt, long now) {
+        if (!updateAvailable(i, currentCode)) return 0;
+        if (hardGate(i, currentCode)) return 2;
+        long grace = graceMs(i);
+        if (grace <= 0) return 2;
+        if (firstSeenAt > 0 && now - firstSeenAt >= grace) return 2;
+        return 1;
+    }
+
+    /** True when the "Update available" screen should show (Update now / Later). */
+    public static boolean softUpdate(Info i, int currentCode, long firstSeenAt, long now) {
+        return updateState(i, currentCode, firstSeenAt, now) == 1;
+    }
+
+    /** True when the blocking "Please update" screen must show. */
+    public static boolean hardRequired(Info i, int currentCode, long firstSeenAt, long now) {
+        return updateState(i, currentCode, firstSeenAt, now) == 2;
+    }
+
+    /** Whole days left in the grace window (rounded up). 0 when it is over. */
+    public static int daysLeft(Info i, long firstSeenAt, long now) {
+        if (i == null) return 0;
+        long grace = graceMs(i);
+        if (grace <= 0) return 0;
+        if (firstSeenAt <= 0) return graceDays(i);
+        long left = grace - (now - firstSeenAt);
+        if (left <= 0) return 0;
+        return (int) ((left + DAY_MS - 1L) / DAY_MS);
+    }
+
+    // --------------------------------------------------- grace clock, prefs
+
+    /**
+     * Starts the grace clock the first time a given latestCode is offered.
+     * Returns the stored first-seen time for that code. A newer latestCode or
+     * an install that is now current starts a fresh clock.
+     */
+    public static long noteUpdateSeen(Context c, Info i, long now) {
+        if (c == null || i == null || i.latestCode <= 0) return 0L;
+        try {
+            SharedPreferences p = prefs(c);
+            if (p.getInt("seenCode", 0) == i.latestCode && p.getLong("seenAt", 0L) > 0L) {
+                return p.getLong("seenAt", 0L);
+            }
+            p.edit().putInt("seenCode", i.latestCode).putLong("seenAt", now).apply();
+            return now;
+        } catch (Throwable t) {
+            return 0L;
+        }
+    }
+
+    /** First-seen time for this latestCode, or 0 when it was never offered yet. */
+    public static long updateFirstSeen(Context c, int latestCode) {
+        if (c == null || latestCode <= 0) return 0L;
+        try {
+            SharedPreferences p = prefs(c);
+            if (p.getInt("seenCode", 0) != latestCode) return 0L;
+            return p.getLong("seenAt", 0L);
+        } catch (Throwable t) {
+            return 0L;
+        }
+    }
+
+    /** Forgets the grace clock (used after this install becomes current). */
+    public static void clearUpdateSeen(Context c) {
+        if (c == null) return;
+        try {
+            prefs(c).edit().remove("seenCode").remove("seenAt").apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static String announcementKey(Info i) {
+        if (i == null) return "default";
+        String id = i.announcementId == null ? "" : i.announcementId.trim();
+        return id.length() == 0 ? "default" : id;
+    }
+
+    /** True when update.json carries a message this install has not shown yet. */
+    public static boolean announcementPending(Context c, Info i) {
+        if (c == null || i == null || i.announcement == null) return false;
+        if (i.announcement.trim().length() == 0) return false;
+        try {
+            return !announcementKey(i).equals(prefs(c).getString("seenAnnouncement", ""));
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public static void markAnnouncementSeen(Context c, Info i) {
+        if (c == null || i == null) return;
+        try {
+            prefs(c).edit().putString("seenAnnouncement", announcementKey(i)).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** True when this install must update before it can be used (blocking network call). */
     public static boolean gateRequired(Context c) {
         Info i = fetch(c);
-        return gateRequired(i, versionCode(c));
+        int code = versionCode(c);
+        long seen = i == null ? 0L : updateFirstSeen(c, i.latestCode);
+        return hardRequired(i, code, seen, System.currentTimeMillis());
     }
 
     // ------------------------------------------------------------- display

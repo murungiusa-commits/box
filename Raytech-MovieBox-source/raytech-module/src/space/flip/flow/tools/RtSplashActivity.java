@@ -145,8 +145,13 @@ public final class RtSplashActivity extends Activity {
 
     /**
      * Leaves the splash only after the minimum hold time AND either the update
-     * check finished or its short deadline passed. When a newer build is out,
-     * the blocking update screen opens instead of the app.
+     * check finished or its short deadline passed.
+     *
+     *   1. Hard update (below minVersionCode, or grace time over): gate screen.
+     *   2. Newer build with time left: "Update available" screen (Update now / Later).
+     *      The grace clock starts the first time this screen is shown.
+     *   3. A new announcement in update.json: show it once.
+     *   4. Otherwise open the app.
      */
     private void decide() {
         if (decided || isFinishing()) return;
@@ -157,17 +162,33 @@ public final class RtSplashActivity extends Activity {
         try {
             RtUpdate.Info i = info;
             if (i == null) i = RtUpdate.cached(this);
-            if (RtUpdate.gateRequired(i, RtUpdate.versionCode(this))) {
-                Intent gate = new Intent(this, RtUpdateActivity.class);
-                gate.putExtra("gate", true);
-                startActivity(gate);
-                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-                finish();
+            int code = RtUpdate.versionCode(this);
+            long now = System.currentTimeMillis();
+            long firstSeen = RtUpdate.updateFirstSeen(this, i.latestCode);
+            if (RtUpdate.hardRequired(i, code, firstSeen, now)) {
+                openMode(RtUpdateActivity.MODE_GATE);
+                return;
+            }
+            if (RtUpdate.softUpdate(i, code, firstSeen, now)) {
+                RtUpdate.noteUpdateSeen(this, i, now);
+                openMode(RtUpdateActivity.MODE_SOFT);
+                return;
+            }
+            if (RtUpdate.announcementPending(this, i)) {
+                openMode(RtUpdateActivity.MODE_ANNOUNCE);
                 return;
             }
         } catch (Throwable ignored) {
         }
         go();
+    }
+
+    private void openMode(String mode) {
+        Intent next = new Intent(this, RtUpdateActivity.class);
+        next.putExtra(RtUpdateActivity.EXTRA_MODE, mode);
+        startActivity(next);
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        finish();
     }
 
     private String appName() {

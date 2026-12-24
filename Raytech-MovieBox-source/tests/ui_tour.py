@@ -190,6 +190,14 @@ def main():
     if not opened:
         log("NOT FOUND: Settings entry on the home screen")
 
+    # 2b. Developer page: it must open and go back without closing the app
+    if opened and tap_label([r"developer"], "Developer row"):
+        wait(1.6)
+        shot("18-developer.png")
+        log("developer page: " + visible_texts(30))
+        key(4)  # back to Settings
+        wait(1.2)
+
     # 3. Scroll the settings list to the Downloads section
     in_downloads = False
     for i in range(10):

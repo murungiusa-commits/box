@@ -159,20 +159,44 @@ jobs:
           release_url="$(gh release view "$tag" --json url --jq .url)"
           gh release view "$tag" --json url,assets --jq '.url, (.assets[] | .name)'
 
-          # update.json tells every installed copy the newest build. minVersionCode
-          # equals the new build, so older installs show the blocking update screen.
+          # update.json tells every installed copy the newest build. The previous
+          # latest build becomes minVersionCode: installs below it must update now,
+          # installs on it get the "Update now / Later" screen with graceDays.
+          # Admin fields (graceDays, messages, announcement) are kept as they are.
           python3 - "$version" "$code" "$release_url" <<'PY'
           import json, sys
           version, code, url = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-          doc = {
-              "latestVersionCode": code,
-              "latestVersionName": version,
-              "minVersionCode": code,
-              "url": url,
-              "message": "Please update RT Movies to continue using it.",
-          }
-          with open("../update.json", "w") as f:
-              json.dump(doc, f, indent=2)
+          path = "../update.json"
+          try:
+              with open(path) as f:
+                  doc = json.load(f)
+          except Exception:
+              doc = {}
+          prev_latest = int(doc.get("latestVersionCode") or 0)
+          if prev_latest == code:
+              min_code = int(doc.get("minVersionCode") or 0)
+          else:
+              min_code = prev_latest if 0 < prev_latest < code else 0
+          doc.setdefault("graceDays", 7)
+          doc.setdefault("message", "Please update RT Movies to continue using it.")
+          doc.setdefault("updateTitle", "Update available")
+          doc.setdefault("updateNotes", "")
+          doc.setdefault("announcementTitle", "")
+          doc.setdefault("announcement", "")
+          doc.setdefault("announcementId", "")
+          doc["latestVersionCode"] = code
+          doc["latestVersionName"] = version
+          doc["minVersionCode"] = min_code
+          doc["url"] = url
+          order = ["latestVersionCode", "latestVersionName", "minVersionCode", "graceDays",
+                   "url", "message", "updateTitle", "updateNotes",
+                   "announcementTitle", "announcement", "announcementId"]
+          out = {k: doc[k] for k in order if k in doc}
+          for k, v in doc.items():
+              if k not in out:
+                  out[k] = v
+          with open(path, "w") as f:
+              json.dump(out, f, indent=2)
               f.write("\n")
           PY
           sha="$(gh api "repos/${GITHUB_REPOSITORY}/contents/update.json?ref=main" --jq .sha 2>/dev/null || true)"

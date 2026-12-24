@@ -150,6 +150,32 @@ public final class RtUnitTests {
         RtUpdate.Info none = new RtUpdate.Info();
         check("no config -> no gate", !RtUpdate.gateRequired(none, 33));
         check("null info -> no gate", !RtUpdate.gateRequired(null, 33));
+
+        // ---- 4.3: update can be postponed, then becomes required
+        RtUpdate.Info newer = new RtUpdate.Info();
+        newer.latestCode = 35;
+        newer.minCode = 34;
+        newer.graceDays = 7;
+        check("newer build is offered", RtUpdate.updateAvailable(newer, 34));
+        check("newer build is not a hard gate yet", !RtUpdate.hardGate(newer, 34));
+        check("first launch shows the prompt", RtUpdate.softUpdate(newer, 34, 0L, 1000L));
+        eq("first launch state is soft", 1, RtUpdate.updateState(newer, 34, 0L, 1000L));
+        check("still optional on day 6", !RtUpdate.hardRequired(newer, 34, 1000L,
+                1000L + 6L * RtUpdate.DAY_MS));
+        check("required on day 7", RtUpdate.hardRequired(newer, 34, 1000L,
+                1000L + 7L * RtUpdate.DAY_MS));
+        check("prompt is gone on day 7", !RtUpdate.softUpdate(newer, 34, 1000L,
+                1000L + 7L * RtUpdate.DAY_MS));
+        eq("one day left", 1, RtUpdate.daysLeft(newer, 1000L, 1000L + 6L * RtUpdate.DAY_MS));
+        eq("full window before the first prompt", 7, RtUpdate.daysLeft(newer, 0L, 1000L));
+        check("below minVersionCode is a hard gate", RtUpdate.hardGate(newer, 33));
+        check("a current install needs nothing", !RtUpdate.updateAvailable(newer, 35));
+        eq("a current install has no update state", 0, RtUpdate.updateState(newer, 35, 0L, 1000L));
+        RtUpdate.Info instant = new RtUpdate.Info();
+        instant.latestCode = 35;
+        instant.minCode = 34;
+        instant.graceDays = 0;
+        check("zero grace days is required at once", RtUpdate.hardRequired(instant, 34, 0L, 1000L));
         eq("format 0", "0", RtUpdate.formatCount(0L));
         eq("format 1234567", "1,234,567", RtUpdate.formatCount(1234567L));
 

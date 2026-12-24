@@ -1,7 +1,13 @@
 {
-  "latestVersionCode": 34,
-  "latestVersionName": "4.2",
+  "latestVersionCode": 35,
+  "latestVersionName": "4.3",
   "minVersionCode": 34,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.2",
-  "message": "Please update RT Movies to continue using it."
+  "graceDays": 7,
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.3",
+  "message": "Please update RT Movies to continue using it.",
+  "updateTitle": "Update available",
+  "updateNotes": "This update fixes the Developer page crash. It also lets you choose Update now or Later, and adds messages from the RT Movies team.",
+  "announcementTitle": "",
+  "announcement": "",
+  "announcementId": ""
 }

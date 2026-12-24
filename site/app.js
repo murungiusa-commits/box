@@ -1,4 +1,4 @@
-/* RT Movies landing page - live release data, counter, curated screenshots, lightbox, menu */
+/* RT Movies landing page: release data, live count, screenshot strip, lightbox, menu */
 (function () {
   'use strict';
 
@@ -6,17 +6,20 @@
   var RELEASES_API = 'https://api.github.com/repos/' + REPO + '/releases?per_page=30';
   var UPDATE_JSON = 'https://raw.githubusercontent.com/' + REPO + '/main/update.json';
 
-  /* Curated real screenshots (names must match files in site/screenshots/) */
+  /* Real screenshots of RT Movies 4.3 (files live in site/screenshots/) */
   var SHOTS = [
-    { file: '01-home.png', title: 'Home' },
-    { file: '04-downloads-queue.png', title: 'Downloads · Queue' },
-    { file: '07-stats.png', title: 'Download stats' },
-    { file: '14-quiet-hours-presets.png', title: 'Quiet hours' },
-    { file: '16-import-export.png', title: 'Import & Export' },
-    { file: '13-update-centre.png', title: 'Update centre' },
-    { file: '02-settings.png', title: 'Settings' },
-    { file: '08-backup.png', title: 'Backup & restore' }
+    { file: '01-home.png', title: 'Home', sub: 'Search, genres and popular series' },
+    { file: '05-queue.png', title: 'Download queue', sub: 'Search, filters and bulk actions' },
+    { file: '06-bulk-select.png', title: 'Bulk select', sub: 'Pause, resume or delete many at once' },
+    { file: '07-stats.png', title: 'Download stats', sub: 'Tiles and a 7-day chart' },
+    { file: '14-quiet-hours-presets.png', title: 'Quiet hours', sub: 'Ready presets and a Custom option' },
+    { file: '16-import-export.png', title: 'Import and Export', sub: 'Settings, queue and full backup' },
+    { file: '17-export-sheet.png', title: 'Saved to a file', sub: 'Share the settings file anywhere' },
+    { file: '13-update-centre.png', title: 'Update centre', sub: 'Version, notes and download count' },
+    { file: '02-settings.png', title: 'Settings', sub: 'Theme, accent colour and more' }
   ];
+
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function $(id) { return document.getElementById(id); }
 
@@ -27,6 +30,10 @@
   /* ---------- animated count-up ---------- */
   function countUp(el, target, ms) {
     if (!el) return;
+    if (reduceMotion || !window.requestAnimationFrame) {
+      el.textContent = fmt(target);
+      return;
+    }
     var start = performance.now();
     function tick(now) {
       var p = Math.min(1, (now - start) / (ms || 1100));
@@ -37,7 +44,7 @@
     requestAnimationFrame(tick);
   }
 
-  /* ---------- GitHub releases: latest APK + real download count ---------- */
+  /* ---------- GitHub releases: newest APK + real download count ---------- */
   function setDownloadLinks(url) {
     ['dl-link', 'hero-download', 'nav-download'].forEach(function (id) {
       var a = $(id);
@@ -75,8 +82,8 @@
         }
         var dlCount = $('dl-count');
         if (dlCount) {
-          dlCount.textContent = fmt(total) + ' downloads counted live from GitHub' +
-            (latestTag ? ' · newest release ' + latestTag : '');
+          dlCount.textContent = fmt(total) + ' downloads counted from GitHub' +
+            (latestTag ? '. Newest release: ' + latestTag + '.' : '.');
         }
         if (apkAsset) {
           var sizeText = apkAsset.size ? (apkAsset.size / 1048576).toFixed(1) + ' MB' : '';
@@ -86,15 +93,14 @@
             if ($('dl-fact-size')) $('dl-fact-size').textContent = sizeText;
           }
           if ($('dl-fact-file')) $('dl-fact-file').textContent = apkAsset.name;
-          var dl = $('dl-link');
-          if (dl && sizeText) dl.setAttribute('title', 'Download ' + apkAsset.name + ' (' + sizeText + ')');
+          if ($('hero-file')) $('hero-file').textContent = apkAsset.name;
         }
       })
       .catch(function () {
         var live = $('live-downloads');
         if (live) live.textContent = '—';
         var dlCount = $('dl-count');
-        if (dlCount) dlCount.textContent = 'Live count is not available now. The Download button still opens the newest release.';
+        if (dlCount) dlCount.textContent = 'The live count is not available now. The Download button still opens the newest release.';
       });
   }
 
@@ -112,61 +118,115 @@
       .catch(function () { /* keep the values written in the page */ });
   }
 
-  /* ---------- curated real screenshots + lightbox ---------- */
+  /* ---------- screenshot film strip ---------- */
   function loadScreens() {
-    var box = $('shots');
-    if (!box) return;
-    if ($('screens')) $('screens').hidden = false;
+    var track = $('shots');
+    if (!track) return;
     SHOTS.forEach(function (shot, i) {
-      var fig = document.createElement('figure');
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'shot reveal';
-      btn.setAttribute('aria-label', 'Open big picture: ' + shot.title);
+      btn.className = 'shot';
+      btn.setAttribute('aria-label', 'Open screenshot ' + (i + 1) + ' of ' + SHOTS.length + ': ' + shot.title);
 
       var img = document.createElement('img');
       img.loading = i > 1 ? 'lazy' : 'eager';
       img.decoding = 'async';
       img.width = 1080;
       img.height = 2400;
-      img.alt = 'RT Movies screenshot: ' + shot.title;
+      img.alt = '';
       img.src = 'screenshots/' + encodeURIComponent(shot.file);
-      img.addEventListener('error', function () { fig.remove(); });
+      img.addEventListener('error', function () { btn.remove(); updateFilmNav(); });
 
-      var cap = document.createElement('figcaption');
+      var cap = document.createElement('span');
       cap.className = 'shot-cap';
-      var num = document.createElement('span');
-      num.className = 'shot-num';
-      num.textContent = String(i + 1).padStart(2, '0');
-      var name = document.createElement('span');
-      name.textContent = shot.title;
-      cap.appendChild(num);
-      cap.appendChild(name);
+      cap.appendChild(document.createTextNode(shot.title));
+      var sub = document.createElement('small');
+      sub.textContent = shot.sub;
+      cap.appendChild(sub);
+
       btn.appendChild(img);
       btn.appendChild(cap);
-      fig.appendChild(btn);
-      btn.addEventListener('click', function () { openLightbox(shot, img.src, i + 1); });
-      box.appendChild(fig);
+      btn.addEventListener('click', function () { openLightbox(i); });
+      track.appendChild(btn);
     });
-    initReveal();
+    initFilm();
   }
 
+  function initFilm() {
+    var track = $('shots');
+    var prev = $('film-prev');
+    var next = $('film-next');
+    if (!track || !prev || !next) return;
+
+    function step() {
+      var first = track.querySelector('.shot');
+      return first ? first.getBoundingClientRect().width + 18 : 240;
+    }
+    function update() {
+      var max = track.scrollWidth - track.clientWidth;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+    }
+    prev.addEventListener('click', function () {
+      track.scrollBy({ left: -step() * 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+    next.addEventListener('click', function () {
+      track.scrollBy({ left: step() * 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+
+  function updateFilmNav() {
+    var track = $('shots');
+    var next = $('film-next');
+    if (!track || !next) return;
+    var max = track.scrollWidth - track.clientWidth;
+    next.disabled = track.scrollLeft >= max - 2;
+  }
+
+  /* ---------- lightbox ---------- */
+  var lbIndex = 0;
   var lastFocus = null;
-  function openLightbox(shot, src, n) {
+
+  function showLightbox(i) {
+    var dlg = $('lightbox');
+    var shot = SHOTS[i];
+    if (!dlg || !shot) return;
+    lbIndex = i;
+    var img = $('lb-img');
+    img.src = 'screenshots/' + encodeURIComponent(shot.file);
+    img.alt = 'RT Movies screenshot: ' + shot.title;
+    $('lb-cap').textContent = shot.title + ' (' + (i + 1) + ' of ' + SHOTS.length + ')';
+    $('lb-prev').hidden = i <= 0;
+    $('lb-next').hidden = i >= SHOTS.length - 1;
+  }
+
+  function openLightbox(i) {
     var dlg = $('lightbox');
     if (!dlg || typeof dlg.showModal !== 'function') return;
     lastFocus = document.activeElement;
-    var img = $('lb-img');
-    img.src = src;
-    img.alt = 'RT Movies screenshot: ' + shot.title;
-    $('lb-cap').textContent = String(n).padStart(2, '0') + ' · ' + shot.title;
+    showLightbox(i);
     dlg.showModal();
   }
+
   function initLightbox() {
     var dlg = $('lightbox');
     if (!dlg) return;
-    $('lb-close').addEventListener('click', function () { dlg.close(); });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    function close() { dlg.close(); }
+    $('lb-close').addEventListener('click', close);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    $('lb-prev').addEventListener('click', function () {
+      if (lbIndex > 0) showLightbox(lbIndex - 1);
+    });
+    $('lb-next').addEventListener('click', function () {
+      if (lbIndex < SHOTS.length - 1) showLightbox(lbIndex + 1);
+    });
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' && lbIndex > 0) { e.preventDefault(); showLightbox(lbIndex - 1); }
+      if (e.key === 'ArrowRight' && lbIndex < SHOTS.length - 1) { e.preventDefault(); showLightbox(lbIndex + 1); }
+    });
     dlg.addEventListener('close', function () {
       if (lastFocus && lastFocus.focus) lastFocus.focus();
       $('lb-img').removeAttribute('src');
@@ -196,55 +256,49 @@
       }
     });
     window.addEventListener('resize', function () {
-      if (window.innerWidth > 880 && btn.getAttribute('aria-expanded') === 'true') setOpen(false);
+      if (window.innerWidth > 900 && btn.getAttribute('aria-expanded') === 'true') setOpen(false);
     });
   }
 
-  /* ---------- scroll reveal ---------- */
-  var observer = null;
-  function initReveal() {
-    var items = document.querySelectorAll('.reveal:not(.in)');
-    if (!('IntersectionObserver' in window)) {
-      items.forEach(function (el) { el.classList.add('in'); });
-      return;
+  /* ---------- header state + current section in the menu ---------- */
+  function initNav() {
+    var nav = document.querySelector('.nav');
+    if (!nav) return;
+    function onScroll() {
+      nav.classList.toggle('scrolled', window.scrollY > 8);
     }
-    if (!observer) {
-      observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) {
-            e.target.classList.add('in');
-            observer.unobserve(e.target);
-          }
-        });
-      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
-    }
-    items.forEach(function (el, i) {
-      el.style.transitionDelay = Math.min(i % 4, 3) * 60 + 'ms';
-      observer.observe(el);
-    });
-  }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
-  /* ---------- gentle device tilt with the pointer (desktop only) ---------- */
-  function initTilt() {
-    var stage = $('stage');
-    if (!stage) return;
-    if (!window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    window.addEventListener('pointermove', function (ev) {
-      var cx = window.innerWidth / 2;
-      var cy = window.innerHeight / 2;
-      var ry = ((ev.clientX - cx) / cx) * 5;
-      var rx = -((ev.clientY - cy) / cy) * 3;
-      stage.style.setProperty('--ry', ry.toFixed(2) + 'deg');
-      stage.style.setProperty('--rx', rx.toFixed(2) + 'deg');
-    }, { passive: true });
+    if (!('IntersectionObserver' in window)) return;
+    var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var seen = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) seen[en.target.id] = true;
+        else delete seen[en.target.id];
+      });
+      var active = '';
+      ['features', 'screens', 'release', 'download', 'faq'].forEach(function (id) {
+        if (!active && seen[id]) active = id;
+      });
+      links.forEach(function (a) {
+        if (a.getAttribute('href') === '#' + active) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    Object.keys(map).forEach(function (id) {
+      var el = $(id);
+      if (el) io.observe(el);
+    });
   }
 
   function start() {
     initMenu();
     initLightbox();
-    initReveal();
-    initTilt();
+    initNav();
     loadVersion();
     loadReleases();
     loadScreens();

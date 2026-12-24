@@ -17,19 +17,23 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * RT Movies 4.2 - update centre and blocking update screen.
+ * RT Movies 4.3 - update centre, update prompt, announcement and hard gate.
  *
- *   gate = true  -> "Update required / Please update RT Movies to continue
- *                   using it." with an Update now button. The back button
- *                   does nothing; the app opens only after the install is
- *                   current.
- *   gate = false -> the update centre opened from Settings: current version,
- *                   latest version, real download count, what's new and a
- *                   Download button.
+ *   mode = "gate"      the grace time is over (or this build is below
+ *                      minVersionCode). Update is required; back does nothing.
+ *   mode = "soft"      a newer build is out and time is left. "Update now"
+ *                      opens the release, "Later" opens the app.
+ *   mode = "announce"  one-time message from update.json for this install.
+ *   no extra           update centre opened from Settings.
  */
 public final class RtUpdateActivity extends Activity {
 
-    private boolean gate;
+    public static final String EXTRA_MODE = "mode";
+    public static final String MODE_GATE = "gate";
+    public static final String MODE_SOFT = "soft";
+    public static final String MODE_ANNOUNCE = "announce";
+
+    private String mode = "";
     private int currentCode;
     private String currentName;
     private RtUpdate.Info info;
@@ -38,24 +42,79 @@ public final class RtUpdateActivity extends Activity {
     private TextView downloadsView;
     private TextView gateMessage;
     private TextView gateVersions;
+    private TextView softTitle;
+    private TextView softBody;
+    private TextView softVersions;
+    private TextView softWarning;
     private boolean refreshing;
+    private boolean continued;
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        gate = getIntent() != null && getIntent().getBooleanExtra("gate", false);
+        Intent in = getIntent();
+        String m = in == null ? null : in.getStringExtra(EXTRA_MODE);
+        if (m == null && in != null && in.getBooleanExtra("gate", false)) m = MODE_GATE;
+        mode = m == null ? "" : m;
         currentCode = RtUpdate.versionCode(this);
         currentName = RtUpdate.versionName(this);
-        info = RtUpdate.cached(this);
-        if (gate) buildGate();
+        if (MODE_ANNOUNCE.equals(mode)) {
+            info = RtUpdate.fetch(this);
+        } else {
+            info = RtUpdate.cached(this);
+        }
+        if (MODE_GATE.equals(mode)) buildGate();
+        else if (MODE_SOFT.equals(mode)) buildSoft();
+        else if (MODE_ANNOUNCE.equals(mode)) buildAnnounce();
         else buildCenter();
-        refresh();
+        if (!MODE_ANNOUNCE.equals(mode)) refresh();
     }
 
     @Override
     public void onBackPressed() {
-        if (gate) return; // must update first
+        if (MODE_GATE.equals(mode)) return; // must update first
+        if (MODE_SOFT.equals(mode)) {
+            later();
+            return;
+        }
+        if (MODE_ANNOUNCE.equals(mode)) {
+            acknowledge();
+            return;
+        }
         super.onBackPressed();
+    }
+
+    // ---------------------------------------------------------------- leaving
+
+    private void continueToApp() {
+        if (continued) return;
+        continued = true;
+        try {
+            Intent i = new Intent();
+            i.setClassName(getPackageName(), "space.flip.flow.MainActivity");
+            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(i);
+        } catch (Throwable ignored) {
+        }
+        finish();
+    }
+
+    private void later() {
+        try {
+            if (info != null && info.latestCode > 0) {
+                RtUpdate.noteUpdateSeen(this, info, System.currentTimeMillis());
+            }
+        } catch (Throwable ignored) {
+        }
+        continueToApp();
+    }
+
+    private void acknowledge() {
+        try {
+            RtUpdate.markAnnouncementSeen(this, info);
+        } catch (Throwable ignored) {
+        }
+        continueToApp();
     }
 
     // ------------------------------------------------------------------ shell
@@ -74,6 +133,25 @@ public final class RtUpdateActivity extends Activity {
         }
     }
 
+    private LinearLayout themeRoot() {
+        boolean dark = RtTheme.dark(this);
+        bars(dark, RtTheme.bg(this));
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(RtTheme.bg(this));
+        return root;
+    }
+
+    private ImageView appIcon(int sizeDp) {
+        ImageView icon = new ImageView(this);
+        try {
+            icon.setImageDrawable(getPackageManager().getApplicationIcon(getPackageName()));
+        } catch (Throwable ignored) {
+        }
+        icon.setLayoutParams(new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)));
+        return icon;
+    }
+
     // ------------------------------------------------------------------- gate
 
     private void buildGate() {
@@ -86,11 +164,7 @@ public final class RtUpdateActivity extends Activity {
             root.setGravity(Gravity.CENTER);
             root.setPadding(dp(26), dp(40), dp(26), dp(30));
 
-            ImageView icon = new ImageView(this);
-            try {
-                icon.setImageDrawable(getPackageManager().getApplicationIcon(getPackageName()));
-            } catch (Throwable ignored) {
-            }
+            ImageView icon = appIcon(96);
             LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(96), dp(96));
             ip.gravity = Gravity.CENTER_HORIZONTAL;
             root.addView(icon, ip);
@@ -173,16 +247,169 @@ public final class RtUpdateActivity extends Activity {
         return cur + "   \u2192   Latest " + latest;
     }
 
+    // ------------------------------------------------------------- soft prompt
+
+    private String softTitleText() {
+        return info.updateTitle == null || info.updateTitle.length() == 0
+                ? RtUpdate.DEFAULT_TITLE : info.updateTitle;
+    }
+
+    private String softBodyText() {
+        if (info.updateNotes != null && info.updateNotes.trim().length() > 0) {
+            return info.updateNotes.trim();
+        }
+        return "A newer version of RT Movies is ready. Install it to get the newest fixes and features.";
+    }
+
+    private String softWarningText() {
+        long firstSeen = RtUpdate.updateFirstSeen(this, info.latestCode);
+        long now = System.currentTimeMillis();
+        if (firstSeen <= 0) {
+            int d = RtUpdate.graceDays(info);
+            return "You can skip this for now. After " + d + (d == 1 ? " day" : " days")
+                    + ", you will need to update RT Movies to keep using it.";
+        }
+        int days = RtUpdate.daysLeft(info, firstSeen, now);
+        if (days <= 0) {
+            return "The waiting time is over. Please update RT Movies to keep using it.";
+        }
+        return days + (days == 1 ? " day" : " days")
+                + " left. After that, you will need to update RT Movies to keep using it.";
+    }
+
+    private void buildSoft() {
+        try {
+            LinearLayout root = themeRoot();
+            root.setPadding(dp(20), dp(28), dp(20), dp(24));
+
+            LinearLayout top = new LinearLayout(this);
+            top.setOrientation(LinearLayout.HORIZONTAL);
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            top.addView(appIcon(56));
+
+            LinearLayout heads = new LinearLayout(this);
+            heads.setOrientation(LinearLayout.VERTICAL);
+            softTitle = label(softTitleText(), 22f, RtTheme.text(this), true);
+            heads.addView(softTitle);
+            softVersions = label(versionsLine(), 12f, RtTheme.dim(this), false);
+            heads.addView(softVersions, top(4));
+            LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            hp.leftMargin = dp(14);
+            top.addView(heads, hp);
+            root.addView(top);
+
+            ScrollView sc = new ScrollView(this);
+            sc.setClipToPadding(false);
+            LinearLayout body = new LinearLayout(this);
+            body.setOrientation(LinearLayout.VERTICAL);
+            body.setPadding(0, dp(18), 0, dp(6));
+
+            LinearLayout card = card();
+            softBody = label(softBodyText(), 14f, RtTheme.text(this), false);
+            card.addView(softBody);
+
+            softWarning = label(softWarningText(), 13f, RtTheme.accent(this), true);
+            softWarning.setBackground(RtTheme.round(RtTheme.accentSoft(this), 16f, this));
+            softWarning.setPadding(dp(14), dp(12), dp(14), dp(12));
+            card.addView(softWarning, top(16));
+
+            TextView update = button("Update now", true, RtTheme.accent(this), RtTheme.onAccent(this));
+            update.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RtUpdateActivity.this, v);
+                    RtUpdate.openRelease(RtUpdateActivity.this);
+                }
+            });
+            card.addView(update, top(18));
+
+            TextView later = button("Later", false, 0, RtTheme.text(this));
+            later.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RtUpdateActivity.this, v);
+                    later();
+                }
+            });
+            card.addView(later, top(10));
+
+            body.addView(card);
+            sc.addView(body);
+            root.addView(sc, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+            TextView foot = label("You can also update any time from Settings \u2192 Updates.",
+                    12f, RtTheme.dim(this), false);
+            foot.setGravity(Gravity.CENTER);
+            root.addView(foot, top(12));
+
+            setContentView(root);
+            RtAnim.reveal(top, 0);
+            RtAnim.reveal(card, 80);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    // ------------------------------------------------------------ announcement
+
+    private void buildAnnounce() {
+        try {
+            LinearLayout root = themeRoot();
+            root.setPadding(dp(22), dp(30), dp(22), dp(24));
+
+            ImageView icon = appIcon(60);
+            root.addView(icon);
+
+            String heading = info.announcementTitle == null || info.announcementTitle.trim().length() == 0
+                    ? "From RT Movies" : info.announcementTitle.trim();
+            TextView title = label(heading, 23f, RtTheme.text(this), true);
+            root.addView(title, top(16));
+
+            TextView meta = label("Message from the RT Movies team", 12f, RtTheme.dim(this), false);
+            root.addView(meta, top(4));
+
+            ScrollView sc = new ScrollView(this);
+            sc.setClipToPadding(false);
+            LinearLayout body = new LinearLayout(this);
+            body.setOrientation(LinearLayout.VERTICAL);
+            body.setPadding(0, dp(18), 0, dp(6));
+
+            LinearLayout card = card();
+            TextView message = label(info.announcement == null ? "" : info.announcement.trim(),
+                    15f, RtTheme.text(this), false);
+            message.setLineSpacing(0f, 1.28f);
+            card.addView(message);
+            body.addView(card);
+            sc.addView(body);
+            root.addView(sc, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+            TextView ok = button("OK", true, RtTheme.accent(this), RtTheme.onAccent(this));
+            ok.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RtUpdateActivity.this, v);
+                    acknowledge();
+                }
+            });
+            root.addView(ok);
+
+            setContentView(root);
+            RtAnim.reveal(icon, 0);
+            RtAnim.reveal(title, 60);
+            RtAnim.reveal(meta, 100);
+            RtAnim.reveal(card, 140);
+            RtAnim.reveal(ok, 200);
+        } catch (Throwable ignored) {
+        }
+    }
+
     // ----------------------------------------------------------------- centre
 
     private void buildCenter() {
         try {
-            boolean dark = RtTheme.dark(this);
-            bars(dark, RtTheme.bg(this));
-
-            LinearLayout root = new LinearLayout(this);
-            root.setOrientation(LinearLayout.VERTICAL);
-            root.setBackgroundColor(RtTheme.bg(this));
+            LinearLayout root = themeRoot();
 
             LinearLayout head = new LinearLayout(this);
             head.setOrientation(LinearLayout.HORIZONTAL);
@@ -264,14 +491,12 @@ public final class RtUpdateActivity extends Activity {
             // ---- what's new
             LinearLayout whats = card();
             whats.addView(label("What's new in " + (info.latestName == null || info.latestName.length() == 0
-                    ? "RT Movies 4.2" : "RT Movies " + info.latestName), 15f, RtTheme.text(this), true));
+                    ? "RT Movies 4.3" : "RT Movies " + info.latestName), 15f, RtTheme.text(this), true));
             String[] notes = new String[]{
-                    "Pause no longer turns into \u201cCancelled\u201d or crashes - a pause stays a pause.",
-                    "Quiet hours, battery and storage rows now open a preset + custom picker.",
-                    "Brand new Downloads screen: search, filters, sort, bulk actions and a stats dashboard.",
-                    "Import & Export centre for settings, queue file and full backups.",
-                    "Download-finished alerts with Play and Share, plus launcher shortcuts.",
-                    "Smoother motion, faster queue refresh and a live download counter."
+                    "Developer page crash fixed on Android 10 and newer.",
+                    "New update prompt: pick Update now or Later. After the waiting days, the update is required.",
+                    "Announcements from the RT Movies team, shown once per message.",
+                    "Pause stays paused, preset pickers, the new Downloads screen with stats, Import & Export, shortcuts and finished alerts from 4.2 are all here."
             };
             for (String n : notes) {
                 TextView line = label("\u2022  " + n, 13f, RtTheme.dim(this), false);
@@ -312,31 +537,49 @@ public final class RtUpdateActivity extends Activity {
 
     private void apply() {
         try {
-            if (gate) {
+            if (MODE_GATE.equals(mode)) {
                 if (gateMessage != null) {
                     gateMessage.setText(info.message == null || info.message.length() == 0
                             ? RtUpdate.DEFAULT_MESSAGE : info.message);
                 }
                 if (gateVersions != null) gateVersions.setText(versionsLine());
-                boolean still = RtUpdate.gateRequired(info, currentCode);
+                long seen = RtUpdate.updateFirstSeen(RtUpdateActivity.this, info.latestCode);
+                boolean still = RtUpdate.hardRequired(info, currentCode, seen, System.currentTimeMillis());
                 if (!still) {
-                    // the install is current now: go into the app
-                    try {
-                        Intent i = new Intent();
-                        i.setClassName(getPackageName(), "space.flip.flow.MainActivity");
-                        i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                        startActivity(i);
-                    } catch (Throwable ignored) {
-                    }
-                    finish();
+                    continueToApp();
                 }
                 return;
             }
+            if (MODE_SOFT.equals(mode)) {
+                long seen = RtUpdate.updateFirstSeen(RtUpdateActivity.this, info.latestCode);
+                long now = System.currentTimeMillis();
+                if (RtUpdate.updateState(info, currentCode, seen, now) == 2) {
+                    // The grace window closed while this screen was open.
+                    mode = MODE_GATE;
+                    buildGate();
+                    return;
+                }
+                if (RtUpdate.updateState(info, currentCode, seen, now) == 0) {
+                    continueToApp();
+                    return;
+                }
+                if (softTitle != null) softTitle.setText(softTitleText());
+                if (softVersions != null) softVersions.setText(versionsLine());
+                if (softBody != null) softBody.setText(softBodyText());
+                if (softWarning != null) softWarning.setText(softWarningText());
+                return;
+            }
             if (statusView != null) {
-                boolean newer = RtUpdate.gateRequired(info, currentCode);
+                boolean newer = RtUpdate.updateAvailable(info, currentCode);
                 if (newer) {
+                    int d = RtUpdate.daysLeft(info,
+                            RtUpdate.updateFirstSeen(RtUpdateActivity.this, info.latestCode),
+                            System.currentTimeMillis());
+                    String tail = d > 0
+                            ? " You can install it now, or wait up to " + d + (d == 1 ? " day" : " days") + "."
+                            : "";
                     statusView.setText("Update available: RT Movies " + info.latestName
-                            + " is out. Tap Download to get it.");
+                            + " is out." + tail);
                     statusView.setTextColor(RtTheme.statusColor(this, 4));
                 } else if (info.latestName != null && info.latestName.length() > 0) {
                     statusView.setText("You are on the latest version"
