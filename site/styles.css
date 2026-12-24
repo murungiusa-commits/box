@@ -226,8 +226,8 @@ section[id]{scroll-margin-top:84px}
 .film::after{bottom:12px}
 .film-track{
   display:flex;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
-  padding:8px max(20px,calc((100vw - 1160px) / 2)) 10px;
-  scroll-padding-inline:max(20px,calc((100vw - 1160px) / 2));
+  padding:8px max(20px,calc((100% - 1160px) / 2)) 10px;
+  scroll-padding-inline:max(20px,calc((100% - 1160px) / 2));
   scrollbar-width:none;-ms-overflow-style:none;
   min-height:calc(clamp(196px,23vw,258px) * 2.2222 + 48px);
 }
