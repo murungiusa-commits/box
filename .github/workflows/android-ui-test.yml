@@ -111,17 +111,23 @@ jobs:
           export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
           CT="$(ls -d "$SDK"/cmdline-tools/* 2>/dev/null | sort -V | tail -1 || true)"
           export PATH="$CT/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
-          if ! (echo no | avdmanager create avd -n rt -k "$IMG" -d pixel_6 --force > /tmp/avd.log 2>&1 \
-                  || echo no | avdmanager create avd -n rt -k "$IMG" --force >> /tmp/avd.log 2>&1); then
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          if ! (echo no | avdmanager create avd -n rt -k "$IMG" -d pixel_6 -p "$ANDROID_AVD_HOME/rt.avd" --force > /tmp/avd.log 2>&1 \
+                  || echo no | avdmanager create avd -n rt -k "$IMG" -p "$ANDROID_AVD_HOME/rt.avd" --force >> /tmp/avd.log 2>&1); then
             echo "::error title=avdmanager failed::$(tail -c 900 /tmp/avd.log | tr '\n' '|')"
             exit 1
           fi
+          echo "avd home: $(ls "$ANDROID_AVD_HOME" | tr '\n' ' ') | list-avds: $(emulator -list-avds | tr '\n' ' ')"
           nohup emulator -avd rt -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 2048 -cores 2 > /tmp/emulator.log 2>&1 &
+          EMU_PID=$!
           adb start-server >/dev/null 2>&1 || true
           boot=""
           for i in $(seq 1 120); do
             boot="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
             [ "$boot" = "1" ] && break
+            if ! kill -0 "$EMU_PID" 2>/dev/null; then break; fi
             sleep 3
           done
           if [ "$boot" != "1" ]; then
