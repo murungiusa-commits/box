@@ -183,8 +183,8 @@ jobs:
             echo "::warning title=No logcat::screenshots/logcat.txt was not written"
             exit 0
           fi
-          if grep -nE "FATAL EXCEPTION|AndroidRuntime: .*space\.flip\.flow|Process: space\.flip\.flow" screenshots/logcat.txt > /tmp/crash.txt; then
-            echo "A crash from space.flip.flow was found in logcat" >> "$GITHUB_STEP_SUMMARY"
+          if grep -nE "FATAL EXCEPTION|VerifyError|NoClassDefFoundError|AndroidRuntime: .*space\.flip\.flow|Process: space\.flip\.flow" screenshots/logcat.txt > /tmp/crash.txt; then
+            echo "A crash or verifier error from space.flip.flow was found in logcat" >> "$GITHUB_STEP_SUMMARY"
             MSG="$(head -n 12 /tmp/crash.txt | tr '\n' '|' | cut -c1-900)"
             echo "::error title=Crash in logcat::$MSG"
             exit 1

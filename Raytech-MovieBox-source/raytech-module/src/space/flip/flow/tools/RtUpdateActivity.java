@@ -491,9 +491,9 @@ public final class RtUpdateActivity extends Activity {
             // ---- what's new
             LinearLayout whats = card();
             whats.addView(label("What's new in " + (info.latestName == null || info.latestName.length() == 0
-                    ? "RT Movies 4.3" : "RT Movies " + info.latestName), 15f, RtTheme.text(this), true));
+                    ? "RT Movies 4.4" : "RT Movies " + info.latestName), 15f, RtTheme.text(this), true));
             String[] notes = new String[]{
-                    "Developer page crash fixed on Android 10 and newer.",
+                    "Developer page opens on every phone, with no crash and no blank screen.",
                     "New update prompt: pick Update now or Later. After the waiting days, the update is required.",
                     "Announcements from the RT Movies team, shown once per message.",
                     "Pause stays paused, preset pickers, the new Downloads screen with stats, Import & Export, shortcuts and finished alerts from 4.2 are all here."

@@ -20,7 +20,7 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * RT Movies 4.3 - update policy, announcements, update centre and real download counter.
+ * RT Movies 4.4 - update policy, announcements, update centre and real download counter.
  *
  * update.json lives in the public GitHub repo and is written by the release
  * workflow or by the web admin page: latestVersionCode / latestVersionName /
@@ -166,7 +166,7 @@ public final class RtUpdate {
             conn.setConnectTimeout(2200);
             conn.setReadTimeout(2200);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.3");
+            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.4");
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("Cache-Control", "no-cache");
             int code = conn.getResponseCode();

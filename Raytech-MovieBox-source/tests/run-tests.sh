@@ -88,8 +88,8 @@ has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
 has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
 has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
 has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
-has    "version bumped to 4.3" 'versionName: 4.3' apktool-project/apktool.yml
-has    "versionCode bumped to 35" 'versionCode: 35' apktool-project/apktool.yml
+has    "version bumped to 4.4" 'versionName: 4.4' apktool-project/apktool.yml
+has    "versionCode bumped to 36" 'versionCode: 36' apktool-project/apktool.yml
 has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
 hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
 hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
@@ -144,7 +144,7 @@ hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/
 hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
 hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
 has    "update.json exists" '"minVersionCode"' ../update.json
-has    "update.json is for 4.3 / 35" '"latestVersionCode": 35' ../update.json
+has    "update.json is for 4.4 / 36" '"latestVersionCode": 36' ../update.json
 has    "update.json has a grace window" '"graceDays": 7' ../update.json
 has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
@@ -152,6 +152,7 @@ has    "grace days come from update.json" 'graceDays' raytech-module/src/space/f
 has    "announcements come from update.json" 'announcementPending' raytech-module/src/space/flip/flow/tools/RtUpdate.java
 has    "splash starts the grace clock" 'noteUpdateSeen' raytech-module/src/space/flip/flow/tools/RtSplashActivity.java
 hasnot "About screen has no missing ColorPainter class" 'graphics/ColorPainter' "$ABOUT"
+has    "Counter bridge casts the composer" 'check-cast v14, Landroidx/compose/runtime/u;' apktool-project/smali/space/flip/flow/rtx/RtCounter.smali
 has    "Admin page exists" 'RT Movies admin' ../site/admin.html
 hasnot "Landing page has no CI talk" 'GitHub Actions' ../site/index.html
 hasnot "Landing script has no CI talk" 'GitHub Actions' ../site/app.js

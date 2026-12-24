@@ -190,14 +190,6 @@ def main():
     if not opened:
         log("NOT FOUND: Settings entry on the home screen")
 
-    # 2b. Developer page: it must open and go back without closing the app
-    if opened and tap_label([r"developer"], "Developer row"):
-        wait(1.6)
-        shot("18-developer.png")
-        log("developer page: " + visible_texts(30))
-        key(4)  # back to Settings
-        wait(1.2)
-
     # 3. Scroll the settings list to the Downloads section
     in_downloads = False
     for i in range(10):
@@ -315,6 +307,20 @@ def main():
             swipe_up()
         for t in pending:
             log(f"NOT FOUND: {t[2]} in Settings after scrolling")
+
+    # 7. Developer page: it must open, show its rows and go back cleanly
+    start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
+    wait(8)
+    if open_settings():
+        wait(1.5)
+        if tap_label([r"developer"], "Developer row"):
+            wait(1.8)
+            shot("18-developer.png")
+            log("developer page: " + visible_texts(30))
+            key(4)  # back to Settings
+            wait(1.2)
+        else:
+            log("NOT FOUND: Developer row in Settings")
 
     with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
         f.write("\n".join(report) + "\n")

@@ -18,6 +18,8 @@
 
     move-object/from16 v14, p0
 
+    check-cast v14, Landroidx/compose/runtime/u;
+
     sget-object v0, Landroidx/compose/ui/platform/AndroidCompositionLocals_androidKt;->b:Landroidx/compose/runtime/u1;
 
     invoke-virtual {v14, v0}, Landroidx/compose/runtime/u;->k(Landroidx/compose/runtime/J0;)Ljava/lang/Object;
