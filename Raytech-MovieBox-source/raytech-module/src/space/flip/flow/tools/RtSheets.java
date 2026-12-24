@@ -186,6 +186,26 @@ public final class RtSheets {
         }
     }
 
+    private static String fmtHour(int h) {
+        return (h < 10 ? "0" + h : String.valueOf(h)) + ":00";
+    }
+
+    /** NumberPicker draws its selected row through internal views; colour all of them. */
+    private static void paintColor(View v, int color) {
+        try {
+            if (v instanceof TextView) {
+                ((TextView) v).setTextColor(color);
+            }
+            if (v instanceof ViewGroup) {
+                ViewGroup g = (ViewGroup) v;
+                for (int i = 0; i < g.getChildCount(); i++) {
+                    paintColor(g.getChildAt(i), color);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void customHour(final Activity a, final String key) {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -201,22 +221,39 @@ public final class RtSheets {
         sp.bottomMargin = dp(a, 14);
         box.addView(sub, sp);
 
+        int startHour = RtSettings.optionCurrent(a, key);
+        if (startHour < 0 || startHour > 23) startHour = 0;
+        final TextView preview = text(a, "Selected hour: " + fmtHour(startHour), 20f,
+                RtTheme.accent(a), true);
+        preview.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams pvp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pvp.bottomMargin = dp(a, 8);
+        box.addView(preview, pvp);
+
         final NumberPicker picker = new NumberPicker(a);
         picker.setMinValue(0);
         picker.setMaxValue(23);
-        picker.setValue(RtSettings.optionCurrent(a, key));
+        picker.setValue(startHour);
         picker.setFormatter(new NumberPicker.Formatter() {
             @Override
             public String format(int value) {
-                return (value < 10 ? "0" + value : String.valueOf(value)) + ":00";
+                return fmtHour(value);
+            }
+        });
+        picker.setOnValueChangedListener(new NumberPicker.OnValueChangeListener() {
+            @Override
+            public void onValueChange(NumberPicker p, int oldVal, int newVal) {
+                preview.setText("Selected hour: " + fmtHour(newVal));
             }
         });
         try {
             picker.setTextColor(RtTheme.text(a));
         } catch (Throwable ignored) {
         }
+        picker.setBackgroundColor(Color.TRANSPARENT);
         box.addView(picker, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(a, 150)));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 150)));
 
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -260,6 +297,14 @@ public final class RtSheets {
 
         dialog.show();
         popIn(box);
+        final int ink = RtTheme.text(a);
+        paintColor(picker, ink);
+        picker.post(new Runnable() {
+            @Override
+            public void run() {
+                paintColor(picker, ink);
+            }
+        });
     }
 
     private static void customNumber(final Activity a, final String key) {
