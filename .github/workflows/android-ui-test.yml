@@ -45,9 +45,11 @@ jobs:
           unzip -q "$RUNNER_TEMP/build-tools.zip" -d "$SDK/build-tools"
           unzip -q "$RUNNER_TEMP/platform-36.zip" -d "$SDK/platforms"
           mv "$SDK/build-tools/android-16" "$SDK/build-tools/36.0.0"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          echo "$SDK/build-tools/36.0.0" >> "$GITHUB_PATH"
+          test -f "$SDK/platforms/android-36/android.jar"
+          test -x "$SDK/build-tools/36.0.0/d8"
+          # NOTE: no GITHUB_ENV here. The emulator step needs the runner's full SDK
+          # (sdkmanager, emulator, adb). Only the build step uses this small SDK.
+          echo "LOCAL_SDK=$SDK" >> "$GITHUB_ENV"
 
       - name: Install baksmali
         run: |
@@ -62,7 +64,17 @@ jobs:
         working-directory: Raytech-MovieBox-source
         run: |
           chmod +x build.sh
+          export ANDROID_HOME="$LOCAL_SDK"
+          export ANDROID_SDK_ROOT="$LOCAL_SDK"
+          export PATH="$LOCAL_SDK/build-tools/36.0.0:$RUNNER_TEMP/smali-tools/bin:$PATH"
           ./build.sh
+
+      - name: Prepare screenshot folder
+        run: |
+          mkdir -p screenshots
+          echo "tour did not start" > screenshots/ui-report.txt
+          echo "android sdk (runner): ${ANDROID_SDK_ROOT:-unset} / ${ANDROID_HOME:-unset}"
+          ls "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}" || true
 
       - name: Enable KVM (hardware acceleration for the emulator)
         run: |
@@ -80,6 +92,7 @@ jobs:
           profile: pixel_6
           cores: 2
           ram-size: 2048M
+          emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: false
           script: |
