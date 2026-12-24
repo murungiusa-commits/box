@@ -214,22 +214,26 @@ jobs:
               url = f"repos/{repo}/contents/{path}"
               sha = subprocess.run(["gh", "api", f"{url}?ref=main", "--jq", ".sha"],
                                    capture_output=True, text=True).stdout.strip()
-              args = ["gh", "api", "-X", "PUT", url, "-f", f"message={message}",
-                      "-f", f"content={base64.b64encode(data).decode()}",
-                      "-f", "branch=main"]
+              body = {"message": message, "content": base64.b64encode(data).decode(), "branch": "main"}
               if sha:
-                  args += ["-f", f"sha={sha}"]
-              r = subprocess.run(args, capture_output=True, text=True)
+                  body["sha"] = sha
+              r = subprocess.run(["gh", "api", "-X", "PUT", url, "--input", "-"],
+                                 input=json.dumps(body), capture_output=True, text=True)
               print(path, "ok" if r.returncode == 0 else r.stderr[:200])
+              return r.returncode == 0
           shots = sorted(glob.glob("screenshots/*.png"))
           names = []
+          ok = True
           for p in shots:
               name = os.path.basename(p)
               with open(p, "rb") as f:
-                  put(f"site/screenshots/{name}", f.read(), f"UI screenshots: {name}")
+                  ok = put(f"site/screenshots/{name}", f.read(), f"UI screenshots: {name}") and ok
               names.append(name)
           with open("screenshots/manifest.json", "w") as f:
               json.dump({"screenshots": names}, f, indent=2)
           with open("screenshots/manifest.json", "rb") as f:
-              put("site/screenshots/manifest.json", f.read(), "UI screenshots: manifest")
+              ok = put("site/screenshots/manifest.json", f.read(), "UI screenshots: manifest") and ok
+          if not ok:
+              raise SystemExit(1)
           PY
+          gh workflow run "Deploy landing page (GitHub Pages)" --ref main || true

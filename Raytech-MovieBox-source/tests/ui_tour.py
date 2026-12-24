@@ -22,10 +22,10 @@ report = []
 
 def log(line):
     print(line, flush=True)
-    report.append(line)
+    report.append(str(line))
 
 
-def adb(*args, binary=False, timeout=40):
+def adb(*args, binary=False, timeout=45):
     try:
         r = subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
         return r.stdout if binary else r.stdout.decode("utf-8", "replace")
@@ -55,7 +55,7 @@ W, H = screen_size()
 def shot(name):
     p = os.path.join(OUT, name)
     data = adb("exec-out", "screencap", "-p", binary=True)
-    if data:
+    if data and data[:8] == b"\x89PNG\r\n\x1a\n":
         with open(p, "wb") as f:
             f.write(data)
         log(f"screenshot {name} ({len(data)} bytes)")
@@ -65,7 +65,7 @@ def shot(name):
 
 
 def nodes():
-    for _ in range(2):
+    for _ in range(3):
         sh("uiautomator", "dump", "/sdcard/rt_ui.xml")
         xml = adb("exec-out", "cat", "/sdcard/rt_ui.xml")
         if "<hierarchy" in xml:
@@ -78,25 +78,39 @@ def nodes():
                 text = (n.attrib.get("text") or "").strip()
                 desc = (n.attrib.get("content-desc") or "").strip()
                 rid = n.attrib.get("resource-id") or ""
-                b = re.findall(r"\d+", n.attrib.get("bounds", ""))
+                clickable = n.attrib.get("clickable") == "true"
+                b = re.findall(r"-?\d+", n.attrib.get("bounds", ""))
                 if len(b) == 4 and (text or desc):
                     x1, y1, x2, y2 = map(int, b)
+                    if x2 - x1 < 4 or y2 - y1 < 4:
+                        continue
                     out.append({"text": text, "desc": desc, "id": rid,
                                 "c": ((x1 + x2) // 2, (y1 + y2) // 2),
-                                "box": (x1, y1, x2, y2)})
+                                "clickable": clickable})
             return out
-        wait(0.6)
+        wait(0.7)
     return []
 
 
 def find(labels, hint=None):
+    """Find a node. Exact text/desc beats a pattern, clickable beats static."""
     pats = [re.compile(p, re.I) for p in labels]
     ns = nodes()
-    for n in ns:
-        for val in (n["text"], n["desc"]):
-            if val and any(p.search(val) for p in pats):
-                if hint is None or hint.lower() in (n["id"] + " " + n["text"] + " " + n["desc"]).lower():
-                    return n
+    for exact in (True, False):
+        for want_click in (True, False):
+            for n in ns:
+                if n["clickable"] != want_click:
+                    continue
+                if hint is not None and hint.lower() not in (n["id"] + " " + n["text"] + " " + n["desc"]).lower():
+                    continue
+                for val in (n["text"], n["desc"]):
+                    if not val:
+                        continue
+                    if exact:
+                        if any(val.lower() == p.pattern.lower().strip("^$") for p in pats):
+                            return n
+                    elif any(p.search(val) for p in pats):
+                        return n
     return None
 
 
@@ -107,7 +121,7 @@ def tap(node, what):
     wait(1.6)
 
 
-def tap_label(labels, what, hint=None, required=False):
+def tap_label(labels, what, hint=None):
     n = find(labels, hint)
     if n is None:
         log(f"NOT FOUND: {what} ({labels})")
@@ -133,13 +147,28 @@ def start(args):
     wait(2.4)
 
 
-def visible_texts():
+def visible_texts(limit=40):
     seen = []
     for n in nodes():
         t = n["text"] or n["desc"]
         if t and t not in seen:
             seen.append(t)
-    return seen
+    return " | ".join(seen[:limit])
+
+
+def open_settings():
+    """Open Settings from the bottom bar or the top bar avatar."""
+    if tap_label([r"^settings$"], "bottom bar Settings"):
+        return True
+    for labels in ([r"settings"], [r"^profile$"], [r"profile"], [r"^more$"]):
+        if tap_label(labels, "Settings entry", hint="nav"):
+            return True
+    # last try: a clickable node whose description mentions settings
+    n = find([r"settings"])
+    if n is not None:
+        tap(n, "Settings entry")
+        return True
+    return False
 
 
 def main():
@@ -151,90 +180,107 @@ def main():
     start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
     wait(9)
     shot("01-home.png")
-    log("visible: " + " | ".join(visible_texts()[:40]))
+    log("home: " + visible_texts())
 
-    # 2. Open Settings from the bottom bar (try common labels)
-    opened = tap_label([r"^settings$", r"settings", r"profile", r"account", r"more"], "bottom bar Settings")
-    if not opened:
-        # some builds put Settings behind the profile avatar on the top bar
-        tap_label([r"profile", r"avatar"], "profile avatar")
+    # 2. Settings
+    opened = open_settings()
     wait(1.8)
     shot("02-settings.png")
-    log("settings visible: " + " | ".join(visible_texts()[:40]))
+    log("after settings tap: " + visible_texts())
+    if not opened:
+        log("NOT FOUND: Settings entry on the home screen")
 
     # 3. Scroll the settings list to the Downloads section
     in_downloads = False
-    for i in range(9):
-        n = find([r"^downloads$", r"downloads section"])
+    for i in range(10):
+        if opened and find([r"^downloads$"], hint="row"):
+            in_downloads = True
+            break
+        n = find([r"^downloads$"])
         if n is not None:
-            tap(n, "Downloads section header")
             in_downloads = True
             break
         swipe_up()
-    wait(1.2)
     if in_downloads:
         shot("03-downloads-section.png")
-        log("downloads section visible: " + " | ".join(visible_texts()[:50]))
+        log("downloads section: " + visible_texts(50))
+        n = find([r"^downloads$"])
+        if n is not None and n["clickable"]:
+            tap(n, "Downloads row")
+            wait(1.6)
+        else:
+            log("downloads header is not clickable; trying the Open downloads row")
+            tap_label([r"open downloads", r"dashboard", r"download manager", r"queue"], "Open Downloads row")
+        shot("04-downloads-queue.png")
+        log("downloads screen: " + visible_texts())
     else:
         log("NOT FOUND: Downloads section header after scrolling")
 
-    # 4. Open the Downloads screen (queue, stats, backup, import/export)
-    if in_downloads:
-        tap_label([r"^open downloads$", r"open downloads", r"^queue$", r"download manager"], "open Downloads screen")
-        wait(1.8)
-        shot("04-downloads-queue.png")
-        log("queue visible: " + " | ".join(visible_texts()[:40]))
-
-        if tap_label([r"^stats$"], "Stats tab"):
-            wait(1.4)
-            shot("05-stats.png")
-            log("stats visible: " + " | ".join(visible_texts()[:40]))
-        if tap_label([r"^backup$"], "Backup tab"):
-            wait(1.2)
-            shot("06-backup.png")
-        if tap_label([r"^import\s*&\s*export$", r"import.*export"], "Import & Export button"):
+    # 4. Tabs on the Downloads screen
+    tap_label([r"^queue$"], "Queue tab")
+    shot("05-queue.png")
+    log("queue: " + visible_texts())
+    if tap_label([r"select", r"^select$"], "Select (bulk mode)"):
+        wait(0.8)
+        shot("06-bulk-select.png")
+        tap_label([r"^cancel$", r"cancel", r"^done$"], "leave bulk mode")
+    if tap_label([r"^stats$"], "Stats tab"):
+        wait(1.4)
+        shot("07-stats.png")
+        log("stats: " + visible_texts())
+    if tap_label([r"^backup$"], "Backup tab"):
+        wait(1.2)
+        shot("08-backup.png")
+        log("backup: " + visible_texts())
+        if tap_label([r"import\s*&\s*export", r"import and export"], "Import & Export button"):
             wait(1.6)
-            shot("07-import-export.png")
-            log("import/export visible: " + " | ".join(visible_texts()[:40]))
-            if tap_label([r"export settings", r"save settings"], "Export settings"):
+            shot("09-import-export.png")
+            log("import/export: " + visible_texts())
+            if tap_label([r"export settings", r"save settings", r"^export$"], "Export settings"):
                 wait(1.5)
-                shot("08-export-sheet.png")
+                shot("10-export-sheet.png")
                 key(4)  # close the share sheet
-            key(4)
-            key(4)
 
     # 5. Launcher shortcuts (exported RtShortcutActivity)
+    key(4)
+    key(4)
     start(["-a", "space.flip.flow.shortcut.STATS", "-n", f"{PKG}/.tools.RtShortcutActivity"])
-    shot("09-shortcut-stats.png")
+    wait(1.0)
+    shot("11-shortcut-stats.png")
     key(4)
 
     start(["-a", "space.flip.flow.shortcut.TRANSFER", "-n", f"{PKG}/.tools.RtShortcutActivity"])
-    shot("10-shortcut-transfer.png")
+    wait(1.0)
+    shot("12-shortcut-transfer.png")
     key(4)
 
     start(["-a", "space.flip.flow.shortcut.UPDATE", "-n", f"{PKG}/.tools.RtShortcutActivity"])
     wait(2.0)
-    shot("11-update-centre.png")
-    log("update centre visible: " + " | ".join(visible_texts()[:30]))
+    shot("13-update-centre.png")
+    log("update centre: " + visible_texts(30))
     key(4)
 
-    # 6. Quiet-hours choice sheet, if we can reach settings rows
+    # 6. A preset + custom picker (quiet hours row in Settings)
     start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
-    wait(7)
-    if tap_label([r"^settings$", r"settings", r"profile", r"account"], "Settings (second pass)"):
+    wait(8)
+    if open_settings():
         wait(1.5)
-        for i in range(4):
-            for label in [r"quiet hours start", r"quiet hours", r"scheduled downloads"]:
-                if tap_label([label], "quiet hours row"):
+        found_sheet = False
+        for i in range(6):
+            for label in [r"quiet hours start", r"quiet hours end", r"quiet hours", r"scheduled downloads"]:
+                n = find([label])
+                if n is not None:
+                    tap(n, "quiet hours row")
                     wait(1.2)
-                    shot("12-choice-sheet.png")
-                    log("sheet visible: " + " | ".join(visible_texts()[:40]))
-                    key(4)
+                    shot("14-choice-sheet.png")
+                    log("sheet: " + visible_texts(40))
+                    found_sheet = True
                     break
-            else:
-                swipe_up()
-                continue
-            break
+            if found_sheet:
+                break
+            swipe_up()
+        if not found_sheet:
+            log("NOT FOUND: quiet hours row in Settings")
 
     with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
         f.write("\n".join(report) + "\n")
