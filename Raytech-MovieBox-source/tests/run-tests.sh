@@ -148,7 +148,8 @@ has    "update.json is for 4.2 / 34" '"latestVersionCode": 34' ../update.json
 has    "Landing page exists" 'RT Movies' ../site/index.html
 has    "Landing page shows a 3D phone" 'phone-3d' ../site/index.html
 has    "Landing page counts downloads" 'download_count' ../site/app.js
-has    "CI runs the emulator screenshots" 'android-emulator-runner' ../.github/workflows/android-ui-test.yml
+has    "CI runs an Android 14 emulator" 'system-images;android-34;google_apis;x86_64' ../.github/workflows/android-ui-test.yml
+has    "CI boots the emulator headless" 'emulator -avd rt -no-window' ../.github/workflows/android-ui-test.yml
 check  "CI simulates touches (ui_tour taps through adb)" "grep -qF 'ui_tour.py' ../.github/workflows/android-ui-test.yml && grep -qF 'sh(\"input\", \"tap\"' tests/ui_tour.py"
 check  "CI takes screenshots (adb screencap)" "grep -qF 'screencap' tests/ui_tour.py"
 has    "Release workflow publishes update.json" 'update.json' ../.github/workflows/android-build.yml

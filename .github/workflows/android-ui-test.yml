@@ -21,10 +21,12 @@ jobs:
   ui:
     name: Emulator tour (touches + screenshots)
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
+    env:
+      IMG: system-images;android-34;google_apis;x86_64
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -35,7 +37,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK (platform 36 + build-tools 36.0.0)
+      - name: Set up build SDK (platform 36 + build-tools 36.0.0)
         run: |
           set -euo pipefail
           SDK="$RUNNER_TEMP/android-sdk"
@@ -47,8 +49,8 @@ jobs:
           mv "$SDK/build-tools/android-16" "$SDK/build-tools/36.0.0"
           test -f "$SDK/platforms/android-36/android.jar"
           test -x "$SDK/build-tools/36.0.0/d8"
-          # NOTE: no GITHUB_ENV here. The emulator step needs the runner's full SDK
-          # (sdkmanager, emulator, adb). Only the build step uses this small SDK.
+          # Only the build step uses this small SDK. The emulator needs the
+          # runner's full Android SDK (sdkmanager, emulator, adb).
           echo "LOCAL_SDK=$SDK" >> "$GITHUB_ENV"
 
       - name: Install baksmali
@@ -73,8 +75,6 @@ jobs:
         run: |
           mkdir -p screenshots
           echo "tour did not start" > screenshots/ui-report.txt
-          echo "android sdk (runner): ${ANDROID_SDK_ROOT:-unset} / ${ANDROID_HOME:-unset}"
-          ls "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}" || true
 
       - name: Enable KVM (hardware acceleration for the emulator)
         run: |
@@ -83,48 +83,92 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
 
-      - name: Emulator tour - install, touch, screenshot
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          cores: 2
-          ram-size: 2048M
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          disable-animations: false
-          script: |
-            set -eu
-            mkdir -p screenshots
-            APK="$(ls Raytech-MovieBox-source/RTMovies-*.apk | grep -v -- '-update' | head -1)"
-            echo "Installing $APK"
-            if ! adb install -r "$APK" > screenshots/install.txt 2>&1; then
-              echo "::error title=adb install failed::$(tr '\n' '|' < screenshots/install.txt | cut -c1-900)"
-              exit 1
-            fi
-            adb shell pm grant space.flip.flow android.permission.POST_NOTIFICATIONS || true
-            adb shell settings put global window_animation_scale 1.0 || true
-            adb shell settings put global transition_animation_scale 1.0 || true
-            adb shell settings put global animator_duration_scale 1.0 || true
-            adb logcat -c || true
-            python3 Raytech-MovieBox-source/tests/ui_tour.py screenshots || true
-            adb logcat -d > screenshots/logcat.txt || true
-            adb shell dumpsys activity activities > screenshots/activities.txt || true
-            if [ -f screenshots/ui-report.txt ]; then
-              cp screenshots/ui-report.txt screenshots/ci-report.txt
-              NOTES="$(grep -E 'NOT FOUND|FAILED|stopped|Error' screenshots/ui-report.txt | head -8 | tr '\n' '|' | cut -c1-900 || true)"
-              if [ -n "$NOTES" ]; then
-                echo "::warning title=UI tour notes::$NOTES"
-              else
-                echo "::notice title=UI tour::all steps found their controls"
-              fi
-              LAST="$(tail -n 12 screenshots/ui-report.txt | tr '\n' '|' | cut -c1-900)"
-              echo "::notice title=UI tour tail::$LAST"
+      - name: Install emulator and Android 14 system image
+        run: |
+          set -eu
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+          CT="$(ls -d "$SDK"/cmdline-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$CT" ]; then
+            echo "::error title=No cmdline-tools::SDK is $SDK: $(ls "$SDK" | tr '\n' ' ')"
+            exit 1
+          fi
+          export PATH="$CT/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          echo "$CT/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/emulator" >> "$GITHUB_PATH"
+          (yes || true) | sdkmanager --licenses >/dev/null 2>&1 || true
+          if ! sdkmanager "platform-tools" "emulator" "$IMG" > /tmp/sdk.log 2>&1; then
+            echo "::error title=sdkmanager failed::$(tail -c 900 /tmp/sdk.log | tr '\n' '|')"
+            exit 1
+          fi
+          echo "installed: $(ls "$SDK/system-images/android-34/google_apis/" 2>/dev/null | tr '\n' ' ')"
+
+      - name: Boot the Android 14 emulator
+        run: |
+          set -eu
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+          CT="$(ls -d "$SDK"/cmdline-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          export PATH="$CT/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          if ! (echo no | avdmanager create avd -n rt -k "$IMG" -d pixel_6 --force > /tmp/avd.log 2>&1 \
+                  || echo no | avdmanager create avd -n rt -k "$IMG" --force >> /tmp/avd.log 2>&1); then
+            echo "::error title=avdmanager failed::$(tail -c 900 /tmp/avd.log | tr '\n' '|')"
+            exit 1
+          fi
+          nohup emulator -avd rt -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 2048 -cores 2 > /tmp/emulator.log 2>&1 &
+          adb start-server >/dev/null 2>&1 || true
+          boot=""
+          for i in $(seq 1 120); do
+            boot="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+            [ "$boot" = "1" ] && break
+            sleep 3
+          done
+          if [ "$boot" != "1" ]; then
+            echo "::error title=Emulator did not boot::$(tail -c 900 /tmp/emulator.log | tr '\n' '|')"
+            adb devices || true
+            exit 1
+          fi
+          sleep 6
+          adb shell wm dismiss-keyguard || true
+          adb devices
+
+      - name: Install APK, touch the screens, take screenshots
+        run: |
+          set -eu
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export PATH="$SDK/platform-tools:$PATH"
+          APK="$(ls Raytech-MovieBox-source/RTMovies-*.apk | grep -v -- '-update' | head -1)"
+          echo "Installing $APK"
+          if ! adb install -r "$APK" > screenshots/install.txt 2>&1; then
+            echo "::error title=adb install failed::$(tail -c 900 screenshots/install.txt | tr '\n' '|')"
+            exit 1
+          fi
+          adb shell pm grant space.flip.flow android.permission.POST_NOTIFICATIONS || true
+          adb shell settings put global window_animation_scale 1.0 || true
+          adb shell settings put global transition_animation_scale 1.0 || true
+          adb shell settings put global animator_duration_scale 1.0 || true
+          adb logcat -c || true
+          python3 Raytech-MovieBox-source/tests/ui_tour.py screenshots || true
+          adb logcat -d > screenshots/logcat.txt || true
+          adb shell dumpsys activity activities > screenshots/activities.txt || true
+          if [ -f screenshots/ui-report.txt ]; then
+            cp screenshots/ui-report.txt screenshots/ci-report.txt
+            NOTES="$(grep -E 'NOT FOUND|FAILED|stopped|Error' screenshots/ui-report.txt | head -8 | tr '\n' '|' | cut -c1-900 || true)"
+            if [ -n "$NOTES" ]; then
+              echo "::warning title=UI tour notes::$NOTES"
             else
-              echo "::warning title=UI tour::ui_tour.py wrote no report"
+              echo "::notice title=UI tour::all steps found their controls"
             fi
+            TAIL="$(tail -n 10 screenshots/ui-report.txt | tr '\n' '|' | cut -c1-900)"
+            echo "::notice title=UI tour tail::$TAIL"
+          fi
+
+      - name: Stop the emulator
+        if: always()
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          "$SDK/platform-tools/adb" emu kill || true
 
       - name: Check for crashes in logcat
         run: |
@@ -156,7 +200,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
+          set -eu
           python3 - <<'PY'
           import base64, glob, json, os, subprocess
           repo = os.environ["GITHUB_REPOSITORY"]
