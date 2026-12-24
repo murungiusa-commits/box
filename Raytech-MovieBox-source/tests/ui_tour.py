@@ -308,19 +308,30 @@ def main():
         for t in pending:
             log(f"NOT FOUND: {t[2]} in Settings after scrolling")
 
-    # 7. Developer page: it must open, show its rows and go back cleanly
+    # 7. Developer page from a fresh start: it must open, show its rows and go back
+    sh("am", "force-stop", PKG)
+    wait(1.0)
     start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
     wait(8)
     if open_settings():
-        wait(1.5)
-        if tap_label([r"developer"], "Developer row"):
+        wait(1.8)
+        n = None
+        for _ in range(3):
+            n = find([r"^developer$"], hint="row") or find([r"^developer$"])
+            if n is not None:
+                break
+            wait(0.8)
+        if n is not None:
+            tap(n, "Developer row")
             wait(1.8)
             shot("18-developer.png")
             log("developer page: " + visible_texts(30))
             key(4)  # back to Settings
-            wait(1.2)
+            wait(1.0)
         else:
             log("NOT FOUND: Developer row in Settings")
+    else:
+        log("NOT FOUND: Settings entry for the Developer page")
 
     with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
         f.write("\n".join(report) + "\n")
