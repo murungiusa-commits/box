@@ -106,7 +106,11 @@
     '09-shortcut-stats': 'Shortcut · Stats',
     '10-shortcut-transfer': 'Shortcut · Import & Export',
     '11-update-centre': 'Update centre',
-    '12-choice-sheet': 'Quiet hours picker'
+    '13a-settings-downloads': 'Settings · Downloads tools',
+    '14-quiet-hours-presets': 'Quiet hours · presets',
+    '15-quiet-hours-custom': 'Quiet hours · custom hour',
+    '16-import-export': 'Import & Export',
+    '17-export-sheet': 'Export settings'
   };
   function loadScreens() {
     fetch('screenshots/manifest.json', { cache: 'no-store' })

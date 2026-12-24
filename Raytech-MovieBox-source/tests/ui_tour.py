@@ -260,27 +260,53 @@ def main():
     log("update centre: " + visible_texts(30))
     key(4)
 
-    # 6. A preset + custom picker (quiet hours row in Settings)
+    # 6. Settings rows that are deep in the list: quiet hours picker + Import & Export
     start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
     wait(8)
+    targets = [
+        ("quiet", [r"quiet hours start", r"quiet start"], "quiet hours row"),
+        ("transfer", [r"import\s*&\s*export", r"import and export"], "Import & Export row"),
+    ]
     if open_settings():
         wait(1.5)
-        found_sheet = False
-        for i in range(6):
-            for label in [r"quiet hours start", r"quiet hours end", r"quiet hours", r"scheduled downloads"]:
-                n = find([label])
-                if n is not None:
+        pending = list(targets)
+        for _ in range(30):
+            for t in list(pending):
+                n = find(t[1])
+                if n is None:
+                    continue
+                pending.remove(t)
+                if t[0] == "quiet":
+                    shot("13a-settings-downloads.png")
                     tap(n, "quiet hours row")
-                    wait(1.2)
-                    shot("14-choice-sheet.png")
-                    log("sheet: " + visible_texts(40))
-                    found_sheet = True
-                    break
-            if found_sheet:
+                    wait(0.8)
+                    shot("14-quiet-hours-presets.png")
+                    log("quiet sheet: " + visible_texts(45))
+                    if tap_label([r"^custom", r"custom"], "Custom hour option"):
+                        wait(0.8)
+                        shot("15-quiet-hours-custom.png")
+                        log("custom sheet: " + visible_texts(45))
+                    key(4)
+                    wait(0.6)
+                    n2 = find([r"^cancel$", r"cancel", r"^close$"])
+                    if n2 is not None:
+                        tap(n2, "close sheet")
+                else:
+                    tap(n, "Import & Export row")
+                    wait(0.8)
+                    shot("16-import-export.png")
+                    log("import/export: " + visible_texts(45))
+                    if tap_label([r"export settings", r"save settings"], "Export settings"):
+                        wait(0.8)
+                        shot("17-export-sheet.png")
+                        key(4)  # close the share sheet
+                    key(4)  # back to Settings
+                    wait(0.8)
+            if not pending:
                 break
             swipe_up()
-        if not found_sheet:
-            log("NOT FOUND: quiet hours row in Settings")
+        for t in pending:
+            log(f"NOT FOUND: {t[2]} in Settings after scrolling")
 
     with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
         f.write("\n".join(report) + "\n")
