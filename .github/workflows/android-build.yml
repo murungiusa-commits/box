@@ -105,7 +105,8 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/smali-tools/baksmali.jar" \
             https://github.com/baksmali/smali/releases/download/3.0.10/baksmali-3.0.10-fat-release.jar
           printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$RUNNER_TEMP/smali-tools/baksmali.jar" > "$RUNNER_TEMP/smali-tools/bin/baksmali"
-          chmod +x "$RUNNER_TEMP/smali-tools/bin/"
+          chmod +x "$RUNNER_TEMP/smali-tools/bin/baksmali"
+          "$RUNNER_TEMP/smali-tools/bin/baksmali" --version
           echo "$RUNNER_TEMP/smali-tools/bin" >> "$GITHUB_PATH"
 
       - name: Build, align and sign the APK (rtmovies key)
