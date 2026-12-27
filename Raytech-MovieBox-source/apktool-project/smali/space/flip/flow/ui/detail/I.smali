@@ -877,7 +877,7 @@
 
     invoke-virtual {v5, v0}, Landroidx/compose/runtime/u;->X(I)V
 
-    const/16 v0, 0x63
+    const/16 v0, 0x0
 
     if-eqz v15, :cond_23
 

@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -46,8 +48,23 @@ public final class RtUpdateActivity extends Activity {
     private TextView softBody;
     private TextView softVersions;
     private TextView softWarning;
+    private TextView gateUpdate;
+    private TextView softUpdate;
+    private TextView centerDownload;
     private boolean refreshing;
     private boolean continued;
+    private final Handler ticker = new Handler(Looper.getMainLooper());
+    private String lastDlState = "";
+    private final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            if (isFinishing()) return;
+            apply();
+            if ("downloading".equals(RtUpdate.downloadState(RtUpdateActivity.this))) {
+                ticker.postDelayed(this, 500L);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -68,6 +85,82 @@ public final class RtUpdateActivity extends Activity {
         else if (MODE_ANNOUNCE.equals(mode)) buildAnnounce();
         else buildCenter();
         if (!MODE_ANNOUNCE.equals(mode)) refresh();
+        lastDlState = RtUpdate.downloadState(this);
+        if ("downloading".equals(lastDlState)) ticker.postDelayed(tick, 400L);
+    }
+
+    @Override
+    protected void onDestroy() {
+        try {
+            ticker.removeCallbacks(tick);
+        } catch (Throwable ignored) {
+        }
+        super.onDestroy();
+    }
+
+    private void startUpdateDownload() {
+        try {
+            RtUpdate.startDownload(this, info);
+            lastDlState = "downloading";
+            ticker.removeCallbacks(tick);
+            ticker.postDelayed(tick, 300L);
+            apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void updateAction() {
+        String st = RtUpdate.downloadState(this);
+        if ("done".equals(st)) {
+            RtUpdate.installUpdate(this);
+        } else if ("downloading".equals(st)) {
+            Toast.makeText(this, "The update is still downloading...", Toast.LENGTH_SHORT).show();
+        } else {
+            startUpdateDownload();
+        }
+    }
+
+    private String downloadLine() {
+        try {
+            String st = RtUpdate.downloadState(this);
+            if ("downloading".equals(st)) {
+                long got = RtUpdate.downloadGot(this);
+                long total = RtUpdate.downloadTotal(this);
+                if (total > 0) {
+                    int pct = (int) ((got * 100L) / total);
+                    return "Downloading update: " + pct + "%  (" + RtIntegrity.pretty(got)
+                            + " of " + RtIntegrity.pretty(total) + ")";
+                }
+                return "Downloading update: " + RtIntegrity.pretty(got);
+            }
+            if ("done".equals(st)) {
+                int d = RtUpdate.daysLeft(info,
+                        RtUpdate.updateFirstSeen(this, info.latestCode),
+                        System.currentTimeMillis());
+                String tail = d > 0
+                        ? " You can install now, or wait up to " + d + (d == 1 ? " day" : " days") + "."
+                        : " Please install it now.";
+                return "Update downloaded. Install now." + tail;
+            }
+            if ("failed".equals(st)) {
+                return "The update download failed. Check your connection and try again.";
+            }
+        } catch (Throwable ignored) {
+        }
+        return "";
+    }
+
+    private String updateButtonText() {
+        String st = RtUpdate.downloadState(this);
+        if ("done".equals(st)) return "Install now";
+        if ("downloading".equals(st)) {
+            long got = RtUpdate.downloadGot(this);
+            long total = RtUpdate.downloadTotal(this);
+            if (total > 0) return "Downloading " + ((got * 100L) / total) + "%";
+            return "Downloading...";
+        }
+        if ("failed".equals(st)) return "Try again";
+        return "Update now";
     }
 
     @Override
@@ -191,18 +284,18 @@ public final class RtUpdateActivity extends Activity {
             vp.topMargin = dp(18);
             root.addView(gateVersions, vp);
 
-            TextView update = button("Update now", true, 0xFFFFD54F, 0xFF101010);
-            update.setOnClickListener(new View.OnClickListener() {
+            gateUpdate = button(updateButtonText(), true, 0xFFFFD54F, 0xFF101010);
+            gateUpdate.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     RtFeatures.tap(RtUpdateActivity.this, v);
-                    RtUpdate.openRelease(RtUpdateActivity.this);
+                    updateAction();
                 }
             });
             LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             up.topMargin = dp(30);
-            root.addView(update, up);
+            root.addView(gateUpdate, up);
 
             TextView again = button("Check again", false, 0, 0xFFF5F3EC);
             again.setOnClickListener(new View.OnClickListener() {
@@ -232,7 +325,7 @@ public final class RtUpdateActivity extends Activity {
             RtAnim.reveal(title, 60);
             RtAnim.reveal(gateMessage, 120);
             RtAnim.reveal(gateVersions, 160);
-            RtAnim.reveal(update, 220);
+            RtAnim.reveal(gateUpdate, 220);
             RtAnim.reveal(again, 260);
         } catch (Throwable ignored) {
         }
@@ -314,15 +407,15 @@ public final class RtUpdateActivity extends Activity {
             softWarning.setPadding(dp(14), dp(12), dp(14), dp(12));
             card.addView(softWarning, top(16));
 
-            TextView update = button("Update now", true, RtTheme.accent(this), RtTheme.onAccent(this));
-            update.setOnClickListener(new View.OnClickListener() {
+            softUpdate = button(updateButtonText(), true, RtTheme.accent(this), RtTheme.onAccent(this));
+            softUpdate.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     RtFeatures.tap(RtUpdateActivity.this, v);
-                    RtUpdate.openRelease(RtUpdateActivity.this);
+                    updateAction();
                 }
             });
-            card.addView(update, top(18));
+            card.addView(softUpdate, top(18));
 
             TextView later = button("Later", false, 0, RtTheme.text(this));
             later.setOnClickListener(new View.OnClickListener() {
@@ -464,15 +557,15 @@ public final class RtUpdateActivity extends Activity {
             });
             row.addView(check, flex());
 
-            TextView download = button("Download", false, 0, RtTheme.text(this));
-            download.setOnClickListener(new View.OnClickListener() {
+            centerDownload = button(updateButtonText(), false, 0, RtTheme.text(this));
+            centerDownload.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     RtFeatures.tap(RtUpdateActivity.this, v);
-                    RtUpdate.openRelease(RtUpdateActivity.this);
+                    updateAction();
                 }
             });
-            row.addView(download, left(flex(), 10));
+            row.addView(centerDownload, left(flex(), 10));
             card.addView(row);
             body.addView(card);
             RtAnim.reveal(card, 0);
@@ -543,6 +636,11 @@ public final class RtUpdateActivity extends Activity {
                             ? RtUpdate.DEFAULT_MESSAGE : info.message);
                 }
                 if (gateVersions != null) gateVersions.setText(versionsLine());
+                if (gateUpdate != null) gateUpdate.setText(updateButtonText());
+                String dlGate = downloadLine();
+                if (dlGate.length() > 0 && gateVersions != null) {
+                    gateVersions.setText(versionsLine() + "\n" + dlGate);
+                }
                 long seen = RtUpdate.updateFirstSeen(RtUpdateActivity.this, info.latestCode);
                 boolean still = RtUpdate.hardRequired(info, currentCode, seen, System.currentTimeMillis());
                 if (!still) {
@@ -567,6 +665,11 @@ public final class RtUpdateActivity extends Activity {
                 if (softVersions != null) softVersions.setText(versionsLine());
                 if (softBody != null) softBody.setText(softBodyText());
                 if (softWarning != null) softWarning.setText(softWarningText());
+                if (softUpdate != null) softUpdate.setText(updateButtonText());
+                String dlSoft = downloadLine();
+                if (dlSoft.length() > 0 && softWarning != null) {
+                    softWarning.setText(softWarningText() + "\n" + dlSoft);
+                }
                 return;
             }
             if (statusView != null) {
@@ -591,6 +694,19 @@ public final class RtUpdateActivity extends Activity {
                 }
             }
             if (downloadsView != null) downloadsView.setText(counterBig());
+            if (centerDownload != null) centerDownload.setText(updateButtonText());
+            String dlCenter = downloadLine();
+            if (dlCenter.length() > 0 && statusView != null) {
+                statusView.setText(statusView.getText() + "\n" + dlCenter);
+            }
+            // notify once when a download just finished
+            String nowSt = RtUpdate.downloadState(this);
+            if ("done".equals(nowSt) && !"done".equals(lastDlState)) {
+                Toast.makeText(this, "Update downloaded. Install now, or wait "
+                        + RtUpdate.daysLeft(info, RtUpdate.updateFirstSeen(this, info.latestCode),
+                        System.currentTimeMillis()) + " days.", Toast.LENGTH_LONG).show();
+            }
+            lastDlState = nowSt;
         } catch (Throwable ignored) {
         }
     }

@@ -16,13 +16,22 @@ public final class RtRowState {
     }
 
     private static SharedPreferences prog(Context ctx) {
-        return ctx.getSharedPreferences(RtDownloads.P_PROG, Context.MODE_PRIVATE);
+        if (ctx == null) return null;
+        try {
+            Context app = ctx.getApplicationContext();
+            if (app == null) app = ctx;
+            return app.getSharedPreferences(RtDownloads.P_PROG, Context.MODE_PRIVATE);
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /** True when the transfer is parked: the row shows Resume instead of Pause. */
     public static boolean isPaused(Context ctx, String key) {
         try {
-            String st = prog(ctx).getString(key + "_status", "");
+            SharedPreferences p = prog(ctx);
+            if (p == null) return false;
+            String st = p.getString(key + "_status", "");
             return "paused".equals(st);
         } catch (Throwable t) {
             return false;
@@ -32,7 +41,9 @@ public final class RtRowState {
     /** True while bytes are still moving (or queued to move). */
     public static boolean isRunning(Context ctx, String key) {
         try {
-            String st = prog(ctx).getString(key + "_status", "");
+            SharedPreferences p = prog(ctx);
+            if (p == null) return false;
+            String st = p.getString(key + "_status", "");
             return "running".equals(st) || "queued".equals(st);
         } catch (Throwable t) {
             return false;
@@ -46,6 +57,7 @@ public final class RtRowState {
     public static boolean showControl(Context ctx, String key) {
         try {
             SharedPreferences p = prog(ctx);
+            if (p == null) return false;
             String st = p.getString(key + "_status", "");
             if ("done".equals(st) || "failed".equals(st)) return false;
             long total = p.getLong(key + "_total", -1L);

@@ -237,6 +237,7 @@ public final class RtDownloads {
     /** Pause one item. The file is reconciled first so nothing is lost or lied about. */
     public static void pause(Context ctx, Item it, boolean auto) {
         try {
+            if (ctx == null || it == null || it.key == null) return;
             RtIntegrity.repair(ctx, it);
             Item fresh = find(ctx, it.key);
             long realGot = fresh == null ? it.got : fresh.got;
@@ -256,7 +257,8 @@ public final class RtDownloads {
 
             sendCancel(ctx, it.key);
             reassertPaused(ctx, it.key);
-            enforcePause(ctx.getApplicationContext(), it.key, realGot, auto);
+            Context appCtx = ctx.getApplicationContext();
+            if (appCtx != null) enforcePause(appCtx, it.key, realGot, auto);
         } catch (Throwable ignored) {
         }
     }
@@ -271,6 +273,7 @@ public final class RtDownloads {
     private static void enforcePause(final Context app, final String key,
                                      final long atPause, final boolean auto) {
         try {
+            if (app == null || key == null) return;
             Thread t = new Thread(new Runnable() {
                 @Override
                 public void run() {
@@ -322,7 +325,9 @@ public final class RtDownloads {
     /** Everything that was mid-transfer next to the paused item keeps going. */
     private static void restoreOthers(Context app, String except) {
         try {
+            if (app == null) return;
             for (Item it : list(app)) {
+                if (it == null || it.key == null) continue;
                 if (it.key.equals(except)) continue;
                 if (!"running".equals(it.status) && !"queued".equals(it.status)) continue;
                 resume(app, it);
@@ -338,7 +343,9 @@ public final class RtDownloads {
      */
     private static void reassertPaused(final Context ctx, final String key) {
         try {
+            if (ctx == null || key == null) return;
             final Context app = ctx.getApplicationContext();
+            if (app == null) return;
             Thread t = new Thread(new Runnable() {
                 @Override
                 public void run() {
