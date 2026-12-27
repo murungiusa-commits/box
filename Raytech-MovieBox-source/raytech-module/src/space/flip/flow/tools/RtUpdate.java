@@ -12,6 +12,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -64,6 +65,7 @@ public final class RtUpdate {
         public int graceDays = DEFAULT_GRACE_DAYS;
         public String latestName = "";
         public String url = "";
+        public String apkUrl = "";
         public String message = DEFAULT_MESSAGE;
         public String updateTitle = DEFAULT_TITLE;
         public String updateNotes = "";
@@ -114,6 +116,8 @@ public final class RtUpdate {
             if (i.latestName == null) i.latestName = "";
             i.url = p.getString("url", "");
             if (i.url == null) i.url = "";
+            i.apkUrl = p.getString("apkUrl", "");
+            if (i.apkUrl == null) i.apkUrl = "";
             i.message = p.getString("message", DEFAULT_MESSAGE);
             if (i.message == null || i.message.length() == 0) i.message = DEFAULT_MESSAGE;
             i.updateTitle = p.getString("updateTitle", DEFAULT_TITLE);
@@ -142,6 +146,7 @@ public final class RtUpdate {
                     .putInt("graceDays", Math.max(0, i.graceDays))
                     .putString("latestName", i.latestName == null ? "" : i.latestName)
                     .putString("url", i.url == null ? "" : i.url)
+                    .putString("apkUrl", i.apkUrl == null ? "" : i.apkUrl)
                     .putString("message", i.message == null ? DEFAULT_MESSAGE : i.message)
                     .putString("updateTitle", i.updateTitle == null ? DEFAULT_TITLE : i.updateTitle)
                     .putString("updateNotes", i.updateNotes == null ? "" : i.updateNotes)
@@ -166,7 +171,7 @@ public final class RtUpdate {
             conn.setConnectTimeout(2200);
             conn.setReadTimeout(2200);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.5");
+            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.5.1");
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("Cache-Control", "no-cache");
             int code = conn.getResponseCode();
@@ -204,6 +209,8 @@ public final class RtUpdate {
                 out.graceDays = Math.max(0, o.optInt("graceDays", out.graceDays));
                 out.latestName = o.optString("latestVersionName", out.latestName);
                 out.url = o.optString("url", out.url);
+                String apk = o.optString("apkUrl", "");
+                if (apk.length() > 0) out.apkUrl = apk;
                 String msg = o.optString("message", "");
                 if (msg.length() > 0) out.message = msg;
                 String title = o.optString("updateTitle", "");
@@ -225,6 +232,7 @@ public final class RtUpdate {
                 long total = 0L;
                 String page = "";
                 String firstTag = "";
+                String apkAsset = "";
                 for (int i = 0; i < arr.length(); i++) {
                     JSONObject rel = arr.optJSONObject(i);
                     if (rel == null) continue;
@@ -239,10 +247,17 @@ public final class RtUpdate {
                         JSONObject a = assets.optJSONObject(j);
                         if (a == null) continue;
                         String name = a.optString("name", "");
-                        if (name.endsWith(".apk")) total += a.optLong("download_count", 0L);
+                        if (name.endsWith(".apk")) {
+                        total += a.optLong("download_count", 0L);
+                        if (apkAsset.length() == 0) {
+                            String dl = a.optString("browser_download_url", "");
+                            if (dl.length() > 0) apkAsset = dl;
+                        }
+                    }
                     }
                 }
                 out.downloads = total;
+                if (apkAsset.length() > 0) out.apkUrl = apkAsset;
                 if (out.url == null || out.url.length() == 0) {
                     out.url = page.length() > 0 ? page : RELEASES_PAGE;
                 }
@@ -476,6 +491,114 @@ public final class RtUpdate {
             Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl(c)));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    // ------------------------------------------------------------ in-app update download
+
+    public static final String DL_PREFS = "rtmovies_update_dl";
+    public static final String DL_STATE = "state";
+    public static final String DL_GOT = "got";
+    public static final String DL_TOTAL = "total";
+    public static final String DL_PATH = "path";
+    public static final String DL_VERSION = "version";
+
+    public static String apkUrl(Context c) {
+        if (c == null) return "";
+        try {
+            Info i = cached(c);
+            if (i.apkUrl != null && i.apkUrl.length() > 0) return i.apkUrl;
+            String name = i.latestName == null ? "" : i.latestName.trim();
+            if (name.length() == 0) name = "4.5.1";
+            return "https://github.com/" + REPO + "/releases/download/v" + name
+                    + "/RTMovies-" + name + ".apk";
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    public static String downloadState(Context c) {
+        if (c == null) return "idle";
+        try {
+            return c.getApplicationContext().getSharedPreferences(DL_PREFS, Context.MODE_PRIVATE)
+                    .getString(DL_STATE, "idle");
+        } catch (Throwable t) {
+            return "idle";
+        }
+    }
+
+    public static long downloadGot(Context c) {
+        if (c == null) return 0L;
+        try {
+            return c.getApplicationContext().getSharedPreferences(DL_PREFS, Context.MODE_PRIVATE)
+                    .getLong(DL_GOT, 0L);
+        } catch (Throwable t) {
+            return 0L;
+        }
+    }
+
+    public static long downloadTotal(Context c) {
+        if (c == null) return 0L;
+        try {
+            return c.getApplicationContext().getSharedPreferences(DL_PREFS, Context.MODE_PRIVATE)
+                    .getLong(DL_TOTAL, 0L);
+        } catch (Throwable t) {
+            return 0L;
+        }
+    }
+
+    public static void setDownloadState(Context c, String state, long got, long total, String path, String version) {
+        if (c == null) return;
+        try {
+            c.getApplicationContext().getSharedPreferences(DL_PREFS, Context.MODE_PRIVATE).edit()
+                    .putString(DL_STATE, state == null ? "idle" : state)
+                    .putLong(DL_GOT, Math.max(0L, got))
+                    .putLong(DL_TOTAL, total)
+                    .putString(DL_PATH, path == null ? "" : path)
+                    .putString(DL_VERSION, version == null ? "" : version)
+                    .apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void startDownload(Context c, Info i) {
+        if (c == null) return;
+        try {
+            String url = i == null ? apkUrl(c) : (i.apkUrl != null && i.apkUrl.length() > 0 ? i.apkUrl : apkUrl(c));
+            String version = i == null ? "" : (i.latestName == null ? "" : i.latestName);
+            Intent intent = new Intent(c, RtUpdateService.class);
+            intent.putExtra("url", url);
+            intent.putExtra("version", version);
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                c.startForegroundService(intent);
+            } else {
+                c.startService(intent);
+            }
+            setDownloadState(c, "downloading", 0L, 0L, "", version);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void installUpdate(Context c) {
+        if (c == null) return;
+        try {
+            File f = new File(c.getFilesDir(), "updates/RTMovies-update.apk");
+            if (!f.exists()) return;
+            if (android.os.Build.VERSION.SDK_INT >= 26
+                    && !c.getPackageManager().canRequestPackageInstalls()) {
+                Intent s = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                s.setData(android.net.Uri.parse("package:" + c.getPackageName()));
+                s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(s);
+                return;
+            }
+            android.net.Uri uri = android.net.Uri.parse(
+                    "content://space.flip.flow.rtupdate/RTMovies-update.apk");
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(intent);
         } catch (Throwable ignored) {
         }
     }

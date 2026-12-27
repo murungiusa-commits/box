@@ -1,12 +1,13 @@
 {
-  "latestVersionCode": 37,
-  "latestVersionName": "4.5",
-  "minVersionCode": 35,
+  "latestVersionCode": 38,
+  "latestVersionName": "4.5.1",
+  "minVersionCode": 36,
   "graceDays": 7,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5",
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.1",
+  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.1/RTMovies-4.5.1.apk",
   "message": "Please update RT Movies to continue using it.",
   "updateTitle": "Update available",
-  "updateNotes": "This update fixes the Developer page on every phone. It also lets you choose Update now or Later, and adds messages from the RT Movies team.",
+  "updateNotes": "This update fixes the Developer page on every phone. It also lets you choose Update now or Later, adds messages from the RT Movies team, and downloads updates inside the app.",
   "announcementTitle": "",
   "announcement": "",
   "announcementId": ""

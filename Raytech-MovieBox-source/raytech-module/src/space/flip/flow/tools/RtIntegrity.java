@@ -47,7 +47,7 @@ public final class RtIntegrity {
     /** Where the engine writes this item (null when it targets a content: Uri). */
     public static File fileFor(Context ctx, RtDownloads.Item it) {
         try {
-            if (it == null) return null;
+            if (ctx == null || it == null) return null;
             if (it.uri != null && it.uri.startsWith("content:")) return null;
             if (it.fileName == null || it.fileName.length() == 0) return null;
             File dir = ctx.getExternalFilesDir(Environment.DIRECTORY_MOVIES);
@@ -79,7 +79,7 @@ public final class RtIntegrity {
     public static String repair(Context ctx, RtDownloads.Item it) {
         String note = null;
         try {
-            if (it == null || it.key == null || it.key.length() == 0) return null;
+            if (ctx == null || it == null || it.key == null || it.key.length() == 0) return null;
             File f = fileFor(ctx, it);
             if (f == null) return null;
 
