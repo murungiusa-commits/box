@@ -1,9 +1,9 @@
 {
-  "latestVersionCode": 36,
-  "latestVersionName": "4.4",
+  "latestVersionCode": 37,
+  "latestVersionName": "4.5",
   "minVersionCode": 35,
   "graceDays": 7,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.4",
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5",
   "message": "Please update RT Movies to continue using it.",
   "updateTitle": "Update available",
   "updateNotes": "This update fixes the Developer page on every phone. It also lets you choose Update now or Later, and adds messages from the RT Movies team.",

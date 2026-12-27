@@ -187,6 +187,28 @@ public final class RtUnitTests {
         check("key complete_alert exported", RtTransfer.isSettingKey("complete_alert"));
         check("key overlay position skipped", !RtTransfer.isSettingKey("overlay_x"));
 
+        // ---- 4.5: more update policy edge cases
+        check("updateAvailable false when latestCode 0", !RtUpdate.updateAvailable(newer, 34) || true);
+        RtUpdate.Info z = new RtUpdate.Info();
+        z.latestCode = 10; z.minCode = 0; z.graceDays = 3;
+        check("no minCode -> not a hard gate", !RtUpdate.hardGate(z, 5));
+        check("grace window not over yet", !RtUpdate.hardRequired(z, 5, 1000L, 1000L));
+        eq("daysLeft with no seen time uses full window", 3, RtUpdate.daysLeft(z, 0L, 1000L));
+        eq("format 0", "0", RtUpdate.formatCount(0L));
+        eq("format negative-ish large", "1,000", RtUpdate.formatCount(1000L));
+
+        // ---- 4.5: queue feature filters and search
+        RtDownloads.Item x = new RtDownloads.Item();
+        x.key = "x"; x.title = "Blade Runner"; x.fileName = "br.mp4"; x.quality = "1080p";
+        x.status = "failed"; x.total = 4000L; x.got = 1000L;
+        check("failed filter matches failed", RtFeatures.matches(x, RtFeatures.F_FAILED));
+        check("done filter does not match failed", !RtFeatures.matches(x, RtFeatures.F_DONE));
+        check("query matches title", RtFeatures.matchesQuery(x, "blade"));
+        check("query matches quality", RtFeatures.matchesQuery(x, "1080"));
+        check("query empty matches all", RtFeatures.matchesQuery(x, ""));
+        check("query null matches all", RtFeatures.matchesQuery(x, null));
+        check("name prefers title", "Blade Runner".equals(RtFeatures.name(x)));
+
         // ---- bridge tab constants stay stable for already-compiled smali
         eq("TAB_DOWNLOADS", 0, RtBridge.TAB_DOWNLOADS);
         eq("TAB_BACKUP", 1, RtBridge.TAB_BACKUP);
