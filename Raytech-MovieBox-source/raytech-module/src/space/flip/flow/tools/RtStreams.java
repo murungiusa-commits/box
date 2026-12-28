@@ -132,14 +132,8 @@ public final class RtStreams {
                 return cached.json;
             }
 
-            // Primary: the player-domain /subject/play endpoint (the way the real app
-            // streams). Returns real CDN URLs extracted from each stream's signCookie.
-            JSONArray pd = playFromPlayerDomain(c, subjectId, detailPath, se, ep);
-            if (pd != null && pd.length() > 0) {
-                CACHE.put(cacheKey, new CacheEntry(pd));
-                return pd;
-            }
-
+            // Primary: the UGC download path (direct mp4 URLs) - the way the working
+            // reference client streams. This avoids the decoy "update the app" video.
             // Fallback: the UGC download path (direct mp4 URLs).
             JSONObject first = api(c, "GET",
                     BFF + "/ugc/video/first-by-subject?subjectId=" + enc(subjectId), null);
@@ -450,9 +444,6 @@ public final class RtStreams {
         h.put("x-tr-signature", tsStr + "|2|" + sig);
         h.put("x-client-info", sClientInfo != null ? sClientInfo : "{}");
         h.put("x-client-status", "0");
-        h.put("Connection", "keep-alive");
-        h.put("X-Play-Mode", "2");
-        h.put("x-forwarded-for", "103.10.10.10");
         if (token != null && token.length() > 0) h.put("Authorization", "Bearer " + token);
         return h;
     }
@@ -795,13 +786,11 @@ public final class RtStreams {
             for (int j = 0; j < resources.length(); j++) {
                 JSONObject r = resources.optJSONObject(j);
                 if (r == null) continue;
+                // UGC download resources carry direct, playable mp4 URLs. Do NOT run
+                // signCookie extraction here (that is for the signed play-info path);
+                // extracting index.mpd from a signCookie would hand the player a DASH
+                // manifest it may not be able to load.
                 String url = r.optString("url", "");
-                String signCookie = r.optString("signCookie", "");
-                if (signCookie.length() == 0) signCookie = r.optString("sign_cookie", "");
-                if (signCookie.length() > 0) {
-                    String extracted = extractRealStreamUrl(url, signCookie);
-                    if (extracted != null && extracted.length() > 0) url = extracted;
-                }
                 long duration = r.optLong("duration", 0L);
                 if (isDecoy(url, duration)) continue;
 
@@ -1008,14 +997,8 @@ public final class RtStreams {
                 for (Map.Entry<String, String> e : headers.entrySet()) {
                     conn.setRequestProperty(e.getKey(), e.getValue());
                 }
-                conn.setRequestProperty("Origin", playerBase);
-                conn.setRequestProperty("Referer", referer);
-                conn.setRequestProperty("x-request-lang", "en");
-                conn.setRequestProperty("x-vip-restrict", "0");
-                conn.setRequestProperty("x-no-high-risk-restrict", "0");
-                conn.setRequestProperty("Connection", "keep-alive");
-                conn.setRequestProperty("X-Play-Mode", "2");
-                conn.setRequestProperty("x-forwarded-for", "103.10.10.10");
+                // Headers aligned with the working reference client (no x-forwarded-for,
+                // no Origin/Referer, no extra overrides).
 
                 int code = conn.getResponseCode();
                 captureTokenFromConn(conn, fullUrl, c);
