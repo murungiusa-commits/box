@@ -80,6 +80,23 @@ public final class RtUpdateActivity extends Activity {
         } else {
             info = RtUpdate.cached(this);
         }
+        // Drop a stale "done" download that belongs to this (or an older) build,
+        // so the button offers a fresh download instead of reinstalling it.
+        try {
+            String dv = RtUpdate.downloadVersion(this);
+            if (dv != null && dv.trim().equalsIgnoreCase(currentName == null ? "" : currentName.trim())) {
+                RtUpdate.clearDownloadState(this);
+            }
+            if (info != null && !RtUpdate.updateAvailable(info, currentCode)) {
+                RtUpdate.clearDownloadState(this);
+            }
+            if (info != null && dv != null && dv.trim().length() > 0
+                    && info.latestName != null && info.latestName.trim().length() > 0
+                    && !dv.trim().equalsIgnoreCase(info.latestName.trim())) {
+                RtUpdate.clearDownloadState(this);
+            }
+        } catch (Throwable ignored) {
+        }
         if (MODE_GATE.equals(mode)) buildGate();
         else if (MODE_SOFT.equals(mode)) buildSoft();
         else if (MODE_ANNOUNCE.equals(mode)) buildAnnounce();

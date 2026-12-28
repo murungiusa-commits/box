@@ -1,11 +1,11 @@
-RT Movies 4.5.10 (versionCode 47)
+RT Movies 4.5.11 (versionCode 48)
 
 ## What changed
 
-- **Playback now uses the real MovieBox player source:** movies and shows play from the real stream source instead of the 23-second update notice video. The app calls the player endpoint with the proper player referer and extracts the real CDN URL from each stream's sign cookie.
-- **Fallback to the UGC/download source:** when the player endpoint is unavailable, the app uses the UGC download flow for real bcdn streams.
-- **Update button works:** when a new version is available, the button downloads the APK and then offers Install now.
-- **Version bump:** 4.5.10, versionCode 47. Installs on 45 are told to update (minVersionCode 45).
+- **Playback now resolves real streams from the MovieBox mobile gateway:** play-info is called with streamSignType=1 and supportCodecs, plus the proper Origin/Referer (moviebox.ph). Real CDN URLs are extracted from each stream's signCookie. The UGC download path (first-by-subject -> download / collection download-list) is used as a fallback for real bcdn streams.
+- **Bootstrap token capture:** the guest bearer is now read from the x-user response header on every signed request, instead of relying on visitor-login body parsing. Host pool expanded to include the sg and api4 mirrors.
+- **Update button works:** stale "done" downloads are cleared, so the button offers a fresh download instead of reinstalling the old APK. Downloads the APK and then offers Install now.
+- **Version bump:** 4.5.11, versionCode 48. Installs on 46 are told to update (minVersionCode 46).
 
 ## Checks
 

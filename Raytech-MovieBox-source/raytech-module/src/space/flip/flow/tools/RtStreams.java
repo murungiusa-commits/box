@@ -53,18 +53,21 @@ public final class RtStreams {
     private static final String DEVICE_KEY = "device_id";
     private static final String GAID_KEY = "gaid";
 
-    private static final String DEFAULT_BASE = "https://api.inmoviebox.com";
+    private static final String DEFAULT_BASE = "https://api6.aoneroom.com";
     private static final String[] BASES = {
-            "https://api.inmoviebox.com",
-            "https://api.aoneroom.com",
-            "https://api3.aoneroom.com",
             "https://api6.aoneroom.com",
-            "https://api5.aoneroom.com"
+            "https://api5.aoneroom.com",
+            "https://api4.aoneroom.com",
+            "https://api4sg.aoneroom.com",
+            "https://api3.aoneroom.com",
+            "https://api6sg.aoneroom.com",
+            "https://api.inmoviebox.com",
+            "https://api.aoneroom.com"
     };
 
     private static final String PKG = "com.community.oneroom";
-    private static final int VERSION_CODE = 50020126;
-    private static final String VERSION_NAME = "4.0.02";
+    private static final int VERSION_CODE = 50020130;
+    private static final String VERSION_NAME = "4.0.03.0920.03";
 
     private static final String GATEWAY_KEY_B64 = "76iRl07s0xSN9jqmEWAt79EBJZulIQIsV64FZr2O";
 
@@ -131,20 +134,13 @@ public final class RtStreams {
                 return cached.json;
             }
 
-            // Try the player-domain /subject/play endpoint first (what the real app uses).
-            // Returns real streams when called with a proper Referer; real CDN URLs are
-            // extracted from each stream's signCookie.
-            JSONArray pd = playFromPlayerDomain(c, subjectId, detailPath, se, ep);
-            if (pd != null && pd.length() > 0) {
-                CACHE.put(cacheKey, new CacheEntry(pd));
-                return pd;
-            }
-
             // Try the signed mobile play-info endpoint first (real streams).
-            JSONObject pi = api(c, "GET",
-                    BFF + "/subject-api/play-info?subjectId=" + enc(subjectId)
-                            + "&se=" + se + "&ep=" + ep, null);
+            // streamSignType=1 + supportCodecs are required for the server to attach
+            // signCookie, which encodes the real CDN base (bcdn...). Origin/Referer
+            // must match the playback page (moviebox.ph).
+            JSONObject pi = mobilePlayInfo(c, subjectId, detailPath, se, ep);
             JSONObject pid = pi == null ? null : pi.optJSONObject("data");
+            if (pid == null && pi != null && pi.has("streams")) pid = pi;
             if (pid != null) {
                 JSONArray pstreams = pid.optJSONArray("streams");
                 if (pstreams == null) pstreams = pid.optJSONArray("streamList");
@@ -476,6 +472,30 @@ public final class RtStreams {
                 os.close();
             }
             int code = conn.getResponseCode();
+            // Bootstrap token: MovieBox returns the guest bearer in the x-user header.
+            try {
+                String xu = conn.getHeaderField("x-user");
+                if (xu != null && xu.trim().length() > 0) {
+                    JSONObject xj = new JSONObject(xu);
+                    String tok = xj.optString("token", "");
+                    if (tok != null && tok.length() > 0) {
+                        sToken = tok;
+                        try {
+                            java.net.URI uri = new java.net.URI(fullUrl);
+                            sBase = uri.getScheme() + "://" + uri.getHost();
+                        } catch (Throwable ignored) {
+                        }
+                        if (c != null) {
+                            try {
+                                SharedPreferences sp = prefs(c);
+                                if (sp != null) sp.edit().putString(TOKEN_KEY, tok).putString(BASE_KEY, sBase).apply();
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
             String respBody = readBody(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
             return new Resp(code, respBody);
         } catch (Throwable t) {
@@ -512,22 +532,41 @@ public final class RtStreams {
             if (!bases.contains(b)) bases.add(b);
         }
 
+        String[] endpoints = new String[] {
+                "/user-api/visitor-login::POST::{}",
+                "/tab-operating?host=api.inmoviebox.com&page=1&pageSize=24&tabId=1::GET::",
+                "/tab/ranking-list?tabId=0&categoryType=4516404531735022304&page=1&perPage=1::GET::"
+        };
+
         for (String base : bases) {
-            Resp r = rawRequest(c, "POST", base + BFF + "/user-api/visitor-login", "{}", null);
-            if (r == null) continue; // try the next host
-            if (r.code != 200) continue;
-            String t = "";
-            try {
-                JSONObject root = new JSONObject(r.body);
-                JSONObject data = root.optJSONObject("data");
-                t = data == null ? "" : data.optString("token", "");
-            } catch (Throwable ignored) {
-            }
-            if (t.length() > 0) {
-                sToken = t;
-                sBase = base;
-                if (sp != null) sp.edit().putString(BASE_KEY, base).putString(TOKEN_KEY, t).apply();
-                return t;
+            for (String ep : endpoints) {
+                String[] parts = ep.split("::", 3);
+                String path = parts[0];
+                String method = parts.length > 1 ? parts[1] : "GET";
+                String body = parts.length > 2 ? parts[2] : "";
+                if (body.length() == 0) body = null;
+                Resp r = rawRequest(c, method, base + BFF + path, body, null);
+                if (r == null) continue;
+                // token may have been captured from x-user header by rawRequest
+                if (sToken != null && sToken.length() > 0 && sBase != null && sBase.equals(base)) {
+                    if (sp != null) sp.edit().putString(BASE_KEY, base).putString(TOKEN_KEY, sToken).apply();
+                    return sToken;
+                }
+                if (r.code != 200) continue;
+                String t = "";
+                try {
+                    JSONObject root = new JSONObject(r.body);
+                    JSONObject data = root.optJSONObject("data");
+                    if (data != null) t = data.optString("token", "");
+                    if (t.length() == 0) t = root.optString("token", "");
+                } catch (Throwable ignored) {
+                }
+                if (t.length() > 0) {
+                    sToken = t;
+                    sBase = base;
+                    if (sp != null) sp.edit().putString(BASE_KEY, base).putString(TOKEN_KEY, t).apply();
+                    return t;
+                }
             }
         }
         return "";
@@ -893,6 +932,93 @@ public final class RtStreams {
             return null;
         } catch (Throwable t) {
             return null;
+        }
+    }
+
+    /**
+     * Mobile play-info call with the exact query params and playback headers the
+     * real client sends. Returns the parsed JSON root (or its "data" object).
+     */
+    private static JSONObject mobilePlayInfo(Context c, String subjectId, String detailPath, int se, int ep) {
+        try {
+            String t = token(c);
+            if (t == null || t.length() == 0) return null;
+            if (sBase == null || sBase.length() == 0) sBase = DEFAULT_BASE;
+
+            String dp = detailPath == null ? "" : detailPath.trim();
+            String playerBase = "https://moviebox.ph";
+            String referer;
+            if (dp.length() > 0) {
+                referer = playerBase + "/movies/" + dp.replaceFirst("^/+", "") + "?id=" + subjectId
+                        + "&type=/movie/detail&detailSe=" + se + "&detailEp=" + ep + "&lang=en";
+            } else {
+                referer = playerBase + "/";
+            }
+
+            StringBuilder url = new StringBuilder(sBase);
+            url.append(BFF).append("/subject-api/play-info");
+            url.append("?subjectId=").append(enc(subjectId));
+            url.append("&se=").append(se);
+            url.append("&ep=").append(ep);
+            url.append("&streamSignType=1");
+            url.append("&supportCodecs%5Bhevc%5D=1");
+            url.append("&supportCodecs%5Bh264%5D=1");
+            if (dp.length() > 0) url.append("&detailPath=").append(enc(dp));
+
+            String fullUrl = url.toString();
+            HttpURLConnection conn = (HttpURLConnection) new URL(fullUrl).openConnection();
+            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(READ_TIMEOUT_MS);
+            conn.setRequestMethod("GET");
+            conn.setInstanceFollowRedirects(true);
+            conn.setUseCaches(false);
+
+            Map<String, String> headers = signedHeaders("GET", fullUrl, null, t);
+            for (Map.Entry<String, String> e : headers.entrySet()) {
+                conn.setRequestProperty(e.getKey(), e.getValue());
+            }
+            conn.setRequestProperty("Origin", playerBase);
+            conn.setRequestProperty("Referer", referer);
+            conn.setRequestProperty("x-request-lang", "en");
+            conn.setRequestProperty("x-vip-restrict", "0");
+            conn.setRequestProperty("x-no-high-risk-restrict", "0");
+
+            int code = conn.getResponseCode();
+            // capture bootstrap token from response headers
+            captureTokenFromConn(conn, fullUrl);
+            String body = readBody(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
+            conn.disconnect();
+            if (code != 200 || body == null || body.length() == 0) return null;
+            try {
+                JSONObject root = new JSONObject(body);
+                int ccode = root.optInt("code", 0);
+                if (ccode != 0) return null;
+                return root;
+            } catch (Throwable e) {
+                return null;
+            }
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static void captureTokenFromConn(HttpURLConnection conn, String fullUrl) {
+        try {
+            String xu = conn.getHeaderField("x-user");
+            if (xu == null || xu.trim().length() == 0) return;
+            JSONObject xj = new JSONObject(xu);
+            String tok = xj.optString("token", "");
+            if (tok != null && tok.length() > 0) {
+                sToken = tok;
+                try {
+                    java.net.URI u = new java.net.URI(fullUrl);
+                    sBase = u.getScheme() + "://" + u.getHost();
+                } catch (Throwable ignored) {
+                }
+                // persist
+                // (best effort; context may be null here, skip prefs)
+            }
+        } catch (Throwable ignored) {
         }
     }
 

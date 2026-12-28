@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RtUpdateActivity;)V
     .registers 2
 
-    .line 642
+    .line 659
     iput-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$10;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,14 +38,14 @@
 .method public run()V
     .registers 3
 
-    .line 645
+    .line 662
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$10;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     const/4 v1, 0x0
 
     invoke-static {v0, v1}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$fputrefreshing(Lspace/flip/flow/tools/RtUpdateActivity;Z)V
 
-    .line 646
+    .line 663
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$10;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-virtual {v0}, Lspace/flip/flow/tools/RtUpdateActivity;->isFinishing()Z
@@ -56,7 +56,7 @@
 
     return-void
 
-    .line 647
+    .line 664
     :cond_f
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$10;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
@@ -68,11 +68,11 @@
 
     invoke-static {v0, v1}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$fputinfo(Lspace/flip/flow/tools/RtUpdateActivity;Lspace/flip/flow/tools/RtUpdate$Info;)V
 
-    .line 648
+    .line 665
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$10;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$mapply(Lspace/flip/flow/tools/RtUpdateActivity;)V
 
-    .line 649
+    .line 666
     return-void
 .end method

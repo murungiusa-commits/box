@@ -171,7 +171,7 @@ public final class RtUpdate {
             conn.setConnectTimeout(2200);
             conn.setReadTimeout(2200);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.5.10");
+            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.5.11");
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("Cache-Control", "no-cache");
             int code = conn.getResponseCode();
@@ -556,6 +556,14 @@ public final class RtUpdate {
                     .getLong(DL_TOTAL, 0L);
         } catch (Throwable t) {
             return 0L;
+        }
+    }
+
+    public static void clearDownloadState(Context c) {
+        if (c == null) return;
+        try {
+            c.getApplicationContext().getSharedPreferences(DL_PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+        } catch (Throwable ignored) {
         }
     }
 
