@@ -49,16 +49,18 @@
     .line 50
     const/4 v0, 0x0
 
-    if-nez p1, :cond_4
+    if-eqz p0, :cond_36
 
-    return-object v0
+    if-nez p1, :cond_6
+
+    goto :goto_36
 
     .line 51
-    :cond_4
-    :try_start_4
+    :cond_6
+    :try_start_6
     iget-object v1, p1, Lspace/flip/flow/tools/RtDownloads$Item;->uri:Ljava/lang/String;
 
-    if-eqz v1, :cond_13
+    if-eqz v1, :cond_15
 
     iget-object v1, p1, Lspace/flip/flow/tools/RtDownloads$Item;->uri:Ljava/lang/String;
 
@@ -68,15 +70,15 @@
 
     move-result v1
 
-    if-eqz v1, :cond_13
+    if-eqz v1, :cond_15
 
     return-object v0
 
     .line 52
-    :cond_13
+    :cond_15
     iget-object v1, p1, Lspace/flip/flow/tools/RtDownloads$Item;->fileName:Ljava/lang/String;
 
-    if-eqz v1, :cond_31
+    if-eqz v1, :cond_33
 
     iget-object v1, p1, Lspace/flip/flow/tools/RtDownloads$Item;->fileName:Ljava/lang/String;
 
@@ -84,12 +86,12 @@
 
     move-result v1
 
-    if-nez v1, :cond_20
+    if-nez v1, :cond_22
 
-    goto :goto_31
+    goto :goto_33
 
     .line 53
-    :cond_20
+    :cond_22
     sget-object v1, Landroid/os/Environment;->DIRECTORY_MOVIES:Ljava/lang/String;
 
     invoke-virtual {p0, v1}, Landroid/content/Context;->getExternalFilesDir(Ljava/lang/String;)Ljava/io/File;
@@ -97,32 +99,37 @@
     move-result-object p0
 
     .line 54
-    if-nez p0, :cond_29
+    if-nez p0, :cond_2b
 
     return-object v0
 
     .line 55
-    :cond_29
+    :cond_2b
     new-instance v1, Ljava/io/File;
 
     iget-object p1, p1, Lspace/flip/flow/tools/RtDownloads$Item;->fileName:Ljava/lang/String;
 
     invoke-direct {v1, p0, p1}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
-    :try_end_30
-    .catchall {:try_start_4 .. :try_end_30} :catchall_32
+    :try_end_32
+    .catchall {:try_start_6 .. :try_end_32} :catchall_34
 
     return-object v1
 
     .line 52
-    :cond_31
-    :goto_31
+    :cond_33
+    :goto_33
     return-object v0
 
     .line 56
-    :catchall_32
+    :catchall_34
     move-exception p0
 
     .line 57
+    return-object v0
+
+    .line 50
+    :cond_36
+    :goto_36
     return-object v0
 .end method
 
@@ -452,12 +459,14 @@
     .line 82
     const/4 v1, 0x0
 
-    if-eqz p1, :cond_93
+    if-eqz p0, :cond_95
 
-    :try_start_4
+    if-eqz p1, :cond_95
+
+    :try_start_6
     iget-object v0, p1, Lspace/flip/flow/tools/RtDownloads$Item;->key:Ljava/lang/String;
 
-    if-eqz v0, :cond_93
+    if-eqz v0, :cond_95
 
     iget-object v0, p1, Lspace/flip/flow/tools/RtDownloads$Item;->key:Ljava/lang/String;
 
@@ -465,53 +474,53 @@
 
     move-result v0
 
-    if-nez v0, :cond_12
+    if-nez v0, :cond_14
 
-    goto/16 :goto_93
+    goto/16 :goto_95
 
     .line 83
-    :cond_12
+    :cond_14
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtIntegrity;->fileFor(Landroid/content/Context;Lspace/flip/flow/tools/RtDownloads$Item;)Ljava/io/File;
 
     move-result-object v0
 
     .line 84
-    if-nez v0, :cond_19
+    if-nez v0, :cond_1b
 
     return-object v1
 
     .line 86
-    :cond_19
+    :cond_1b
     invoke-virtual {v0}, Ljava/io/File;->exists()Z
 
     move-result v2
 
     const-wide/16 v3, 0x0
 
-    if-eqz v2, :cond_26
+    if-eqz v2, :cond_28
 
     invoke-virtual {v0}, Ljava/io/File;->length()J
 
     move-result-wide v5
 
-    goto :goto_27
+    goto :goto_29
 
-    :cond_26
+    :cond_28
     move-wide v5, v3
 
     .line 88
-    :goto_27
+    :goto_29
     iget-wide v7, p1, Lspace/flip/flow/tools/RtDownloads$Item;->total:J
 
     cmp-long v2, v7, v3
 
-    if-lez v2, :cond_3e
+    if-lez v2, :cond_40
 
     iget-wide v7, p1, Lspace/flip/flow/tools/RtDownloads$Item;->total:J
 
     cmp-long v2, v5, v7
 
-    if-lez v2, :cond_3e
+    if-lez v2, :cond_40
 
     .line 89
     iget-wide v5, p1, Lspace/flip/flow/tools/RtDownloads$Item;->total:J
@@ -526,31 +535,31 @@
 
     move-wide v9, v5
 
-    goto :goto_3f
+    goto :goto_41
 
     .line 94
-    :cond_3e
+    :cond_40
     move-wide v9, v5
 
-    :goto_3f
+    :goto_41
     iget-wide v5, p1, Lspace/flip/flow/tools/RtDownloads$Item;->total:J
 
     cmp-long v0, v5, v3
 
-    if-lez v0, :cond_62
+    if-lez v0, :cond_64
 
     iget-wide v2, p1, Lspace/flip/flow/tools/RtDownloads$Item;->total:J
 
     cmp-long v0, v9, v2
 
-    if-ltz v0, :cond_62
+    if-ltz v0, :cond_64
 
     .line 95
     invoke-virtual {p1}, Lspace/flip/flow/tools/RtDownloads$Item;->isDone()Z
 
     move-result v0
 
-    if-nez v0, :cond_61
+    if-nez v0, :cond_63
 
     .line 96
     iget-object v3, p1, Lspace/flip/flow/tools/RtDownloads$Item;->key:Ljava/lang/String;
@@ -571,11 +580,11 @@
     const-string v1, "file was already complete"
 
     .line 99
-    :cond_61
+    :cond_63
     return-object v1
 
     .line 94
-    :cond_62
+    :cond_64
     move-object v2, p0
 
     .line 102
@@ -583,7 +592,7 @@
 
     cmp-long p0, v9, v3
 
-    if-eqz p0, :cond_90
+    if-eqz p0, :cond_92
 
     .line 103
     iget-object v6, p1, Lspace/flip/flow/tools/RtDownloads$Item;->key:Ljava/lang/String;
@@ -592,24 +601,24 @@
     invoke-virtual {p1}, Lspace/flip/flow/tools/RtDownloads$Item;->isDone()Z
 
     move-result p0
-    :try_end_6f
-    .catchall {:try_start_4 .. :try_end_6f} :catchall_91
+    :try_end_71
+    .catchall {:try_start_6 .. :try_end_71} :catchall_93
 
     const-string v0, "paused"
 
-    if-eqz p0, :cond_75
-
-    :cond_73
-    :goto_73
-    move-object v7, v0
-
-    goto :goto_85
+    if-eqz p0, :cond_77
 
     :cond_75
-    :try_start_75
+    :goto_75
+    move-object v7, v0
+
+    goto :goto_87
+
+    :cond_77
+    :try_start_77
     iget-object p0, p1, Lspace/flip/flow/tools/RtDownloads$Item;->status:Ljava/lang/String;
 
-    if-eqz p0, :cond_73
+    if-eqz p0, :cond_75
 
     iget-object p0, p1, Lspace/flip/flow/tools/RtDownloads$Item;->status:Ljava/lang/String;
 
@@ -617,16 +626,16 @@
 
     move-result p0
 
-    if-nez p0, :cond_82
+    if-nez p0, :cond_84
 
-    goto :goto_73
+    goto :goto_75
 
-    :cond_82
+    :cond_84
     iget-object v0, p1, Lspace/flip/flow/tools/RtDownloads$Item;->status:Ljava/lang/String;
 
-    goto :goto_73
+    goto :goto_75
 
-    :goto_85
+    :goto_87
     iget-wide v11, p1, Lspace/flip/flow/tools/RtDownloads$Item;->total:J
 
     .line 103
@@ -637,27 +646,27 @@
     invoke-static/range {v5 .. v12}, Lspace/flip/flow/tools/RtDownloads;->setStatus(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJ)V
 
     .line 106
-    if-nez v1, :cond_90
+    if-nez v1, :cond_92
 
     const-string v1, "progress counter re-synced"
-    :try_end_90
-    .catchall {:try_start_75 .. :try_end_90} :catchall_91
+    :try_end_92
+    .catchall {:try_start_77 .. :try_end_92} :catchall_93
 
     .line 109
-    :cond_90
-    goto :goto_92
+    :cond_92
+    goto :goto_94
 
     .line 108
-    :catchall_91
+    :catchall_93
     move-exception v0
 
     .line 110
-    :goto_92
+    :goto_94
     return-object v1
 
     .line 82
-    :cond_93
-    :goto_93
+    :cond_95
+    :goto_95
     return-object v1
 .end method
 

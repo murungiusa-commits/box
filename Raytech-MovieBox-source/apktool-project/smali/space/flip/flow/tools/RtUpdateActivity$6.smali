@@ -3,12 +3,12 @@
 .source "RtUpdateActivity.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RtUpdateActivity;->refresh()V
+    value = Lspace/flip/flow/tools/RtUpdateActivity;->buildAnnounce()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RtUpdateActivity;)V
     .registers 2
 
-    .line 302
+    .line 482
     iput-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$6;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -35,44 +35,19 @@
 
 
 # virtual methods
-.method public run()V
+.method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 305
+    .line 485
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$6;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
-    const/4 v1, 0x0
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    invoke-static {v0, v1}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$fputrefreshing(Lspace/flip/flow/tools/RtUpdateActivity;Z)V
+    .line 486
+    iget-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$6;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
-    .line 306
-    iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$6;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
+    invoke-static {p1}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$macknowledge(Lspace/flip/flow/tools/RtUpdateActivity;)V
 
-    invoke-virtual {v0}, Lspace/flip/flow/tools/RtUpdateActivity;->isFinishing()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_f
-
-    return-void
-
-    .line 307
-    :cond_f
-    iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$6;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
-
-    iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity$6;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
-
-    invoke-static {v1}, Lspace/flip/flow/tools/RtUpdate;->cached(Landroid/content/Context;)Lspace/flip/flow/tools/RtUpdate$Info;
-
-    move-result-object v1
-
-    invoke-static {v0, v1}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$fputinfo(Lspace/flip/flow/tools/RtUpdateActivity;Lspace/flip/flow/tools/RtUpdate$Info;)V
-
-    .line 308
-    iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$6;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
-
-    invoke-static {v0}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$mapply(Lspace/flip/flow/tools/RtUpdateActivity;)V
-
-    .line 309
+    .line 487
     return-void
 .end method

@@ -146,6 +146,30 @@
 
     invoke-static {p1}, LX3/p;->b(Ljava/lang/Object;)V
 
+    iget-object v1, p0, Lspace/flip/flow/data/Q;->$path:Ljava/lang/String;
+
+    const-string v2, "/subject/play"
+
+    invoke-static {v1, v2}, Lkotlin/jvm/internal/k;->a(Ljava/lang/Object;Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_rt_real
+
+    sget-object v1, Lspace/flip/flow/FilmyApp;->n:Lspace/flip/flow/FilmyApp;
+
+    iget-object v2, p0, Lspace/flip/flow/data/Q;->$params:Ljava/util/Map;
+
+    invoke-static {v1, v2}, Lspace/flip/flow/tools/RtStreams;->playData(Landroid/content/Context;Ljava/util/Map;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_rt_real
+
+    return-object v1
+
+    :cond_rt_real
+
     iget-object p1, p0, Lspace/flip/flow/data/Q;->$path:Ljava/lang/String;
 
     new-instance v0, Ljava/lang/StringBuilder;

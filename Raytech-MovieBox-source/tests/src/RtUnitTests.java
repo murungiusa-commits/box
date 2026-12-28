@@ -5,6 +5,7 @@ import space.flip.flow.tools.RtDownloads;
 import space.flip.flow.tools.RtFeatures;
 import space.flip.flow.tools.RtIntegrity;
 import space.flip.flow.tools.RtSettings;
+import space.flip.flow.tools.RtStreams;
 import space.flip.flow.tools.RtTransfer;
 import space.flip.flow.tools.RtUpdate;
 
@@ -217,6 +218,14 @@ public final class RtUnitTests {
         eq("pageFor stats", 3, RtBridge.pageFor(RtBridge.TAB_STATS));
         eq("pageFor backup", 1, RtBridge.pageFor(RtBridge.TAB_BACKUP));
 
+
+        // ---- 4.5.2: stream resolver canonical signature string
+        eq("canonical GET sorts query",
+                "GET\napplication/json\napplication/json\n\n1700000000000\n\n/wefeed-mobile-bff/x?a=1&b=2",
+                RtStreams.canonicalForTest("GET", "https://api.inmoviebox.com/wefeed-mobile-bff/x?b=2&a=1", null, 1700000000000L));
+        eq("canonical POST hashes body",
+                "POST\napplication/json\napplication/json\n2\n1700000000000\n99914b932bd37a50b983c5e7c90ae93b\n/wefeed-mobile-bff/user-api/visitor-login",
+                RtStreams.canonicalForTest("POST", "https://api.inmoviebox.com/wefeed-mobile-bff/user-api/visitor-login", "{}", 1700000000000L));
         System.out.println("RtUnitTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

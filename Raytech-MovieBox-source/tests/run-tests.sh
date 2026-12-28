@@ -88,8 +88,8 @@ has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
 has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
 has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
 has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
-has    "version bumped to 4.5.1" 'versionName: 4.5.1' apktool-project/apktool.yml
-has    "versionCode bumped to 38" 'versionCode: 38' apktool-project/apktool.yml
+has    "version bumped to 4.5.2" 'versionName: 4.5.2' apktool-project/apktool.yml
+has    "versionCode bumped to 39" 'versionCode: 39' apktool-project/apktool.yml
 has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
 hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
 hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
@@ -144,7 +144,7 @@ hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/
 hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
 hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
 has    "update.json exists" '"minVersionCode"' ../update.json
-has    "update.json is for 4.5.1 / 38" '"latestVersionCode": 38' ../update.json
+has    "update.json is for 4.5.2 / 39" '"latestVersionCode": 39' ../update.json
 has    "update.json has a grace window" '"graceDays": 7' ../update.json
 has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
@@ -164,6 +164,16 @@ has    "CI boots the emulator headless" 'emulator -avd rt -no-window' ../.github
 check  "CI simulates touches (ui_tour taps through adb)" "grep -qF 'ui_tour.py' ../.github/workflows/android-ui-test.yml && grep -qF 'sh(\"input\", \"tap\"' tests/ui_tour.py"
 check  "CI takes screenshots (adb screencap)" "grep -qF 'screencap' tests/ui_tour.py"
 has    "Release workflow publishes update.json" 'update.json' ../.github/workflows/android-build.yml
+
+# 4.5.2: real stream resolver (update-notice video fix)
+playq="apktool-project/smali/space/flip/flow/data/Q.smali"
+has    "play path calls RtStreams" 'RtStreams;->playData' "$playq"
+has    "resolver asks for streams and subtitles" 'captionsJson' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams uses signed mobile gateway" 'x-tr-signature' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams resolves the UGC download endpoint" 'ugc/video/download' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams resolves series episodes" 'ugc/collection/download-list' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams filters the update-notice decoy" 'macdn.aoneroom.com' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams falls back to the old play call" 'return null;' raytech-module/src/space/flip/flow/tools/RtStreams.java
 
 echo
 echo "== Results: $PASS passed, $FAIL failed"

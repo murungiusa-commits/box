@@ -171,7 +171,7 @@ public final class RtUpdate {
             conn.setConnectTimeout(2200);
             conn.setReadTimeout(2200);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.5.1");
+            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.5.2");
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("Cache-Control", "no-cache");
             int code = conn.getResponseCode();
@@ -510,7 +510,7 @@ public final class RtUpdate {
             Info i = cached(c);
             if (i.apkUrl != null && i.apkUrl.length() > 0) return i.apkUrl;
             String name = i.latestName == null ? "" : i.latestName.trim();
-            if (name.length() == 0) name = "4.5.1";
+            if (name.length() == 0) name = "4.5.2";
             return "https://github.com/" + REPO + "/releases/download/v" + name
                     + "/RTMovies-" + name + ".apk";
         } catch (Throwable t) {

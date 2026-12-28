@@ -12,6 +12,24 @@
     return-void
 .end method
 
+.method static bridge synthetic -$$Nest$smfmtHour(I)Ljava/lang/String;
+    .registers 1
+
+    invoke-static {p0}, Lspace/flip/flow/tools/RtSheets;->fmtHour(I)Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method static bridge synthetic -$$Nest$smpaintColor(Landroid/view/View;I)V
+    .registers 2
+
+    invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSheets;->paintColor(Landroid/view/View;I)V
+
+    return-void
+.end method
+
 .method private constructor <init>()V
     .registers 1
 
@@ -84,7 +102,7 @@
 .method public static confirm(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;)V
     .registers 21
 
-    .line 355
+    .line 400
     move-object/from16 v0, p0
 
     instance-of v1, v0, Landroid/app/Activity;
@@ -93,28 +111,28 @@
 
     return-void
 
-    .line 356
+    .line 401
     :cond_7
     check-cast v0, Landroid/app/Activity;
 
-    .line 357
+    .line 402
     new-instance v1, Landroid/widget/LinearLayout;
 
     invoke-direct {v1, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 358
+    .line 403
     const/4 v2, 0x1
 
     invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 359
+    .line 404
     invoke-static {v0}, Lspace/flip/flow/tools/RtSheets;->sheetBg(Landroid/content/Context;)Landroid/graphics/drawable/GradientDrawable;
 
     move-result-object v3
 
     invoke-virtual {v1, v3}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 360
+    .line 405
     const/high16 v3, 0x41a00000    # 20.0f
 
     invoke-static {v0, v3}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
@@ -137,7 +155,7 @@
 
     invoke-virtual {v1, v4, v5, v3, v7}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 361
+    .line 406
     const/high16 v3, 0x41880000    # 17.0f
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
@@ -152,7 +170,7 @@
 
     invoke-virtual {v1, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 362
+    .line 407
     const/high16 v3, 0x41500000    # 13.0f
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
@@ -167,7 +185,7 @@
 
     move-result-object v3
 
-    .line 363
+    .line 408
     new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v7, -0x1
@@ -176,7 +194,7 @@
 
     invoke-direct {v4, v7, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 365
+    .line 410
     const/high16 v9, 0x40c00000    # 6.0f
 
     invoke-static {v0, v9}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
@@ -185,7 +203,7 @@
 
     iput v9, v4, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 366
+    .line 411
     const/high16 v9, 0x41800000    # 16.0f
 
     invoke-static {v0, v9}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
@@ -194,30 +212,30 @@
 
     iput v9, v4, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
 
-    .line 367
+    .line 412
     invoke-virtual {v1, v3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 369
+    .line 414
     invoke-static {v0, v1}, Lspace/flip/flow/tools/RtSheets;->base(Landroid/app/Activity;Landroid/widget/LinearLayout;)Landroid/app/AlertDialog;
 
     move-result-object v3
 
-    .line 370
+    .line 415
     new-instance v4, Landroid/widget/LinearLayout;
 
     invoke-direct {v4, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 371
+    .line 416
     invoke-virtual {v4, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 372
+    .line 417
     new-instance v9, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v9, v7, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
     invoke-virtual {v1, v4, v9}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 375
+    .line 420
     const-string v9, "Cancel"
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
@@ -228,12 +246,12 @@
 
     move-result-object v9
 
-    .line 376
+    .line 421
     const/16 v10, 0x11
 
     invoke-virtual {v9, v10}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 377
+    .line 422
     const/high16 v11, 0x41200000    # 10.0f
 
     invoke-static {v0, v11}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
@@ -254,14 +272,14 @@
 
     invoke-virtual {v9, v12, v13, v14, v15}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 378
-    new-instance v12, Lspace/flip/flow/tools/RtSheets$9;
+    .line 423
+    new-instance v12, Lspace/flip/flow/tools/RtSheets$11;
 
-    invoke-direct {v12, v3}, Lspace/flip/flow/tools/RtSheets$9;-><init>(Landroid/app/AlertDialog;)V
+    invoke-direct {v12, v3}, Lspace/flip/flow/tools/RtSheets$11;-><init>(Landroid/app/AlertDialog;)V
 
     invoke-virtual {v9, v12}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 384
+    .line 429
     new-instance v12, Landroid/widget/LinearLayout$LayoutParams;
 
     const/high16 v13, 0x3f800000    # 1.0f
@@ -270,7 +288,7 @@
 
     invoke-virtual {v4, v9, v12}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 387
+    .line 432
     if-nez p3, :cond_b5
 
     const-string v9, "OK"
@@ -280,21 +298,21 @@
     :cond_b5
     move-object/from16 v9, p3
 
-    .line 388
+    .line 433
     :goto_b7
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->onAccent(Landroid/content/Context;)I
 
     move-result v12
 
-    .line 387
+    .line 432
     invoke-static {v0, v9, v6, v12, v2}, Lspace/flip/flow/tools/RtSheets;->text(Landroid/content/Context;Ljava/lang/String;FIZ)Landroid/widget/TextView;
 
     move-result-object v2
 
-    .line 389
+    .line 434
     invoke-virtual {v2, v10}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 390
+    .line 435
     invoke-static {v0, v11}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v9
@@ -313,7 +331,7 @@
 
     invoke-virtual {v2, v9, v10, v12, v11}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 391
+    .line 436
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
     move-result v9
@@ -330,55 +348,55 @@
 
     invoke-virtual {v2, v0}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 392
-    new-instance v0, Lspace/flip/flow/tools/RtSheets$10;
+    .line 437
+    new-instance v0, Lspace/flip/flow/tools/RtSheets$12;
 
     move-object/from16 v6, p4
 
-    invoke-direct {v0, v3, v6}, Lspace/flip/flow/tools/RtSheets$10;-><init>(Landroid/app/AlertDialog;Ljava/lang/Runnable;)V
+    invoke-direct {v0, v3, v6}, Lspace/flip/flow/tools/RtSheets$12;-><init>(Landroid/app/AlertDialog;Ljava/lang/Runnable;)V
 
     invoke-virtual {v2, v0}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 404
+    .line 449
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v0, v5, v8, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
     invoke-virtual {v4, v2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 407
+    .line 452
     invoke-virtual {v3}, Landroid/app/AlertDialog;->show()V
 
-    .line 408
+    .line 453
     invoke-static {v1}, Lspace/flip/flow/tools/RtSheets;->popIn(Landroid/view/View;)V
 
-    .line 409
+    .line 454
     return-void
 .end method
 
 .method private static customHour(Landroid/app/Activity;Ljava/lang/String;)V
     .registers 18
 
-    .line 190
+    .line 210
     move-object/from16 v1, p0
 
     new-instance v2, Landroid/widget/LinearLayout;
 
     invoke-direct {v2, v1}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 191
+    .line 211
     const/4 v3, 0x1
 
     invoke-virtual {v2, v3}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 192
+    .line 212
     invoke-static {v1}, Lspace/flip/flow/tools/RtSheets;->sheetBg(Landroid/content/Context;)Landroid/graphics/drawable/GradientDrawable;
 
     move-result-object v0
 
     invoke-virtual {v2, v0}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 193
+    .line 213
     const/high16 v0, 0x41a00000    # 20.0f
 
     invoke-static {v1, v0}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
@@ -391,302 +409,390 @@
 
     invoke-static {v1, v0}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
-    move-result v0
+    move-result v6
 
-    const/high16 v6, 0x41600000    # 14.0f
+    const/high16 v7, 0x41600000    # 14.0f
 
-    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+    invoke-static {v1, v7}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
-    move-result v7
+    move-result v8
 
-    invoke-virtual {v2, v4, v5, v0, v7}, Landroid/widget/LinearLayout;->setPadding(IIII)V
+    invoke-virtual {v2, v4, v5, v6, v8}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 194
+    .line 214
     invoke-virtual {v2, v3}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 196
+    .line 216
     invoke-static/range {p1 .. p1}, Lspace/flip/flow/tools/RtSettings;->titleOf(Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object v0
+    move-result-object v4
 
-    const/high16 v4, 0x41900000    # 18.0f
+    const/high16 v5, 0x41900000    # 18.0f
 
     invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
 
-    move-result v5
+    move-result v6
 
-    invoke-static {v1, v0, v4, v5, v3}, Lspace/flip/flow/tools/RtSheets;->text(Landroid/content/Context;Ljava/lang/String;FIZ)Landroid/widget/TextView;
+    invoke-static {v1, v4, v5, v6, v3}, Lspace/flip/flow/tools/RtSheets;->text(Landroid/content/Context;Ljava/lang/String;FIZ)Landroid/widget/TextView;
 
-    move-result-object v0
+    move-result-object v4
 
-    invoke-virtual {v2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
-
-    .line 197
-    invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
-
-    move-result v0
-
-    const-string v4, "Choose any hour of the day."
-
-    const/high16 v5, 0x41400000    # 12.0f
-
-    const/4 v7, 0x0
-
-    invoke-static {v1, v4, v5, v0, v7}, Lspace/flip/flow/tools/RtSheets;->text(Landroid/content/Context;Ljava/lang/String;FIZ)Landroid/widget/TextView;
-
-    move-result-object v0
-
-    .line 198
-    new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
-
-    const/4 v8, -0x2
-
-    invoke-direct {v4, v8, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    .line 200
-    const/high16 v9, 0x40800000    # 4.0f
-
-    invoke-static {v1, v9}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
-
-    move-result v9
-
-    iput v9, v4, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
-
-    .line 201
-    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
-
-    move-result v9
-
-    iput v9, v4, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
-
-    .line 202
-    invoke-virtual {v2, v0, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
-    .line 204
-    new-instance v4, Landroid/widget/NumberPicker;
-
-    invoke-direct {v4, v1}, Landroid/widget/NumberPicker;-><init>(Landroid/content/Context;)V
-
-    .line 205
-    invoke-virtual {v4, v7}, Landroid/widget/NumberPicker;->setMinValue(I)V
-
-    .line 206
-    const/16 v0, 0x17
-
-    invoke-virtual {v4, v0}, Landroid/widget/NumberPicker;->setMaxValue(I)V
-
-    .line 207
-    invoke-static/range {p0 .. p1}, Lspace/flip/flow/tools/RtSettings;->optionCurrent(Landroid/content/Context;Ljava/lang/String;)I
-
-    move-result v0
-
-    invoke-virtual {v4, v0}, Landroid/widget/NumberPicker;->setValue(I)V
-
-    .line 208
-    new-instance v0, Lspace/flip/flow/tools/RtSheets$4;
-
-    invoke-direct {v0}, Lspace/flip/flow/tools/RtSheets$4;-><init>()V
-
-    invoke-virtual {v4, v0}, Landroid/widget/NumberPicker;->setFormatter(Landroid/widget/NumberPicker$Formatter;)V
-
-    .line 215
-    :try_start_7d
-    invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
-
-    move-result v0
-
-    invoke-virtual {v4, v0}, Landroid/widget/NumberPicker;->setTextColor(I)V
-    :try_end_84
-    .catchall {:try_start_7d .. :try_end_84} :catchall_85
+    invoke-virtual {v2, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
     .line 217
-    goto :goto_86
+    invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
-    .line 216
-    :catchall_85
-    move-exception v0
+    move-result v4
 
-    .line 218
-    :goto_86
-    new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
+    const-string v5, "Choose any hour of the day."
 
-    .line 219
-    const/high16 v9, 0x43160000    # 150.0f
+    const/high16 v6, 0x41400000    # 12.0f
 
-    invoke-static {v1, v9}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+    const/4 v8, 0x0
 
-    move-result v9
+    invoke-static {v1, v5, v6, v4, v8}, Lspace/flip/flow/tools/RtSheets;->text(Landroid/content/Context;Ljava/lang/String;FIZ)Landroid/widget/TextView;
 
-    invoke-direct {v0, v8, v9}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    move-result-object v4
 
     .line 218
-    invoke-virtual {v2, v4, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/4 v9, -0x2
+
+    invoke-direct {v5, v9, v9}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    .line 220
+    const/high16 v10, 0x40800000    # 4.0f
+
+    invoke-static {v1, v10}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+
+    move-result v10
+
+    iput v10, v5, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
     .line 221
+    invoke-static {v1, v7}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+
+    move-result v10
+
+    iput v10, v5, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
+
+    .line 222
+    invoke-virtual {v2, v4, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 224
+    invoke-static/range {p0 .. p1}, Lspace/flip/flow/tools/RtSettings;->optionCurrent(Landroid/content/Context;Ljava/lang/String;)I
+
+    move-result v4
+
+    .line 225
+    const/16 v5, 0x17
+
+    if-ltz v4, :cond_6b
+
+    if-le v4, v5, :cond_6c
+
+    :cond_6b
+    move v4, v8
+
+    .line 226
+    :cond_6c
+    invoke-static {v4}, Lspace/flip/flow/tools/RtSheets;->fmtHour(I)Ljava/lang/String;
+
+    move-result-object v10
+
+    new-instance v11, Ljava/lang/StringBuilder;
+
+    invoke-direct {v11}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v12, "Selected hour: "
+
+    invoke-virtual {v11, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v11
+
+    invoke-virtual {v11, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v10
+
+    invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v10
+
+    .line 227
+    invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
+
+    move-result v11
+
+    .line 226
+    invoke-static {v1, v10, v0, v11, v3}, Lspace/flip/flow/tools/RtSheets;->text(Landroid/content/Context;Ljava/lang/String;FIZ)Landroid/widget/TextView;
+
+    move-result-object v0
+
+    .line 228
+    const/16 v10, 0x11
+
+    invoke-virtual {v0, v10}, Landroid/widget/TextView;->setGravity(I)V
+
+    .line 229
+    new-instance v11, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/4 v12, -0x1
+
+    invoke-direct {v11, v12, v9}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    .line 231
+    const/high16 v13, 0x41000000    # 8.0f
+
+    invoke-static {v1, v13}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+
+    move-result v13
+
+    iput v13, v11, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
+
+    .line 232
+    invoke-virtual {v2, v0, v11}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 234
+    new-instance v11, Landroid/widget/NumberPicker;
+
+    invoke-direct {v11, v1}, Landroid/widget/NumberPicker;-><init>(Landroid/content/Context;)V
+
+    .line 235
+    invoke-virtual {v11, v8}, Landroid/widget/NumberPicker;->setMinValue(I)V
+
+    .line 236
+    invoke-virtual {v11, v5}, Landroid/widget/NumberPicker;->setMaxValue(I)V
+
+    .line 237
+    invoke-virtual {v11, v4}, Landroid/widget/NumberPicker;->setValue(I)V
+
+    .line 238
+    new-instance v4, Lspace/flip/flow/tools/RtSheets$4;
+
+    invoke-direct {v4}, Lspace/flip/flow/tools/RtSheets$4;-><init>()V
+
+    invoke-virtual {v11, v4}, Landroid/widget/NumberPicker;->setFormatter(Landroid/widget/NumberPicker$Formatter;)V
+
+    .line 244
+    new-instance v4, Lspace/flip/flow/tools/RtSheets$5;
+
+    invoke-direct {v4, v0}, Lspace/flip/flow/tools/RtSheets$5;-><init>(Landroid/widget/TextView;)V
+
+    invoke-virtual {v11, v4}, Landroid/widget/NumberPicker;->setOnValueChangedListener(Landroid/widget/NumberPicker$OnValueChangeListener;)V
+
+    .line 251
+    :try_start_bf
+    invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
+
+    move-result v0
+
+    invoke-virtual {v11, v0}, Landroid/widget/NumberPicker;->setTextColor(I)V
+    :try_end_c6
+    .catchall {:try_start_bf .. :try_end_c6} :catchall_c7
+
+    .line 253
+    goto :goto_c8
+
+    .line 252
+    :catchall_c7
+    move-exception v0
+
+    .line 254
+    :goto_c8
+    invoke-virtual {v11, v8}, Landroid/widget/NumberPicker;->setBackgroundColor(I)V
+
+    .line 255
+    new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
+
+    .line 256
+    const/high16 v4, 0x43160000    # 150.0f
+
+    invoke-static {v1, v4}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+
+    move-result v4
+
+    invoke-direct {v0, v12, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    .line 255
+    invoke-virtual {v2, v11, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 258
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, v1}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 222
-    invoke-virtual {v0, v7}, Landroid/widget/LinearLayout;->setOrientation(I)V
+    .line 259
+    invoke-virtual {v0, v8}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 223
-    new-instance v9, Landroid/widget/LinearLayout$LayoutParams;
+    .line 260
+    new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
 
-    const/4 v10, -0x1
+    invoke-direct {v4, v12, v9}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    invoke-direct {v9, v10, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    .line 225
-    invoke-static {v1, v5}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+    .line 262
+    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v5
 
-    iput v5, v9, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
+    iput v5, v4, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 226
-    invoke-virtual {v2, v0, v9}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    .line 263
+    invoke-virtual {v2, v0, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 228
+    .line 265
     invoke-static {v1, v2}, Lspace/flip/flow/tools/RtSheets;->base(Landroid/app/Activity;Landroid/widget/LinearLayout;)Landroid/app/AlertDialog;
 
-    move-result-object v5
+    move-result-object v4
 
-    .line 229
-    const-string v9, "Cancel"
+    .line 266
+    const-string v5, "Cancel"
 
     invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
-    move-result v11
+    move-result v6
 
-    invoke-static {v1, v9, v6, v11, v3}, Lspace/flip/flow/tools/RtSheets;->text(Landroid/content/Context;Ljava/lang/String;FIZ)Landroid/widget/TextView;
+    invoke-static {v1, v5, v7, v6, v3}, Lspace/flip/flow/tools/RtSheets;->text(Landroid/content/Context;Ljava/lang/String;FIZ)Landroid/widget/TextView;
 
-    move-result-object v9
+    move-result-object v5
 
-    .line 230
-    const/16 v11, 0x11
+    .line 267
+    invoke-virtual {v5, v10}, Landroid/widget/TextView;->setGravity(I)V
 
-    invoke-virtual {v9, v11}, Landroid/widget/TextView;->setGravity(I)V
+    .line 268
+    const/high16 v6, 0x41200000    # 10.0f
 
-    .line 231
-    const/high16 v12, 0x41200000    # 10.0f
-
-    invoke-static {v1, v12}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v13
 
-    invoke-static {v1, v12}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v14
 
-    invoke-static {v1, v12}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v15
 
-    invoke-static {v1, v12}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
-
-    move-result v10
-
-    invoke-virtual {v9, v13, v14, v15, v10}, Landroid/widget/TextView;->setPadding(IIII)V
-
-    .line 232
-    new-instance v10, Lspace/flip/flow/tools/RtSheets$5;
-
-    invoke-direct {v10, v5}, Lspace/flip/flow/tools/RtSheets$5;-><init>(Landroid/app/AlertDialog;)V
-
-    invoke-virtual {v9, v10}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
-
-    .line 238
-    new-instance v10, Landroid/widget/LinearLayout$LayoutParams;
-
-    const/high16 v13, 0x3f800000    # 1.0f
-
-    invoke-direct {v10, v7, v8, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
-
-    invoke-virtual {v0, v9, v10}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
-    .line 241
-    const-string v9, "Set hour"
-
-    invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->onAccent(Landroid/content/Context;)I
-
-    move-result v10
-
-    invoke-static {v1, v9, v6, v10, v3}, Lspace/flip/flow/tools/RtSheets;->text(Landroid/content/Context;Ljava/lang/String;FIZ)Landroid/widget/TextView;
-
-    move-result-object v3
-
-    .line 242
-    invoke-virtual {v3, v11}, Landroid/widget/TextView;->setGravity(I)V
-
-    .line 243
-    invoke-static {v1, v12}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
-
-    move-result v9
-
-    invoke-static {v1, v12}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
-
-    move-result v10
-
-    invoke-static {v1, v12}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
-
-    move-result v11
-
-    invoke-static {v1, v12}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v12
 
-    invoke-virtual {v3, v9, v10, v11, v12}, Landroid/widget/TextView;->setPadding(IIII)V
+    invoke-virtual {v5, v13, v14, v15, v12}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 244
-    invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
+    .line 269
+    new-instance v12, Lspace/flip/flow/tools/RtSheets$6;
 
-    move-result v9
+    invoke-direct {v12, v4}, Lspace/flip/flow/tools/RtSheets$6;-><init>(Landroid/app/AlertDialog;)V
 
-    const/16 v10, 0x3c
+    invoke-virtual {v5, v12}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    const/4 v11, -0x1
+    .line 275
+    new-instance v12, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-static {v11, v10}, Lspace/flip/flow/tools/RtTheme;->alpha(II)I
+    const/high16 v13, 0x3f800000    # 1.0f
+
+    invoke-direct {v12, v8, v9, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
+
+    invoke-virtual {v0, v5, v12}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 278
+    const-string v5, "Set hour"
+
+    invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->onAccent(Landroid/content/Context;)I
+
+    move-result v12
+
+    invoke-static {v1, v5, v7, v12, v3}, Lspace/flip/flow/tools/RtSheets;->text(Landroid/content/Context;Ljava/lang/String;FIZ)Landroid/widget/TextView;
+
+    move-result-object v3
+
+    .line 279
+    invoke-virtual {v3, v10}, Landroid/widget/TextView;->setGravity(I)V
+
+    .line 280
+    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
+
+    move-result v5
+
+    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v10
 
-    invoke-static {v1, v9, v10, v6}, Lspace/flip/flow/tools/RtTheme;->btn(Landroid/content/Context;IIF)Landroid/graphics/drawable/Drawable;
+    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
-    move-result-object v6
+    move-result v12
 
-    invoke-virtual {v3, v6}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
+    invoke-static {v1, v6}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
-    .line 245
-    new-instance v6, Lspace/flip/flow/tools/RtSheets$6;
+    move-result v6
 
-    move-object/from16 v9, p1
+    invoke-virtual {v3, v5, v10, v12, v6}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    invoke-direct {v6, v1, v4, v9, v5}, Lspace/flip/flow/tools/RtSheets$6;-><init>(Landroid/app/Activity;Landroid/widget/NumberPicker;Ljava/lang/String;Landroid/app/AlertDialog;)V
+    .line 281
+    invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
-    invoke-virtual {v3, v6}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    move-result v5
 
-    .line 258
-    new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
+    const/16 v6, 0x3c
 
-    invoke-direct {v1, v7, v8, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
+    const/4 v10, -0x1
 
-    invoke-virtual {v0, v3, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-static {v10, v6}, Lspace/flip/flow/tools/RtTheme;->alpha(II)I
 
-    .line 261
-    invoke-virtual {v5}, Landroid/app/AlertDialog;->show()V
+    move-result v6
 
-    .line 262
+    invoke-static {v1, v5, v6, v7}, Lspace/flip/flow/tools/RtTheme;->btn(Landroid/content/Context;IIF)Landroid/graphics/drawable/Drawable;
+
+    move-result-object v5
+
+    invoke-virtual {v3, v5}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
+
+    .line 282
+    new-instance v5, Lspace/flip/flow/tools/RtSheets$7;
+
+    move-object/from16 v6, p1
+
+    invoke-direct {v5, v1, v11, v6, v4}, Lspace/flip/flow/tools/RtSheets$7;-><init>(Landroid/app/Activity;Landroid/widget/NumberPicker;Ljava/lang/String;Landroid/app/AlertDialog;)V
+
+    invoke-virtual {v3, v5}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 295
+    new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
+
+    invoke-direct {v5, v8, v9, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
+
+    invoke-virtual {v0, v3, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 298
+    invoke-virtual {v4}, Landroid/app/AlertDialog;->show()V
+
+    .line 299
     invoke-static {v2}, Lspace/flip/flow/tools/RtSheets;->popIn(Landroid/view/View;)V
 
-    .line 263
+    .line 300
+    invoke-static {v1}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
+
+    move-result v0
+
+    .line 301
+    invoke-static {v11, v0}, Lspace/flip/flow/tools/RtSheets;->paintColor(Landroid/view/View;I)V
+
+    .line 302
+    new-instance v1, Lspace/flip/flow/tools/RtSheets$8;
+
+    invoke-direct {v1, v11, v0}, Lspace/flip/flow/tools/RtSheets$8;-><init>(Landroid/widget/NumberPicker;I)V
+
+    invoke-virtual {v11, v1}, Landroid/widget/NumberPicker;->post(Ljava/lang/Runnable;)Z
+
+    .line 308
     return-void
 .end method
 
 .method private static customNumber(Landroid/app/Activity;Ljava/lang/String;)V
     .registers 18
 
-    .line 266
+    .line 311
     move-object/from16 v0, p0
 
     move-object/from16 v1, p1
@@ -697,24 +803,24 @@
 
     move-result v2
 
-    .line 267
+    .line 312
     new-instance v3, Landroid/widget/LinearLayout;
 
     invoke-direct {v3, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 268
+    .line 313
     const/4 v4, 0x1
 
     invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 269
+    .line 314
     invoke-static {v0}, Lspace/flip/flow/tools/RtSheets;->sheetBg(Landroid/content/Context;)Landroid/graphics/drawable/GradientDrawable;
 
     move-result-object v5
 
     invoke-virtual {v3, v5}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 270
+    .line 315
     const/high16 v5, 0x41a00000    # 20.0f
 
     invoke-static {v0, v5}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
@@ -737,7 +843,7 @@
 
     invoke-virtual {v3, v6, v7, v5, v9}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 272
+    .line 317
     invoke-static {v1}, Lspace/flip/flow/tools/RtSettings;->titleOf(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v5
@@ -754,27 +860,27 @@
 
     invoke-virtual {v3, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 273
+    .line 318
     if-eqz v2, :cond_47
 
-    .line 274
+    .line 319
     const-string v5, "Pause downloads when the battery drops below this percent (5 - 60)."
 
     goto :goto_49
 
-    .line 275
+    .line 320
     :cond_47
     const-string v5, "Keep this much space free, in MB (100 - 20480). Example: 1500 = 1.5 GB."
 
     :goto_49
     nop
 
-    .line 276
+    .line 321
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v6
 
-    .line 273
+    .line 318
     const/high16 v7, 0x41400000    # 12.0f
 
     const/4 v9, 0x0
@@ -783,7 +889,7 @@
 
     move-result-object v5
 
-    .line 277
+    .line 322
     new-instance v6, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v10, -0x1
@@ -792,7 +898,7 @@
 
     invoke-direct {v6, v10, v11}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 279
+    .line 324
     const/high16 v12, 0x40800000    # 4.0f
 
     invoke-static {v0, v12}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
@@ -801,27 +907,27 @@
 
     iput v12, v6, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 280
+    .line 325
     invoke-static {v0, v7}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v12
 
     iput v12, v6, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
 
-    .line 281
+    .line 326
     invoke-virtual {v3, v5, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 283
+    .line 328
     new-instance v5, Landroid/widget/EditText;
 
     invoke-direct {v5, v0}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
 
-    .line 284
+    .line 329
     const/4 v6, 0x2
 
     invoke-virtual {v5, v6}, Landroid/widget/EditText;->setInputType(I)V
 
-    .line 285
+    .line 330
     invoke-static/range {p0 .. p1}, Lspace/flip/flow/tools/RtSettings;->optionCurrent(Landroid/content/Context;Ljava/lang/String;)I
 
     move-result v6
@@ -832,26 +938,26 @@
 
     invoke-virtual {v5, v6}, Landroid/widget/EditText;->setText(Ljava/lang/CharSequence;)V
 
-    .line 286
+    .line 331
     const/high16 v6, 0x41880000    # 17.0f
 
     invoke-virtual {v5, v6}, Landroid/widget/EditText;->setTextSize(F)V
 
-    .line 287
+    .line 332
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
 
     move-result v6
 
     invoke-virtual {v5, v6}, Landroid/widget/EditText;->setTextColor(I)V
 
-    .line 288
+    .line 333
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v6
 
     invoke-virtual {v5, v6}, Landroid/widget/EditText;->setHintTextColor(I)V
 
-    .line 289
+    .line 334
     if-eqz v2, :cond_99
 
     const-string v2, "Percent, e.g. 25"
@@ -864,7 +970,7 @@
     :goto_9b
     invoke-virtual {v5, v2}, Landroid/widget/EditText;->setHint(Ljava/lang/CharSequence;)V
 
-    .line 290
+    .line 335
     invoke-static {v0, v8}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v2
@@ -883,7 +989,7 @@
 
     invoke-virtual {v5, v2, v6, v12, v7}, Landroid/widget/EditText;->setPadding(IIII)V
 
-    .line 291
+    .line 336
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->cardAlt(Landroid/content/Context;)I
 
     move-result v2
@@ -898,42 +1004,42 @@
 
     invoke-virtual {v5, v2}, Landroid/widget/EditText;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 292
+    .line 337
     new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v2, v10, v11}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
     invoke-virtual {v3, v5, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 295
+    .line 340
     invoke-static {v0, v3}, Lspace/flip/flow/tools/RtSheets;->base(Landroid/app/Activity;Landroid/widget/LinearLayout;)Landroid/app/AlertDialog;
 
     move-result-object v2
 
-    .line 296
+    .line 341
     new-instance v6, Landroid/widget/LinearLayout;
 
     invoke-direct {v6, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 297
+    .line 342
     invoke-virtual {v6, v9}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 298
+    .line 343
     new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v7, v10, v11}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 300
+    .line 345
     invoke-static {v0, v8}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v12
 
     iput v12, v7, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 301
+    .line 346
     invoke-virtual {v3, v6, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 303
+    .line 348
     const-string v7, "Cancel"
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
@@ -944,12 +1050,12 @@
 
     move-result-object v7
 
-    .line 304
+    .line 349
     const/16 v12, 0x11
 
     invoke-virtual {v7, v12}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 305
+    .line 350
     const/high16 v13, 0x41200000    # 10.0f
 
     invoke-static {v0, v13}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
@@ -970,14 +1076,14 @@
 
     invoke-virtual {v7, v14, v15, v10, v12}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 306
-    new-instance v10, Lspace/flip/flow/tools/RtSheets$7;
+    .line 351
+    new-instance v10, Lspace/flip/flow/tools/RtSheets$9;
 
-    invoke-direct {v10, v2}, Lspace/flip/flow/tools/RtSheets$7;-><init>(Landroid/app/AlertDialog;)V
+    invoke-direct {v10, v2}, Lspace/flip/flow/tools/RtSheets$9;-><init>(Landroid/app/AlertDialog;)V
 
     invoke-virtual {v7, v10}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 312
+    .line 357
     new-instance v10, Landroid/widget/LinearLayout$LayoutParams;
 
     const/high16 v12, 0x3f800000    # 1.0f
@@ -986,7 +1092,7 @@
 
     invoke-virtual {v6, v7, v10}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 315
+    .line 360
     const-string v7, "Apply"
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->onAccent(Landroid/content/Context;)I
@@ -997,12 +1103,12 @@
 
     move-result-object v4
 
-    .line 316
+    .line 361
     const/16 v7, 0x11
 
     invoke-virtual {v4, v7}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 317
+    .line 362
     invoke-static {v0, v13}, Lspace/flip/flow/tools/RtSheets;->dp(Landroid/content/Context;F)I
 
     move-result v7
@@ -1021,7 +1127,7 @@
 
     invoke-virtual {v4, v7, v10, v14, v13}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 318
+    .line 363
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
     move-result v7
@@ -1040,38 +1146,38 @@
 
     invoke-virtual {v4, v7}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 319
-    new-instance v7, Lspace/flip/flow/tools/RtSheets$8;
+    .line 364
+    new-instance v7, Lspace/flip/flow/tools/RtSheets$10;
 
-    invoke-direct {v7, v0, v5, v1, v2}, Lspace/flip/flow/tools/RtSheets$8;-><init>(Landroid/app/Activity;Landroid/widget/EditText;Ljava/lang/String;Landroid/app/AlertDialog;)V
+    invoke-direct {v7, v0, v5, v1, v2}, Lspace/flip/flow/tools/RtSheets$10;-><init>(Landroid/app/Activity;Landroid/widget/EditText;Ljava/lang/String;Landroid/app/AlertDialog;)V
 
     invoke-virtual {v4, v7}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 337
+    .line 382
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v0, v9, v11, v12}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
     invoke-virtual {v6, v4, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 340
+    .line 385
     invoke-virtual {v2}, Landroid/app/AlertDialog;->show()V
 
-    .line 341
+    .line 386
     invoke-static {v3}, Lspace/flip/flow/tools/RtSheets;->popIn(Landroid/view/View;)V
 
-    .line 343
+    .line 388
     :try_start_162
     invoke-virtual {v5}, Landroid/widget/EditText;->requestFocus()Z
 
-    .line 344
+    .line 389
     invoke-virtual {v2}, Landroid/app/AlertDialog;->getWindow()Landroid/view/Window;
 
     move-result-object v0
 
     if-eqz v0, :cond_173
 
-    .line 345
+    .line 390
     invoke-virtual {v2}, Landroid/app/AlertDialog;->getWindow()Landroid/view/Window;
 
     move-result-object v0
@@ -1082,15 +1188,15 @@
     :try_end_173
     .catchall {:try_start_162 .. :try_end_173} :catchall_174
 
-    .line 349
+    .line 394
     :cond_173
     goto :goto_175
 
-    .line 348
+    .line 393
     :catchall_174
     move-exception v0
 
-    .line 350
+    .line 395
     :goto_175
     return-void
 .end method
@@ -1142,6 +1248,123 @@
     move-result p0
 
     return p0
+.end method
+
+.method private static fmtHour(I)Ljava/lang/String;
+    .registers 3
+
+    .line 190
+    const/16 v0, 0xa
+
+    if-ge p0, v0, :cond_18
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "0"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    goto :goto_1c
+
+    :cond_18
+    invoke-static {p0}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+
+    move-result-object p0
+
+    :goto_1c
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    const-string v0, ":00"
+
+    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method private static paintColor(Landroid/view/View;I)V
+    .registers 4
+
+    .line 196
+    :try_start_0
+    instance-of v0, p0, Landroid/widget/TextView;
+
+    if-eqz v0, :cond_a
+
+    .line 197
+    move-object v0, p0
+
+    check-cast v0, Landroid/widget/TextView;
+
+    invoke-virtual {v0, p1}, Landroid/widget/TextView;->setTextColor(I)V
+
+    .line 199
+    :cond_a
+    instance-of v0, p0, Landroid/view/ViewGroup;
+
+    if-eqz v0, :cond_21
+
+    .line 200
+    check-cast p0, Landroid/view/ViewGroup;
+
+    .line 201
+    const/4 v0, 0x0
+
+    :goto_11
+    invoke-virtual {p0}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v1
+
+    if-ge v0, v1, :cond_21
+
+    .line 202
+    invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-static {v1, p1}, Lspace/flip/flow/tools/RtSheets;->paintColor(Landroid/view/View;I)V
+    :try_end_1e
+    .catchall {:try_start_0 .. :try_end_1e} :catchall_22
+
+    .line 201
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_11
+
+    .line 206
+    :cond_21
+    goto :goto_23
+
+    .line 205
+    :catchall_22
+    move-exception p0
+
+    .line 207
+    :goto_23
+    return-void
 .end method
 
 .method private static popIn(Landroid/view/View;)V

@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RtUpdateActivity;->buildCenter()V
+    value = Lspace/flip/flow/tools/RtUpdateActivity;->buildGate()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RtUpdateActivity;)V
     .registers 2
 
-    .line 203
+    .line 301
     iput-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$3;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -36,18 +36,32 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 3
+    .registers 4
 
-    .line 206
+    .line 304
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$3;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 207
+    .line 305
     iget-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$3;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
-    invoke-virtual {p1}, Lspace/flip/flow/tools/RtUpdateActivity;->finish()V
+    invoke-static {p1}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RtUpdateActivity;)V
 
-    .line 208
+    .line 306
+    iget-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$3;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
+
+    const-string v0, "Checking for the latest version..."
+
+    const/4 v1, 0x0
+
+    invoke-static {p1, v0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object p1
+
+    .line 307
+    invoke-virtual {p1}, Landroid/widget/Toast;->show()V
+
+    .line 308
     return-void
 .end method

@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RtUpdateActivity;->buildCenter()V
+    value = Lspace/flip/flow/tools/RtUpdateActivity;->buildSoft()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RtUpdateActivity;)V
     .registers 2
 
-    .line 231
+    .line 411
     iput-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$4;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,16 +38,16 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 234
+    .line 414
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$4;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 235
+    .line 415
     iget-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$4;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RtUpdateActivity;)V
+    invoke-static {p1}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$mupdateAction(Lspace/flip/flow/tools/RtUpdateActivity;)V
 
-    .line 236
+    .line 416
     return-void
 .end method

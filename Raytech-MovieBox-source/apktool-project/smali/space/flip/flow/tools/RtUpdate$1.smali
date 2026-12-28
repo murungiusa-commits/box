@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 231
+    .line 286
     iput-object p1, p0, Lspace/flip/flow/tools/RtUpdate$1;->val$app:Landroid/content/Context;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RtUpdate$1;->val$onDone:Ljava/lang/Runnable;
@@ -47,7 +47,7 @@
 .method public run()V
     .registers 3
 
-    .line 235
+    .line 290
     const/4 v0, 0x0
 
     :try_start_1
@@ -59,11 +59,11 @@
 
     goto :goto_8
 
-    .line 236
+    .line 291
     :catchall_7
     move-exception v1
 
-    .line 238
+    .line 293
     :goto_8
     invoke-static {}, Lspace/flip/flow/tools/RtUpdate;->-$$Nest$sfgetFETCHING()Ljava/util/concurrent/atomic/AtomicBoolean;
 
@@ -71,10 +71,10 @@
 
     invoke-virtual {v1, v0}, Ljava/util/concurrent/atomic/AtomicBoolean;->set(Z)V
 
-    .line 239
+    .line 294
     nop
 
-    .line 240
+    .line 295
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdate$1;->val$onDone:Ljava/lang/Runnable;
 
     if-eqz v0, :cond_19
@@ -83,7 +83,7 @@
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtUpdate;->-$$Nest$smpost(Ljava/lang/Runnable;)V
 
-    .line 241
+    .line 296
     :cond_19
     return-void
 .end method

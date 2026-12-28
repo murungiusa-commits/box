@@ -107,18 +107,18 @@
 .method private appName()Ljava/lang/String;
     .registers 3
 
-    .line 175
+    .line 196
     :try_start_0
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtSplashActivity;->getPackageManager()Landroid/content/pm/PackageManager;
 
     move-result-object v0
 
-    .line 176
+    .line 197
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtSplashActivity;->getApplicationInfo()Landroid/content/pm/ApplicationInfo;
 
     move-result-object v1
 
-    .line 177
+    .line 198
     if-nez v1, :cond_c
 
     const/4 v0, 0x0
@@ -130,7 +130,7 @@
 
     move-result-object v0
 
-    .line 178
+    .line 199
     :goto_10
     if-eqz v0, :cond_1d
 
@@ -148,15 +148,15 @@
 
     return-object v0
 
-    .line 180
+    .line 201
     :cond_1d
     goto :goto_1f
 
-    .line 179
+    .line 200
     :catchall_1e
     move-exception v0
 
-    .line 181
+    .line 202
     :goto_1f
     const-string v0, "RT Movies"
 
@@ -164,12 +164,12 @@
 .end method
 
 .method private decide()V
-    .registers 5
+    .registers 8
 
-    .line 152
+    .line 157
     iget-boolean v0, p0, Lspace/flip/flow/tools/RtSplashActivity;->decided:Z
 
-    if-nez v0, :cond_5e
+    if-nez v0, :cond_6f
 
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtSplashActivity;->isFinishing()Z
 
@@ -177,9 +177,9 @@
 
     if-eqz v0, :cond_b
 
-    goto :goto_5e
+    goto :goto_6f
 
-    .line 153
+    .line 158
     :cond_b
     invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
 
@@ -189,7 +189,7 @@
 
     sub-long/2addr v0, v2
 
-    .line 154
+    .line 159
     const-wide/16 v2, 0x3b6
 
     cmp-long v2, v0, v2
@@ -198,7 +198,7 @@
 
     return-void
 
-    .line 155
+    .line 160
     :cond_19
     iget-object v2, p0, Lspace/flip/flow/tools/RtSplashActivity;->checkDone:Ljava/util/concurrent/atomic/AtomicBoolean;
 
@@ -216,93 +216,123 @@
 
     return-void
 
-    .line 156
+    .line 161
     :cond_28
     const/4 v0, 0x1
 
     iput-boolean v0, p0, Lspace/flip/flow/tools/RtSplashActivity;->decided:Z
 
-    .line 158
+    .line 163
     :try_start_2b
-    iget-object v1, p0, Lspace/flip/flow/tools/RtSplashActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
+    iget-object v0, p0, Lspace/flip/flow/tools/RtSplashActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
-    .line 159
-    if-nez v1, :cond_33
+    .line 164
+    if-nez v0, :cond_33
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->cached(Landroid/content/Context;)Lspace/flip/flow/tools/RtUpdate$Info;
 
-    move-result-object v1
+    move-result-object v0
 
-    .line 160
     :cond_33
+    move-object v1, v0
+
+    .line 165
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->versionCode(Landroid/content/Context;)I
 
     move-result v2
 
-    invoke-static {v1, v2}, Lspace/flip/flow/tools/RtUpdate;->gateRequired(Lspace/flip/flow/tools/RtUpdate$Info;I)Z
-
-    move-result v1
-
-    if-eqz v1, :cond_58
-
-    .line 161
-    new-instance v1, Landroid/content/Intent;
-
-    const-class v2, Lspace/flip/flow/tools/RtUpdateActivity;
-
-    invoke-direct {v1, p0, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
-
-    .line 162
-    const-string v2, "gate"
-
-    invoke-virtual {v1, v2, v0}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
-
-    .line 163
-    invoke-virtual {p0, v1}, Lspace/flip/flow/tools/RtSplashActivity;->startActivity(Landroid/content/Intent;)V
-
-    .line 164
-    const/high16 v0, 0x10a0000
-
-    const v1, 0x10a0001
-
-    invoke-virtual {p0, v0, v1}, Lspace/flip/flow/tools/RtSplashActivity;->overridePendingTransition(II)V
-
-    .line 165
-    invoke-virtual {p0}, Lspace/flip/flow/tools/RtSplashActivity;->finish()V
-    :try_end_57
-    .catchall {:try_start_2b .. :try_end_57} :catchall_59
-
     .line 166
-    return-void
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
-    .line 169
-    :cond_58
-    goto :goto_5a
+    move-result-wide v5
+
+    .line 167
+    iget v0, v1, Lspace/flip/flow/tools/RtUpdate$Info;->latestCode:I
+
+    invoke-static {p0, v0}, Lspace/flip/flow/tools/RtUpdate;->updateFirstSeen(Landroid/content/Context;I)J
+
+    move-result-wide v3
 
     .line 168
-    :catchall_59
-    move-exception v0
+    invoke-static/range {v1 .. v6}, Lspace/flip/flow/tools/RtUpdate;->hardRequired(Lspace/flip/flow/tools/RtUpdate$Info;IJJ)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_4e
+
+    .line 169
+    const-string v0, "gate"
+
+    invoke-direct {p0, v0}, Lspace/flip/flow/tools/RtSplashActivity;->openMode(Ljava/lang/String;)V
 
     .line 170
-    :goto_5a
-    invoke-direct {p0}, Lspace/flip/flow/tools/RtSplashActivity;->go()V
-
-    .line 171
     return-void
 
-    .line 152
-    :cond_5e
-    :goto_5e
+    .line 172
+    :cond_4e
+    invoke-static/range {v1 .. v6}, Lspace/flip/flow/tools/RtUpdate;->softUpdate(Lspace/flip/flow/tools/RtUpdate$Info;IJJ)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_5d
+
+    .line 173
+    invoke-static {p0, v1, v5, v6}, Lspace/flip/flow/tools/RtUpdate;->noteUpdateSeen(Landroid/content/Context;Lspace/flip/flow/tools/RtUpdate$Info;J)J
+
+    .line 174
+    const-string v0, "soft"
+
+    invoke-direct {p0, v0}, Lspace/flip/flow/tools/RtSplashActivity;->openMode(Ljava/lang/String;)V
+
+    .line 175
+    return-void
+
+    .line 177
+    :cond_5d
+    invoke-static {p0, v1}, Lspace/flip/flow/tools/RtUpdate;->announcementPending(Landroid/content/Context;Lspace/flip/flow/tools/RtUpdate$Info;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_69
+
+    .line 178
+    const-string v0, "announce"
+
+    invoke-direct {p0, v0}, Lspace/flip/flow/tools/RtSplashActivity;->openMode(Ljava/lang/String;)V
+    :try_end_68
+    .catchall {:try_start_2b .. :try_end_68} :catchall_6a
+
+    .line 179
+    return-void
+
+    .line 182
+    :cond_69
+    goto :goto_6b
+
+    .line 181
+    :catchall_6a
+    move-exception v0
+
+    .line 183
+    :goto_6b
+    invoke-direct {p0}, Lspace/flip/flow/tools/RtSplashActivity;->go()V
+
+    .line 184
+    return-void
+
+    .line 157
+    :cond_6f
+    :goto_6f
     return-void
 .end method
 
 .method private dp(I)I
     .registers 4
 
-    .line 208
+    .line 229
     int-to-float p1, p1
 
-    .line 209
+    .line 230
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtSplashActivity;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
@@ -311,7 +341,7 @@
 
     move-result-object v0
 
-    .line 208
+    .line 229
     const/4 v1, 0x1
 
     invoke-static {v1, p1, v0}, Landroid/util/TypedValue;->applyDimension(IFLandroid/util/DisplayMetrics;)F
@@ -328,7 +358,7 @@
 .method private go()V
     .registers 4
 
-    .line 185
+    .line 206
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtSplashActivity;->isFinishing()Z
 
     move-result v0
@@ -337,14 +367,14 @@
 
     return-void
 
-    .line 187
+    .line 208
     :cond_7
     :try_start_7
     new-instance v0, Landroid/content/Intent;
 
     invoke-direct {v0}, Landroid/content/Intent;-><init>()V
 
-    .line 188
+    .line 209
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtSplashActivity;->getPackageName()Ljava/lang/String;
 
     move-result-object v1
@@ -353,15 +383,15 @@
 
     invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 189
+    .line 210
     const/high16 v1, 0x24000000
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 190
+    .line 211
     invoke-virtual {p0, v0}, Lspace/flip/flow/tools/RtSplashActivity;->startActivity(Landroid/content/Intent;)V
 
-    .line 191
+    .line 212
     const/high16 v0, 0x10a0000
 
     const v1, 0x10a0001
@@ -370,14 +400,14 @@
     :try_end_25
     .catchall {:try_start_7 .. :try_end_25} :catchall_26
 
-    .line 198
+    .line 219
     goto :goto_3a
 
-    .line 192
+    .line 213
     :catchall_26
     move-exception v0
 
-    .line 194
+    .line 215
     :try_start_27
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtSplashActivity;->getPackageManager()Landroid/content/pm/PackageManager;
 
@@ -391,26 +421,58 @@
 
     move-result-object v0
 
-    .line 195
+    .line 216
     if-eqz v0, :cond_38
 
     invoke-virtual {p0, v0}, Lspace/flip/flow/tools/RtSplashActivity;->startActivity(Landroid/content/Intent;)V
     :try_end_38
     .catchall {:try_start_27 .. :try_end_38} :catchall_39
 
-    .line 197
+    .line 218
     :cond_38
     goto :goto_3a
 
-    .line 196
+    .line 217
     :catchall_39
     move-exception v0
 
-    .line 199
+    .line 220
     :goto_3a
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtSplashActivity;->finish()V
 
-    .line 200
+    .line 221
+    return-void
+.end method
+
+.method private openMode(Ljava/lang/String;)V
+    .registers 4
+
+    .line 187
+    new-instance v0, Landroid/content/Intent;
+
+    const-class v1, Lspace/flip/flow/tools/RtUpdateActivity;
+
+    invoke-direct {v0, p0, v1}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    .line 188
+    const-string v1, "mode"
+
+    invoke-virtual {v0, v1, p1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+
+    .line 189
+    invoke-virtual {p0, v0}, Lspace/flip/flow/tools/RtSplashActivity;->startActivity(Landroid/content/Intent;)V
+
+    .line 190
+    const/high16 p1, 0x10a0000
+
+    const v0, 0x10a0001
+
+    invoke-virtual {p0, p1, v0}, Lspace/flip/flow/tools/RtSplashActivity;->overridePendingTransition(II)V
+
+    .line 191
+    invoke-virtual {p0}, Lspace/flip/flow/tools/RtSplashActivity;->finish()V
+
+    .line 192
     return-void
 .end method
 
@@ -419,7 +481,7 @@
 .method public onBackPressed()V
     .registers 1
 
-    .line 205
+    .line 226
     return-void
 .end method
 

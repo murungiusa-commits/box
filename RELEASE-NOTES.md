@@ -1,20 +1,14 @@
-RT Movies 4.5.1 (versionCode 38)
+RT Movies 4.5.2 (versionCode 39)
 
 ## What changed
 
-- **Version bump:** new patch release 4.5.1 (versionCode 38), built on top of 4.5.
-- **Pause downloads more reliable:** hardened the pause path against null state and kept the pause flag handling robust, so a paused download no longer crashes the list.
-- **"99 episodes" fixed:** the detail screen no longer assumes 99 episodes when the episode count is unknown.
-- **In-app updates:** updates now download inside RT Movies instead of opening a browser. The download runs in the background with a progress notification. When it finishes, you are asked to install now or wait for the remaining grace days. Grace days are still controlled from the web admin page.
-- **minVersionCode raised to 36:** 4.4 and older installs are now prompted to update.
-- **Tests:** JVM unit tests, smali assembly and the invariant checks now cover the 4.5.1 release.
+- **Playback fixed:** movies and shows no longer play the short video that asks you to update the app. MovieBox now sends that 23 second notice on the old web play request. RT Movies 4.5.2 asks the signed mobile gateway for the real download streams instead, filters the notice clip out, and plays the real file.
+- **Series episodes:** episode streams are looked up per season and episode from the title's collection list.
+- **Subtitles kept:** subtitles still come from the old play response when MovieBox has them.
+- **Safe fallback:** if the new stream lookup fails (no network, unsupported title), the app falls back to the old play request, so nothing breaks.
+- **Version bump:** 4.5.2, versionCode 39. Installs on 38 are told to update (minVersionCode 38).
 
 ## Checks
 
-- CI: Java module compiles, unit tests (including the grace-window checks), smali assembly (whole tree), invariant checks.
-- The emulator tour on GitHub Actions installs the APK and walks the screens.
-
-## Not checked on a real phone here
-
-- Runtime crash detection runs on the Android 14 emulator in GitHub Actions, not on a physical device.
-- The new in-app download and install flow needs a real device to confirm the installer prompt.
+- Java module compiles, unit tests (including the new request-signing checks), smali assembly and invariant checks.
+- Not checked here: live playback from this build machine, because the MovieBox mobile gateway refuses this server's region with 403. The stream path itself is the same signed flow used by working MovieBox clients.
