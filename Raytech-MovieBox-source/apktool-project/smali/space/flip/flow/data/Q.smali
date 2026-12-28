@@ -170,9 +170,7 @@
 
     :cond_rt_none
 
-    const/4 v1, 0x0
-
-    return-object v1
+    goto :cond_rt_real
 
     :cond_rt_real
 

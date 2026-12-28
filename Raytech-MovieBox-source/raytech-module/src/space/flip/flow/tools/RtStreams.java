@@ -53,16 +53,13 @@ public final class RtStreams {
     private static final String DEVICE_KEY = "device_id";
     private static final String GAID_KEY = "gaid";
 
-    private static final String DEFAULT_BASE = "https://api3.aoneroom.com";
+    private static final String DEFAULT_BASE = "https://api.inmoviebox.com";
     private static final String[] BASES = {
+            "https://api.inmoviebox.com",
+            "https://api.aoneroom.com",
             "https://api3.aoneroom.com",
             "https://api6.aoneroom.com",
-            "https://api5.aoneroom.com",
-            "https://api4.aoneroom.com",
-            "https://api7.aoneroom.com",
-            "https://api4sg.aoneroom.com",
-            "https://api.inmoviebox.com",
-            "https://api.aoneroom.com"
+            "https://api5.aoneroom.com"
     };
 
     private static final String PKG = "com.community.oneroom";
@@ -134,32 +131,36 @@ public final class RtStreams {
                 return cached.json;
             }
 
-            JSONObject root = api(c, "GET",
-                    BFF + "/subject-api/play-info?subjectId=" + enc(subjectId)
-                            + "&se=" + se + "&ep=" + ep, null);
-            JSONObject data = root == null ? null : root.optJSONObject("data");
+            JSONObject first = api(c, "GET",
+                    BFF + "/ugc/video/first-by-subject?subjectId=" + enc(subjectId), null);
+            JSONObject data = first == null ? null : first.optJSONObject("data");
             if (data == null) return null;
 
-            JSONArray streams = data.optJSONArray("streams");
-            if (streams == null || streams.length() == 0) return null;
+            String ugcId = data.optString("ugcVideoId", "");
+            String cid = "";
+            JSONObject col = data.optJSONObject("belongToCollection");
+            if (col != null) cid = col.optString("collectionId", "");
 
-            // Normalise each play-info stream into the shape buildStreams expects,
-            // resolving CloudFront/signed URLs via signCookie when present.
-            JSONArray items = new JSONArray();
-            for (int i = 0; i < streams.length(); i++) {
-                JSONObject s = streams.optJSONObject(i);
-                if (s == null) continue;
-                String rawUrl = s.optString("url", "");
-                String cookie = s.optString("signCookie", "");
-                String resolved = extractRealStreamUrl(rawUrl, cookie);
-                try {
-                    JSONObject n = new JSONObject(s.toString());
-                    n.put("url", resolved);
-                    if (n.optString("resolutions", "").length() == 0) {
-                        n.put("resolutions", s.optString("resolution", ""));
-                    }
-                    items.put(n);
-                } catch (Throwable ignored) {
+            JSONArray items = null;
+
+            if (se > 0 && ep > 0 && cid.length() > 0 && !"0".equals(cid)) {
+                items = findEpisode(c, cid, se, ep);
+            }
+
+            if ((items == null || items.length() == 0) && ugcId.length() > 0 && !"0".equals(ugcId)) {
+                JSONObject dl = api(c, "GET", BFF + "/ugc/video/download?ugcVideoId=" + enc(ugcId), null);
+                JSONObject dd = dl == null ? null : dl.optJSONObject("data");
+                if (dd != null) items = dd.optJSONArray("items");
+            }
+
+            if ((items == null || items.length() == 0) && cid.length() > 0 && !"0".equals(cid)) {
+                JSONObject listed = api(c, "GET",
+                        BFF + "/ugc/collection/download-list?collectionId=" + enc(cid)
+                                + "&page=1&perPage=1", null);
+                JSONObject ld = listed == null ? null : listed.optJSONObject("data");
+                if (ld != null && ld.optJSONArray("items") != null && ld.optJSONArray("items").length() > 0) {
+                    items = new JSONArray();
+                    items.put(ld.optJSONArray("items").opt(0));
                 }
             }
 
@@ -486,7 +487,7 @@ public final class RtStreams {
 
         for (String base : bases) {
             Resp r = rawRequest(c, "POST", base + BFF + "/user-api/visitor-login", "{}", null);
-            if (r == null) return ""; // offline / transport error: other hosts will not help
+            if (r == null) continue; // try the next host
             if (r.code != 200) continue;
             String t = "";
             try {
