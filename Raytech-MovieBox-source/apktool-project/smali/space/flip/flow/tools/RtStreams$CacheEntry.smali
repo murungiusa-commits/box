@@ -24,19 +24,19 @@
 .method constructor <init>(Lorg/json/JSONArray;)V
     .registers 4
 
-    .line 105
+    .line 102
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 106
+    .line 103
     iput-object p1, p0, Lspace/flip/flow/tools/RtStreams$CacheEntry;->json:Lorg/json/JSONArray;
 
-    .line 107
+    .line 104
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v0
 
     iput-wide v0, p0, Lspace/flip/flow/tools/RtStreams$CacheEntry;->at:J
 
-    .line 108
+    .line 105
     return-void
 .end method

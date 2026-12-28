@@ -53,22 +53,19 @@ public final class RtStreams {
     private static final String DEVICE_KEY = "device_id";
     private static final String GAID_KEY = "gaid";
 
-    private static final String DEFAULT_BASE = "https://api6.aoneroom.com";
+    private static final String DEFAULT_BASE = "https://api.inmoviebox.com";
     private static final String[] BASES = {
+            "https://api.inmoviebox.com",
+            "https://api.aoneroom.com",
             "https://api6.aoneroom.com",
             "https://api5.aoneroom.com",
-            "https://api4.aoneroom.com",
-            "https://api4sg.aoneroom.com",
-            "https://api3.aoneroom.com",
-            "https://api6sg.aoneroom.com",
-            "https://api.inmoviebox.com",
-            "https://api.aoneroom.com"
+            "https://api4.aoneroom.com"
     };
 
 
     private static final String PKG = "com.community.oneroom";
-    private static final int VERSION_CODE = 50020142;
-    private static final String VERSION_NAME = "4.0.05.1221";
+    private static final int VERSION_CODE = 50020126;
+    private static final String VERSION_NAME = "4.0.02";
 
     private static final String GATEWAY_KEY_B64 = "76iRl07s0xSN9jqmEWAt79EBJZulIQIsV64FZr2O";
 
@@ -135,10 +132,63 @@ public final class RtStreams {
                 return cached.json;
             }
 
-            // Try the signed mobile play-info endpoint first (real streams).
-            // streamSignType=1 + supportCodecs are required for the server to attach
-            // signCookie, which encodes the real CDN base (bcdn...). Origin/Referer
-            // must match the playback page (moviebox.ph).
+            // Primary: the player-domain /subject/play endpoint (the way the real app
+            // streams). Returns real CDN URLs extracted from each stream's signCookie.
+            JSONArray pd = playFromPlayerDomain(c, subjectId, detailPath, se, ep);
+            if (pd != null && pd.length() > 0) {
+                CACHE.put(cacheKey, new CacheEntry(pd));
+                return pd;
+            }
+
+            // Fallback: the UGC download path (direct mp4 URLs).
+            JSONObject first = api(c, "GET",
+                    BFF + "/ugc/video/first-by-subject?subjectId=" + enc(subjectId), null);
+            JSONObject data = first == null ? null : first.optJSONObject("data");
+            if (data != null) {
+                String ugcId = data.optString("ugcVideoId", "");
+                String cid = "";
+                JSONObject col = data.optJSONObject("belongToCollection");
+                if (col != null) cid = col.optString("collectionId", "");
+
+                JSONArray items = null;
+
+                if (se > 0 && ep > 0 && cid.length() > 0 && !"0".equals(cid)) {
+                    items = findEpisode(c, cid, se, ep);
+                }
+
+                if ((items == null || items.length() == 0) && ugcId.length() > 0 && !"0".equals(ugcId)) {
+                    JSONObject dl = api(c, "GET", BFF + "/ugc/video/download?ugcVideoId=" + enc(ugcId), null);
+                    JSONObject dd = dl == null ? null : dl.optJSONObject("data");
+                    if (dd != null) items = dd.optJSONArray("items");
+                }
+
+                if ((items == null || items.length() == 0) && cid.length() > 0 && !"0".equals(cid)) {
+                    JSONObject listed = api(c, "GET",
+                            BFF + "/ugc/collection/download-list?collectionId=" + enc(cid)
+                                    + "&page=1&perPage=1", null);
+                    JSONObject ld = listed == null ? null : listed.optJSONObject("data");
+                    if (ld != null && ld.optJSONArray("items") != null && ld.optJSONArray("items").length() > 0) {
+                        items = new JSONArray();
+                        items.put(ld.optJSONArray("items").opt(0));
+                    }
+                }
+
+                JSONArray out = buildStreams(items);
+                if (out != null && out.length() > 0) {
+                    CACHE.put(cacheKey, new CacheEntry(out));
+                    return out;
+                }
+            }
+
+            // Fallback: the resource endpoint (extra mirrors / download releases) also
+            // carries signCookie-bearing streams on some titles.
+            JSONArray rstreams = resourceStreams(c, subjectId, se, ep);
+            if (rstreams != null && rstreams.length() > 0) {
+                CACHE.put(cacheKey, new CacheEntry(rstreams));
+                return rstreams;
+            }
+
+            // Last resort: signed mobile play-info (DASH / signCookie streams).
             JSONObject pi = mobilePlayInfo(c, subjectId, detailPath, se, ep);
             JSONObject pid = pi == null ? null : pi.optJSONObject("data");
             if (pid == null && pi != null && pi.has("streams")) pid = pi;
@@ -154,53 +204,7 @@ public final class RtStreams {
                     }
                 }
             }
-
-            // Fallback: the resource endpoint (extra mirrors / download releases) also
-            // carries signCookie-bearing streams on some titles.
-            JSONArray rstreams = resourceStreams(c, subjectId, se, ep);
-            if (rstreams != null && rstreams.length() > 0) {
-                CACHE.put(cacheKey, new CacheEntry(rstreams));
-                return rstreams;
-            }
-
-            JSONObject first = api(c, "GET",
-                    BFF + "/ugc/video/first-by-subject?subjectId=" + enc(subjectId), null);
-            JSONObject data = first == null ? null : first.optJSONObject("data");
-            if (data == null) return null;
-
-            String ugcId = data.optString("ugcVideoId", "");
-            String cid = "";
-            JSONObject col = data.optJSONObject("belongToCollection");
-            if (col != null) cid = col.optString("collectionId", "");
-
-            JSONArray items = null;
-
-            if (se > 0 && ep > 0 && cid.length() > 0 && !"0".equals(cid)) {
-                items = findEpisode(c, cid, se, ep);
-            }
-
-            if ((items == null || items.length() == 0) && ugcId.length() > 0 && !"0".equals(ugcId)) {
-                JSONObject dl = api(c, "GET", BFF + "/ugc/video/download?ugcVideoId=" + enc(ugcId), null);
-                JSONObject dd = dl == null ? null : dl.optJSONObject("data");
-                if (dd != null) items = dd.optJSONArray("items");
-            }
-
-            if ((items == null || items.length() == 0) && cid.length() > 0 && !"0".equals(cid)) {
-                JSONObject listed = api(c, "GET",
-                        BFF + "/ugc/collection/download-list?collectionId=" + enc(cid)
-                                + "&page=1&perPage=1", null);
-                JSONObject ld = listed == null ? null : listed.optJSONObject("data");
-                if (ld != null && ld.optJSONArray("items") != null && ld.optJSONArray("items").length() > 0) {
-                    items = new JSONArray();
-                    items.put(ld.optJSONArray("items").opt(0));
-                }
-            }
-
-            JSONArray out = buildStreams(items);
-            if (out == null || out.length() == 0) return null;
-
-            CACHE.put(cacheKey, new CacheEntry(out));
-            return out;
+            return null;
         } catch (Throwable t) {
             return null;
         }
