@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RtUpdateActivity;)V
     .registers 2
 
-    .line 301
+    .line 297
     iput-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$3;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,17 +38,17 @@
 .method public onClick(Landroid/view/View;)V
     .registers 4
 
-    .line 304
+    .line 300
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$3;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 305
+    .line 301
     iget-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$3;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RtUpdateActivity;)V
 
-    .line 306
+    .line 302
     iget-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$3;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     const-string v0, "Checking for the latest version..."
@@ -59,9 +59,9 @@
 
     move-result-object p1
 
-    .line 307
+    .line 303
     invoke-virtual {p1}, Landroid/widget/Toast;->show()V
 
-    .line 308
+    .line 304
     return-void
 .end method
