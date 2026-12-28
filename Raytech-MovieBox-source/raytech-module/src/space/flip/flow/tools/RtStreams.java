@@ -131,6 +131,15 @@ public final class RtStreams {
                 return cached.json;
             }
 
+            // Try the player-domain /subject/play endpoint first (what the real app uses).
+            // Returns real streams when called with a proper Referer; real CDN URLs are
+            // extracted from each stream's signCookie.
+            JSONArray pd = playFromPlayerDomain(c, subjectId, detailPath, se, ep);
+            if (pd != null && pd.length() > 0) {
+                CACHE.put(cacheKey, new CacheEntry(pd));
+                return pd;
+            }
+
             // Try the signed mobile play-info endpoint first (real streams).
             JSONObject pi = api(c, "GET",
                     BFF + "/subject-api/play-info?subjectId=" + enc(subjectId)
@@ -731,6 +740,12 @@ public final class RtStreams {
                 JSONObject r = resources.optJSONObject(j);
                 if (r == null) continue;
                 String url = r.optString("url", "");
+                String signCookie = r.optString("signCookie", "");
+                if (signCookie.length() == 0) signCookie = r.optString("sign_cookie", "");
+                if (signCookie.length() > 0) {
+                    String extracted = extractRealStreamUrl(url, signCookie);
+                    if (extracted != null && extracted.length() > 0) url = extracted;
+                }
                 long duration = r.optLong("duration", 0L);
                 if (isDecoy(url, duration)) continue;
 
@@ -783,6 +798,104 @@ public final class RtStreams {
         return out;
     }
 
+    private static String playerDomain(Context c, String token) {
+        try {
+            String url = "https://h5-api.aoneroom.com/wefeed-h5api-bff/media-player/get-domain";
+            HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(READ_TIMEOUT_MS);
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("User-Agent", oldUserAgent());
+            conn.setRequestProperty("Accept", "application/json");
+            if (token != null && token.length() > 0) conn.setRequestProperty("Authorization", "Bearer " + token);
+            int code = conn.getResponseCode();
+            String body = readBody(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
+            conn.disconnect();
+            if (code == 200) {
+                JSONObject root = new JSONObject(body);
+                Object dObj = root.opt("data");
+                String d = "";
+                if (dObj instanceof String) d = (String) dObj;
+                else if (dObj instanceof JSONObject) {
+                    JSONObject do_ = (JSONObject) dObj;
+                    d = do_.optString("domain", do_.optString("value", do_.optString("playerDomain", "")));
+                }
+                if (d == null) d = "";
+                d = d.trim();
+                if (d.startsWith("http")) {
+                    while (d.endsWith("/")) d = d.substring(0, d.length() - 1);
+                    return d;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return "https://mzfi.me";
+    }
+
+    private static JSONArray playFromPlayerDomain(Context c, String subjectId, String detailPath, int se, int ep) {
+        try {
+            if (c == null) return null;
+            SharedPreferences wsp = c.getSharedPreferences("filmyflow_auth", Context.MODE_PRIVATE);
+            String token = wsp == null ? "" : wsp.getString("web_token", "");
+            if (token == null || token.length() == 0) token = wsp == null ? "" : wsp.getString("token", "");
+            if (token == null || token.length() == 0) {
+                token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjcyOTgzNzU2MDM0MzU0OTI5MTIsImF0cCI6MywiZXh0IjoiMTc5MjI1NTMwMSIsImV4cCI6MTgwMDAzMTMwMSwiaWF0IjoxNzkyMjU1MDAxfQ.yebzJAiss-jxfhberxN1Zeb12D079M9yYoFyPiUdF_g";
+            }
+
+            String pd = playerDomain(c, token);
+            if (pd == null || pd.length() == 0) pd = "https://mzfi.me";
+
+            String dp = detailPath == null ? "" : detailPath.trim();
+
+            StringBuilder url = new StringBuilder(pd);
+            url.append("/wefeed-h5api-bff/subject/play");
+            url.append("?subjectId=").append(enc(subjectId));
+            url.append("&se=").append(se);
+            url.append("&ep=").append(ep);
+            if (dp.length() > 0) url.append("&detailPath=").append(enc(dp));
+
+            String referer = pd + "/spa/videoPlayPage/" + dp + "?id=" + subjectId
+                    + "&type=/movie/detail&detailSe=" + se + "&detailEp=" + ep + "&lang=en";
+
+            HttpURLConnection conn = (HttpURLConnection) new URL(url.toString()).openConnection();
+            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(READ_TIMEOUT_MS);
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 11; vivo 1951 Build/RP1A.200720.012) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.8059.43 Mobile Safari/537.36");
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
+            conn.setRequestProperty("x-client-info", "{\"timezone\":\"Asia/Calcutta\"}");
+            conn.setRequestProperty("x-source", "");
+            conn.setRequestProperty("X-Raw", "1");
+            conn.setRequestProperty("Origin", pd);
+            conn.setRequestProperty("Referer", referer);
+            conn.setRequestProperty("Authorization", "Bearer " + token);
+            int code = conn.getResponseCode();
+            String body = readBody(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
+            conn.disconnect();
+            if (code != 200 || body == null || body.length() == 0) return null;
+
+            JSONObject root = new JSONObject(body);
+            int ccode = root.optInt("code", 0);
+            if (ccode != 0) return null;
+            JSONObject data = root.optJSONObject("data");
+            if (data == null) data = root;
+
+            JSONArray streams = null;
+            for (String key : new String[]{"streams", "streamList", "list"}) {
+                JSONArray arr = data.optJSONArray(key);
+                if (arr != null && arr.length() > 0) { streams = arr; break; }
+            }
+            if (streams == null) return null;
+
+            JSONArray filtered = buildStreamsFromPlayInfo(streams);
+            if (filtered != null && filtered.length() > 0) return filtered;
+            return null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     private static JSONArray buildStreamsFromPlayInfo(JSONArray streams) {
         if (streams == null) return null;
         final List<Object[]> rows = new ArrayList<>();
@@ -793,6 +906,12 @@ public final class RtStreams {
             String url = r.optString("url", "");
             if (url.length() == 0) url = r.optString("streamUrl", "");
             if (url.length() == 0) url = r.optString("playUrl", "");
+            String signCookie = r.optString("signCookie", "");
+            if (signCookie.length() == 0) signCookie = r.optString("sign_cookie", "");
+            if (signCookie.length() > 0) {
+                String extracted = extractRealStreamUrl(url, signCookie);
+                if (extracted != null && extracted.length() > 0) url = extracted;
+            }
             long duration = r.optLong("duration", 0L);
             if (isDecoy(url, duration)) continue;
 
