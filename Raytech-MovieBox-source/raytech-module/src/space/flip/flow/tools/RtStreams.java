@@ -65,9 +65,10 @@ public final class RtStreams {
             "https://api.aoneroom.com"
     };
 
+
     private static final String PKG = "com.community.oneroom";
-    private static final int VERSION_CODE = 50020130;
-    private static final String VERSION_NAME = "4.0.03.0920.03";
+    private static final int VERSION_CODE = 50020142;
+    private static final String VERSION_NAME = "4.0.05.1221";
 
     private static final String GATEWAY_KEY_B64 = "76iRl07s0xSN9jqmEWAt79EBJZulIQIsV64FZr2O";
 
@@ -152,6 +153,14 @@ public final class RtStreams {
                         return filtered;
                     }
                 }
+            }
+
+            // Fallback: the resource endpoint (extra mirrors / download releases) also
+            // carries signCookie-bearing streams on some titles.
+            JSONArray rstreams = resourceStreams(c, subjectId, se, ep);
+            if (rstreams != null && rstreams.length() > 0) {
+                CACHE.put(cacheKey, new CacheEntry(rstreams));
+                return rstreams;
             }
 
             JSONObject first = api(c, "GET",
@@ -437,6 +446,9 @@ public final class RtStreams {
         h.put("x-tr-signature", tsStr + "|2|" + sig);
         h.put("x-client-info", sClientInfo != null ? sClientInfo : "{}");
         h.put("x-client-status", "0");
+        h.put("Connection", "keep-alive");
+        h.put("X-Play-Mode", "2");
+        h.put("x-forwarded-for", "103.10.10.10");
         if (token != null && token.length() > 0) h.put("Authorization", "Bearer " + token);
         return h;
     }
@@ -678,20 +690,21 @@ public final class RtStreams {
                 if (semi >= 0) b64 = b64.substring(0, semi);
                 int colon = b64.indexOf(":sign=");
                 if (colon >= 0) b64 = b64.substring(0, colon);
-                b64 = b64.replace('-', '+').replace('_', '/');
-                while (b64.length() % 4 != 0) b64 += "=";
-                byte[] dec = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
-                String decoded = new String(dec, java.nio.charset.StandardCharsets.UTF_8).trim();
-                if (decoded.startsWith("http")) {
-                    String base = decoded.endsWith("/") ? decoded : decoded + "/";
-                    return base + "index.mpd";
+                try {
+                    byte[] dec = android.util.Base64.decode(b64, android.util.Base64.URL_SAFE);
+                    String decoded = new String(dec, java.nio.charset.StandardCharsets.UTF_8).trim();
+                    if (decoded.startsWith("http")) {
+                        String base = decoded.endsWith("/") ? decoded : decoded + "/";
+                        return base + "index.mpd";
+                    }
+                } catch (Throwable ignored) {
                 }
             }
             if (signCookie.contains("CloudFront-Policy=")) {
                 String b64 = signCookie.substring(signCookie.indexOf("CloudFront-Policy=") + "CloudFront-Policy=".length());
                 int semi = b64.indexOf(';');
                 if (semi >= 0) b64 = b64.substring(0, semi);
-                b64 = b64.replace('-', '+').replace('_', '/');
+                b64 = b64.replace('-', '+').replace('_', '=').replace('~', '/');
                 while (b64.length() % 4 != 0) b64 += "=";
                 String jsonStr = new String(android.util.Base64.decode(b64, android.util.Base64.DEFAULT),
                         java.nio.charset.StandardCharsets.UTF_8);
@@ -943,7 +956,13 @@ public final class RtStreams {
         try {
             String t = token(c);
             if (t == null || t.length() == 0) return null;
-            if (sBase == null || sBase.length() == 0) sBase = DEFAULT_BASE;
+
+            SharedPreferences sp = c == null ? null : prefs(c);
+            List<String> bases = new ArrayList<>();
+            String saved = sp == null ? "" : sp.getString(BASE_KEY, "");
+            if (saved != null && saved.length() > 0) bases.add(saved);
+            for (String b : BASES) if (!bases.contains(b)) bases.add(b);
+            if (bases.isEmpty()) bases.add(DEFAULT_BASE);
 
             String dp = detailPath == null ? "" : detailPath.trim();
             String playerBase = "https://moviebox.ph";
@@ -955,54 +974,96 @@ public final class RtStreams {
                 referer = playerBase + "/";
             }
 
-            StringBuilder url = new StringBuilder(sBase);
-            url.append(BFF).append("/subject-api/play-info");
-            url.append("?subjectId=").append(enc(subjectId));
-            url.append("&se=").append(se);
-            url.append("&ep=").append(ep);
-            url.append("&streamSignType=1");
-            url.append("&supportCodecs%5Bhevc%5D=1");
-            url.append("&supportCodecs%5Bh264%5D=1");
-            if (dp.length() > 0) url.append("&detailPath=").append(enc(dp));
+            JSONObject firstRoot = null;
+            JSONObject firstOnlyEdge = null;
+            JSONArray firstOnlyEdgeStreams = null;
+            int tried = 0;
+            for (String base : bases) {
+                if (tried >= 4) break;
+                tried++;
+                StringBuilder url = new StringBuilder(base);
+                url.append(BFF).append("/subject-api/play-info/v2");
+                url.append("?subjectId=").append(enc(subjectId));
+                url.append("&se=").append(se);
+                url.append("&ep=").append(ep);
+                url.append("&streamSignType=1");
+                url.append("&supportCodecs%5Bhevc%5D=1");
+                url.append("&supportCodecs%5Bh264%5D=1");
+                url.append("&isVip=true");
+                if (dp.length() > 0) url.append("&detailPath=").append(enc(dp));
 
-            String fullUrl = url.toString();
-            HttpURLConnection conn = (HttpURLConnection) new URL(fullUrl).openConnection();
-            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            conn.setReadTimeout(READ_TIMEOUT_MS);
-            conn.setRequestMethod("GET");
-            conn.setInstanceFollowRedirects(true);
-            conn.setUseCaches(false);
+                String fullUrl = url.toString();
+                HttpURLConnection conn = (HttpURLConnection) new URL(fullUrl).openConnection();
+                conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+                conn.setReadTimeout(READ_TIMEOUT_MS);
+                conn.setRequestMethod("GET");
+                conn.setInstanceFollowRedirects(true);
+                conn.setUseCaches(false);
 
-            Map<String, String> headers = signedHeaders("GET", fullUrl, null, t);
-            for (Map.Entry<String, String> e : headers.entrySet()) {
-                conn.setRequestProperty(e.getKey(), e.getValue());
+                Map<String, String> headers = signedHeaders("GET", fullUrl, null, t);
+                for (Map.Entry<String, String> e : headers.entrySet()) {
+                    conn.setRequestProperty(e.getKey(), e.getValue());
+                }
+                conn.setRequestProperty("Origin", playerBase);
+                conn.setRequestProperty("Referer", referer);
+                conn.setRequestProperty("x-request-lang", "en");
+                conn.setRequestProperty("x-vip-restrict", "0");
+                conn.setRequestProperty("x-no-high-risk-restrict", "0");
+                conn.setRequestProperty("Connection", "keep-alive");
+                conn.setRequestProperty("X-Play-Mode", "2");
+                conn.setRequestProperty("x-forwarded-for", "103.10.10.10");
+
+                int code = conn.getResponseCode();
+                captureTokenFromConn(conn, fullUrl, c);
+                String body = readBody(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
+                conn.disconnect();
+                if (code != 200 || body == null || body.length() == 0) continue;
+                JSONObject root;
+                try {
+                    root = new JSONObject(body);
+                } catch (Throwable e) {
+                    continue;
+                }
+                if (root.optInt("code", 0) != 0) continue;
+
+                JSONObject data = root.optJSONObject("data");
+                if (data == null) data = root;
+                JSONArray pstreams = data.optJSONArray("streams");
+                if (pstreams == null) pstreams = data.optJSONArray("streamList");
+                if (pstreams == null) pstreams = data.optJSONArray("list");
+                if (pstreams == null || pstreams.length() == 0) continue;
+
+                // Prefer an unpaced (CloudFront-Policy) stream. If this host
+                // only has an Edge-Cache-Cookie stream, remember it and try the
+                // next host for a better one.
+                boolean hasCloudFront = false;
+                boolean hasEdge = false;
+                JSONArray built = buildStreamsFromPlayInfo(pstreams);
+                for (int i = 0; i < pstreams.length(); i++) {
+                    JSONObject s = pstreams.optJSONObject(i);
+                    if (s == null) continue;
+                    String sc = s.optString("signCookie", s.optString("sign_cookie", ""));
+                    if (sc.contains("CloudFront-Policy=")) hasCloudFront = true;
+                    if (sc.contains("Edge-Cache-Cookie=")) hasEdge = true;
+                }
+                if (built != null && built.length() > 0) {
+                    if (hasCloudFront || !hasEdge) {
+                        return root;
+                    }
+                    if (firstOnlyEdge == null) {
+                        firstOnlyEdge = root;
+                        firstOnlyEdgeStreams = built;
+                    }
+                }
+                if (firstRoot == null) firstRoot = root;
             }
-            conn.setRequestProperty("Origin", playerBase);
-            conn.setRequestProperty("Referer", referer);
-            conn.setRequestProperty("x-request-lang", "en");
-            conn.setRequestProperty("x-vip-restrict", "0");
-            conn.setRequestProperty("x-no-high-risk-restrict", "0");
-
-            int code = conn.getResponseCode();
-            // capture bootstrap token from response headers
-            captureTokenFromConn(conn, fullUrl);
-            String body = readBody(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
-            conn.disconnect();
-            if (code != 200 || body == null || body.length() == 0) return null;
-            try {
-                JSONObject root = new JSONObject(body);
-                int ccode = root.optInt("code", 0);
-                if (ccode != 0) return null;
-                return root;
-            } catch (Throwable e) {
-                return null;
-            }
+            return firstOnlyEdge != null ? firstOnlyEdge : firstRoot;
         } catch (Throwable t) {
             return null;
         }
     }
 
-    private static void captureTokenFromConn(HttpURLConnection conn, String fullUrl) {
+    private static void captureTokenFromConn(HttpURLConnection conn, String fullUrl, Context c) {
         try {
             String xu = conn.getHeaderField("x-user");
             if (xu == null || xu.trim().length() == 0) return;
@@ -1015,11 +1076,65 @@ public final class RtStreams {
                     sBase = u.getScheme() + "://" + u.getHost();
                 } catch (Throwable ignored) {
                 }
-                // persist
-                // (best effort; context may be null here, skip prefs)
+                try {
+                    SharedPreferences sp = c == null ? null : prefs(c);
+                    if (sp != null) sp.edit().putString(TOKEN_KEY, tok).putString(BASE_KEY, sBase).apply();
+                } catch (Throwable ignored) {
+                }
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    /**
+     * Extra mirrors / download releases endpoint. Returns a built stream array
+     * or null. Tries resource/v2 then resource.
+     */
+    private static JSONArray resourceStreams(Context c, String subjectId, int se, int ep) {
+        try {
+            String t = token(c);
+            if (t == null || t.length() == 0) return null;
+            if (sBase == null || sBase.length() == 0) sBase = DEFAULT_BASE;
+            String[] paths = new String[] {
+                    BFF + "/subject-api/resource/v2?subjectId=" + enc(subjectId)
+                            + "&se=" + se + "&ep=" + ep
+                            + "&page=1&perPage=20&resolution=0&isVip=true",
+                    BFF + "/subject-api/resource?subjectId=" + enc(subjectId)
+                            + "&se=" + se + "&ep=" + ep
+                            + "&page=1&perPage=20"
+            };
+            for (String p : paths) {
+                try {
+                    JSONObject root = api(c, "GET", p, null);
+                    if (root == null) continue;
+                    JSONObject data = root.optJSONObject("data");
+                    if (data == null) data = root;
+                    // If the response carries a streams array directly, use it.
+                    for (String key : new String[]{"streams", "streamList", "list"}) {
+                        JSONArray arr = data.optJSONArray(key);
+                        if (arr != null && arr.length() > 0) {
+                            JSONArray filtered = buildStreamsFromPlayInfo(arr);
+                            if (filtered != null && filtered.length() > 0) return filtered;
+                        }
+                    }
+                    // Otherwise treat as item list with resources.
+                    JSONArray items = data.optJSONArray("items");
+                    if (items == null) items = data.optJSONArray("resources");
+                    if (items == null) items = data.optJSONArray("list");
+                    if (items != null && items.length() > 0) {
+                        // If items contain "resources", buildStreams; else wrap.
+                        JSONArray out = buildStreams(items);
+                        if (out != null && out.length() > 0) return out;
+                        // Try treating items as streams.
+                        JSONArray filtered = buildStreamsFromPlayInfo(items);
+                        if (filtered != null && filtered.length() > 0) return filtered;
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     private static JSONArray buildStreamsFromPlayInfo(JSONArray streams) {
