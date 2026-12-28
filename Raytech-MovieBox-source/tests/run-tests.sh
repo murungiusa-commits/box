@@ -88,8 +88,8 @@ has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
 has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
 has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
 has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
-has    "version bumped to 4.5.4" 'versionName: 4.5.4' apktool-project/apktool.yml
-has    "versionCode bumped to 41" 'versionCode: 41' apktool-project/apktool.yml
+has    "version bumped to 4.5.5" 'versionName: 4.5.5' apktool-project/apktool.yml
+has    "versionCode bumped to 42" 'versionCode: 42' apktool-project/apktool.yml
 has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
 hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
 hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
@@ -144,7 +144,7 @@ hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/
 hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
 hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
 has    "update.json exists" '"minVersionCode"' ../update.json
-has    "update.json is for 4.5.4 / 41" '"latestVersionCode": 41' ../update.json
+has    "update.json is for 4.5.5 / 42" '"latestVersionCode": 42' ../update.json
 has    "update.json has a grace window" '"graceDays": 7' ../update.json
 has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
@@ -170,7 +170,7 @@ playq="apktool-project/smali/space/flip/flow/data/Q.smali"
 has    "play path calls RtStreams" 'RtStreams;->playData' "$playq"
 has    "resolver asks for streams and subtitles" 'captionsJson' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams uses signed mobile gateway" 'x-tr-signature' raytech-module/src/space/flip/flow/tools/RtStreams.java
-has    "RtStreams resolves the UGC download endpoint" 'ugc/video/download' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams resolves the play-info endpoint" 'subject-api/play-info' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams resolves series episodes" 'ugc/collection/download-list' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams filters the update-notice decoy" 'macdn.aoneroom.com' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams falls back to the old play call" 'return null;' raytech-module/src/space/flip/flow/tools/RtStreams.java

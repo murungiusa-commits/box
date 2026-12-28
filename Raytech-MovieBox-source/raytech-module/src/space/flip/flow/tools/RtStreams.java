@@ -37,9 +37,8 @@ import javax.crypto.spec.SecretKeySpec;
  * served by the signed mobile gateway:
  *
  *   POST /wefeed-mobile-bff/user-api/visitor-login           -> bearer token
- *   GET  /wefeed-mobile-bff/ugc/video/first-by-subject?id=   -> ugcVideoId, collectionId
- *   GET  /wefeed-mobile-bff/ugc/collection/download-list?..  -> per-episode items (series)
- *   GET  /wefeed-mobile-bff/ugc/video/download?ugcVideoId=   -> items[].resources[].url
+ *   GET  /wefeed-mobile-bff/subject-api/play-info?subjectId= -> data.streams[] (url, resolutions, signCookie)
+ *   (legacy UGC helpers kept as a fallback for series episodes)
  *
  * Requests are signed with HMAC-MD5 over a canonical 7 line string and carry
  * a modern app identity. The result is turned into the same JSON stream
@@ -54,8 +53,14 @@ public final class RtStreams {
     private static final String DEVICE_KEY = "device_id";
     private static final String GAID_KEY = "gaid";
 
-    private static final String DEFAULT_BASE = "https://api.inmoviebox.com";
+    private static final String DEFAULT_BASE = "https://api3.aoneroom.com";
     private static final String[] BASES = {
+            "https://api3.aoneroom.com",
+            "https://api6.aoneroom.com",
+            "https://api5.aoneroom.com",
+            "https://api4.aoneroom.com",
+            "https://api7.aoneroom.com",
+            "https://api4sg.aoneroom.com",
             "https://api.inmoviebox.com",
             "https://api.aoneroom.com"
     };
@@ -129,36 +134,32 @@ public final class RtStreams {
                 return cached.json;
             }
 
-            JSONObject first = api(c, "GET",
-                    BFF + "/ugc/video/first-by-subject?subjectId=" + enc(subjectId), null);
-            JSONObject data = first == null ? null : first.optJSONObject("data");
+            JSONObject root = api(c, "GET",
+                    BFF + "/subject-api/play-info?subjectId=" + enc(subjectId)
+                            + "&se=" + se + "&ep=" + ep, null);
+            JSONObject data = root == null ? null : root.optJSONObject("data");
             if (data == null) return null;
 
-            String ugcId = data.optString("ugcVideoId", "");
-            String cid = "";
-            JSONObject col = data.optJSONObject("belongToCollection");
-            if (col != null) cid = col.optString("collectionId", "");
+            JSONArray streams = data.optJSONArray("streams");
+            if (streams == null || streams.length() == 0) return null;
 
-            JSONArray items = null;
-
-            if (se > 0 && ep > 0 && cid.length() > 0 && !"0".equals(cid)) {
-                items = findEpisode(c, cid, se, ep);
-            }
-
-            if ((items == null || items.length() == 0) && ugcId.length() > 0 && !"0".equals(ugcId)) {
-                JSONObject dl = api(c, "GET", BFF + "/ugc/video/download?ugcVideoId=" + enc(ugcId), null);
-                JSONObject dd = dl == null ? null : dl.optJSONObject("data");
-                if (dd != null) items = dd.optJSONArray("items");
-            }
-
-            if ((items == null || items.length() == 0) && cid.length() > 0 && !"0".equals(cid)) {
-                JSONObject listed = api(c, "GET",
-                        BFF + "/ugc/collection/download-list?collectionId=" + enc(cid)
-                                + "&page=1&perPage=1", null);
-                JSONObject ld = listed == null ? null : listed.optJSONObject("data");
-                if (ld != null && ld.optJSONArray("items") != null && ld.optJSONArray("items").length() > 0) {
-                    items = new JSONArray();
-                    items.put(ld.optJSONArray("items").opt(0));
+            // Normalise each play-info stream into the shape buildStreams expects,
+            // resolving CloudFront/signed URLs via signCookie when present.
+            JSONArray items = new JSONArray();
+            for (int i = 0; i < streams.length(); i++) {
+                JSONObject s = streams.optJSONObject(i);
+                if (s == null) continue;
+                String rawUrl = s.optString("url", "");
+                String cookie = s.optString("signCookie", "");
+                String resolved = extractRealStreamUrl(rawUrl, cookie);
+                try {
+                    JSONObject n = new JSONObject(s.toString());
+                    n.put("url", resolved);
+                    if (n.optString("resolutions", "").length() == 0) {
+                        n.put("resolutions", s.optString("resolution", ""));
+                    }
+                    items.put(n);
+                } catch (Throwable ignored) {
                 }
             }
 
@@ -579,10 +580,64 @@ public final class RtStreams {
         return n < 10 ? "0" + n : Integer.toString(n);
     }
 
+    private static String extractRealStreamUrl(String rawUrl, String signCookie) {
+        if (rawUrl == null) rawUrl = "";
+        if (signCookie == null) signCookie = "";
+        signCookie = signCookie.trim();
+        try {
+            if (signCookie.contains("urlprefix=")) {
+                String b64 = signCookie.substring(signCookie.indexOf("urlprefix=") + "urlprefix=".length());
+                int semi = b64.indexOf(';');
+                if (semi >= 0) b64 = b64.substring(0, semi);
+                int colon = b64.indexOf(":sign=");
+                if (colon >= 0) b64 = b64.substring(0, colon);
+                b64 = b64.replace('-', '+').replace('_', '/');
+                while (b64.length() % 4 != 0) b64 += "=";
+                byte[] dec = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                String decoded = new String(dec, java.nio.charset.StandardCharsets.UTF_8).trim();
+                if (decoded.startsWith("http")) {
+                    String base = decoded.endsWith("/") ? decoded : decoded + "/";
+                    return base + "index.mpd";
+                }
+            }
+            if (signCookie.contains("CloudFront-Policy=")) {
+                String b64 = signCookie.substring(signCookie.indexOf("CloudFront-Policy=") + "CloudFront-Policy=".length());
+                int semi = b64.indexOf(';');
+                if (semi >= 0) b64 = b64.substring(0, semi);
+                b64 = b64.replace('-', '+').replace('_', '/');
+                while (b64.length() % 4 != 0) b64 += "=";
+                String jsonStr = new String(android.util.Base64.decode(b64, android.util.Base64.DEFAULT),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                JSONObject policy = new JSONObject(jsonStr);
+                JSONArray stmt = policy.optJSONArray("Statement");
+                if (stmt == null && policy.optJSONObject("Statement") != null) {
+                    stmt = new JSONArray();
+                    stmt.put(policy.optJSONObject("Statement"));
+                }
+                if (stmt != null && stmt.length() > 0) {
+                    JSONObject first = stmt.optJSONObject(0);
+                    if (first != null) {
+                        String resource = first.optString("Resource", "");
+                        if (resource.startsWith("http")) {
+                            int star = resource.lastIndexOf('*');
+                            String base = star >= 0 ? resource.substring(0, star) : resource;
+                            if (!base.endsWith("/")) base = base + "/";
+                            return base + "index.mpd";
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return rawUrl == null ? "" : rawUrl;
+    }
+
     private static boolean isDecoy(String url, long duration) {
         if (url == null || url.length() == 0) return true;
         String lower = url.toLowerCase(Locale.US);
         if (lower.contains("macdn.aoneroom.com")) return true;
+        if (lower.contains("macdn.aoneroom.com/other/")) return true;
+        if (lower.contains("b164fbfb43477929")) return true;
         if (lower.contains(DECOY_HASH)) return true;
         long seconds = duration;
         if (seconds > 1000L) seconds = seconds / 1000L;

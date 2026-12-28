@@ -614,7 +614,7 @@ public final class RtUpdateActivity extends Activity {
     private boolean shouldShowUpdateButton() {
         try {
             if (info == null) return false;
-            if (RtUpdate.updateAvailable(info, currentCode)) return true;
+            if (!RtUpdate.updateAvailable(info, currentCode)) return false;
             String st = RtUpdate.downloadState(this);
             if ("idle".equals(st)) return false;
             if ("done".equals(st)) {
