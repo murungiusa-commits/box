@@ -88,8 +88,8 @@ has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
 has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
 has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
 has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
-has    "version bumped to 4.5.8" 'versionName: 4.5.8' apktool-project/apktool.yml
-has    "versionCode bumped to 45" 'versionCode: 45' apktool-project/apktool.yml
+has    "version bumped to 4.5.9" 'versionName: 4.5.9' apktool-project/apktool.yml
+has    "versionCode bumped to 46" 'versionCode: 46' apktool-project/apktool.yml
 has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
 hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
 hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
@@ -144,7 +144,7 @@ hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/
 hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
 hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
 has    "update.json exists" '"minVersionCode"' ../update.json
-has    "update.json is for 4.5.8 / 45" '"latestVersionCode": 45' ../update.json
+has    "update.json is for 4.5.9 / 46" '"latestVersionCode": 46' ../update.json
 has    "update.json has a grace window" '"graceDays": 7' ../update.json
 has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java

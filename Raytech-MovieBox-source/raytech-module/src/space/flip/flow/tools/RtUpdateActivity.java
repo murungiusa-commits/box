@@ -616,7 +616,6 @@ public final class RtUpdateActivity extends Activity {
             if (info == null) return false;
             if (!RtUpdate.updateAvailable(info, currentCode)) return false;
             String st = RtUpdate.downloadState(this);
-            if ("idle".equals(st)) return false;
             if ("done".equals(st)) {
                 String v = RtUpdate.downloadVersion(this);
                 if (v != null && v.trim().length() > 0

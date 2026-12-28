@@ -131,6 +131,24 @@ public final class RtStreams {
                 return cached.json;
             }
 
+            // Try the signed mobile play-info endpoint first (real streams).
+            JSONObject pi = api(c, "GET",
+                    BFF + "/subject-api/play-info?subjectId=" + enc(subjectId)
+                            + "&se=" + se + "&ep=" + ep, null);
+            JSONObject pid = pi == null ? null : pi.optJSONObject("data");
+            if (pid != null) {
+                JSONArray pstreams = pid.optJSONArray("streams");
+                if (pstreams == null) pstreams = pid.optJSONArray("streamList");
+                if (pstreams == null) pstreams = pid.optJSONArray("list");
+                if (pstreams != null && pstreams.length() > 0) {
+                    JSONArray filtered = buildStreamsFromPlayInfo(pstreams);
+                    if (filtered != null && filtered.length() > 0) {
+                        CACHE.put(cacheKey, new CacheEntry(filtered));
+                        return filtered;
+                    }
+                }
+            }
+
             JSONObject first = api(c, "GET",
                     BFF + "/ugc/video/first-by-subject?subjectId=" + enc(subjectId), null);
             JSONObject data = first == null ? null : first.optJSONObject("data");
@@ -760,6 +778,64 @@ public final class RtStreams {
             }
         });
 
+        JSONArray out = new JSONArray();
+        for (Object[] row : rows) out.put(row[1]);
+        return out;
+    }
+
+    private static JSONArray buildStreamsFromPlayInfo(JSONArray streams) {
+        if (streams == null) return null;
+        final List<Object[]> rows = new ArrayList<>();
+        final Map<String, Boolean> seen = new HashMap<>();
+        for (int i = 0; i < streams.length(); i++) {
+            JSONObject r = streams.optJSONObject(i);
+            if (r == null) continue;
+            String url = r.optString("url", "");
+            if (url.length() == 0) url = r.optString("streamUrl", "");
+            if (url.length() == 0) url = r.optString("playUrl", "");
+            long duration = r.optLong("duration", 0L);
+            if (isDecoy(url, duration)) continue;
+
+            String res = r.optString("resolutions", "");
+            if (res.length() == 0) res = r.optString("resolution", "");
+            if (res.length() == 0) res = r.optString("label", "");
+            if (res.length() == 0) res = r.optString("quality", "");
+            int num = resolutionNumber(res);
+            String label = num > 0 ? (num + "p") : (res.length() > 0 ? res : "Auto");
+
+            long size = r.optLong("size", r.optLong("sizeBytes", 0L));
+            String codec = r.optString("codecName", r.optString("codec", ""));
+            String format = r.optString("format", "mp4");
+            String id = r.optString("id", "");
+
+            String key = label + "|" + url;
+            if (seen.containsKey(key)) continue;
+            seen.put(key, Boolean.TRUE);
+
+            try {
+                JSONObject s = new JSONObject();
+                s.put("url", url);
+                s.put("streamUrl", url);
+                s.put("downloadUrl", url);
+                s.put("resolutions", res);
+                s.put("label", label);
+                s.put("sizeBytes", size);
+                s.put("size", size);
+                s.put("duration", duration);
+                s.put("codecName", codec);
+                s.put("format", format);
+                s.put("id", id);
+                rows.add(new Object[]{num, s});
+            } catch (Throwable ignored) {
+            }
+        }
+        if (rows.isEmpty()) return null;
+        Collections.sort(rows, new Comparator<Object[]>() {
+            @Override
+            public int compare(Object[] a, Object[] b) {
+                return Integer.compare((Integer) b[0], (Integer) a[0]);
+            }
+        });
         JSONArray out = new JSONArray();
         for (Object[] row : rows) out.put(row[1]);
         return out;

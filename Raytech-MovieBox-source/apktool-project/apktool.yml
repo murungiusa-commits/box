@@ -9,8 +9,8 @@ sdkInfo:
 packageInfo:
   forcedPackageId: 127
 versionInfo:
-  versionCode: 45
-  versionName: 4.5.8
+  versionCode: 46
+  versionName: 4.5.9
 doNotCompress:
 - arsc
 - dex
