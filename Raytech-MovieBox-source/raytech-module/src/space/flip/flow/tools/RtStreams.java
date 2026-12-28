@@ -534,6 +534,13 @@ public final class RtStreams {
                 if (sp != null) sp.edit().remove(TOKEN_KEY).apply();
                 continue;
             }
+            if (r.code != 200 && attempt == 0) {
+                // rotate host
+                sToken = null; sBase = null;
+                SharedPreferences sp = c == null ? null : prefs(c);
+                if (sp != null) sp.edit().remove(TOKEN_KEY).remove(BASE_KEY).apply();
+                continue;
+            }
             if (r.code != 200) return null;
             try {
                 return new JSONObject(r.body);
