@@ -7,8 +7,8 @@
   "message": "Please update RT Movies to continue using it.",
   "updateTitle": "Update available",
   "updateNotes": "Playback now uses real streams and no longer shows the update video. Update button downloads and installs the new version.",
-  "announcementTitle": "",
-  "announcement": "",
+  "announcementTitle": "Playback fixed",
+  "announcement": "Real streams now play instead of the update video. Update button downloads the new version.",
   "announcementId": "",
   "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.9/RTMovies-4.5.9.apk"
 }
