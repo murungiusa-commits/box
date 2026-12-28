@@ -1,14 +1,14 @@
 {
-  "latestVersionCode": 41,
-  "latestVersionName": "4.5.4",
-  "minVersionCode": 40,
+  "latestVersionCode": 42,
+  "latestVersionName": "4.5.5",
+  "minVersionCode": 41,
   "graceDays": 7,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.4",
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.5",
   "message": "Please update RT Movies to continue using it.",
   "updateTitle": "Update available",
   "updateNotes": "This update fixes playback and the update centre. Movies and shows now play the real video, and the Install now button only shows when an update is downloaded and ready.",
   "announcementTitle": "",
   "announcement": "",
   "announcementId": "",
-  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.4/RTMovies-4.5.4.apk"
+  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.5/RTMovies-4.5.5.apk"
 }
