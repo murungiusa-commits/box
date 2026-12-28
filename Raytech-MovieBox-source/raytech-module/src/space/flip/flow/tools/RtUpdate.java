@@ -171,7 +171,7 @@ public final class RtUpdate {
             conn.setConnectTimeout(2200);
             conn.setReadTimeout(2200);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.5.3");
+            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.5.4");
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("Cache-Control", "no-cache");
             int code = conn.getResponseCode();
@@ -510,7 +510,7 @@ public final class RtUpdate {
             Info i = cached(c);
             if (i.apkUrl != null && i.apkUrl.length() > 0) return i.apkUrl;
             String name = i.latestName == null ? "" : i.latestName.trim();
-            if (name.length() == 0) name = "4.5.3";
+            if (name.length() == 0) name = "4.5.4";
             return "https://github.com/" + REPO + "/releases/download/v" + name
                     + "/RTMovies-" + name + ".apk";
         } catch (Throwable t) {
@@ -525,6 +525,17 @@ public final class RtUpdate {
                     .getString(DL_STATE, "idle");
         } catch (Throwable t) {
             return "idle";
+        }
+    }
+
+    public static String downloadVersion(Context c) {
+        if (c == null) return "";
+        try {
+            String v = c.getApplicationContext().getSharedPreferences(DL_PREFS, Context.MODE_PRIVATE)
+                    .getString(DL_VERSION, "");
+            return v == null ? "" : v;
+        } catch (Throwable t) {
+            return "";
         }
     }
 

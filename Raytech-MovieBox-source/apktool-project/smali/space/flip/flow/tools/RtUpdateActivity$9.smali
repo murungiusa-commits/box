@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RtUpdateActivity;)V
     .registers 2
 
-    .line 557
+    .line 558
     iput-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$9;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,16 +38,16 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 560
+    .line 561
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity$9;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 561
+    .line 562
     iget-object p1, p0, Lspace/flip/flow/tools/RtUpdateActivity$9;->this$0:Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RtUpdateActivity;->-$$Nest$mupdateAction(Lspace/flip/flow/tools/RtUpdateActivity;)V
 
-    .line 562
+    .line 563
     return-void
 .end method

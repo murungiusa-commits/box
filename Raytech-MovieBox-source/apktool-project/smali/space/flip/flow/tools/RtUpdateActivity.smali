@@ -239,7 +239,7 @@
 .method private apply()V
     .registers 11
 
-    .line 636
+    .line 656
     const-string v0, "done"
 
     const-string v1, "gate"
@@ -251,19 +251,19 @@
 
     move-result v2
     :try_end_a
-    .catchall {:try_start_4 .. :try_end_a} :catchall_290
+    .catchall {:try_start_4 .. :try_end_a} :catchall_2a1
 
     const-string v3, "\n"
 
     if-eqz v2, :cond_8f
 
-    .line 637
+    .line 657
     :try_start_e
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->gateMessage:Landroid/widget/TextView;
 
     if-eqz v0, :cond_2f
 
-    .line 638
+    .line 658
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->gateMessage:Landroid/widget/TextView;
 
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
@@ -284,7 +284,7 @@
 
     goto :goto_2a
 
-    .line 639
+    .line 659
     :cond_25
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
@@ -296,11 +296,11 @@
     :goto_2a
     const-string v1, "Please update RT Movies to continue using it."
 
-    .line 638
+    .line 658
     :goto_2c
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 641
+    .line 661
     :cond_2f
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->gateVersions:Landroid/widget/TextView;
 
@@ -314,7 +314,7 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 642
+    .line 662
     :cond_3c
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->gateUpdate:Landroid/widget/TextView;
 
@@ -328,13 +328,13 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 643
+    .line 663
     :cond_49
     invoke-direct {p0}, Lspace/flip/flow/tools/RtUpdateActivity;->downloadLine()Ljava/lang/String;
 
     move-result-object v0
 
-    .line 644
+    .line 664
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v1
@@ -345,7 +345,7 @@
 
     if-eqz v1, :cond_75
 
-    .line 645
+    .line 665
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->gateVersions:Landroid/widget/TextView;
 
     invoke-direct {p0}, Lspace/flip/flow/tools/RtUpdateActivity;->versionsLine()Ljava/lang/String;
@@ -374,7 +374,7 @@
 
     invoke-virtual {v1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 647
+    .line 667
     :cond_75
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
@@ -384,7 +384,7 @@
 
     move-result-wide v3
 
-    .line 648
+    .line 668
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget v2, p0, Lspace/flip/flow/tools/RtUpdateActivity;->currentCode:I
@@ -397,17 +397,17 @@
 
     move-result v0
 
-    .line 649
+    .line 669
     if-nez v0, :cond_8e
 
-    .line 650
+    .line 670
     invoke-direct {p0}, Lspace/flip/flow/tools/RtUpdateActivity;->continueToApp()V
 
-    .line 652
+    .line 672
     :cond_8e
     return-void
 
-    .line 654
+    .line 674
     :cond_8f
     const-string v2, "soft"
 
@@ -419,7 +419,7 @@
 
     if-eqz v2, :cond_132
 
-    .line 655
+    .line 675
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget v0, v0, Lspace/flip/flow/tools/RtUpdate$Info;->latestCode:I
@@ -428,12 +428,12 @@
 
     move-result-wide v6
 
-    .line 656
+    .line 676
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v8
 
-    .line 657
+    .line 677
     iget-object v4, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget v5, p0, Lspace/flip/flow/tools/RtUpdateActivity;->currentCode:I
@@ -446,16 +446,16 @@
 
     if-ne v0, v2, :cond_b6
 
-    .line 659
+    .line 679
     iput-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->mode:Ljava/lang/String;
 
-    .line 660
+    .line 680
     invoke-direct {p0}, Lspace/flip/flow/tools/RtUpdateActivity;->buildGate()V
 
-    .line 661
+    .line 681
     return-void
 
-    .line 663
+    .line 683
     :cond_b6
     iget-object v4, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
@@ -467,13 +467,13 @@
 
     if-nez v0, :cond_c4
 
-    .line 664
+    .line 684
     invoke-direct {p0}, Lspace/flip/flow/tools/RtUpdateActivity;->continueToApp()V
 
-    .line 665
+    .line 685
     return-void
 
-    .line 667
+    .line 687
     :cond_c4
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->softTitle:Landroid/widget/TextView;
 
@@ -487,7 +487,7 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 668
+    .line 688
     :cond_d1
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->softVersions:Landroid/widget/TextView;
 
@@ -501,7 +501,7 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 669
+    .line 689
     :cond_de
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->softBody:Landroid/widget/TextView;
 
@@ -515,7 +515,7 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 670
+    .line 690
     :cond_eb
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->softWarning:Landroid/widget/TextView;
 
@@ -529,7 +529,7 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 671
+    .line 691
     :cond_f8
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->softUpdate:Landroid/widget/TextView;
 
@@ -543,13 +543,13 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 672
+    .line 692
     :cond_105
     invoke-direct {p0}, Lspace/flip/flow/tools/RtUpdateActivity;->downloadLine()Ljava/lang/String;
 
     move-result-object v0
 
-    .line 673
+    .line 693
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v1
@@ -560,7 +560,7 @@
 
     if-eqz v1, :cond_131
 
-    .line 674
+    .line 694
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->softWarning:Landroid/widget/TextView;
 
     invoke-direct {p0}, Lspace/flip/flow/tools/RtUpdateActivity;->softWarningText()Ljava/lang/String;
@@ -589,11 +589,11 @@
 
     invoke-virtual {v1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 676
+    .line 696
     :cond_131
     return-void
 
-    .line 678
+    .line 698
     :cond_132
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
 
@@ -601,7 +601,7 @@
 
     if-eqz v1, :cond_1fd
 
-    .line 679
+    .line 699
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget v4, p0, Lspace/flip/flow/tools/RtUpdateActivity;->currentCode:I
@@ -610,16 +610,16 @@
 
     move-result v1
     :try_end_13f
-    .catchall {:try_start_e .. :try_end_13f} :catchall_290
+    .catchall {:try_start_e .. :try_end_13f} :catchall_2a1
 
-    .line 680
+    .line 700
     const-string v4, "."
 
     const-string v5, ""
 
     if-eqz v1, :cond_1ae
 
-    .line 681
+    .line 701
     :try_start_145
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
@@ -627,25 +627,25 @@
 
     iget v6, v6, Lspace/flip/flow/tools/RtUpdate$Info;->latestCode:I
 
-    .line 682
+    .line 702
     invoke-static {p0, v6}, Lspace/flip/flow/tools/RtUpdate;->updateFirstSeen(Landroid/content/Context;I)J
 
     move-result-wide v6
 
-    .line 683
+    .line 703
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v8
 
-    .line 681
+    .line 701
     invoke-static {v1, v6, v7, v8, v9}, Lspace/flip/flow/tools/RtUpdate;->daysLeft(Lspace/flip/flow/tools/RtUpdate$Info;JJ)I
 
     move-result v1
 
-    .line 684
+    .line 704
     if-lez v1, :cond_17c
 
-    .line 685
+    .line 705
     if-ne v1, v2, :cond_15e
 
     const-string v5, " day"
@@ -684,11 +684,11 @@
 
     goto :goto_17d
 
-    .line 686
+    .line 706
     :cond_17c
     nop
 
-    .line 687
+    .line 707
     :goto_17d
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
 
@@ -726,7 +726,7 @@
 
     invoke-virtual {v1, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 689
+    .line 709
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
 
     const/4 v4, 0x4
@@ -737,7 +737,7 @@
 
     invoke-virtual {v1, v4}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 690
+    .line 710
     goto :goto_1fd
 
     :cond_1ae
@@ -757,10 +757,10 @@
 
     if-lez v1, :cond_1ed
 
-    .line 691
+    .line 711
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
 
-    .line 692
+    .line 712
     iget-object v6, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget-boolean v6, v6, Lspace/flip/flow/tools/RtUpdate$Info;->networkError:Z
@@ -792,10 +792,10 @@
 
     move-result-object v4
 
-    .line 691
+    .line 711
     invoke-virtual {v1, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 693
+    .line 713
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
 
     const/4 v4, 0x3
@@ -808,7 +808,7 @@
 
     goto :goto_1fd
 
-    .line 695
+    .line 715
     :cond_1ed
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
 
@@ -816,7 +816,7 @@
 
     invoke-virtual {v1, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 696
+    .line 716
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
@@ -825,7 +825,7 @@
 
     invoke-virtual {v1, v4}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 699
+    .line 719
     :cond_1fd
     :goto_1fd
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->downloadsView:Landroid/widget/TextView;
@@ -840,11 +840,34 @@
 
     invoke-virtual {v1, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 700
+    .line 720
     :cond_20a
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->centerDownload:Landroid/widget/TextView;
 
-    if-eqz v1, :cond_217
+    if-eqz v1, :cond_228
+
+    .line 721
+    invoke-direct {p0}, Lspace/flip/flow/tools/RtUpdateActivity;->shouldShowUpdateButton()Z
+
+    move-result v1
+
+    .line 722
+    iget-object v4, p0, Lspace/flip/flow/tools/RtUpdateActivity;->centerDownload:Landroid/widget/TextView;
+
+    if-eqz v1, :cond_218
+
+    const/4 v5, 0x0
+
+    goto :goto_21a
+
+    :cond_218
+    const/16 v5, 0x8
+
+    :goto_21a
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setVisibility(I)V
+
+    .line 723
+    if-eqz v1, :cond_228
 
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->centerDownload:Landroid/widget/TextView;
 
@@ -854,24 +877,24 @@
 
     invoke-virtual {v1, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 701
-    :cond_217
+    .line 725
+    :cond_228
     invoke-direct {p0}, Lspace/flip/flow/tools/RtUpdateActivity;->downloadLine()Ljava/lang/String;
 
     move-result-object v1
 
-    .line 702
+    .line 726
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
     move-result v4
 
-    if-lez v4, :cond_249
+    if-lez v4, :cond_25a
 
     iget-object v4, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
 
-    if-eqz v4, :cond_249
+    if-eqz v4, :cond_25a
 
-    .line 703
+    .line 727
     iget-object v4, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
 
     iget-object v5, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
@@ -906,18 +929,18 @@
 
     invoke-virtual {v4, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 706
-    :cond_249
+    .line 730
+    :cond_25a
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->downloadState(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v1
 
-    .line 707
+    .line 731
     invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v3
 
-    if-eqz v3, :cond_28d
+    if-eqz v3, :cond_29e
 
     iget-object v3, p0, Lspace/flip/flow/tools/RtUpdateActivity;->lastDlState:Ljava/lang/String;
 
@@ -925,26 +948,26 @@
 
     move-result v0
 
-    if-nez v0, :cond_28d
+    if-nez v0, :cond_29e
 
-    .line 708
+    .line 732
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget-object v3, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget v3, v3, Lspace/flip/flow/tools/RtUpdate$Info;->latestCode:I
 
-    .line 709
+    .line 733
     invoke-static {p0, v3}, Lspace/flip/flow/tools/RtUpdate;->updateFirstSeen(Landroid/content/Context;I)J
 
     move-result-wide v3
 
-    .line 710
+    .line 734
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v5
 
-    .line 709
+    .line 733
     invoke-static {v0, v3, v4, v5, v6}, Lspace/flip/flow/tools/RtUpdate;->daysLeft(Lspace/flip/flow/tools/RtUpdate$Info;JJ)I
 
     move-result v0
@@ -973,29 +996,29 @@
 
     move-result-object v0
 
-    .line 708
+    .line 732
     invoke-static {p0, v0, v2}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
 
     move-result-object v0
 
-    .line 710
+    .line 734
     invoke-virtual {v0}, Landroid/widget/Toast;->show()V
 
-    .line 712
-    :cond_28d
+    .line 736
+    :cond_29e
     iput-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->lastDlState:Ljava/lang/String;
-    :try_end_28f
-    .catchall {:try_start_145 .. :try_end_28f} :catchall_290
+    :try_end_2a0
+    .catchall {:try_start_145 .. :try_end_2a0} :catchall_2a1
 
-    .line 714
-    goto :goto_291
+    .line 738
+    goto :goto_2a2
 
-    .line 713
-    :catchall_290
+    .line 737
+    :catchall_2a1
     move-exception v0
 
-    .line 715
-    :goto_291
+    .line 739
+    :goto_2a2
     return-void
 .end method
 
@@ -1712,13 +1735,32 @@
     .line 557
     iget-object v13, v0, Lspace/flip/flow/tools/RtUpdateActivity;->centerDownload:Landroid/widget/TextView;
 
+    invoke-direct {v0}, Lspace/flip/flow/tools/RtUpdateActivity;->shouldShowUpdateButton()Z
+
+    move-result v14
+
+    if-eqz v14, :cond_163
+
+    move v14, v4
+
+    goto :goto_165
+
+    :cond_163
+    const/16 v14, 0x8
+
+    :goto_165
+    invoke-virtual {v13, v14}, Landroid/widget/TextView;->setVisibility(I)V
+
+    .line 558
+    iget-object v13, v0, Lspace/flip/flow/tools/RtUpdateActivity;->centerDownload:Landroid/widget/TextView;
+
     new-instance v14, Lspace/flip/flow/tools/RtUpdateActivity$9;
 
     invoke-direct {v14, v0}, Lspace/flip/flow/tools/RtUpdateActivity$9;-><init>(Lspace/flip/flow/tools/RtUpdateActivity;)V
 
     invoke-virtual {v13, v14}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 564
+    .line 565
     iget-object v13, v0, Lspace/flip/flow/tools/RtUpdateActivity;->centerDownload:Landroid/widget/TextView;
 
     invoke-direct {v0}, Lspace/flip/flow/tools/RtUpdateActivity;->flex()Landroid/widget/LinearLayout$LayoutParams;
@@ -1731,21 +1773,21 @@
 
     invoke-virtual {v8, v13, v12}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 565
+    .line 566
     invoke-virtual {v5, v8}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 566
+    .line 567
     invoke-virtual {v6, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 567
+    .line 568
     invoke-static {v5, v4}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 570
+    .line 571
     invoke-direct {v0}, Lspace/flip/flow/tools/RtUpdateActivity;->card()Landroid/widget/LinearLayout;
 
     move-result-object v5
 
-    .line 571
+    .line 572
     const-string v8, "Downloads"
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
@@ -1758,7 +1800,7 @@
 
     invoke-virtual {v5, v8}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 572
+    .line 573
     invoke-direct {v0}, Lspace/flip/flow/tools/RtUpdateActivity;->counterBig()Ljava/lang/String;
 
     move-result-object v8
@@ -1775,7 +1817,7 @@
 
     iput-object v8, v0, Lspace/flip/flow/tools/RtUpdateActivity;->downloadsView:Landroid/widget/TextView;
 
-    .line 573
+    .line 574
     iget-object v8, v0, Lspace/flip/flow/tools/RtUpdateActivity;->downloadsView:Landroid/widget/TextView;
 
     invoke-direct {v0, v9}, Lspace/flip/flow/tools/RtUpdateActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
@@ -1784,48 +1826,48 @@
 
     invoke-virtual {v5, v8, v9}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 574
+    .line 575
     const-string v8, "Counted from this app\'s GitHub release APK downloads. The same number shows on the Settings card and the website."
 
-    .line 576
+    .line 577
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v9
 
-    .line 574
+    .line 575
     invoke-direct {v0, v8, v10, v9, v4}, Lspace/flip/flow/tools/RtUpdateActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
 
     move-result-object v8
 
-    .line 576
+    .line 577
     const/4 v9, 0x6
 
     invoke-direct {v0, v9}, Lspace/flip/flow/tools/RtUpdateActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
 
     move-result-object v9
 
-    .line 574
+    .line 575
     invoke-virtual {v5, v8, v9}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 577
+    .line 578
     invoke-virtual {v6, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 578
+    .line 579
     const/16 v8, 0x50
 
     invoke-static {v5, v8}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 581
+    .line 582
     invoke-direct {v0}, Lspace/flip/flow/tools/RtUpdateActivity;->card()Landroid/widget/LinearLayout;
 
     move-result-object v5
 
-    .line 582
+    .line 583
     iget-object v8, v0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget-object v8, v8, Lspace/flip/flow/tools/RtUpdate$Info;->latestName:Ljava/lang/String;
 
-    if-eqz v8, :cond_1e4
+    if-eqz v8, :cond_1f3
 
     iget-object v8, v0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
@@ -1835,12 +1877,12 @@
 
     move-result v8
 
-    if-nez v8, :cond_1d2
+    if-nez v8, :cond_1e1
 
-    goto :goto_1e4
+    goto :goto_1f3
 
-    .line 583
-    :cond_1d2
+    .line 584
+    :cond_1e1
     iget-object v8, v0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget-object v8, v8, Lspace/flip/flow/tools/RtUpdate$Info;->latestName:Ljava/lang/String;
@@ -1857,10 +1899,10 @@
 
     move-result-object v1
 
-    goto :goto_1f3
+    goto :goto_202
 
-    :cond_1e4
-    :goto_1e4
+    :cond_1f3
+    :goto_1f3
     iget-object v8, v0, Lspace/flip/flow/tools/RtUpdateActivity;->currentName:Ljava/lang/String;
 
     new-instance v9, Ljava/lang/StringBuilder;
@@ -1875,7 +1917,7 @@
 
     move-result-object v1
 
-    :goto_1f3
+    :goto_202
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v1
@@ -1902,7 +1944,7 @@
 
     move-result v8
 
-    .line 582
+    .line 583
     const/high16 v9, 0x41700000    # 15.0f
 
     invoke-direct {v0, v1, v9, v8, v7}, Lspace/flip/flow/tools/RtUpdateActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
@@ -1911,20 +1953,20 @@
 
     invoke-virtual {v5, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 584
+    .line 585
     iget-object v1, v0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
-    if-eqz v1, :cond_22b
+    if-eqz v1, :cond_23a
 
     iget-object v1, v0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget-object v1, v1, Lspace/flip/flow/tools/RtUpdate$Info;->updateNotes:Ljava/lang/String;
 
-    if-nez v1, :cond_222
+    if-nez v1, :cond_231
 
-    goto :goto_22b
+    goto :goto_23a
 
-    :cond_222
+    :cond_231
     iget-object v1, v0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget-object v1, v1, Lspace/flip/flow/tools/RtUpdate$Info;->updateNotes:Ljava/lang/String;
@@ -1933,31 +1975,31 @@
 
     move-result-object v1
 
-    goto :goto_22d
+    goto :goto_23c
 
-    :cond_22b
-    :goto_22b
+    :cond_23a
+    :goto_23a
     const-string v1, ""
 
-    .line 586
-    :goto_22d
+    .line 587
+    :goto_23c
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
     move-result v7
 
-    if-lez v7, :cond_23a
+    if-lez v7, :cond_249
 
-    .line 587
+    .line 588
     const-string v7, "\\n"
 
     invoke-virtual {v1, v7}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object v1
 
-    goto :goto_246
+    goto :goto_255
 
-    .line 589
-    :cond_23a
+    .line 590
+    :cond_249
     const-string v1, "Playback now opens the real stream instead of the update notice video."
 
     const-string v7, "Update prompt: pick Update now or Later. After the waiting days, the update is required."
@@ -1970,18 +2012,18 @@
 
     move-result-object v1
 
-    .line 596
-    :goto_246
+    .line 597
+    :goto_255
     array-length v7, v1
 
     move v8, v4
 
-    :goto_248
-    if-ge v8, v7, :cond_287
+    :goto_257
+    if-ge v8, v7, :cond_296
 
     aget-object v9, v1, v8
 
-    .line 597
+    .line 598
     invoke-virtual {v9}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object v10
@@ -1990,14 +2032,14 @@
 
     move-result v10
 
-    if-nez v10, :cond_259
+    if-nez v10, :cond_268
 
     const/high16 v10, 0x41000000    # 8.0f
 
-    goto :goto_284
+    goto :goto_293
 
-    .line 598
-    :cond_259
+    .line 599
+    :cond_268
     invoke-virtual {v9}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object v9
@@ -2028,7 +2070,7 @@
 
     move-result-object v9
 
-    .line 599
+    .line 600
     const/high16 v10, 0x41000000    # 8.0f
 
     invoke-direct {v0, v10}, Lspace/flip/flow/tools/RtUpdateActivity;->dp(F)I
@@ -2037,28 +2079,28 @@
 
     invoke-virtual {v9, v4, v12, v4, v4}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 600
+    .line 601
     invoke-virtual {v5, v9}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 596
-    :goto_284
+    .line 597
+    :goto_293
     add-int/lit8 v8, v8, 0x1
 
-    goto :goto_248
-
-    .line 602
-    :cond_287
-    invoke-virtual {v6, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    goto :goto_257
 
     .line 603
+    :cond_296
+    invoke-virtual {v6, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 604
     const/16 v1, 0xa0
 
     invoke-static {v5, v1}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 605
+    .line 606
     invoke-virtual {v3, v6}, Landroid/widget/ScrollView;->addView(Landroid/view/View;)V
 
-    .line 606
+    .line 607
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v5, -0x1
@@ -2069,20 +2111,20 @@
 
     invoke-virtual {v2, v3, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 608
-    invoke-virtual {v0, v2}, Lspace/flip/flow/tools/RtUpdateActivity;->setContentView(Landroid/view/View;)V
-    :try_end_2a0
-    .catchall {:try_start_4 .. :try_end_2a0} :catchall_2a1
-
-    .line 610
-    goto :goto_2a2
-
     .line 609
-    :catchall_2a1
-    move-exception v0
+    invoke-virtual {v0, v2}, Lspace/flip/flow/tools/RtUpdateActivity;->setContentView(Landroid/view/View;)V
+    :try_end_2af
+    .catchall {:try_start_4 .. :try_end_2af} :catchall_2b0
 
     .line 611
-    :goto_2a2
+    goto :goto_2b1
+
+    .line 610
+    :catchall_2b0
+    move-exception v0
+
+    .line 612
+    :goto_2b1
     return-void
 .end method
 
@@ -2858,7 +2900,7 @@
 .method private button(Ljava/lang/String;ZII)Landroid/widget/TextView;
     .registers 9
 
-    .line 732
+    .line 756
     if-eqz p2, :cond_3
 
     goto :goto_7
@@ -2877,12 +2919,12 @@
 
     move-result-object p1
 
-    .line 733
+    .line 757
     const/16 p4, 0x11
 
     invoke-virtual {p1, p4}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 734
+    .line 758
     const/high16 p4, 0x41200000    # 10.0f
 
     invoke-direct {p0, p4}, Lspace/flip/flow/tools/RtUpdateActivity;->dp(F)I
@@ -2905,27 +2947,27 @@
 
     invoke-virtual {p1, v0, v3, p4, v2}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 735
+    .line 759
     invoke-virtual {p1, v1}, Landroid/widget/TextView;->setSingleLine(Z)V
 
-    .line 736
+    .line 760
     sget-object p4, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
 
     invoke-virtual {p1, p4}, Landroid/widget/TextView;->setEllipsize(Landroid/text/TextUtils$TruncateAt;)V
 
-    .line 737
+    .line 761
     const/high16 p4, 0x41800000    # 16.0f
 
     if-eqz p2, :cond_4b
 
-    .line 738
+    .line 762
     if-nez p3, :cond_3c
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
     move-result p3
 
-    .line 739
+    .line 763
     :cond_3c
     const/4 p2, -0x1
 
@@ -2941,10 +2983,10 @@
 
     invoke-virtual {p1, p2}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 740
+    .line 764
     goto :goto_52
 
-    .line 741
+    .line 765
     :cond_4b
     invoke-static {p0, p4}, Lspace/flip/flow/tools/RtTheme;->btnGhost(Landroid/content/Context;F)Landroid/graphics/drawable/Drawable;
 
@@ -2952,7 +2994,7 @@
 
     invoke-virtual {p1, p2}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 743
+    .line 767
     :goto_52
     return-object p1
 .end method
@@ -2960,17 +3002,17 @@
 .method private card()Landroid/widget/LinearLayout;
     .registers 6
 
-    .line 720
+    .line 744
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 721
+    .line 745
     const/4 v1, 0x1
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 722
+    .line 746
     const/high16 v1, 0x41900000    # 18.0f
 
     invoke-direct {p0, v1}, Lspace/flip/flow/tools/RtUpdateActivity;->dp(F)I
@@ -2991,7 +3033,7 @@
 
     invoke-virtual {v0, v2, v3, v4, v1}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 723
+    .line 747
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->card(Landroid/content/Context;)I
 
     move-result v1
@@ -3004,7 +3046,7 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 724
+    .line 748
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v2, -0x1
@@ -3013,7 +3055,7 @@
 
     invoke-direct {v1, v2, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 726
+    .line 750
     const/high16 v2, 0x41400000    # 12.0f
 
     invoke-direct {p0, v2}, Lspace/flip/flow/tools/RtUpdateActivity;->dp(F)I
@@ -3022,10 +3064,10 @@
 
     iput v2, v1, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
 
-    .line 727
+    .line 751
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 728
+    .line 752
     return-object v0
 .end method
 
@@ -3088,7 +3130,7 @@
 .method private counterBig()Ljava/lang/String;
     .registers 5
 
-    .line 614
+    .line 634
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
 
     iget-wide v0, v0, Lspace/flip/flow/tools/RtUpdate$Info;->downloads:J
@@ -3109,7 +3151,7 @@
 
     return-object v0
 
-    .line 615
+    .line 635
     :cond_13
     const-string v0, "\u2014"
 
@@ -3383,7 +3425,7 @@
 .method private dp(F)I
     .registers 2
 
-    .line 773
+    .line 797
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result p1
@@ -3394,7 +3436,7 @@
 .method private flex()Landroid/widget/LinearLayout$LayoutParams;
     .registers 5
 
-    .line 757
+    .line 781
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v1, -0x2
@@ -3411,12 +3453,12 @@
 .method private label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
     .registers 6
 
-    .line 747
+    .line 771
     new-instance v0, Landroid/widget/TextView;
 
     invoke-direct {v0, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 748
+    .line 772
     if-nez p1, :cond_9
 
     const-string p1, ""
@@ -3424,13 +3466,13 @@
     :cond_9
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 749
+    .line 773
     invoke-virtual {v0, p2}, Landroid/widget/TextView;->setTextSize(F)V
 
-    .line 750
+    .line 774
     invoke-virtual {v0, p3}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 751
+    .line 775
     if-eqz p4, :cond_1e
 
     const-string p1, "sans-serif-medium"
@@ -3443,7 +3485,7 @@
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 752
+    .line 776
     :cond_1e
     const/4 p1, 0x0
 
@@ -3451,7 +3493,7 @@
 
     invoke-virtual {v0, p1, p2}, Landroid/widget/TextView;->setLineSpacing(FF)V
 
-    .line 753
+    .line 777
     return-object v0
 .end method
 
@@ -3500,7 +3542,7 @@
 .method private left(Landroid/widget/LinearLayout$LayoutParams;I)Landroid/widget/LinearLayout$LayoutParams;
     .registers 3
 
-    .line 761
+    .line 785
     int-to-float p2, p2
 
     invoke-direct {p0, p2}, Lspace/flip/flow/tools/RtUpdateActivity;->dp(F)I
@@ -3509,35 +3551,153 @@
 
     iput p2, p1, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
 
-    .line 762
+    .line 786
     return-object p1
 .end method
 
 .method private refresh()V
     .registers 2
 
-    .line 621
+    .line 641
     iget-boolean v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->refreshing:Z
 
     if-eqz v0, :cond_5
 
     return-void
 
-    .line 622
+    .line 642
     :cond_5
     const/4 v0, 0x1
 
     iput-boolean v0, p0, Lspace/flip/flow/tools/RtUpdateActivity;->refreshing:Z
 
-    .line 623
+    .line 643
     new-instance v0, Lspace/flip/flow/tools/RtUpdateActivity$10;
 
     invoke-direct {v0, p0}, Lspace/flip/flow/tools/RtUpdateActivity$10;-><init>(Lspace/flip/flow/tools/RtUpdateActivity;)V
 
     invoke-static {p0, v0}, Lspace/flip/flow/tools/RtUpdate;->refreshAsync(Landroid/content/Context;Ljava/lang/Runnable;)V
 
-    .line 632
+    .line 652
     return-void
+.end method
+
+.method private shouldShowUpdateButton()Z
+    .registers 5
+
+    .line 616
+    const/4 v0, 0x0
+
+    :try_start_1
+    iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
+
+    if-nez v1, :cond_6
+
+    return v0
+
+    .line 617
+    :cond_6
+    iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->info:Lspace/flip/flow/tools/RtUpdate$Info;
+
+    iget v2, p0, Lspace/flip/flow/tools/RtUpdateActivity;->currentCode:I
+
+    invoke-static {v1, v2}, Lspace/flip/flow/tools/RtUpdate;->updateAvailable(Lspace/flip/flow/tools/RtUpdate$Info;I)Z
+
+    move-result v1
+
+    const/4 v2, 0x1
+
+    if-eqz v1, :cond_12
+
+    return v2
+
+    .line 618
+    :cond_12
+    invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->downloadState(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v1
+
+    .line 619
+    const-string v3, "idle"
+
+    invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_1f
+
+    return v0
+
+    .line 620
+    :cond_1f
+    const-string v3, "done"
+
+    invoke-virtual {v3, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_4f
+
+    .line 621
+    invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->downloadVersion(Landroid/content/Context;)Ljava/lang/String;
+
+    move-result-object v1
+
+    .line 622
+    if-eqz v1, :cond_4f
+
+    invoke-virtual {v1}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/String;->length()I
+
+    move-result v3
+
+    if-lez v3, :cond_4f
+
+    .line 623
+    invoke-virtual {v1}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v1
+
+    iget-object v3, p0, Lspace/flip/flow/tools/RtUpdateActivity;->currentName:Ljava/lang/String;
+
+    if-nez v3, :cond_42
+
+    const-string v3, ""
+
+    goto :goto_48
+
+    :cond_42
+    iget-object v3, p0, Lspace/flip/flow/tools/RtUpdateActivity;->currentName:Ljava/lang/String;
+
+    invoke-virtual {v3}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v3
+
+    :goto_48
+    invoke-virtual {v1, v3}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+
+    move-result v1
+    :try_end_4c
+    .catchall {:try_start_1 .. :try_end_4c} :catchall_50
+
+    if-eqz v1, :cond_4f
+
+    .line 624
+    return v0
+
+    .line 627
+    :cond_4f
+    return v2
+
+    .line 628
+    :catchall_50
+    move-exception v1
+
+    .line 629
+    return v0
 .end method
 
 .method private softBodyText()Ljava/lang/String;
@@ -3834,7 +3994,7 @@
 .method private top(I)Landroid/widget/LinearLayout$LayoutParams;
     .registers 5
 
-    .line 766
+    .line 790
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v1, -0x1
@@ -3843,7 +4003,7 @@
 
     invoke-direct {v0, v1, v2}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 768
+    .line 792
     int-to-float p1, p1
 
     invoke-direct {p0, p1}, Lspace/flip/flow/tools/RtUpdateActivity;->dp(F)I
@@ -3852,7 +4012,7 @@
 
     iput p1, v0, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 769
+    .line 793
     return-object v0
 .end method
 

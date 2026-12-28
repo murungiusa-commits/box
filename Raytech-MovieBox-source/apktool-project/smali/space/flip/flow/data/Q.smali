@@ -164,7 +164,13 @@
 
     move-result-object v1
 
-    if-eqz v1, :cond_rt_real
+    if-eqz v1, :cond_rt_none
+
+    return-object v1
+
+    :cond_rt_none
+
+    const/4 v1, 0x0
 
     return-object v1
 

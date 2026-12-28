@@ -554,6 +554,7 @@ public final class RtUpdateActivity extends Activity {
             row.addView(check, flex());
 
             centerDownload = button(updateButtonText(), false, 0, RtTheme.text(this));
+            centerDownload.setVisibility(shouldShowUpdateButton() ? View.VISIBLE : View.GONE);
             centerDownload.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -607,6 +608,25 @@ public final class RtUpdateActivity extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
             setContentView(root);
         } catch (Throwable ignored) {
+        }
+    }
+
+    private boolean shouldShowUpdateButton() {
+        try {
+            if (info == null) return false;
+            if (RtUpdate.updateAvailable(info, currentCode)) return true;
+            String st = RtUpdate.downloadState(this);
+            if ("idle".equals(st)) return false;
+            if ("done".equals(st)) {
+                String v = RtUpdate.downloadVersion(this);
+                if (v != null && v.trim().length() > 0
+                        && v.trim().equalsIgnoreCase(currentName == null ? "" : currentName.trim())) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -697,7 +717,11 @@ public final class RtUpdateActivity extends Activity {
                 }
             }
             if (downloadsView != null) downloadsView.setText(counterBig());
-            if (centerDownload != null) centerDownload.setText(updateButtonText());
+            if (centerDownload != null) {
+                boolean showBtn = shouldShowUpdateButton();
+                centerDownload.setVisibility(showBtn ? View.VISIBLE : View.GONE);
+                if (showBtn) centerDownload.setText(updateButtonText());
+            }
             String dlCenter = downloadLine();
             if (dlCenter.length() > 0 && statusView != null) {
                 statusView.setText(statusView.getText() + "\n" + dlCenter);

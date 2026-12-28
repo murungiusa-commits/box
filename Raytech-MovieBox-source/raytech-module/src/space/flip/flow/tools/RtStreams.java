@@ -584,7 +584,9 @@ public final class RtStreams {
         String lower = url.toLowerCase(Locale.US);
         if (lower.contains("macdn.aoneroom.com")) return true;
         if (lower.contains(DECOY_HASH)) return true;
-        if (duration > 0 && duration < 120) return true;
+        long seconds = duration;
+        if (seconds > 1000L) seconds = seconds / 1000L;
+        if (seconds > 0 && seconds < 120) return true;
         return false;
     }
 
