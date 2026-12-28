@@ -150,6 +150,7 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag already exists; replacing the APK"
             gh release upload "$tag" "RTMovies-${version}.apk" --clobber
+            gh release edit "$tag" --notes-file ../RELEASE-NOTES.md >/dev/null
           else
             gh release create "$tag" "RTMovies-${version}.apk" \
               --target "$GITHUB_SHA" \
