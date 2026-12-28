@@ -1,0 +1,13 @@
+== login https://api.inmoviebox.com
+403 {"code":403,"reason":"FORBIDDEN","message":"Service not available in current region","metadata":{}}
+no token
+== login https://api.aoneroom.com
+403 {"code":403,"reason":"FORBIDDEN","message":"Service not available in current region","metadata":{}}
+no token
+== login https://api3.aoneroom.com
+403 {"code":403,"reason":"FORBIDDEN","message":"Service not available in current region","metadata":{}}
+no token
+Traceback (most recent call last):
+  File "/home/runner/work/box/box/scripts/probe_gateway.py", line 85, in <module>
+    PY
+NameError: name 'PY' is not defined

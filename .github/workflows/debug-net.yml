@@ -1,0 +1,27 @@
+name: Debug network
+on:
+  workflow_dispatch:
+  push:
+    branches: [debug-net]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Probe gateway
+        run: python3 scripts/probe_gateway.py > probe-results.txt 2>&1 || true
+      - name: Publish results branch
+        run: |
+          git config user.email "ci@example.com"
+          git config user.name "CI"
+          git checkout --orphan debug-net-results || true
+          git add -f probe-results.txt
+          git commit -m "probe results" || true
+          git push -f origin debug-net-results

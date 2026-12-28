@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RT Movies: free Android app for movies, series and anime</title>
+<meta name="description" content="RT Movies is a free Android app for movies, series and anime. Queue a download, pause it any time, set quiet hours and watch offline. No account needed.">
+<meta name="theme-color" content="#fff9ed">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://murungiusa-commits.github.io/box/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RT Movies">
+<meta property="og:url" content="https://murungiusa-commits.github.io/box/">
+<meta property="og:title" content="RT Movies: queue it, pause it, watch offline">
+<meta property="og:description" content="A free Android app for movies, series and anime. Queue a download, pause it any time, and watch offline. No account needed.">
+<meta property="og:image" content="https://murungiusa-commits.github.io/box/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "RT Movies",
+  "operatingSystem": "Android 10 or newer",
+  "applicationCategory": "MultimediaApplication",
+  "softwareVersion": "4.4",
+  "fileSize": "8.6MB",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "downloadUrl": "https://github.com/murungiusa-commits/box/releases/latest",
+  "screenshot": "https://murungiusa-commits.github.io/box/screenshots/01-home.png"
+}
+</script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="RT Movies home">
+      <img class="brand-icon" src="icon.png" width="38" height="38" alt="">
+      <span>RT <em>Movies</em></span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="nav-menu" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#screens">Screens</a>
+      <a href="#release">What's new</a>
+      <a href="#download">Download</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <a class="nav-cta" id="nav-download" href="https://github.com/murungiusa-commits/box/releases/latest" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+      Download APK
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="pill"><span class="dot" aria-hidden="true"></span>Version <span id="hero-version">4.4</span> is out now</p>
+        <h1>Queue it.<br>Pause it.<br>Watch offline.</h1>
+        <p class="lede">RT Movies is a free Android app for movies, series and anime. Start a download, pause it when you need to, and watch later without internet. No account, no ads.</p>
+        <div class="actions">
+          <a class="btn btn-primary" id="hero-download" href="https://github.com/murungiusa-commits/box/releases/latest" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+            Download APK
+          </a>
+          <a class="btn btn-quiet" href="#screens">See the screens</a>
+        </div>
+        <p class="file-line"><span id="hero-file">RTMovies-4.4.apk</span>, <span id="stat-size">8 MB</span>, Android 10 or newer</p>
+        <p class="live"><span class="dot" aria-hidden="true"></span><strong id="live-downloads" aria-live="polite">—</strong> downloads counted from GitHub releases</p>
+      </div>
+
+      <div class="hero-art">
+        <span class="sun" aria-hidden="true"></span>
+        <div class="phone" id="stage">
+          <img src="screenshots/01-home.png" width="1080" height="2400" alt="RT Movies home screen with search, genre filters and popular series" fetchpriority="high" decoding="async">
+        </div>
+        <figure class="crop">
+          <div class="crop-img" role="img" aria-label="Quiet hours start screen with ready hour presets and a Custom option"></div>
+          <figcaption><b>Quiet hours</b><span>Pick a preset or your own hour.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2>The download screen, thought through.</h2>
+        <p>Pause, quiet hours, bulk actions and stats live in one place. The switches stay where you put them.</p>
+      </div>
+      <ul class="features">
+        <li>
+          <span class="fico lemon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></span>
+          <div><h3>Pause that keeps its place</h3><p>Pause now and the item stays paused. It will not turn into Failed or Cancelled, and the app will not close.</p></div>
+        </li>
+        <li>
+          <span class="fico olive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></span>
+          <div><h3>Quiet hours, your way</h3><p>Choose a start and end hour from ready presets, or pick any hour with Custom. Battery and storage limits use the same pickers.</p></div>
+        </li>
+        <li>
+          <span class="fico green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span>
+          <div><h3>A real downloads screen</h3><p>Search, filter chips, sort and multi-select. Pause, resume or remove many items in one tap.</p></div>
+        </li>
+        <li>
+          <span class="fico olive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m5 10V5m6 14v-7m5 7V8"/></svg></span>
+          <div><h3>Stats for your week</h3><p>See finished downloads, peak speed, data used and a 7-day bar chart. It updates as downloads complete.</p></div>
+        </li>
+        <li>
+          <span class="fico lemon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></span>
+          <div><h3>Import and Export</h3><p>Save your settings to a file, load them on another phone, save the queue and make a full backup.</p></div>
+        </li>
+        <li>
+          <span class="fico green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9zM10 21h4"/></svg></span>
+          <div><h3>Finished alerts</h3><p>Get a notification when a download is ready, with Play and Share buttons on it. You can turn it off in Settings.</p></div>
+        </li>
+        <li>
+          <span class="fico olive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L4 14h6l-1 7 9-11h-6z"/></svg></span>
+          <div><h3>Shortcuts on the home screen</h3><p>Long-press the app icon to jump to Downloads, Stats, Import and Export, Pause all or Updates.</p></div>
+        </li>
+        <li>
+          <span class="fico lemon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>
+          <div><h3>An update centre</h3><p>See your version and the newest one. If a build is too old, the app asks you to update before you go on.</p></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Screens -->
+  <section class="section screens" id="screens">
+    <div class="wrap screens-head">
+      <div class="section-head">
+        <h2>Real screens, taken on a phone.</h2>
+        <p>Each picture is a screen from RT Movies 4.4, opened on a phone and saved as it is. Tap a frame to see it larger.</p>
+      </div>
+      <div class="film-nav">
+        <button type="button" id="film-prev" aria-label="Previous screenshots" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" id="film-next" aria-label="Next screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="film">
+      <div class="film-track" id="shots" aria-label="Screenshots of RT Movies"></div>
+    </div>
+    <div class="wrap">
+      <p class="note">Every picture comes from the published 4.4 app. Nothing here is a mock-up.</p>
+    </div>
+  </section>
+
+  <!-- Release notes -->
+  <section class="section" id="release">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2>What's new in 4.4</h2>
+        <p>Three changes, all from reports and requests.</p>
+        <a class="text-link" href="https://github.com/murungiusa-commits/box/releases" target="_blank" rel="noopener">Read every release note<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg></a>
+      </div>
+      <ol class="notes">
+        <li>
+          <span class="tag fix">Fix</span>
+          <h3>The Developer page opens again</h3>
+          <p>On some phones with Android 10, tapping Developer closed the app. On Android 14 it opened a blank screen. Both problems are fixed. The page now opens and closes like any other.</p>
+        </li>
+        <li>
+          <span class="tag new">New</span>
+          <h3>Update now, or wait</h3>
+          <p>When a new version is out, you can install it now or pick Later. The screen tells you how many days are left before the update is required.</p>
+        </li>
+        <li>
+          <span class="tag new">New</span>
+          <h3>Messages from the RT Movies team</h3>
+          <p>Short notes about a new feature or a download problem can now appear once inside the app. Tap OK and the note stays away.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="section download" id="download">
+    <div class="wrap">
+      <div class="dl-card">
+        <div class="dl-copy">
+          <h2>Get RT Movies <span id="dl-version">4.4</span></h2>
+          <p>A direct APK from the official release page. No store, no tracking, no account.</p>
+          <div class="actions">
+            <a class="btn btn-lemon" id="dl-link" href="https://github.com/murungiusa-commits/box/releases/latest" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+              Download the APK
+            </a>
+            <a class="btn btn-outline" id="dl-releases" href="https://github.com/murungiusa-commits/box/releases" target="_blank" rel="noopener">All releases</a>
+          </div>
+          <dl class="facts">
+            <div><dt>Version</dt><dd id="dl-fact-version">4.4</dd></div>
+            <div><dt>File</dt><dd id="dl-fact-file">RTMovies-4.4.apk</dd></div>
+            <div><dt>Size</dt><dd id="dl-fact-size">8 MB</dd></div>
+            <div><dt>Needs</dt><dd>Android 10 or newer</dd></div>
+          </dl>
+          <p class="dl-meta" id="dl-count" aria-live="polite">Reading the download count from GitHub…</p>
+        </div>
+        <div class="dl-steps">
+          <ol class="steps">
+            <li><b>1</b><div><strong>Tap Download</strong><span>The APK file saves to your phone.</span></div></li>
+            <li><b>2</b><div><strong>Allow install</strong><span>If asked, allow your browser to install unknown apps.</span></div></li>
+            <li><b>3</b><div><strong>Open and watch</strong><span>Install, then start watching. Sign in only if you want to.</span></div></li>
+          </ol>
+        </div>
+      </div>
+      <p class="upgrade-note">Already have RT Movies? Open it. The app tells you when an update is ready, and you can choose when to install it.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap split">
+      <div class="split-head">
+        <h2>Questions people ask.</h2>
+        <p>If something is still unclear, open an issue on GitHub. We read them.</p>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>Is RT Movies free?</summary>
+          <p>Yes. The app is free to download and use. There is no sign-up wall, no ad and no paid plan.</p>
+        </details>
+        <details>
+          <summary>Why does the app ask me to update?</summary>
+          <p>An update can fix a crash or a broken download. When a new version is out, you can pick Later. The app shows how many days you have left. After that time, it asks you to update before you continue.</p>
+        </details>
+        <details>
+          <summary>Will an update remove my downloads?</summary>
+          <p>No. Updates use the same signing key, so Android installs over the old app and keeps your files, queue and settings.</p>
+        </details>
+        <details>
+          <summary>How does the download count work?</summary>
+          <p>The app and this page read the official GitHub releases and add up the download count of every APK file. If GitHub cannot be reached, the old number stays and nothing breaks.</p>
+        </details>
+        <details>
+          <summary>Which phones does it work on?</summary>
+          <p>RT Movies needs Android 10 or newer. It runs on phones and tablets. The test phone is a Pixel 6 with Android 14.</p>
+        </details>
+        <details>
+          <summary>Something went wrong. Where can I report it?</summary>
+          <p>Open an issue on the <a href="https://github.com/murungiusa-commits/box/issues" target="_blank" rel="noopener">RT Movies issue page</a>. Say which phone you use and what you tapped.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <img src="icon.png" width="40" height="40" alt="">
+      <div>
+        <b>RT Movies</b>
+        <p>Movies, series and anime, kept on your phone.</p>
+      </div>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="https://github.com/murungiusa-commits/box" target="_blank" rel="noopener">Source code</a>
+      <a href="https://github.com/murungiusa-commits/box/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/murungiusa-commits/box/issues" target="_blank" rel="noopener">Report a bug</a>
+      <a href="#top">Back to top</a>
+    </nav>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Screenshot preview">
+  <button class="lb-close" id="lb-close" type="button" aria-label="Close preview">×</button>
+  <button class="lb-prev" id="lb-prev" type="button" aria-label="Previous screenshot">‹</button>
+  <button class="lb-next" id="lb-next" type="button" aria-label="Next screenshot">›</button>
+  <figure>
+    <img id="lb-img" alt="">
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+</dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>

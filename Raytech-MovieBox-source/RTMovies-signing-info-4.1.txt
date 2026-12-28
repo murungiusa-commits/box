@@ -1,0 +1,19 @@
+RT MOVIES 4.1 - SIGNING KEYS
+=============================
+
+`./build.sh` now produces both APKs in one run (versionCode 33 / versionName 4.1):
+
+1) RTMovies-4.1.apk
+   keystore : rtmovies-release.keystore
+   alias    : rtmovies   store/key pass : rtmovies
+   SHA-256  : f6ccb388f8212f1290921907ca1d53b9e6b2d8333677af1522acc3f1785862d9
+   Install on a fresh phone or over 3.1+.
+
+2) RTMovies-4.1-update.apk
+   keystore : raytech-release.keystore
+   alias    : raytech    store/key pass : raytech
+   SHA-256  : 1836cb28fdfecf949a78d6ce19d57bf9c8b03e45885b6efc6c2bbc0e8e2db991
+   Same code, old key - installs over the 3.0.1 / v2 build already on the phone.
+
+Manual signing is no longer needed; build.sh aligns once and signs the same
+aligned APK with both keys, then runs `apksigner verify --print-certs` on both.

@@ -1,0 +1,11 @@
+.class public interface abstract Li4/a;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements LX3/c;
+
+
+# virtual methods
+.method public abstract invoke()Ljava/lang/Object;
+.end method

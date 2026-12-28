@@ -1,0 +1,37 @@
+RT MOVIES 3.1 - SIGNING KEYS
+=============================
+
+Two keys ship with this source:
+
+1) rtmovies-release.keystore   (NEW - the app is now signed with this)
+   alias : rtmovies
+   store : rtmovies
+   key   : rtmovies
+   SHA-256: f6ccb388f8212f1290921907ca1d53b9e6b2d8333677af1522acc3f1785862d9
+   SHA-1  : 88ded1accd6f1af5fd757c3adce28b252ca87c73
+   -> RTMovies-3.1.apk
+
+2) raytech-release.keystore    (the OLD key, kept untouched)
+   alias : raytech
+   store : raytech
+   key   : raytech
+   SHA-256: 1836cb28fdfecf949a78d6ce19d57bf9c8b03e45885b6efc6c2bbc0e8e2db991
+   SHA-1  : F0:91:A3:E9:22:2A:50:27:0B:46:A0:23:E3:DA:28:AA
+   -> RTMovies-3.1-update.apk  (installs straight over the 3.0.1 / v2 build
+      that is already on the phone, no uninstall needed)
+
+WHICH FILE TO INSTALL
+  - Want the new key from now on  -> RTMovies-3.1.apk
+    (uninstall the old app once first; uninstalling wipes app data)
+  - Want to keep your current install and data -> RTMovies-3.1-update.apk
+    (same code, signed with the old key so Android accepts it as an update)
+
+Keep both keystores. Every future update must be signed with the one you
+installed with, otherwise Android refuses to install it.
+
+SIGNING A BUILD
+  zipalign -p -f 4 build-raytech.apk build-raytech-aligned.apk
+  apksigner sign --ks rtmovies-release.keystore --ks-pass pass:rtmovies \
+      --key-pass pass:rtmovies --ks-key-alias rtmovies \
+      --out RTMovies-3.1.apk build-raytech-aligned.apk
+  apksigner verify --print-certs RTMovies-3.1.apk

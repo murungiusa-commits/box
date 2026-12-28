@@ -1,0 +1,109 @@
+.class public final Landroidx/compose/material3/K;
+.super Lkotlin/jvm/internal/l;
+.source "SourceFile"
+
+# interfaces
+.implements Li4/e;
+
+
+# instance fields
+.field final synthetic $$changed:I
+
+.field final synthetic $$default:I
+
+.field final synthetic $badge:Li4/f;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Li4/f;"
+        }
+    .end annotation
+.end field
+
+.field final synthetic $content:Li4/f;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Li4/f;"
+        }
+    .end annotation
+.end field
+
+.field final synthetic $modifier:Landroidx/compose/ui/t;
+
+
+# direct methods
+.method public constructor <init>(Li4/f;Landroidx/compose/ui/t;Li4/f;II)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Li4/f;",
+            "Landroidx/compose/ui/t;",
+            "Li4/f;",
+            "II)V"
+        }
+    .end annotation
+
+    iput-object p1, p0, Landroidx/compose/material3/K;->$badge:Li4/f;
+
+    iput-object p2, p0, Landroidx/compose/material3/K;->$modifier:Landroidx/compose/ui/t;
+
+    iput-object p3, p0, Landroidx/compose/material3/K;->$content:Li4/f;
+
+    iput p4, p0, Landroidx/compose/material3/K;->$$changed:I
+
+    iput p5, p0, Landroidx/compose/material3/K;->$$default:I
+
+    const/4 p1, 0x2
+
+    invoke-direct {p0, p1}, Lkotlin/jvm/internal/l;-><init>(I)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public bridge synthetic invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 0
+
+    .line 1
+    check-cast p1, Landroidx/compose/runtime/n;
+
+    check-cast p2, Ljava/lang/Number;
+
+    invoke-virtual {p2}, Ljava/lang/Number;->intValue()I
+
+    move-result p2
+
+    invoke-virtual {p0, p1, p2}, Landroidx/compose/material3/K;->invoke(Landroidx/compose/runtime/n;I)V
+
+    sget-object p0, LX3/w;->a:LX3/w;
+
+    return-object p0
+.end method
+
+.method public final invoke(Landroidx/compose/runtime/n;I)V
+    .locals 6
+
+    .line 2
+    iget-object v0, p0, Landroidx/compose/material3/K;->$badge:Li4/f;
+
+    iget-object v1, p0, Landroidx/compose/material3/K;->$modifier:Landroidx/compose/ui/t;
+
+    iget-object v2, p0, Landroidx/compose/material3/K;->$content:Li4/f;
+
+    iget p2, p0, Landroidx/compose/material3/K;->$$changed:I
+
+    or-int/lit8 p2, p2, 0x1
+
+    invoke-static {p2}, Landroidx/compose/runtime/b;->E(I)I
+
+    move-result v4
+
+    iget v5, p0, Landroidx/compose/material3/K;->$$default:I
+
+    move-object v3, p1
+
+    invoke-static/range {v0 .. v5}, Landroidx/compose/material3/L;->b(Li4/f;Landroidx/compose/ui/t;Li4/f;Landroidx/compose/runtime/n;II)V
+
+    return-void
+.end method

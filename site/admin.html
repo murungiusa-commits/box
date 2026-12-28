@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RT Movies admin</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#fff9ed">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="abar">
+  <div class="awrap abar-in">
+    <a class="abrand" href="index.html"><img src="icon.png" width="34" height="34" alt="">RT Movies <span>admin</span></a>
+    <a class="aback" href="index.html">Back to site</a>
+  </div>
+</header>
+
+<main class="awrap">
+  <h1>App settings</h1>
+  <p class="aintro">This page edits <code>update.json</code> in the RT Movies repository. The app and the website read that file within about a minute. Only you can save, because saving needs your GitHub token.</p>
+
+  <!-- sign in -->
+  <section class="acard" id="signin">
+    <h2>1. Connect to GitHub</h2>
+    <p>Paste a fine-grained personal access token for <code>murungiusa-commits/box</code> with <strong>Contents: Read and write</strong> permission. Use <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">this link</a> to make one: pick “Only select repositories”, pick <code>box</code>, then Repository permissions → Contents → Read and write.</p>
+    <label class="afield" for="token">GitHub token</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <label class="acheck"><input id="remember" type="checkbox" checked> Keep the token on this device (off = sign out when this tab closes)</label>
+    <div class="arow">
+      <button type="button" class="abtn" id="connect">Load settings</button>
+      <span class="amsg" id="signin-msg" role="status"></span>
+    </div>
+    <p class="anote">The token stays in this browser. It is never put in the site or in a commit.</p>
+  </section>
+
+  <!-- editor -->
+  <form id="editor" hidden>
+    <section class="acard">
+      <div class="ahead">
+        <h2>2. Update and versions</h2>
+        <button type="button" class="abtn alink" id="signout">Sign out</button>
+      </div>
+
+      <div class="agrid">
+        <div class="afield">
+          <label for="latestVersionName">Newest version name</label>
+          <input id="latestVersionName" type="text" required placeholder="4.4">
+        </div>
+        <div class="afield">
+          <label for="latestVersionCode">Newest version code (whole number)</label>
+          <input id="latestVersionCode" type="number" min="1" step="1" required>
+        </div>
+        <div class="afield">
+          <label for="minVersionCode">Oldest code that must update now</label>
+          <input id="minVersionCode" type="number" min="0" step="1" required>
+          <small>Codes below this number go straight to the “Update required” screen. Codes from here up get the “Update available” screen with Later.</small>
+        </div>
+        <div class="afield">
+          <label for="graceDays">Days a user may wait (Later)</label>
+          <input id="graceDays" type="number" min="0" max="365" step="1" required>
+          <small>0 means the update is required at once. 7 means the update prompt shows “7 days left” and becomes required after 7 days.</small>
+        </div>
+        <div class="afield afull">
+          <label for="url">Download page for the new version</label>
+          <input id="url" type="url" required placeholder="https://github.com/murungiusa-commits/box/releases/tag/v4.4">
+        </div>
+        <div class="afield afull">
+          <label for="message">Text on the required update screen</label>
+          <input id="message" type="text" maxlength="160" required>
+        </div>
+        <div class="afield afull">
+          <label for="updateTitle">Title on the “Update available” screen</label>
+          <input id="updateTitle" type="text" maxlength="60">
+        </div>
+        <div class="afield afull">
+          <label for="updateNotes">Message on the “Update available” screen</label>
+          <textarea id="updateNotes" rows="3" maxlength="400"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="acard">
+      <h2>3. Message in the app</h2>
+      <p>This note shows once inside the app, after the update check, with an OK button. Leave the message empty to turn it off. A new message id makes the note show again.</p>
+      <div class="agrid">
+        <div class="afield">
+          <label for="announcementTitle">Message title</label>
+          <input id="announcementTitle" type="text" maxlength="60" placeholder="From RT Movies">
+        </div>
+        <div class="afield">
+          <label for="announcementId">Message id</label>
+          <input id="announcementId" type="text" maxlength="60" spellcheck="false" placeholder="msg-20261224-1">
+          <small>Change it for each new message. If it stays the same, users who saw it once will not see it again.</small>
+        </div>
+        <div class="afield afull">
+          <label for="announcement">Message text</label>
+          <textarea id="announcement" rows="3" maxlength="600" placeholder="Write a short note for users here."></textarea>
+        </div>
+      </div>
+      <div class="arow">
+        <button type="button" class="abtn asoft" id="new-msg">New message id</button>
+        <button type="button" class="abtn asoft" id="clear-msg">Clear message</button>
+      </div>
+    </section>
+
+    <div class="asave">
+      <button type="submit" class="abtn" id="save">Save to GitHub</button>
+      <button type="button" class="abtn asoft" id="reload">Reload from GitHub</button>
+      <span class="amsg" id="save-msg" role="status"></span>
+    </div>
+  </form>
+
+  <section class="acard" id="preview-card" hidden>
+    <h2>Current update.json</h2>
+    <pre id="preview" aria-label="update.json content"></pre>
+    <p class="anote" id="sha-line"></p>
+  </section>
+
+  <section class="acard ahelp">
+    <h2>What the fields do</h2>
+    <ul>
+      <li><strong>Newest version code</strong> is the build number in the app. If it is higher than the code on a phone, that phone shows “Update available”.</li>
+      <li><strong>Days a user may wait</strong> is the time between the first time a phone sees the prompt and the moment the update becomes required.</li>
+      <li><strong>Oldest code that must update now</strong> blocks very old builds without a wait.</li>
+      <li><strong>Message in the app</strong> shows once per message id, after the update screens.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="admin.js" defer></script>
+</body>
+</html>

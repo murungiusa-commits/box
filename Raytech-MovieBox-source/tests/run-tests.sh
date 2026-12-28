@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+# RT Movies 4.x - test suite (no device needed).
+#
+#   1. compiles the Java module with javac
+#   2. runs the pure JVM unit tests (tests/src/RtUnitTests.java)
+#   3. assembles the whole apktool-project/smali tree with smali (when available)
+#   4. checks the 4.2 invariants (features, naming, single-key build, site, CI)
+#
+# Needs: JDK 17+, an SDK android.jar (ANDROID_HOME / ANDROID_SDK_ROOT) and
+# optionally `smali` on PATH for the smali assembly check.
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+ROOT="$PWD"
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+ANDROID_JAR="$(ls -1 "$SDK"/platforms/*/android.jar 2>/dev/null | sort -V | tail -1 || true)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+PASS=0
+FAIL=0
+ok()   { PASS=$((PASS + 1)); printf '  ok  %s\n' "$*"; }
+bad()  { FAIL=$((FAIL + 1)); printf ' FAIL %s\n' "$*"; }
+check() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
+has()  { if grep -qF -- "$2" "$3" 2>/dev/null; then ok "$1"; else bad "$1"; fi; }
+hasnot() { if grep -qF -- "$2" "$3" 2>/dev/null; then bad "$1"; else ok "$1"; fi; }
+
+echo "== 1. Compile Java module"
+[ -n "$ANDROID_JAR" ] || { echo "ERROR: android.jar not found under $SDK/platforms"; exit 1; }
+command -v javac >/dev/null || { echo "ERROR: javac not found"; exit 1; }
+mkdir -p "$WORK/classes"
+javac -nowarn --release 17 -cp "$ANDROID_JAR" -d "$WORK/classes" \
+      $(find raytech-module/src -name '*.java') >/dev/null 2>&1 \
+  && ok "raytech-module compiles with javac 17" || bad "raytech-module compiles with javac 17"
+
+echo "== 2. Unit tests"
+mkdir -p "$WORK/test-classes"
+javac -nowarn --release 17 -cp "$WORK/classes:$ANDROID_JAR" -d "$WORK/test-classes" \
+      tests/src/RtUnitTests.java >/dev/null 2>&1 \
+  && ok "unit tests compile" || bad "unit tests compile"
+if [ -f "$WORK/test-classes/RtUnitTests.class" ]; then
+  if java -cp "$WORK/test-classes:$WORK/classes:$ANDROID_JAR" RtUnitTests; then
+    ok "RtUnitTests passed"
+  else
+    bad "RtUnitTests passed"
+  fi
+fi
+
+echo "== 3. Smali assembly"
+if command -v smali >/dev/null 2>&1; then
+  mkdir -p "$WORK/dex"
+  if smali assemble apktool-project/smali -o "$WORK/dex/classes.dex" >/dev/null 2>&1; then
+    ok "apktool-project/smali assembles into a dex"
+  else
+    bad "apktool-project/smali assembles into a dex"
+  fi
+else
+  echo "  skip  smali not on PATH - the build job runs apktool which smali's the tree"
+fi
+
+echo "== 4. Feature and naming invariants"
+SETTINGS="apktool-project/smali/space/flip/flow/ui/settings/a.smali"
+ABOUT="apktool-project/smali/space/flip/flow/ui/about/f.smali"
+TOOLS="raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java"
+DS="apktool-project/smali/space/flip/flow/cloud/DownloadService.smali"
+SECTION="apktool-project/smali/space/flip/flow/rtx/RtDownloadsSection.smali"
+
+has    "Settings screen adds the Downloads section" 'const-string v0, "Downloads"' "$SETTINGS"
+has    "Settings screen mounts RtDownloadsSection" 'RtDownloadsSection' "$SETTINGS"
+for f in RtDownloadsSection RtSettingSwitch RtSettingChange RtSettingTap RtSwitchState RtRowToggle RtIcon RtCounter; do
+  check "bridge class $f.smali exists" "[ -f apktool-project/smali/space/flip/flow/rtx/$f.smali ]"
+done
+for key in pause_on_mobile auto_resume_wifi show_overlay auto_retry resume_on_start notify_controls \
+           policy_schedule policy_battery policy_boot_resume policy_storage policy_dedupe \
+           sched_start sched_end battery_min storage_min_mb export_movies share_latest dashboard \
+           reset_stats save_queue load_queue integrity complete_alert haptic_feedback \
+           import_export updates; do
+  has "Settings row key $key" "\"$key\"" "$SECTION"
+done
+hasnot "About screen no longer says Raytech Tools" 'Raytech Tools' "$ABOUT"
+hasnot "About card subtitle cleaned up" 'Downloads · Backup · Extras' "$ABOUT"
+has    "About card is called Downloads" 'const-string v1, "Downloads"' "$ABOUT"
+hasnot "Tools screen has no Controls tab" 'addTab(bar, "Controls"' "$TOOLS"
+hasnot "Tools screen has no New tab" 'addTab(bar, "New"' "$TOOLS"
+hasnot "Tools screen has no About tab" 'addTab(bar, "About"' "$TOOLS"
+has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
+has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
+has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
+has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
+has    "version bumped to 4.5.6" 'versionName: 4.5.6' apktool-project/apktool.yml
+has    "versionCode bumped to 43" 'versionCode: 43' apktool-project/apktool.yml
+has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
+hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
+hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
+has    "build.sh writes RTMovies-<ver>.apk" 'RTMovies-${VERSION_NAME}.apk' build.sh
+check  "build.sh is executable" "[ -x build.sh ]"
+has    "RtSettings exposes toggle/choice/action keys to smali" 'public static int kindOf(String key)' raytech-module/src/space/flip/flow/tools/RtSettings.java
+has    "Settings writes nudge the control service" 'RtControlService.nudge(c)' raytech-module/src/space/flip/flow/tools/RtSettings.java
+has    "Choice rows open the preset + custom sheet" 'RtSheets.show(c, key)' raytech-module/src/space/flip/flow/tools/RtSettings.java
+has    "Sheet has custom hour picker" 'NumberPicker' raytech-module/src/space/flip/flow/tools/RtSheets.java
+has    "Sheet has custom number input" 'TYPE_CLASS_NUMBER' raytech-module/src/space/flip/flow/tools/RtSheets.java
+
+# pause fix
+has    "Engine failure writer asks RtPause first" 'RtPause;->failStatus' "$DS"
+has    "Engine failure reason asks RtPause first" 'RtPause;->fixReason' "$DS"
+has    "RtPause returns paused for a flagged item" '"paused"' raytech-module/src/space/flip/flow/tools/RtPause.java
+check  "RtDownloads.cancel now calls pause" "awk '/public static void cancel\\(/,/^    }/' raytech-module/src/space/flip/flow/tools/RtDownloads.java | grep -q 'pause(ctx, it, false)'"
+has    "RtDownloads marks the pause flag" '_rt_pause' raytech-module/src/space/flip/flow/tools/RtDownloads.java
+
+# 4.2 features
+has    "Download finished alerts toggle in RtNotify" 'public static void done(' raytech-module/src/space/flip/flow/tools/RtNotify.java
+has    "Finished alert has Play action" 'RtActionsReceiver.ACTION_PLAY_ONE' raytech-module/src/space/flip/flow/tools/RtNotify.java
+has    "Finished alert has Share action" 'RtActionsReceiver.ACTION_SHARE_ONE' raytech-module/src/space/flip/flow/tools/RtNotify.java
+has    "Control service announces finished downloads" 'announceDone(items)' raytech-module/src/space/flip/flow/tools/RtControlService.java
+has    "Control service repairs off the main thread" 'scheduleRepair()' raytech-module/src/space/flip/flow/tools/RtControlService.java
+has    "Stats keeps a 7-day history" 'HIST' raytech-module/src/space/flip/flow/tools/RtStats.java
+has    "Stats counts finished downloads" 'bumpCompleted' raytech-module/src/space/flip/flow/tools/RtStats.java
+has    "Dashboard chart view exists" 'class BarChart extends View' "$TOOLS"
+has    "Queue has search box" 'Search downloads' "$TOOLS"
+has    "Queue has filter chips" 'F_PAUSED' "$TOOLS"
+has    "Queue has bulk select" 'bulkPause()' "$TOOLS"
+has    "Queue keeps per-item sheet menu" 'itemMenu(it)' "$TOOLS"
+has    "Import & Export page exists" 'class RtTransferActivity' raytech-module/src/space/flip/flow/tools/RtTransferActivity.java
+has    "Settings export writes a settings file" 'rtmovies-settings-' raytech-module/src/space/flip/flow/tools/RtTransfer.java
+has    "Settings import reads a settings file" 'importSettings' raytech-module/src/space/flip/flow/tools/RtTransfer.java
+has    "Settings reset exists" 'resetSettings' raytech-module/src/space/flip/flow/tools/RtTransfer.java
+has    "Summary copy exists" 'copySummary' raytech-module/src/space/flip/flow/tools/RtTransfer.java
+has    "Manifest declares RtTransferActivity" 'RtTransferActivity' apktool-project/AndroidManifest.xml
+has    "Manifest declares RtUpdateActivity" 'RtUpdateActivity' apktool-project/AndroidManifest.xml
+has    "Manifest declares RtShortcutActivity" 'RtShortcutActivity' apktool-project/AndroidManifest.xml
+has    "Launcher shortcuts meta-data" 'android.app.shortcuts' apktool-project/AndroidManifest.xml
+has    "Launcher shortcuts xml exists" 'shortcutId="stats"' apktool-project/res/xml/rt_shortcuts.xml
+has    "Shortcut strings exist" 'rt_shortcut_downloads' apktool-project/res/values/strings.xml
+has    "Update check reads update.json" 'raw.githubusercontent.com' raytech-module/src/space/flip/flow/tools/RtUpdate.java
+has    "Update gate blocks older builds" 'gateRequired' raytech-module/src/space/flip/flow/tools/RtUpdate.java
+has    "Splash runs the update check" 'RtUpdate.fetch' raytech-module/src/space/flip/flow/tools/RtSplashActivity.java
+has    "Blocking screen message text" 'DEFAULT_MESSAGE' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
+has    "Download count from GitHub releases" 'download_count' raytech-module/src/space/flip/flow/tools/RtUpdate.java
+has    "About counter uses RtCounter" 'Lspace/flip/flow/rtx/RtCounter;->c' apktool-project/smali/space/flip/flow/ui/about/f.smali
+has    "Library counter uses RtCounter" 'Lspace/flip/flow/rtx/RtCounter;->c' apktool-project/smali/space/flip/flow/ui/library/Z.smali
+hasnot "No 'RT Movies Inception' string is left" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/about/b.smali
+hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/home/b.smali
+hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
+hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
+has    "update.json exists" '"minVersionCode"' ../update.json
+has    "update.json is for 4.5.6 / 43" '"latestVersionCode": 43' ../update.json
+has    "update.json has a grace window" '"graceDays": 7' ../update.json
+has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
+has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
+has    "grace days come from update.json" 'graceDays' raytech-module/src/space/flip/flow/tools/RtUpdate.java
+has    "announcements come from update.json" 'announcementPending' raytech-module/src/space/flip/flow/tools/RtUpdate.java
+has    "splash starts the grace clock" 'noteUpdateSeen' raytech-module/src/space/flip/flow/tools/RtSplashActivity.java
+hasnot "About screen has no missing ColorPainter class" 'graphics/ColorPainter' "$ABOUT"
+has    "Counter bridge casts the composer" 'check-cast v14, Landroidx/compose/runtime/u;' apktool-project/smali/space/flip/flow/rtx/RtCounter.smali
+has    "Admin page exists" 'RT Movies admin' ../site/admin.html
+hasnot "Landing page has no CI talk" 'GitHub Actions' ../site/index.html
+hasnot "Landing script has no CI talk" 'GitHub Actions' ../site/app.js
+has    "Landing page exists" 'RT Movies' ../site/index.html
+has    "Landing page shows the real phone" 'class="phone"' ../site/index.html
+has    "Landing page counts downloads" 'download_count' ../site/app.js
+has    "CI runs an Android 14 emulator" 'system-images;android-34;google_apis;x86_64' ../.github/workflows/android-ui-test.yml
+has    "CI boots the emulator headless" 'emulator -avd rt -no-window' ../.github/workflows/android-ui-test.yml
+check  "CI simulates touches (ui_tour taps through adb)" "grep -qF 'ui_tour.py' ../.github/workflows/android-ui-test.yml && grep -qF 'sh(\"input\", \"tap\"' tests/ui_tour.py"
+check  "CI takes screenshots (adb screencap)" "grep -qF 'screencap' tests/ui_tour.py"
+has    "Release workflow publishes update.json" 'update.json' ../.github/workflows/android-build.yml
+
+# 4.5.2: real stream resolver (update-notice video fix)
+playq="apktool-project/smali/space/flip/flow/data/Q.smali"
+has    "play path calls RtStreams" 'RtStreams;->playData' "$playq"
+has    "resolver asks for streams and subtitles" 'captionsJson' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams uses signed mobile gateway" 'x-tr-signature' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams resolves the play-info endpoint" 'subject-api/play-info' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams resolves series episodes" 'ugc/collection/download-list' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams filters the update-notice decoy" 'macdn.aoneroom.com' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams falls back to the old play call" 'return null;' raytech-module/src/space/flip/flow/tools/RtStreams.java
+
+echo
+echo "== Results: $PASS passed, $FAIL failed"
+[ "$FAIL" -eq 0 ] || exit 1

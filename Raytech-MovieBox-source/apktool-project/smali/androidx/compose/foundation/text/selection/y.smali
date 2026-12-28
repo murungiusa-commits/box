@@ -1,0 +1,61 @@
+.class public final Landroidx/compose/foundation/text/selection/y;
+.super Lkotlin/jvm/internal/l;
+.source "SourceFile"
+
+# interfaces
+.implements Li4/c;
+
+
+# instance fields
+.field final synthetic $observer:Landroidx/compose/foundation/text/C0;
+
+
+# direct methods
+.method public constructor <init>(Landroidx/compose/foundation/text/C0;)V
+    .locals 0
+
+    iput-object p1, p0, Landroidx/compose/foundation/text/selection/y;->$observer:Landroidx/compose/foundation/text/C0;
+
+    const/4 p1, 0x1
+
+    invoke-direct {p0, p1}, Lkotlin/jvm/internal/l;-><init>(I)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public bridge synthetic invoke(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 0
+
+    .line 1
+    check-cast p1, Landroidx/compose/ui/input/pointer/w;
+
+    invoke-virtual {p0, p1}, Landroidx/compose/foundation/text/selection/y;->invoke(Landroidx/compose/ui/input/pointer/w;)V
+
+    sget-object p0, LX3/w;->a:LX3/w;
+
+    return-object p0
+.end method
+
+.method public final invoke(Landroidx/compose/ui/input/pointer/w;)V
+    .locals 2
+
+    .line 2
+    iget-object p0, p0, Landroidx/compose/foundation/text/selection/y;->$observer:Landroidx/compose/foundation/text/C0;
+
+    const/4 v0, 0x0
+
+    .line 3
+    invoke-static {p1, v0}, Landroidx/compose/ui/input/pointer/v;->f(Landroidx/compose/ui/input/pointer/w;Z)J
+
+    move-result-wide v0
+
+    .line 4
+    invoke-interface {p0, v0, v1}, Landroidx/compose/foundation/text/C0;->e(J)V
+
+    .line 5
+    invoke-virtual {p1}, Landroidx/compose/ui/input/pointer/w;->a()V
+
+    return-void
+.end method

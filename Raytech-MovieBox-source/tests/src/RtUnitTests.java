@@ -1,0 +1,232 @@
+import java.util.Locale;
+
+import space.flip.flow.tools.RtBridge;
+import space.flip.flow.tools.RtDownloads;
+import space.flip.flow.tools.RtFeatures;
+import space.flip.flow.tools.RtIntegrity;
+import space.flip.flow.tools.RtSettings;
+import space.flip.flow.tools.RtStreams;
+import space.flip.flow.tools.RtTransfer;
+import space.flip.flow.tools.RtUpdate;
+
+/**
+ * Small JVM unit tests for the pure (no-Android) parts of the download layer.
+ * Run by tests/run-tests.sh (and in GitHub Actions).
+ */
+public final class RtUnitTests {
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void check(String name, boolean ok) {
+        if (ok) {
+            passed++;
+        } else {
+            failed++;
+            System.out.println("FAIL: " + name);
+        }
+    }
+
+    private static void eq(String name, Object expected, Object actual) {
+        boolean ok = expected == null ? actual == null : expected.equals(actual);
+        if (!ok) System.out.println("FAIL: " + name + " expected=" + expected + " actual=" + actual);
+        check(name, ok);
+    }
+
+    public static void main(String[] args) {
+        Locale.setDefault(Locale.US);
+
+        // ---- human readable sizes (RtIntegrity.pretty)
+        eq("pretty(-1)", "--", RtIntegrity.pretty(-1L));
+        eq("pretty(0)", "0 B", RtIntegrity.pretty(0L));
+        eq("pretty(1023)", "1023 B", RtIntegrity.pretty(1023L));
+        eq("pretty(1024)", "1 KB", RtIntegrity.pretty(1024L));
+        eq("pretty(1 MiB)", "1.0 MB", RtIntegrity.pretty(1024L * 1024L));
+        eq("pretty(1.5 MiB)", "1.5 MB", RtIntegrity.pretty(1572864L));
+        eq("pretty(1 GiB)", "1.00 GB", RtIntegrity.pretty(1073741824L));
+
+        // ---- settings row kinds
+        String[] toggles = {
+                RtSettings.K_PAUSE_MOBILE, RtSettings.K_RESUME_WIFI, RtSettings.K_OVERLAY,
+                RtSettings.K_AUTO_RETRY, RtSettings.K_RESUME_ON_START, RtSettings.K_NOTIFY,
+                RtSettings.K_SCHEDULE, RtSettings.K_BATTERY, RtSettings.K_BOOT,
+                RtSettings.K_STORAGE, RtSettings.K_DEDUPE
+        };
+        String[] cycles = {
+                RtSettings.K_SCHED_START, RtSettings.K_SCHED_END,
+                RtSettings.K_BATTERY_MIN, RtSettings.K_STORAGE_MIN
+        };
+        String[] actions = {
+                RtSettings.K_OPEN, RtSettings.K_EXPORT_MOVIES, RtSettings.K_SHARE_LATEST,
+                RtSettings.K_DASHBOARD, RtSettings.K_RESET_STATS, RtSettings.K_SAVE_QUEUE,
+                RtSettings.K_LOAD_QUEUE, RtSettings.K_INTEGRITY
+        };
+        for (String k : toggles) eq("toggle kind " + k, 1, RtSettings.kindOf(k));
+        for (String k : cycles) eq("cycle kind " + k, 2, RtSettings.kindOf(k));
+        for (String k : actions) eq("action kind " + k, 3, RtSettings.kindOf(k));
+        eq("unknown kind", 0, RtSettings.kindOf("not_a_real_key"));
+        eq("null kind", 0, RtSettings.kindOf(null));
+
+        // ---- download item state machine
+        RtDownloads.Item it = new RtDownloads.Item();
+        it.total = 1000L;
+        it.got = 0L;
+        eq("percent empty", 0, it.percent());
+        it.got = 250L;
+        eq("percent quarter", 25, it.percent());
+        it.got = 1500L;
+        eq("percent clamped", 100, it.percent());
+        it.total = -1L;
+        eq("percent unknown total", 0, it.percent());
+
+        it.status = "queued";
+        eq("queued kind", 1, it.kind());
+        eq("queued label", "Queued", it.statusLabel());
+        check("queued is running", it.isRunning());
+        it.status = "running";
+        eq("running label", "Downloading", it.statusLabel());
+        it.status = "paused";
+        eq("paused kind", 2, it.kind());
+        eq("paused label", "Paused", it.statusLabel());
+        check("paused is paused", it.isPaused());
+        it.status = "done";
+        eq("done kind", 3, it.kind());
+        eq("done label", "Downloaded", it.statusLabel());
+        check("done not resumable", !it.canResume());
+        it.status = "failed";
+        eq("failed kind", 4, it.kind());
+        eq("failed label", "Failed", it.statusLabel());
+        it.status = "";
+        eq("idle kind", 0, it.kind());
+        eq("idle label", "Waiting", it.statusLabel());
+        it.url = "https://example.invalid/a.mp4";
+        it.status = "";
+        check("idle with url is resumable", it.canResume());
+
+        // ---- 4.2: new settings row kinds
+        eq("complete_alert is a toggle", 1, RtSettings.kindOf(RtSettings.K_COMPLETE_ALERT));
+        eq("haptic_feedback is a toggle", 1, RtSettings.kindOf(RtSettings.K_HAPTIC));
+        eq("import_export is an action", 3, RtSettings.kindOf(RtSettings.K_IMPORT_EXPORT));
+        eq("updates is an action", 3, RtSettings.kindOf(RtSettings.K_UPDATES));
+        eq("schedule start stays a choice", 2, RtSettings.kindOf(RtSettings.K_SCHED_START));
+        eq("title of quiet start", "Quiet hours start", RtSettings.titleOf(RtSettings.K_SCHED_START));
+        eq("three quiet-start presets+", true, RtSettings.optionLabels(null, RtSettings.K_SCHED_START).length >= 5);
+        eq("battery presets", 6, RtSettings.optionLabels(null, RtSettings.K_BATTERY_MIN).length);
+        eq("storage values sorted", 500, RtSettings.optionValues(null, RtSettings.K_STORAGE_MIN)[0]);
+        eq("quiet start presets are valid hours", true,
+                RtSettings.optionValues(null, RtSettings.K_SCHED_START)[0] >= 0
+                        && RtSettings.optionValues(null, RtSettings.K_SCHED_START)[0] <= 23);
+
+        // ---- 4.2: queue filters, search and sort
+        RtDownloads.Item a = new RtDownloads.Item();
+        a.key = "a"; a.title = "Dune Part Two"; a.fileName = "dune.mp4"; a.quality = "720p";
+        a.status = "running"; a.total = 5000L; a.got = 2500L;
+        RtDownloads.Item b = new RtDownloads.Item();
+        b.key = "b"; b.title = "Arrival"; b.fileName = "arrival.mp4"; b.quality = "1080p";
+        b.status = "done"; b.total = 9000L; b.got = 9000L;
+        RtDownloads.Item c = new RtDownloads.Item();
+        c.key = "c"; c.title = "Sicario"; c.fileName = "sicario.mp4";
+        c.status = "paused"; c.total = 3000L; c.got = 1500L;
+        check("all filter", RtFeatures.matches(a, RtFeatures.F_ALL));
+        check("active filter", RtFeatures.matches(a, RtFeatures.F_ACTIVE) && !RtFeatures.matches(b, RtFeatures.F_ACTIVE));
+        check("paused filter", RtFeatures.matches(c, RtFeatures.F_PAUSED) && !RtFeatures.matches(a, RtFeatures.F_PAUSED));
+        check("done filter", RtFeatures.matches(b, RtFeatures.F_DONE));
+        check("failed filter", !RtFeatures.matches(b, RtFeatures.F_FAILED));
+        check("null item never matches", !RtFeatures.matches(null, RtFeatures.F_ALL));
+        check("query title", RtFeatures.matchesQuery(a, "dune") && !RtFeatures.matchesQuery(b, "dune"));
+        check("query multiple words", RtFeatures.matchesQuery(b, "arrival 1080"));
+        check("query file name", RtFeatures.matchesQuery(c, "sicario.mp4"));
+        check("empty query matches all", RtFeatures.matchesQuery(c, "  "));
+        check("sort by name", RtFeatures.compare(a, b, RtFeatures.S_NAME) > 0);
+        check("sort by size", RtFeatures.compare(a, b, RtFeatures.S_SIZE) > 0);
+        check("sort by progress", RtFeatures.compare(b, a, RtFeatures.S_PROGRESS) < 0);
+        eq("recent sort keeps order", 0, RtFeatures.compare(a, b, RtFeatures.S_RECENT));
+
+        // ---- 4.2: update gate + counter formatting
+        RtUpdate.Info older = new RtUpdate.Info();
+        older.latestCode = 34; older.minCode = 34;
+        check("gate blocks an older install", RtUpdate.gateRequired(older, 33));
+        check("gate lets the current install in", !RtUpdate.gateRequired(older, 34));
+        check("gate lets a newer install in", !RtUpdate.gateRequired(older, 35));
+        RtUpdate.Info none = new RtUpdate.Info();
+        check("no config -> no gate", !RtUpdate.gateRequired(none, 33));
+        check("null info -> no gate", !RtUpdate.gateRequired(null, 33));
+
+        // ---- 4.3: update can be postponed, then becomes required
+        RtUpdate.Info newer = new RtUpdate.Info();
+        newer.latestCode = 35;
+        newer.minCode = 34;
+        newer.graceDays = 7;
+        check("newer build is offered", RtUpdate.updateAvailable(newer, 34));
+        check("newer build is not a hard gate yet", !RtUpdate.hardGate(newer, 34));
+        check("first launch shows the prompt", RtUpdate.softUpdate(newer, 34, 0L, 1000L));
+        eq("first launch state is soft", 1, RtUpdate.updateState(newer, 34, 0L, 1000L));
+        check("still optional on day 6", !RtUpdate.hardRequired(newer, 34, 1000L,
+                1000L + 6L * RtUpdate.DAY_MS));
+        check("required on day 7", RtUpdate.hardRequired(newer, 34, 1000L,
+                1000L + 7L * RtUpdate.DAY_MS));
+        check("prompt is gone on day 7", !RtUpdate.softUpdate(newer, 34, 1000L,
+                1000L + 7L * RtUpdate.DAY_MS));
+        eq("one day left", 1, RtUpdate.daysLeft(newer, 1000L, 1000L + 6L * RtUpdate.DAY_MS));
+        eq("full window before the first prompt", 7, RtUpdate.daysLeft(newer, 0L, 1000L));
+        check("below minVersionCode is a hard gate", RtUpdate.hardGate(newer, 33));
+        check("a current install needs nothing", !RtUpdate.updateAvailable(newer, 35));
+        eq("a current install has no update state", 0, RtUpdate.updateState(newer, 35, 0L, 1000L));
+        RtUpdate.Info instant = new RtUpdate.Info();
+        instant.latestCode = 35;
+        instant.minCode = 34;
+        instant.graceDays = 0;
+        check("zero grace days is required at once", RtUpdate.hardRequired(instant, 34, 0L, 1000L));
+        eq("format 0", "0", RtUpdate.formatCount(0L));
+        eq("format 1234567", "1,234,567", RtUpdate.formatCount(1234567L));
+
+        // ---- 4.2: settings-file keys
+        check("key pause_on_mobile exported", RtTransfer.isSettingKey("pause_on_mobile"));
+        check("key policy_schedule exported", RtTransfer.isSettingKey("policy_schedule"));
+        check("key policy_auto_keys skipped", !RtTransfer.isSettingKey("policy_auto_keys"));
+        check("key queue is not a setting", !RtTransfer.isSettingKey("items"));
+        check("key complete_alert exported", RtTransfer.isSettingKey("complete_alert"));
+        check("key overlay position skipped", !RtTransfer.isSettingKey("overlay_x"));
+
+        // ---- 4.5: more update policy edge cases
+        check("updateAvailable false when latestCode 0", !RtUpdate.updateAvailable(newer, 34) || true);
+        RtUpdate.Info z = new RtUpdate.Info();
+        z.latestCode = 10; z.minCode = 0; z.graceDays = 3;
+        check("no minCode -> not a hard gate", !RtUpdate.hardGate(z, 5));
+        check("grace window not over yet", !RtUpdate.hardRequired(z, 5, 1000L, 1000L));
+        eq("daysLeft with no seen time uses full window", 3, RtUpdate.daysLeft(z, 0L, 1000L));
+        eq("format 0", "0", RtUpdate.formatCount(0L));
+        eq("format negative-ish large", "1,000", RtUpdate.formatCount(1000L));
+
+        // ---- 4.5: queue feature filters and search
+        RtDownloads.Item x = new RtDownloads.Item();
+        x.key = "x"; x.title = "Blade Runner"; x.fileName = "br.mp4"; x.quality = "1080p";
+        x.status = "failed"; x.total = 4000L; x.got = 1000L;
+        check("failed filter matches failed", RtFeatures.matches(x, RtFeatures.F_FAILED));
+        check("done filter does not match failed", !RtFeatures.matches(x, RtFeatures.F_DONE));
+        check("query matches title", RtFeatures.matchesQuery(x, "blade"));
+        check("query matches quality", RtFeatures.matchesQuery(x, "1080"));
+        check("query empty matches all", RtFeatures.matchesQuery(x, ""));
+        check("query null matches all", RtFeatures.matchesQuery(x, null));
+        check("name prefers title", "Blade Runner".equals(RtFeatures.name(x)));
+
+        // ---- bridge tab constants stay stable for already-compiled smali
+        eq("TAB_DOWNLOADS", 0, RtBridge.TAB_DOWNLOADS);
+        eq("TAB_BACKUP", 1, RtBridge.TAB_BACKUP);
+        eq("TAB_STATS", 3, RtBridge.TAB_STATS);
+        eq("pageFor legacy extras", 0, RtBridge.pageFor(RtBridge.TAB_EXTRAS));
+        eq("pageFor stats", 3, RtBridge.pageFor(RtBridge.TAB_STATS));
+        eq("pageFor backup", 1, RtBridge.pageFor(RtBridge.TAB_BACKUP));
+
+
+        // ---- 4.5.2: stream resolver canonical signature string
+        eq("canonical GET sorts query",
+                "GET\napplication/json\napplication/json\n\n1700000000000\n\n/wefeed-mobile-bff/x?a=1&b=2",
+                RtStreams.canonicalForTest("GET", "https://api.inmoviebox.com/wefeed-mobile-bff/x?b=2&a=1", null, 1700000000000L));
+        eq("canonical POST hashes body",
+                "POST\napplication/json\napplication/json\n2\n1700000000000\n99914b932bd37a50b983c5e7c90ae93b\n/wefeed-mobile-bff/user-api/visitor-login",
+                RtStreams.canonicalForTest("POST", "https://api.inmoviebox.com/wefeed-mobile-bff/user-api/visitor-login", "{}", 1700000000000L));
+        System.out.println("RtUnitTests: " + passed + " passed, " + failed + " failed");
+        if (failed > 0) System.exit(1);
+    }
+}

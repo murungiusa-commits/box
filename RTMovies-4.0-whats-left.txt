@@ -1,0 +1,144 @@
+RT MOVIES 4.0  -  WHAT IS DONE AND WHAT IS LEFT
+2026-12-23
+Companion file for RTMovies-source-4.0.zip
+
+
+============================================================
+WHAT IS ALREADY IN 4.0 (versionCode 32, versionName 4.0)
+============================================================
+
+- Pause / Resume button injected into each card of the APP'S OWN
+  Downloads screen (not only the developer screen).
+  Code: apktool-project/smali/space/flip/flow/ui/i.smali  (:goto_17 block)
+        apktool-project/smali/space/flip/flow/rtx/RtRowToggle.smali
+        apktool-project/smali/space/flip/flow/rtx/RtIcon.smali
+        raytech-module/src/space/flip/flow/tools/RtRowState.java
+        raytech-module/src/space/flip/flow/tools/RtActions.java (toggleRow)
+  The button shows only while a transfer is not finished / not failed
+  (RtRowState.showControl), and switches its label between Pause and
+  Resume by reading the real transfer status.
+- Pause from the download list really stops the transfer (RtDownloads.pause),
+  and resume continues from the bytes already on disk.
+- Stuck "Preparing download..." notification with an empty queue:
+  watchdog added (raytech-module/src/.../RtIdle.java), armed from the
+  download service, checks the queue every 4 s after a 6 s delay and drops
+  the service when nothing is queued or running.
+- Splash screen: space.flip.flow.tools.RtSplashActivity is now the
+  MAIN/LAUNCHER activity; shows the app's own icon + app name on the dark
+  background (#0B0C10), holds ~950 ms, then opens MainActivity.
+  MainActivity keeps the leanback launcher category only.
+- Two APKs are signed from the same build:
+    RTMovies-4.0.apk         - rtmovies-release.keystore (alias rtmovies, pass rtmovies)
+    RTMovies-4.0-update.apk  - raytech-release.keystore  (alias raytech,  pass raytech)
+  See RTMovies-signing-info-4.0.txt in the zip.
+
+
+============================================================
+STILL OPEN  (the actual "what's left" list)
+============================================================
+
+1. SETTINGS-STYLE TOGGLES ARE STILL IN THE SEPARATE TOOLS SCREEN
+   They need to live in the app's own Settings screen (Settings ->
+   a "Downloads" section), not in the developer-style activity.
+
+   Where they are now:
+     raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+     tabs: Downloads | Controls | Backup | New
+
+   Controls tab:
+     - Pause on mobile data
+     - Resume on Wi-Fi
+     - Show the pill over the app  (needs "display over other apps")
+     - Retry failed downloads  (auto retry with backoff)
+     - Resume after the app is killed
+     - Control notification
+     - Pause all / Resume all, integrity check, backup export
+
+   New tab:
+     1. Quiet hours  (Pause downloads overnight + time window)
+     2. Battery guard  (Hold downloads on a low battery + threshold)
+     3. Reboot recovery  (Carry on after a restart)
+     4. Storage guard  (Keep breathing room on the phone + threshold)
+     5. Send finished downloads to Movies / Share latest
+     6. Download dashboard  (today bytes, peak speed, sessions, dupes, reset)
+     7. Queue file  (save / load the queue)
+     8. Duplicate guard  (Never queue the same title twice)
+
+   Target screen: apktool-project/smali/space/flip/flow/ui/settings
+   (the Compose Settings screen; rows are drawn by
+    space.flip.flow.ui.settings.a -> h(...)).
+   The row control / switch / pill helpers already exist there, and the
+   tools screen is only reached today from About -> "Raytech Tools" card
+   (space.flip.flow.ui.about.c -> RtBridge.open).
+
+   The toggle state itself is already centralised in RtPolicy / RtDownloads
+   / RtStats / RtQueue, so the new Settings rows only need to read/write
+   those same prefs and call RtControlService.nudge() after a change.
+
+2. THE TOOLS SCREEN IS NOT IN THE APP'S OWN VISUAL STYLE
+   RaytechToolsActivity is plain Android views styled by RtTheme (reads
+   the app's theme prefs). Once item 1 is done, what is left of this
+   screen should be re-skinned to the app's Compose Material 3 look
+   (cream background, rounded cards, accent, ripple) or folded into the
+   app's Downloads page.
+
+3. ENTRY POINT / NAMING CLEAN-UP
+   - The About card is still called "Raytech Tools / Downloads · Backup · Extras".
+   - Once the toggles move to Settings, the developer-style entry should be
+     replaced by a plain "Downloads" entry (one screen, no "tools" wording).
+   - Downloads screen itself is fine (title / label already "Downloads").
+
+4. build.sh DOES NOT PRODUCE THE 4.x OUTPUT YET
+   - build.sh still signs with build-check/test.keystore and writes
+     MovieBox-Raytech-v1.apk. The 4.0 APKs were signed by hand afterwards.
+   - build.sh is fine for compiling the Java module (javac -> d8 ->
+     baksmali replaces smali/space/flip/flow/tools only) and for
+     apktool build + zipalign.
+   - Note: the hand-written bridge smali in
+       apktool-project/smali/space/flip/flow/rtx/
+     and the patched download row in
+       apktool-project/smali/space/flip/flow/ui/i.smali
+     are NOT generated by build.sh - never wipe those folders.
+   - Signing the 4.x build (same build-raytech-aligned.apk, two keys):
+       apksigner sign --ks rtmovies-release.keystore --ks-pass pass:rtmovies \
+         --key-pass pass:rtmovies --ks-key-alias rtmovies \
+         --out RTMovies-4.x.apk build-raytech-aligned.apk
+       apksigner sign --ks raytech-release.keystore --ks-pass pass:raytech \
+         --key-pass pass:raytech --ks-key-alias raytech \
+         --out RTMovies-4.x-update.apk build-raytech-aligned.apk
+
+5. THINGS THAT COULD NOT BE VERIFIED WITHOUT A PHONE (check these first)
+   a) The Pause/Resume button on the app's Downloads card:
+      it is gated by RtRowState.showControl(), which reads the prefs file
+      "download_progress" using the key taken from the card's own item
+      (space.flip.flow.data.e field a). If the real download writes its
+      status under a different key, the button will not appear.
+      Check: start a download, open Downloads -> the button must sit under
+      Play. If it is missing, compare that key with the keys actually
+      written into "download_progress" (suffix _status / _total / _got).
+   b) Tapping it: expect toast "Paused at N% - bytes kept" and
+      "Resumed - continues from N%"; resume must continue from the bytes
+      already on disk.
+   c) Idle watchdog: after the queue empties, "Preparing download..." should
+      disappear within ~10-30 s (6 s delay + 4 s polls). Make sure nothing
+      else is really downloading when it disappears.
+   d) Splash: dark screen, app icon, app name, ~1 s, then the app; check on
+      Android 13+ that the app does not flash MainActivity first.
+   e) The toggles that are still in the tools screen: confirm they still
+      apply after the move (same pref keys + RtControlService.nudge()).
+
+
+============================================================
+WHAT IS IN THE ZIP
+============================================================
+RTMovies-source-4.0.zip / Raytech-MovieBox-source/
+  apktool-project/        full decoded tree (smali, res, AndroidManifest, apktool.yml)
+  java-sources/           decompiled app Java sources (reference)
+  raytech-module/src/     Java sources of the added layer (tools package)
+  tools/apktool_2.12.0.jar
+  build.sh                rebuild script (see item 4)
+  build-check/test.keystore
+  rtmovies-release.keystore, raytech-release.keystore
+  RTMovies-signing-info-3.1.txt, RTMovies-signing-info-4.0.txt
+  README.md, STATUS.md
+(no build/ folders, no APKs inside the zip)

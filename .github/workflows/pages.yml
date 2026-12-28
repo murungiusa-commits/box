@@ -1,0 +1,62 @@
+name: Deploy landing page (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'update.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    name: Publish site/
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check that GitHub Pages is on
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if gh api "repos/${GITHUB_REPOSITORY}/pages" >/dev/null 2>&1; then
+            echo "GitHub Pages is on"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          elif gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow >/dev/null 2>&1; then
+            echo "GitHub Pages was turned on for this repository"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=GitHub Pages is off::Turn on GitHub Pages once: repository Settings > Pages > Build and deployment > Source: GitHub Actions. Then run this workflow again (Actions > Deploy landing page > Run workflow)."
+          fi
+
+      - name: Configure GitHub Pages
+        if: steps.pages.outputs.ok == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload site as the Pages artifact
+        if: steps.pages.outputs.ok == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.pages.outputs.ok == 'true'
+        uses: actions/deploy-pages@v4

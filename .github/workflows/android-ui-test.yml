@@ -1,0 +1,239 @@
+name: UI screenshots and touch test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Raytech-MovieBox-source/raytech-module/**'
+      - 'Raytech-MovieBox-source/apktool-project/**'
+      - 'Raytech-MovieBox-source/tests/ui_tour.py'
+      - '.github/workflows/android-ui-test.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  ui:
+    name: Emulator tour (touches + screenshots)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      IMG: system-images;android-34;google_apis;x86_64
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up build SDK (platform 36 + build-tools 36.0.0)
+        run: |
+          set -euo pipefail
+          SDK="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$SDK/platforms" "$SDK/build-tools"
+          curl -fsSL -o "$RUNNER_TEMP/build-tools.zip" https://dl.google.com/android/repository/build-tools_r36_linux.zip
+          curl -fsSL -o "$RUNNER_TEMP/platform-36.zip" https://dl.google.com/android/repository/platform-36_r02.zip
+          unzip -q "$RUNNER_TEMP/build-tools.zip" -d "$SDK/build-tools"
+          unzip -q "$RUNNER_TEMP/platform-36.zip" -d "$SDK/platforms"
+          mv "$SDK/build-tools/android-16" "$SDK/build-tools/36.0.0"
+          test -f "$SDK/platforms/android-36/android.jar"
+          test -x "$SDK/build-tools/36.0.0/d8"
+          # Only the build step uses this small SDK. The emulator needs the
+          # runner's full Android SDK (sdkmanager, emulator, adb).
+          echo "LOCAL_SDK=$SDK" >> "$GITHUB_ENV"
+
+      - name: Install baksmali
+        run: |
+          mkdir -p "$RUNNER_TEMP/smali-tools/bin"
+          curl -fsSL -o "$RUNNER_TEMP/smali-tools/baksmali.jar" \
+            https://github.com/baksmali/smali/releases/download/3.0.10/baksmali-3.0.10-fat-release.jar
+          printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$RUNNER_TEMP/smali-tools/baksmali.jar" > "$RUNNER_TEMP/smali-tools/bin/baksmali"
+          chmod +x "$RUNNER_TEMP/smali-tools/bin/baksmali"
+          echo "$RUNNER_TEMP/smali-tools/bin" >> "$GITHUB_PATH"
+
+      - name: Build the signed APK
+        working-directory: Raytech-MovieBox-source
+        run: |
+          chmod +x build.sh
+          export ANDROID_HOME="$LOCAL_SDK"
+          export ANDROID_SDK_ROOT="$LOCAL_SDK"
+          export PATH="$LOCAL_SDK/build-tools/36.0.0:$RUNNER_TEMP/smali-tools/bin:$PATH"
+          ./build.sh
+
+      - name: Prepare screenshot folder
+        run: |
+          mkdir -p screenshots
+          echo "tour did not start" > screenshots/ui-report.txt
+
+      - name: Enable KVM (hardware acceleration for the emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Install emulator and Android 14 system image
+        run: |
+          set -eu
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+          CT="$(ls -d "$SDK"/cmdline-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$CT" ]; then
+            echo "::error title=No cmdline-tools::SDK is $SDK: $(ls "$SDK" | tr '\n' ' ')"
+            exit 1
+          fi
+          export PATH="$CT/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          echo "$CT/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/emulator" >> "$GITHUB_PATH"
+          (yes || true) | sdkmanager --licenses >/dev/null 2>&1 || true
+          if ! sdkmanager "platform-tools" "emulator" "$IMG" > /tmp/sdk.log 2>&1; then
+            echo "::error title=sdkmanager failed::$(tail -c 900 /tmp/sdk.log | tr '\n' '|')"
+            exit 1
+          fi
+          echo "installed: $(ls "$SDK/system-images/android-34/google_apis/" 2>/dev/null | tr '\n' ' ')"
+
+      - name: Boot the Android 14 emulator
+        run: |
+          set -eu
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+          CT="$(ls -d "$SDK"/cmdline-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          export PATH="$CT/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          if ! (echo no | avdmanager create avd -n rt -k "$IMG" -d pixel_6 -p "$ANDROID_AVD_HOME/rt.avd" --force > /tmp/avd.log 2>&1 \
+                  || echo no | avdmanager create avd -n rt -k "$IMG" -p "$ANDROID_AVD_HOME/rt.avd" --force >> /tmp/avd.log 2>&1); then
+            echo "::error title=avdmanager failed::$(tail -c 900 /tmp/avd.log | tr '\n' '|')"
+            exit 1
+          fi
+          echo "avd home: $(ls "$ANDROID_AVD_HOME" | tr '\n' ' ') | list-avds: $(emulator -list-avds | tr '\n' ' ')"
+          nohup emulator -avd rt -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 2048 -cores 2 > /tmp/emulator.log 2>&1 &
+          EMU_PID=$!
+          adb start-server >/dev/null 2>&1 || true
+          boot=""
+          for i in $(seq 1 120); do
+            boot="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+            [ "$boot" = "1" ] && break
+            if ! kill -0 "$EMU_PID" 2>/dev/null; then break; fi
+            sleep 3
+          done
+          if [ "$boot" != "1" ]; then
+            echo "::error title=Emulator did not boot::$(tail -c 900 /tmp/emulator.log | tr '\n' '|')"
+            adb devices || true
+            exit 1
+          fi
+          sleep 6
+          adb shell wm dismiss-keyguard || true
+          adb devices
+
+      - name: Install APK, touch the screens, take screenshots
+        run: |
+          set -eu
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export PATH="$SDK/platform-tools:$PATH"
+          APK="$(ls Raytech-MovieBox-source/RTMovies-*.apk | grep -v -- '-update' | head -1)"
+          echo "Installing $APK"
+          if ! adb install -r "$APK" > screenshots/install.txt 2>&1; then
+            echo "::error title=adb install failed::$(tail -c 900 screenshots/install.txt | tr '\n' '|')"
+            exit 1
+          fi
+          adb shell pm grant space.flip.flow android.permission.POST_NOTIFICATIONS || true
+          adb shell settings put global window_animation_scale 1.0 || true
+          adb shell settings put global transition_animation_scale 1.0 || true
+          adb shell settings put global animator_duration_scale 1.0 || true
+          adb logcat -c || true
+          python3 Raytech-MovieBox-source/tests/ui_tour.py screenshots || true
+          adb logcat -d > screenshots/logcat.txt || true
+          adb shell dumpsys activity activities > screenshots/activities.txt || true
+          if [ -f screenshots/ui-report.txt ]; then
+            cp screenshots/ui-report.txt screenshots/ci-report.txt
+            NOTES="$(grep -E 'NOT FOUND|FAILED|stopped|Error' screenshots/ui-report.txt | head -8 | tr '\n' '|' | cut -c1-900 || true)"
+            if [ -n "$NOTES" ]; then
+              echo "::warning title=UI tour notes::$NOTES"
+            else
+              echo "::notice title=UI tour::all steps found their controls"
+            fi
+            TAIL="$(tail -n 10 screenshots/ui-report.txt | tr '\n' '|' | cut -c1-900)"
+            echo "::notice title=UI tour tail::$TAIL"
+          fi
+
+      - name: Stop the emulator
+        if: always()
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          "$SDK/platform-tools/adb" emu kill || true
+
+      - name: Check for crashes in logcat
+        run: |
+          set -eu
+          if [ ! -f screenshots/logcat.txt ]; then
+            echo "::warning title=No logcat::screenshots/logcat.txt was not written"
+            exit 0
+          fi
+          if grep -nE "FATAL EXCEPTION|VerifyError|NoClassDefFoundError|AndroidRuntime: .*space\.flip\.flow|Process: space\.flip\.flow" screenshots/logcat.txt > /tmp/crash.txt; then
+            echo "A crash or verifier error from space.flip.flow was found in logcat" >> "$GITHUB_STEP_SUMMARY"
+            MSG="$(head -n 12 /tmp/crash.txt | tr '\n' '|' | cut -c1-900)"
+            echo "::error title=Crash in logcat::$MSG"
+            exit 1
+          fi
+          echo "No crash in logcat" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Logcat::no crash from space.flip.flow"
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish screenshots to the website folder
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import base64, glob, json, os, subprocess
+          repo = os.environ["GITHUB_REPOSITORY"]
+          def put(path, data, message):
+              url = f"repos/{repo}/contents/{path}"
+              sha = subprocess.run(["gh", "api", f"{url}?ref=main", "--jq", ".sha"],
+                                   capture_output=True, text=True).stdout.strip()
+              body = {"message": message, "content": base64.b64encode(data).decode(), "branch": "main"}
+              if sha:
+                  body["sha"] = sha
+              r = subprocess.run(["gh", "api", "-X", "PUT", url, "--input", "-"],
+                                 input=json.dumps(body), capture_output=True, text=True)
+              print(path, "ok" if r.returncode == 0 else r.stderr[:200])
+              return r.returncode == 0
+          shots = sorted(glob.glob("screenshots/*.png"))
+          names = []
+          ok = True
+          for p in shots:
+              name = os.path.basename(p)
+              with open(p, "rb") as f:
+                  ok = put(f"site/screenshots/{name}", f.read(), f"UI screenshots: {name}") and ok
+              names.append(name)
+          with open("screenshots/manifest.json", "w") as f:
+              json.dump({"screenshots": names}, f, indent=2)
+          with open("screenshots/manifest.json", "rb") as f:
+              ok = put("site/screenshots/manifest.json", f.read(), "UI screenshots: manifest") and ok
+          if not ok:
+              raise SystemExit(1)
+          PY
+          gh workflow run "Deploy landing page (GitHub Pages)" --ref main || true
