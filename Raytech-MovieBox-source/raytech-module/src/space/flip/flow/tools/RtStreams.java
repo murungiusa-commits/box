@@ -516,7 +516,20 @@ public final class RtStreams {
             if (b != null && b.length() > 0) sBase = b;
             return t;
         }
-        return login(c);
+        String lt = login(c);
+        if (lt != null && lt.length() > 0) return lt;
+        // Fall back to the web (h5) token the app already stores; some gateways accept it.
+        try {
+            SharedPreferences wsp = c == null ? null : c.getSharedPreferences("filmyflow_auth", Context.MODE_PRIVATE);
+            String wt = wsp == null ? "" : wsp.getString("web_token", "");
+            if (wt != null && wt.length() > 0) {
+                sToken = wt;
+                if (sBase == null || sBase.length() == 0) sBase = DEFAULT_BASE;
+                return wt;
+            }
+        } catch (Throwable ignored) {
+        }
+        return "";
     }
 
     private static JSONObject api(Context c, String method, String pathQuery, String body) {
