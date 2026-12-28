@@ -2,13 +2,12 @@
   "latestVersionCode": 39,
   "latestVersionName": "4.5.2",
   "minVersionCode": 38,
-  "graceDays": 7,
+  "graceDays": 0,
   "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.2",
   "message": "Please update RT Movies to continue using it.",
   "updateTitle": "Update available",
   "updateNotes": "This update fixes playback. Movies and shows now play the real video again instead of the short notice video asking you to update the app.",
   "announcementTitle": "",
   "announcement": "",
-  "announcementId": "",
-  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.2/RTMovies-4.5.2.apk"
+  "announcementId": ""
 }
