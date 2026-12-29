@@ -1247,10 +1247,16 @@ public final class RtStreams {
     private static final class ProxyEntry {
         final String base;
         final String cookie;
+        final boolean dash;
 
         ProxyEntry(String base, String cookie) {
+            this(base, cookie, false);
+        }
+
+        ProxyEntry(String base, String cookie, boolean dash) {
             this.base = base;
             this.cookie = cookie;
+            this.dash = dash;
         }
     }
 
@@ -1272,10 +1278,15 @@ public final class RtStreams {
             String base = noQuery.substring(0, slash + 1);
             String file = noQuery.substring(slash + 1);
             if (file.length() == 0) file = "index.mpd";
+            boolean dash = file.toLowerCase().endsWith(".mpd")
+                    || originUrl.toLowerCase().contains(".mpd");
+            // The app's player cannot play DASH (.mpd) directly. Serve those
+            // streams as a synthesized progressive MP4 instead.
+            if (dash) file = "stream.mp4";
             int port = ensureProxy();
             if (port <= 0) return null;
             String id = Integer.toString(PROXY_IDS.incrementAndGet());
-            PROXY_ENTRIES.put(id, new ProxyEntry(base, cookie.trim()));
+            PROXY_ENTRIES.put(id, new ProxyEntry(base, cookie.trim(), dash));
             return "http://127.0.0.1:" + port + "/d/" + id + "/" + file;
         } catch (Throwable t) {
             return null;
@@ -1386,6 +1397,11 @@ public final class RtStreams {
                 return;
             }
 
+            if (e.dash) {
+                serveDash(out, e);
+                return;
+            }
+
             String origin = e.base + rest + query;
             conn = (HttpURLConnection) new URL(origin).openConnection();
             conn.setConnectTimeout(15000);
@@ -1429,6 +1445,260 @@ public final class RtStreams {
                 sock.close();
             } catch (Throwable ignored) {
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ dash to progressive
+
+    private static void serveDash(OutputStream out, ProxyEntry e) {
+        try {
+            byte[] mpdBytes = httpGetBytes(e.base + "index.mpd", e.cookie);
+            if (mpdBytes == null) { write502(out); return; }
+            String mpd = new String(mpdBytes, java.nio.charset.StandardCharsets.UTF_8);
+            String vid = firstRepId(mpd, "video");
+            String aid = firstRepId(mpd, "audio");
+            if (vid == null || aid == null) { write502(out); return; }
+
+            // Patch the audio init so its track id differs from the video track.
+            byte[] vinit = httpGetBytes(e.base + "init-stream" + vid + ".m4s", e.cookie);
+            byte[] ainit = httpGetBytes(e.base + "init-stream" + aid + ".m4s", e.cookie);
+            if (vinit == null || ainit == null) { write502(out); return; }
+
+            // mvhd nextTrackID -> 3 (video track 1 + audio track 2)
+            patchNextTrackId(vinit);
+            // audio tkhd track id -> 2
+            remapTkhd(ainit, 2);
+            // audio trex track id -> 2
+            remapTrex(ainit, 2);
+
+            byte[] vmoov = findBox(vinit, "moov");
+            byte[] amoov = findBox(ainit, "moov");
+            if (vmoov == null || amoov == null) { write502(out); return; }
+            byte[] vmvhd = findBox(vmoov, "mvhd");
+            byte[] vtrak = findBox(vmoov, "trak");
+            byte[] vmvex = findBox(vmoov, "mvex");
+            byte[] vtrex = vmvex == null ? null : findBox(vmvex, "trex");
+            byte[] atrak = findBox(amoov, "trak");
+            byte[] amvex = findBox(amoov, "mvex");
+            byte[] atrex = amvex == null ? null : findBox(amvex, "trex");
+            if (vmvhd == null || vtrak == null || atrak == null) { write502(out); return; }
+            if (atrex != null) {
+                atrex = atrex.clone();
+                if (atrex.length >= 13) writeInt(atrex, 12, 2);
+            }
+            byte[] mvexChildren = (vtrex == null) ? atrex : (atrex == null ? vtrex : concat(vtrex, atrex));
+            byte[] mvexBox = mvexChildren == null ? null : makeBox("mvex", mvexChildren);
+
+            byte[] ftyp = findBox(vinit, "ftyp");
+            if (ftyp == null) { write502(out); return; }
+
+            byte[] moovPayload = (mvexBox == null)
+                    ? concat(vmvhd, vtrak, atrak)
+                    : concat(vmvhd, vtrak, atrak, mvexBox);
+            byte[] moovBox = makeBox("moov", moovPayload);
+
+            StringBuilder head = new StringBuilder();
+            head.append("HTTP/1.1 200 OK\r\n");
+            head.append("Content-Type: video/mp4\r\n");
+            head.append("Access-Control-Allow-Origin: *\r\n");
+            head.append("Connection: close\r\n\r\n");
+            writeText(out, head.toString());
+            out.write(ftyp);
+            out.write(moovBox);
+            out.flush();
+
+            int n = 1;
+            while (true) {
+                String vname = "chunk-stream" + vid + "-"
+                        + String.format(java.util.Locale.US, "%05d", n) + ".m4s";
+                byte[] vchunk = httpGetBytes(e.base + vname, e.cookie);
+                if (vchunk == null) break;
+                String aname = "chunk-stream" + aid + "-"
+                        + String.format(java.util.Locale.US, "%05d", n) + ".m4s";
+                byte[] achunk = httpGetBytes(e.base + aname, e.cookie);
+                if (achunk != null) remapTfhd(achunk, 2);
+                out.write(vchunk);
+                if (achunk != null) out.write(achunk);
+                out.flush();
+                n++;
+            }
+        } catch (Throwable ignored) {
+            try {
+                write502(out);
+            } catch (Throwable ignored2) {
+            }
+        }
+    }
+
+    private static String firstRepId(String mpd, String contentType) {
+        try {
+            java.util.regex.Pattern p = java.util.regex.Pattern.compile(
+                    "contentType=\"" + contentType + "\"[^>]*>.*?<Representation[^>]*id=\"(\\d+)\"",
+                    java.util.regex.Pattern.DOTALL);
+            java.util.regex.Matcher m = p.matcher(mpd);
+            if (m.find()) return m.group(1);
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static void patchNextTrackId(byte[] data) {
+        try {
+            byte[] needle = "mvhd".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            int idx = indexOfBytes(data, needle, 0);
+            if (idx < 4) return;
+            int boxStart = idx - 4;
+            int pos = boxStart + 104;
+            if (pos + 4 <= data.length) writeInt(data, pos, 3);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void remapTkhd(byte[] data, int newId) {
+        try {
+            byte[] needle = "tkhd".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            int idx = indexOfBytes(data, needle, 0);
+            if (idx < 4) return;
+            int pos = idx + 16; // track id
+            if (pos + 4 <= data.length) writeInt(data, pos, newId);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void remapTrex(byte[] data, int newId) {
+        try {
+            byte[] needle = "trex".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            int idx = indexOfBytes(data, needle, 0);
+            if (idx < 4) return;
+            int pos = idx + 8; // track id
+            if (pos + 4 <= data.length) writeInt(data, pos, newId);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void remapTfhd(byte[] data, int newId) {
+        try {
+            byte[] needle = "tfhd".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            int idx = 0;
+            while (true) {
+                int j = indexOfBytes(data, needle, idx);
+                if (j < 0) break;
+                int pos = j + 8; // track id
+                if (pos + 4 <= data.length) writeInt(data, pos, newId);
+                idx = j + 4;
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static byte[] httpGetBytes(String url, String cookie) {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(30000);
+            c.setRequestMethod("GET");
+            c.setInstanceFollowRedirects(true);
+            if (cookie != null && cookie.length() > 0) c.setRequestProperty("Cookie", cookie);
+            String ua = (sUserAgent != null && sUserAgent.length() > 0)
+                    ? sUserAgent
+                    : "com.community.oneroom/50020133 (Linux; U; Android 14; en_US; Pixel 7; Build/UP1A.231005.007; Cronet/135.0.7012.3)";
+            c.setRequestProperty("User-Agent", ua);
+            int code = c.getResponseCode();
+            if (code < 200 || code >= 300) return null;
+            InputStream is = c.getInputStream();
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
+            is.close();
+            return bos.toByteArray();
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private static byte[] findBox(byte[] data, String type) {
+        try {
+            int off = 0;
+            byte[] t = type.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            while (off + 8 <= data.length) {
+                int size = readInt(data, off);
+                if (size < 8) size = data.length - off;
+                if (size <= 0 || off + size > data.length) break;
+                if (data[off + 4] == t[0] && data[off + 5] == t[1]
+                        && data[off + 6] == t[2] && data[off + 7] == t[3]) {
+                    byte[] r = new byte[size];
+                    System.arraycopy(data, off, r, 0, size);
+                    return r;
+                }
+                off += size;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static int readInt(byte[] b, int off) {
+        return ((b[off] & 0xff) << 24) | ((b[off + 1] & 0xff) << 16)
+                | ((b[off + 2] & 0xff) << 8) | (b[off + 3] & 0xff);
+    }
+
+    private static void writeInt(byte[] b, int off, int val) {
+        b[off] = (byte) (val >>> 24);
+        b[off + 1] = (byte) (val >>> 16);
+        b[off + 2] = (byte) (val >>> 8);
+        b[off + 3] = (byte) (val);
+    }
+
+    private static byte[] concat(byte[]... arrays) {
+        int len = 0;
+        for (byte[] a : arrays) if (a != null) len += a.length;
+        byte[] out = new byte[len];
+        int pos = 0;
+        for (byte[] a : arrays) {
+            if (a != null) {
+                System.arraycopy(a, 0, out, pos, a.length);
+                pos += a.length;
+            }
+        }
+        return out;
+    }
+
+    private static byte[] makeBox(String type, byte[] payload) {
+        byte[] t = type.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        int pl = (payload == null) ? 0 : payload.length;
+        byte[] out = new byte[8 + pl];
+        writeInt(out, 0, out.length);
+        out[4] = t[0]; out[5] = t[1]; out[6] = t[2]; out[7] = t[3];
+        if (pl > 0) System.arraycopy(payload, 0, out, 8, pl);
+        return out;
+    }
+
+    private static int indexOfBytes(byte[] data, byte[] needle, int start) {
+        if (needle == null || needle.length == 0) return start;
+        for (int i = Math.max(0, start); i <= data.length - needle.length; i++) {
+            boolean ok = true;
+            for (int j = 0; j < needle.length; j++) {
+                if (data[i + j] != needle[j]) { ok = false; break; }
+            }
+            if (ok) return i;
+        }
+        return -1;
+    }
+
+    private static int indexOfBytes(byte[] data, byte[] needle) {
+        return indexOfBytes(data, needle, 0);
+    }
+
+    private static void write502(OutputStream out) {
+        try {
+            out.write("HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                    .getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            out.flush();
+        } catch (Throwable ignored) {
         }
     }
 

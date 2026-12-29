@@ -812,7 +812,7 @@
     :cond_1ed
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdateActivity;->statusView:Landroid/widget/TextView;
 
-    const-string v4, "Could not reach GitHub. Check your connection and try again."
+    const-string v4, "Could not reach the update server. Check your connection and try again."
 
     invoke-virtual {v1, v4}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
@@ -1827,7 +1827,7 @@
     invoke-virtual {v5, v8, v9}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     .line 592
-    const-string v8, "Counted from this app\'s GitHub release APK downloads. The same number shows on the Settings card and the website."
+    const-string v8, "Counted from this app\'s official release APK downloads. The same number shows on the Settings card and the website."
 
     .line 594
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
