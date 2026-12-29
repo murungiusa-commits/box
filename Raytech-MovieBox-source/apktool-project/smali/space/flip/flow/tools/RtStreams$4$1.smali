@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 1308
+    .line 1303
     iput-object p1, p0, Lspace/flip/flow/tools/RtStreams$4$1;->this$0:Lspace/flip/flow/tools/RtStreams$4;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RtStreams$4$1;->val$s:Ljava/net/Socket;
@@ -47,11 +47,11 @@
 .method public run()V
     .registers 2
 
-    .line 1311
+    .line 1306
     iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$4$1;->val$s:Ljava/net/Socket;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtStreams;->-$$Nest$smhandleProxy(Ljava/net/Socket;)V
 
-    .line 1312
+    .line 1307
     return-void
 .end method
