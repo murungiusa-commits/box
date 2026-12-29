@@ -64,10 +64,29 @@ public final class RtStreams {
 
 
     private static final String PKG = "com.community.oneroom";
-    private static final int VERSION_CODE = 50020126;
-    private static final String VERSION_NAME = "4.0.02";
+    // Current MovieBox build (4.0.05.1214.03). The server sends the 23s update
+    // notice clip to older builds and to requests without a valid X-Client-Build.
+    private static final int VERSION_CODE = 50020141;
+    private static final String VERSION_NAME = "4.0.05.1214.03";
 
     private static final String GATEWAY_KEY_B64 = "76iRl07s0xSN9jqmEWAt79EBJZulIQIsV64FZr2O";
+    // SHA-256 of the original MovieBox signing certificate (CN=tsoneroom).
+    // MovieBox's X-Client-Build header is derived from it.
+    private static final String CERT_SHA256 =
+            "03d4b741632d136bc23e2de4c6adcdb7712f1980b619c183221801730bbd0410";
+    private static final String BUILD_SALT = "oneroom";
+
+    // Viewer regions the service accepts. The server reads the viewer address
+    // from these headers; without them the gateway answers 403 in blocked regions.
+    private static final String[] VIEWER_IPS = {
+            "102.89.0.10",   // NG
+            "41.90.0.10",    // KE
+            "102.68.0.10",   // ZA
+            "154.160.0.10",  // GH
+            "145.112.0.10",  // NL
+            "53.128.0.10"    // DE
+    };
+    private static int sViewerIdx = 0;
 
     private static final String BFF = "/wefeed-mobile-bff";
     private static final String DECOY_HASH = "80da52722ee7de7a4303290af6783424";
@@ -132,8 +151,25 @@ public final class RtStreams {
                 return cached.json;
             }
 
-            // Primary: the UGC download path (direct mp4 URLs) - the way the working
-            // reference client streams. This avoids the decoy "update the app" video.
+            // Primary: signed mobile play-info/v2 with the current build tag and
+            // viewer address. The server returns the real CDN stream (DASH
+            // index.mpd + signCookie); the 23s update notice clip is filtered out.
+            JSONObject pi = mobilePlayInfo(c, subjectId, detailPath, se, ep);
+            JSONObject pid = pi == null ? null : pi.optJSONObject("data");
+            if (pid == null && pi != null && pi.has("streams")) pid = pi;
+            if (pid != null) {
+                JSONArray pstreams = pid.optJSONArray("streams");
+                if (pstreams == null) pstreams = pid.optJSONArray("streamList");
+                if (pstreams == null) pstreams = pid.optJSONArray("list");
+                if (pstreams != null && pstreams.length() > 0) {
+                    JSONArray filtered = buildStreamsFromPlayInfo(pstreams);
+                    if (filtered != null && filtered.length() > 0) {
+                        CACHE.put(cacheKey, new CacheEntry(filtered));
+                        return filtered;
+                    }
+                }
+            }
+
             // Fallback: the UGC download path (direct mp4 URLs).
             JSONObject first = api(c, "GET",
                     BFF + "/ugc/video/first-by-subject?subjectId=" + enc(subjectId), null);
@@ -174,29 +210,11 @@ public final class RtStreams {
                 }
             }
 
-            // Fallback: the resource endpoint (extra mirrors / download releases) also
-            // carries signCookie-bearing streams on some titles.
+            // Last fallback: resource list / UGC direct files.
             JSONArray rstreams = resourceStreams(c, subjectId, se, ep);
             if (rstreams != null && rstreams.length() > 0) {
                 CACHE.put(cacheKey, new CacheEntry(rstreams));
                 return rstreams;
-            }
-
-            // Last resort: signed mobile play-info (DASH / signCookie streams).
-            JSONObject pi = mobilePlayInfo(c, subjectId, detailPath, se, ep);
-            JSONObject pid = pi == null ? null : pi.optJSONObject("data");
-            if (pid == null && pi != null && pi.has("streams")) pid = pi;
-            if (pid != null) {
-                JSONArray pstreams = pid.optJSONArray("streams");
-                if (pstreams == null) pstreams = pid.optJSONArray("streamList");
-                if (pstreams == null) pstreams = pid.optJSONArray("list");
-                if (pstreams != null && pstreams.length() > 0) {
-                    JSONArray filtered = buildStreamsFromPlayInfo(pstreams);
-                    if (filtered != null && filtered.length() > 0) {
-                        CACHE.put(cacheKey, new CacheEntry(filtered));
-                        return filtered;
-                    }
-                }
             }
             return null;
         } catch (Throwable t) {
@@ -336,8 +354,8 @@ public final class RtStreams {
             ci.put("model", model);
             ci.put("system_language", "en");
             ci.put("net", "NETWORK_WIFI");
-            ci.put("region", "US");
-            ci.put("timezone", "Asia/Kolkata");
+            ci.put("region", "NG");
+            ci.put("timezone", "Africa/Lagos");
             ci.put("sp_code", "40401");
             ci.put("X-Play-Mode", "2");
         } catch (Throwable ignored) {
@@ -444,8 +462,25 @@ public final class RtStreams {
         h.put("x-tr-signature", tsStr + "|2|" + sig);
         h.put("x-client-info", sClientInfo != null ? sClientInfo : "{}");
         h.put("x-client-status", "0");
+        // Build tag: <ts>.<md5(sha256(cert) + "oneroom" + ts)>. Without it the
+        // gateway serves the update-notice clip instead of the film.
+        h.put("X-Client-Build", buildTag(ts));
+        // Viewer address so the region gate accepts the request.
+        String ip = VIEWER_IPS[Math.abs(sViewerIdx) % VIEWER_IPS.length];
+        h.put("x-forwarded-for", ip);
+        h.put("CloudFront-Viewer-Address", ip + ":443");
         if (token != null && token.length() > 0) h.put("Authorization", "Bearer " + token);
         return h;
+    }
+
+    /** Build tag the current MovieBox client sends: <ts>.<md5(certHash + salt + ts)>. */
+    public static String buildTagForTest(long tsMs) {
+        return buildTag(tsMs);
+    }
+
+    private static String buildTag(long tsMs) {
+        String t = Long.toString(tsMs);
+        return t + "." + md5Hex((CERT_SHA256 + BUILD_SALT + t).getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     // ---------------------------------------------------------------- network
@@ -732,6 +767,8 @@ public final class RtStreams {
         String lower = url.toLowerCase(Locale.US);
         if (lower.contains("macdn.aoneroom.com")) return true;
         if (lower.contains("macdn.aoneroom.com/other/")) return true;
+        // Server-side update notice clip: /other/... on any aoneroom host.
+        if (lower.contains("aoneroom.com/other/")) return true;
         if (lower.contains("b164fbfb43477929")) return true;
         if (lower.contains(DECOY_HASH)) return true;
         long seconds = duration;
@@ -968,8 +1005,6 @@ public final class RtStreams {
             }
 
             JSONObject firstRoot = null;
-            JSONObject firstOnlyEdge = null;
-            JSONArray firstOnlyEdgeStreams = null;
             int tried = 0;
             for (String base : bases) {
                 if (tried >= 4) break;
@@ -1020,31 +1055,13 @@ public final class RtStreams {
                 if (pstreams == null) pstreams = data.optJSONArray("list");
                 if (pstreams == null || pstreams.length() == 0) continue;
 
-                // Prefer an unpaced (CloudFront-Policy) stream. If this host
-                // only has an Edge-Cache-Cookie stream, remember it and try the
-                // next host for a better one.
-                boolean hasCloudFront = false;
-                boolean hasEdge = false;
                 JSONArray built = buildStreamsFromPlayInfo(pstreams);
-                for (int i = 0; i < pstreams.length(); i++) {
-                    JSONObject s = pstreams.optJSONObject(i);
-                    if (s == null) continue;
-                    String sc = s.optString("signCookie", s.optString("sign_cookie", ""));
-                    if (sc.contains("CloudFront-Policy=")) hasCloudFront = true;
-                    if (sc.contains("Edge-Cache-Cookie=")) hasEdge = true;
-                }
                 if (built != null && built.length() > 0) {
-                    if (hasCloudFront || !hasEdge) {
-                        return root;
-                    }
-                    if (firstOnlyEdge == null) {
-                        firstOnlyEdge = root;
-                        firstOnlyEdgeStreams = built;
-                    }
+                    return root;
                 }
                 if (firstRoot == null) firstRoot = root;
             }
-            return firstOnlyEdge != null ? firstOnlyEdge : firstRoot;
+            return firstRoot;
         } catch (Throwable t) {
             return null;
         }
@@ -1136,9 +1153,15 @@ public final class RtStreams {
             if (url.length() == 0) url = r.optString("playUrl", "");
             String signCookie = r.optString("signCookie", "");
             if (signCookie.length() == 0) signCookie = r.optString("sign_cookie", "");
+            String originUrl = url;
             if (signCookie.length() > 0) {
                 String extracted = extractRealStreamUrl(url, signCookie);
-                if (extracted != null && extracted.length() > 0) url = extracted;
+                if (extracted != null && extracted.length() > 0) originUrl = extracted;
+                url = originUrl;
+                // The CDN needs the signCookie as a Cookie header. Route the
+                // manifest and segments through the loopback relay below.
+                String proxied = proxyStreamUrl(originUrl, signCookie);
+                if (proxied != null && proxied.length() > 0) url = proxied;
             }
             long duration = r.optLong("duration", 0L);
             if (isDecoy(url, duration)) continue;
@@ -1172,6 +1195,10 @@ public final class RtStreams {
                 s.put("codecName", codec);
                 s.put("format", format);
                 s.put("id", id);
+                if (signCookie.length() > 0) {
+                    s.put("signCookie", signCookie);
+                    s.put("originalUrl", originUrl);
+                }
                 rows.add(new Object[]{num, s});
             } catch (Throwable ignored) {
             }
@@ -1186,6 +1213,200 @@ public final class RtStreams {
         JSONArray out = new JSONArray();
         for (Object[] row : rows) out.put(row[1]);
         return out;
+    }
+
+    // ------------------------------------------------------------- loopback
+    // The CDN manifest and segments require the signCookie as a Cookie header.
+    // The player cannot attach cookies, so signed stream URLs point at a small
+    // HTTP relay on 127.0.0.1 that adds the header and passes bytes through
+    // (including Range requests).
+
+    private static final class ProxyEntry {
+        final String base;
+        final String cookie;
+
+        ProxyEntry(String base, String cookie) {
+            this.base = base;
+            this.cookie = cookie;
+        }
+    }
+
+    private static final Map<String, ProxyEntry> PROXY_ENTRIES =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.atomic.AtomicInteger PROXY_IDS =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private static int sProxyPort;
+
+    private static String proxyStreamUrl(String originUrl, String cookie) {
+        try {
+            if (originUrl == null || originUrl.length() == 0) return null;
+            if (!originUrl.startsWith("http://") && !originUrl.startsWith("https://")) return null;
+            if (cookie == null || cookie.length() == 0) return null;
+            int q = originUrl.indexOf('?');
+            String noQuery = q >= 0 ? originUrl.substring(0, q) : originUrl;
+            int slash = noQuery.lastIndexOf('/');
+            if (slash < 0) return null;
+            String base = noQuery.substring(0, slash + 1);
+            String file = noQuery.substring(slash + 1);
+            if (file.length() == 0) file = "index.mpd";
+            int port = ensureProxy();
+            if (port <= 0) return null;
+            String id = Integer.toString(PROXY_IDS.incrementAndGet());
+            PROXY_ENTRIES.put(id, new ProxyEntry(base, cookie.trim()));
+            return "http://127.0.0.1:" + port + "/d/" + id + "/" + file;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static synchronized int ensureProxy() {
+        if (sProxyPort > 0) return sProxyPort;
+        try {
+            final java.net.ServerSocket ss = new java.net.ServerSocket(
+                    0, 32, java.net.InetAddress.getByName("127.0.0.1"));
+            sProxyPort = ss.getLocalPort();
+            Thread t = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    while (!ss.isClosed()) {
+                        try {
+                            final java.net.Socket s = ss.accept();
+                            Thread w = new Thread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    handleProxy(s);
+                                }
+                            });
+                            w.setDaemon(true);
+                            w.start();
+                        } catch (Throwable ignored) {
+                            if (ss.isClosed()) break;
+                        }
+                    }
+                }
+            });
+            t.setDaemon(true);
+            t.setName("rt-stream-proxy");
+            t.start();
+            return sProxyPort;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private static String readLine(InputStream in) throws java.io.IOException {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        int c;
+        while ((c = in.read()) >= 0) {
+            if (c == '\n') break;
+            if (c != '\r') bos.write(c);
+        }
+        if (c < 0 && bos.size() == 0) return null;
+        return new String(bos.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private static void writeText(OutputStream out, String text) throws java.io.IOException {
+        out.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        out.flush();
+    }
+
+    private static void copyHeader(HttpURLConnection conn, String name, StringBuilder head) {
+        String v = conn.getHeaderField(name);
+        if (v != null && v.length() > 0) head.append(name).append(": ").append(v).append("\r\n");
+    }
+
+    private static void handleProxy(java.net.Socket sock) {
+        HttpURLConnection conn = null;
+        try {
+            sock.setSoTimeout(30000);
+            InputStream in = sock.getInputStream();
+            OutputStream out = sock.getOutputStream();
+            String line = readLine(in);
+            if (line == null) return;
+            String[] parts = line.split(" ");
+            if (parts.length < 2) return;
+            String method = parts[0];
+            String target = parts[1];
+            String range = null;
+            String h;
+            while ((h = readLine(in)) != null && h.length() > 0) {
+                int c = h.indexOf(':');
+                if (c > 0 && h.substring(0, c).trim().equalsIgnoreCase("range")) {
+                    range = h.substring(c + 1).trim();
+                }
+            }
+            String path = target;
+            String query = "";
+            int qm = path.indexOf('?');
+            if (qm >= 0) {
+                query = path.substring(qm);
+                path = path.substring(0, qm);
+            }
+            if (!path.startsWith("/d/")) {
+                writeText(out, "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                return;
+            }
+            int next = path.indexOf('/', 3);
+            if (next < 0) {
+                writeText(out, "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                return;
+            }
+            String id = path.substring(3, next);
+            String rest = path.substring(next + 1);
+            ProxyEntry e = PROXY_ENTRIES.get(id);
+            if (e == null) {
+                writeText(out, "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                return;
+            }
+            if ("OPTIONS".equalsIgnoreCase(method)) {
+                writeText(out, "HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: *\r\nConnection: close\r\n\r\n");
+                return;
+            }
+
+            String origin = e.base + rest + query;
+            conn = (HttpURLConnection) new URL(origin).openConnection();
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestMethod("HEAD".equalsIgnoreCase(method) ? "HEAD" : "GET");
+            conn.setRequestProperty("Cookie", e.cookie);
+            conn.setRequestProperty("User-Agent", sUserAgent != null ? sUserAgent : oldUserAgent());
+            if (range != null) conn.setRequestProperty("Range", range);
+
+            int code = conn.getResponseCode();
+            InputStream body = code >= 200 && code < 400 ? conn.getInputStream() : conn.getErrorStream();
+            String reason = code == 206 ? "Partial Content" : (code == 200 ? "OK" : (code == 404 ? "Not Found" : "Error"));
+            StringBuilder head = new StringBuilder();
+            head.append("HTTP/1.1 ").append(code).append(' ').append(reason).append("\r\n");
+            copyHeader(conn, "Content-Type", head);
+            copyHeader(conn, "Content-Length", head);
+            copyHeader(conn, "Content-Range", head);
+            copyHeader(conn, "Accept-Ranges", head);
+            copyHeader(conn, "Last-Modified", head);
+            copyHeader(conn, "ETag", head);
+            head.append("Access-Control-Allow-Origin: *\r\n");
+            head.append("Connection: close\r\n\r\n");
+            writeText(out, head.toString());
+            if (!"HEAD".equalsIgnoreCase(method) && body != null) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = body.read(buf)) > 0) out.write(buf, 0, n);
+                out.flush();
+            }
+        } catch (Throwable ignored) {
+            try {
+                if (sock != null) {
+                    writeText(sock.getOutputStream(), "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                }
+            } catch (Throwable ignored2) {
+            }
+        } finally {
+            if (conn != null) conn.disconnect();
+            try {
+                sock.close();
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     // ------------------------------------------------------------------ misc

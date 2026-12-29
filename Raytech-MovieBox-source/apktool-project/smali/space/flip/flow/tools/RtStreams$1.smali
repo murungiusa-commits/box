@@ -27,7 +27,7 @@
 .method constructor <init>(IFZ)V
     .registers 4
 
-    .line 81
+    .line 100
     invoke-direct {p0, p1, p2, p3}, Ljava/util/LinkedHashMap;-><init>(IFZ)V
 
     return-void
@@ -47,7 +47,7 @@
         }
     .end annotation
 
-    .line 84
+    .line 103
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtStreams$1;->size()I
 
     move-result p1

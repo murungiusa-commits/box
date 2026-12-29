@@ -88,8 +88,8 @@ has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
 has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
 has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
 has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
-has    "version bumped to 4.5.14" 'versionName: 4.5.14' apktool-project/apktool.yml
-has    "versionCode bumped to 51" 'versionCode: 51' apktool-project/apktool.yml
+has    "version bumped to 4.5.15" 'versionName: 4.5.15' apktool-project/apktool.yml
+has    "versionCode bumped to 52" 'versionCode: 52' apktool-project/apktool.yml
 has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
 hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
 hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
@@ -144,7 +144,7 @@ hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/
 hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
 hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
 has    "update.json exists" '"minVersionCode"' ../update.json
-has    "update.json is for 4.5.14 / 51" '"latestVersionCode": 51' ../update.json
+has    "update.json is for 4.5.15 / 52" '"latestVersionCode": 52' ../update.json
 has    "update.json has a grace window" '"graceDays": 7' ../update.json
 has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
@@ -173,7 +173,14 @@ has    "RtStreams uses signed mobile gateway" 'x-tr-signature' raytech-module/sr
 has    "RtStreams resolves the play-info endpoint" 'subject-api/play-info' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams resolves series episodes" 'ugc/collection/download-list' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams filters the update-notice decoy" 'macdn.aoneroom.com' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams filters the /other/ notice clip path" 'aoneroom.com/other/' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams falls back to the old play call" 'return null;' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams sends the MovieBox X-Client-Build tag" 'X-Client-Build' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams uses the original MovieBox cert hash" '03d4b741632d136bc23e2de4c6adcdb7712f1980b619c183221801730bbd0410' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams sends a viewer region address" 'CloudFront-Viewer-Address' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams uses the 4.0.05 client build" '50020141' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams relays signed streams through a loopback server" 'rt-stream-proxy' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams keeps the CDN cookie on the proxy" 'setRequestProperty("Cookie", e.cookie)' raytech-module/src/space/flip/flow/tools/RtStreams.java
 
 echo
 echo "== Results: $PASS passed, $FAIL failed"
