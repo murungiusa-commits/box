@@ -32,6 +32,8 @@
 
 .field public static final K_OPEN:Ljava/lang/String; = "open_downloads"
 
+.field public static final K_OPTIONS:Ljava/lang/String; = "download_options"
+
 .field public static final K_OVERLAY:Ljava/lang/String; = "show_overlay"
 
 .field public static final K_PAUSE_MOBILE:Ljava/lang/String; = "pause_on_mobile"
@@ -63,17 +65,17 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 98
+    .line 100
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 99
+    .line 101
     return-void
 .end method
 
 .method private static action(Landroid/content/Context;Ljava/lang/String;)V
     .registers 6
 
-    .line 251
+    .line 253
     invoke-virtual {p1}, Ljava/lang/String;->hashCode()I
 
     move-result v0
@@ -84,10 +86,10 @@
 
     const/4 v3, 0x0
 
-    sparse-switch v0, :sswitch_data_150
+    sparse-switch v0, :sswitch_data_162
 
     :cond_a
-    goto/16 :goto_73
+    goto/16 :goto_7f
 
     :sswitch_c
     const-string v0, "save_queue"
@@ -100,7 +102,7 @@
 
     const/4 p1, 0x5
 
-    goto/16 :goto_74
+    goto/16 :goto_80
 
     :sswitch_17
     const-string v0, "open_downloads"
@@ -113,9 +115,9 @@
 
     move p1, v3
 
-    goto :goto_74
+    goto/16 :goto_80
 
-    :sswitch_21
+    :sswitch_22
     const-string v0, "export_movies"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -126,9 +128,9 @@
 
     move p1, v1
 
-    goto :goto_74
+    goto :goto_80
 
-    :sswitch_2b
+    :sswitch_2c
     const-string v0, "integrity"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -139,9 +141,22 @@
 
     const/4 p1, 0x7
 
-    goto :goto_74
+    goto :goto_80
 
-    :sswitch_35
+    :sswitch_36
+    const-string v0, "download_options"
+
+    invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p1
+
+    if-eqz p1, :cond_a
+
+    const/16 p1, 0xa
+
+    goto :goto_80
+
+    :sswitch_41
     const-string v0, "load_queue"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -152,9 +167,9 @@
 
     const/4 p1, 0x6
 
-    goto :goto_74
+    goto :goto_80
 
-    :sswitch_3f
+    :sswitch_4b
     const-string v0, "updates"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -165,9 +180,9 @@
 
     const/16 p1, 0x9
 
-    goto :goto_74
+    goto :goto_80
 
-    :sswitch_4a
+    :sswitch_56
     const-string v0, "reset_stats"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -178,9 +193,9 @@
 
     const/4 p1, 0x4
 
-    goto :goto_74
+    goto :goto_80
 
-    :sswitch_54
+    :sswitch_60
     const-string v0, "share_latest"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -191,9 +206,9 @@
 
     const/4 p1, 0x2
 
-    goto :goto_74
+    goto :goto_80
 
-    :sswitch_5e
+    :sswitch_6a
     const-string v0, "dashboard"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -204,9 +219,9 @@
 
     move p1, v2
 
-    goto :goto_74
+    goto :goto_80
 
-    :sswitch_68
+    :sswitch_74
     const-string v0, "import_export"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -217,47 +232,56 @@
 
     const/16 p1, 0x8
 
-    goto :goto_74
+    goto :goto_80
 
-    :goto_73
+    :goto_7f
     const/4 p1, -0x1
 
-    :goto_74
-    packed-switch p1, :pswitch_data_17a
+    :goto_80
+    packed-switch p1, :pswitch_data_190
 
-    goto/16 :goto_14b
+    goto/16 :goto_15e
 
-    .line 308
-    :pswitch_79
+    .line 313
+    :pswitch_85
+    const-class p1, Lspace/flip/flow/tools/RtOptionsActivity;
+
+    invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->openPage(Landroid/content/Context;Ljava/lang/Class;)V
+
+    .line 314
+    goto/16 :goto_15e
+
+    .line 310
+    :pswitch_8c
     const-class p1, Lspace/flip/flow/tools/RtUpdateActivity;
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->openPage(Landroid/content/Context;Ljava/lang/Class;)V
 
-    .line 309
-    goto/16 :goto_14b
+    .line 311
+    goto/16 :goto_15e
 
-    .line 305
-    :pswitch_80
+    .line 307
+    :pswitch_93
     const-class p1, Lspace/flip/flow/tools/RtTransferActivity;
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->openPage(Landroid/content/Context;Ljava/lang/Class;)V
 
-    .line 306
-    goto/16 :goto_14b
+    .line 308
+    goto/16 :goto_15e
 
-    .line 297
-    :pswitch_87
+    .line 299
+    :pswitch_9a
     invoke-static {p0}, Lspace/flip/flow/tools/RtIntegrity;->repairAll(Landroid/content/Context;)I
 
     move-result p1
 
-    .line 298
+    .line 300
     invoke-static {p0}, Lspace/flip/flow/tools/RtIntegrity;->verifyFinished(Landroid/content/Context;)I
 
     move-result v0
 
-    .line 299
-    if-lez v0, :cond_a9
+    .line 301
+    if-lez v0, :cond_bc
 
     new-instance p1, Ljava/lang/StringBuilder;
 
@@ -279,11 +303,11 @@
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    goto/16 :goto_14b
+    goto/16 :goto_15e
 
-    .line 300
-    :cond_a9
-    if-lez p1, :cond_c3
+    .line 302
+    :cond_bc
+    if-lez p1, :cond_d6
 
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -305,100 +329,100 @@
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    goto/16 :goto_14b
+    goto/16 :goto_15e
 
-    .line 301
-    :cond_c3
+    .line 303
+    :cond_d6
     const-string p1, "All downloads look healthy"
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 302
-    goto/16 :goto_14b
+    .line 304
+    goto/16 :goto_15e
 
-    .line 293
-    :pswitch_ca
+    .line 295
+    :pswitch_dd
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtBridge;->open(Landroid/content/Context;I)V
 
-    .line 294
+    .line 296
     const-string p1, "Open Backup to pick a queue file"
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 295
-    goto/16 :goto_14b
+    .line 297
+    goto/16 :goto_15e
 
-    .line 285
-    :pswitch_d4
-    :try_start_d4
+    .line 287
+    :pswitch_e7
+    :try_start_e7
     invoke-static {p0}, Lspace/flip/flow/tools/RtQueue;->export(Landroid/content/Context;)Landroid/net/Uri;
 
     move-result-object p1
 
-    .line 286
+    .line 288
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtQueue;->share(Landroid/content/Context;Landroid/net/Uri;)V
 
-    .line 287
+    .line 289
     const-string p1, "Saved to Downloads/RT Movies"
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
-    :try_end_e0
-    .catchall {:try_start_d4 .. :try_end_e0} :catchall_e2
+    :try_end_f3
+    .catchall {:try_start_e7 .. :try_end_f3} :catchall_f5
+
+    .line 292
+    goto/16 :goto_15e
 
     .line 290
-    goto/16 :goto_14b
-
-    .line 288
-    :catchall_e2
+    :catchall_f5
     move-exception p1
 
-    .line 289
+    .line 291
     const-string p1, "Could not save the queue file"
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 291
-    goto :goto_14b
+    .line 293
+    goto :goto_15e
 
-    .line 280
-    :pswitch_e9
+    .line 282
+    :pswitch_fc
     invoke-static {p0}, Lspace/flip/flow/tools/RtStats;->reset(Landroid/content/Context;)V
 
-    .line 281
+    .line 283
     const-string p1, "Counters cleared"
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 282
-    goto :goto_14b
+    .line 284
+    goto :goto_15e
 
-    .line 277
-    :pswitch_f2
+    .line 279
+    :pswitch_105
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtBridge;->open(Landroid/content/Context;I)V
 
-    .line 278
-    goto :goto_14b
+    .line 280
+    goto :goto_15e
 
-    .line 261
-    :pswitch_f6
+    .line 263
+    :pswitch_109
     nop
 
-    .line 262
+    .line 264
     invoke-static {p0}, Lspace/flip/flow/tools/RtDownloads;->list(Landroid/content/Context;)Ljava/util/List;
 
     move-result-object p1
 
-    .line 263
+    .line 265
     invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object p1
 
-    :goto_ff
+    :goto_112
     invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v0
 
-    if-eqz v0, :cond_114
+    if-eqz v0, :cond_127
 
     invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -406,60 +430,60 @@
 
     check-cast v0, Lspace/flip/flow/tools/RtDownloads$Item;
 
-    .line 264
+    .line 266
     invoke-virtual {v0}, Lspace/flip/flow/tools/RtDownloads$Item;->isDone()Z
 
     move-result v1
 
-    if-eqz v1, :cond_113
+    if-eqz v1, :cond_126
 
-    .line 265
+    .line 267
     nop
 
-    .line 266
-    goto :goto_115
-
     .line 268
-    :cond_113
-    goto :goto_ff
-
-    .line 263
-    :cond_114
-    const/4 v0, 0x0
-
-    .line 269
-    :goto_115
-    if-nez v0, :cond_11d
+    goto :goto_128
 
     .line 270
+    :cond_126
+    goto :goto_112
+
+    .line 265
+    :cond_127
+    const/4 v0, 0x0
+
+    .line 271
+    :goto_128
+    if-nez v0, :cond_130
+
+    .line 272
     const-string p1, "No finished download yet"
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 271
+    .line 273
     return-void
 
-    .line 273
-    :cond_11d
+    .line 275
+    :cond_130
     invoke-static {p0, v0}, Lspace/flip/flow/tools/RtMediaExport;->shareDownload(Landroid/content/Context;Lspace/flip/flow/tools/RtDownloads$Item;)V
 
-    .line 274
-    goto :goto_14b
+    .line 276
+    goto :goto_15e
 
-    .line 256
-    :pswitch_121
+    .line 258
+    :pswitch_134
     invoke-static {p0}, Lspace/flip/flow/tools/RtMediaExport;->exportAll(Landroid/content/Context;)I
 
     move-result p1
 
-    .line 257
-    if-nez p1, :cond_12a
+    .line 259
+    if-nez p1, :cond_13d
 
     const-string p1, "Nothing new to send"
 
-    goto :goto_143
+    goto :goto_156
 
-    :cond_12a
+    :cond_13d
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -484,61 +508,61 @@
 
     move-result-object p1
 
-    :goto_143
+    :goto_156
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 258
-    goto :goto_14b
+    .line 260
+    goto :goto_15e
 
-    .line 253
-    :pswitch_147
+    .line 255
+    :pswitch_15a
     invoke-static {p0, v3}, Lspace/flip/flow/tools/RtBridge;->open(Landroid/content/Context;I)V
 
-    .line 254
+    .line 256
     nop
 
-    .line 313
-    :goto_14b
+    .line 318
+    :goto_15e
     invoke-static {p0}, Lspace/flip/flow/tools/RtControlService;->nudge(Landroid/content/Context;)V
 
-    .line 314
+    .line 319
     return-void
 
-    nop
-
-    :sswitch_data_150
+    :sswitch_data_162
     .sparse-switch
-        -0x689dd672 -> :sswitch_68
-        -0x3e75156c -> :sswitch_5e
-        -0x1cdd8c19 -> :sswitch_54
-        -0x19a03251 -> :sswitch_4a
-        -0xdf91f36 -> :sswitch_3f
-        0x7747c78 -> :sswitch_35
-        0x1d5fff4d -> :sswitch_2b
-        0x3f22be2e -> :sswitch_21
+        -0x689dd672 -> :sswitch_74
+        -0x3e75156c -> :sswitch_6a
+        -0x1cdd8c19 -> :sswitch_60
+        -0x19a03251 -> :sswitch_56
+        -0xdf91f36 -> :sswitch_4b
+        0x7747c78 -> :sswitch_41
+        0x1843ede7 -> :sswitch_36
+        0x1d5fff4d -> :sswitch_2c
+        0x3f22be2e -> :sswitch_22
         0x41579536 -> :sswitch_17
         0x54176bcf -> :sswitch_c
     .end sparse-switch
 
-    :pswitch_data_17a
+    :pswitch_data_190
     .packed-switch 0x0
-        :pswitch_147
-        :pswitch_121
-        :pswitch_f6
-        :pswitch_f2
-        :pswitch_e9
-        :pswitch_d4
-        :pswitch_ca
-        :pswitch_87
-        :pswitch_80
-        :pswitch_79
+        :pswitch_15a
+        :pswitch_134
+        :pswitch_109
+        :pswitch_105
+        :pswitch_fc
+        :pswitch_e7
+        :pswitch_dd
+        :pswitch_9a
+        :pswitch_93
+        :pswitch_8c
+        :pswitch_85
     .end packed-switch
 .end method
 
 .method public static bumpCompose()V
     .registers 4
 
-    .line 441
+    .line 446
     :try_start_0
     const-string v0, "space.flip.flow.rtx.RtSwitchState"
 
@@ -546,7 +570,7 @@
 
     move-result-object v0
 
-    .line 442
+    .line 447
     const-string v1, "bump"
 
     const/4 v2, 0x0
@@ -565,14 +589,14 @@
     :try_end_15
     .catchall {:try_start_0 .. :try_end_15} :catchall_16
 
-    .line 444
+    .line 449
     goto :goto_17
 
-    .line 443
+    .line 448
     :catchall_16
     move-exception v0
 
-    .line 445
+    .line 450
     :goto_17
     return-void
 .end method
@@ -580,7 +604,7 @@
 .method public static choose(Landroid/content/Context;Ljava/lang/String;I)Z
     .registers 7
 
-    .line 400
+    .line 405
     const/4 v0, 0x0
 
     if-eqz p0, :cond_10a
@@ -589,7 +613,7 @@
 
     goto/16 :goto_10a
 
-    .line 402
+    .line 407
     :cond_7
     :try_start_7
     invoke-virtual {p1}, Ljava/lang/String;->hashCode()I
@@ -667,10 +691,10 @@
 
     packed-switch p1, :pswitch_data_11e
 
-    .line 428
+    .line 433
     return v0
 
-    .line 422
+    .line 427
     :pswitch_41
     const/16 p1, 0x64
 
@@ -682,7 +706,7 @@
 
     goto :goto_73
 
-    .line 423
+    .line 428
     :cond_4a
     :try_start_4a
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->storageGuardOn(Landroid/content/Context;)Z
@@ -691,7 +715,7 @@
 
     invoke-static {p0, p1, p2}, Lspace/flip/flow/tools/RtPolicy;->setStorageGuard(Landroid/content/Context;ZI)V
 
-    .line 424
+    .line 429
     invoke-static {p2}, Lspace/flip/flow/tools/RtSettings;->prettyStorage(I)Ljava/lang/String;
 
     move-result-object p1
@@ -722,15 +746,15 @@
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 425
+    .line 430
     goto/16 :goto_100
 
-    .line 422
+    .line 427
     :cond_73
     :goto_73
     return v0
 
-    .line 416
+    .line 421
     :pswitch_74
     const/4 p1, 0x5
 
@@ -742,7 +766,7 @@
 
     goto :goto_a0
 
-    .line 417
+    .line 422
     :cond_7c
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->batteryGuardOn(Landroid/content/Context;)Z
 
@@ -750,7 +774,7 @@
 
     invoke-static {p0, p1, p2}, Lspace/flip/flow/tools/RtPolicy;->setBatteryGuard(Landroid/content/Context;ZI)V
 
-    .line 418
+    .line 423
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
@@ -777,15 +801,15 @@
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 419
+    .line 424
     goto :goto_100
 
-    .line 416
+    .line 421
     :cond_a0
     :goto_a0
     return v0
 
-    .line 410
+    .line 415
     :pswitch_a1
     if-ltz p2, :cond_d0
 
@@ -793,7 +817,7 @@
 
     goto :goto_d0
 
-    .line 411
+    .line 416
     :cond_a6
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->scheduleOn(Landroid/content/Context;)Z
 
@@ -805,7 +829,7 @@
 
     invoke-static {p0, p1, v3, p2}, Lspace/flip/flow/tools/RtPolicy;->setSchedule(Landroid/content/Context;ZII)V
 
-    .line 412
+    .line 417
     invoke-static {p2}, Lspace/flip/flow/tools/RtSettings;->two(I)Ljava/lang/String;
 
     move-result-object p1
@@ -834,15 +858,15 @@
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 413
+    .line 418
     goto :goto_100
 
-    .line 410
+    .line 415
     :cond_d0
     :goto_d0
     return v0
 
-    .line 404
+    .line 409
     :pswitch_d1
     if-ltz p2, :cond_107
 
@@ -850,7 +874,7 @@
 
     goto :goto_107
 
-    .line 405
+    .line 410
     :cond_d6
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->scheduleOn(Landroid/content/Context;)Z
 
@@ -862,7 +886,7 @@
 
     invoke-static {p0, p1, p2, v3}, Lspace/flip/flow/tools/RtPolicy;->setSchedule(Landroid/content/Context;ZII)V
 
-    .line 406
+    .line 411
     invoke-static {p2}, Lspace/flip/flow/tools/RtSettings;->two(I)Ljava/lang/String;
 
     move-result-object p1
@@ -891,34 +915,34 @@
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 407
+    .line 412
     nop
 
-    .line 430
+    .line 435
     :goto_100
     invoke-static {p0}, Lspace/flip/flow/tools/RtControlService;->nudge(Landroid/content/Context;)V
 
-    .line 431
+    .line 436
     invoke-static {}, Lspace/flip/flow/tools/RtSettings;->bumpCompose()V
     :try_end_106
     .catchall {:try_start_4a .. :try_end_106} :catchall_108
 
-    .line 432
+    .line 437
     return v2
 
-    .line 404
+    .line 409
     :cond_107
     :goto_107
     return v0
 
-    .line 433
+    .line 438
     :catchall_108
     move-exception p0
 
-    .line 434
+    .line 439
     return v0
 
-    .line 400
+    .line 405
     :cond_10a
     :goto_10a
     return v0
@@ -945,12 +969,12 @@
 .method private static cycle(Landroid/content/Context;Ljava/lang/String;)V
     .registers 7
 
-    .line 237
+    .line 239
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->optionValues(Landroid/content/Context;Ljava/lang/String;)[I
 
     move-result-object v0
 
-    .line 238
+    .line 240
     if-eqz v0, :cond_27
 
     array-length v1, v0
@@ -959,18 +983,18 @@
 
     goto :goto_27
 
-    .line 239
+    .line 241
     :cond_a
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->optionCurrent(Landroid/content/Context;Ljava/lang/String;)I
 
     move-result v1
 
-    .line 240
+    .line 242
     const/4 v2, 0x0
 
     aget v3, v0, v2
 
-    .line 241
+    .line 243
     nop
 
     :goto_12
@@ -978,12 +1002,12 @@
 
     if-ge v2, v4, :cond_23
 
-    .line 242
+    .line 244
     aget v4, v0, v2
 
     if-ne v4, v1, :cond_20
 
-    .line 243
+    .line 245
     add-int/lit8 v2, v2, 0x1
 
     array-length v1, v0
@@ -992,24 +1016,24 @@
 
     aget v3, v0, v2
 
-    .line 244
+    .line 246
     goto :goto_23
 
-    .line 241
+    .line 243
     :cond_20
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_12
 
-    .line 247
+    .line 249
     :cond_23
     :goto_23
     invoke-static {p0, p1, v3}, Lspace/flip/flow/tools/RtSettings;->choose(Landroid/content/Context;Ljava/lang/String;I)Z
 
-    .line 248
+    .line 250
     return-void
 
-    .line 238
+    .line 240
     :cond_27
     :goto_27
     return-void
@@ -1018,14 +1042,14 @@
 .method public static kindOf(Ljava/lang/String;)I
     .registers 6
 
-    .line 61
+    .line 62
     const/4 v0, 0x0
 
     if-nez p0, :cond_4
 
     return v0
 
-    .line 62
+    .line 63
     :cond_4
     invoke-virtual {p0}, Ljava/lang/String;->hashCode()I
 
@@ -1037,10 +1061,10 @@
 
     const/4 v4, 0x1
 
-    sparse-switch v1, :sswitch_data_14c
+    sparse-switch v1, :sswitch_data_158
 
     :cond_e
-    goto/16 :goto_143
+    goto/16 :goto_14f
 
     :sswitch_10
     const-string v1, "battery_min"
@@ -1053,7 +1077,7 @@
 
     const/16 p0, 0xf
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_1c
     const-string v1, "notify_controls"
@@ -1066,7 +1090,7 @@
 
     const/4 p0, 0x5
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_27
     const-string v1, "policy_dedupe"
@@ -1079,7 +1103,7 @@
 
     const/16 p0, 0xa
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_33
     const-string v1, "haptic_feedback"
@@ -1092,7 +1116,7 @@
 
     const/16 p0, 0xc
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_3f
     const-string v1, "complete_alert"
@@ -1105,7 +1129,7 @@
 
     const/16 p0, 0xb
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_4b
     const-string v1, "save_queue"
@@ -1118,7 +1142,7 @@
 
     const/16 p0, 0x16
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_57
     const-string v1, "open_downloads"
@@ -1131,7 +1155,7 @@
 
     const/16 p0, 0x11
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_63
     const-string v1, "export_movies"
@@ -1144,7 +1168,7 @@
 
     const/16 p0, 0x12
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_6f
     const-string v1, "policy_storage"
@@ -1157,7 +1181,7 @@
 
     const/16 p0, 0x9
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_7b
     const-string v1, "auto_resume_wifi"
@@ -1170,7 +1194,7 @@
 
     move p0, v4
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_86
     const-string v1, "integrity"
@@ -1183,9 +1207,22 @@
 
     const/16 p0, 0x18
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_92
+    const-string v1, "download_options"
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_e
+
+    const/16 p0, 0x1b
+
+    goto/16 :goto_150
+
+    :sswitch_9e
     const-string v1, "show_overlay"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1196,9 +1233,9 @@
 
     move p0, v3
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
-    :sswitch_9d
+    :sswitch_a9
     const-string v1, "pause_on_mobile"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1209,9 +1246,9 @@
 
     move p0, v0
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
-    :sswitch_a8
+    :sswitch_b4
     const-string v1, "load_queue"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1222,9 +1259,9 @@
 
     const/16 p0, 0x17
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
-    :sswitch_b4
+    :sswitch_c0
     const-string v1, "resume_on_start"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1235,9 +1272,9 @@
 
     const/4 p0, 0x4
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
-    :sswitch_bf
+    :sswitch_cb
     const-string v1, "auto_retry"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1248,9 +1285,9 @@
 
     move p0, v2
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
-    :sswitch_ca
+    :sswitch_d6
     const-string v1, "sched_end"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1261,9 +1298,9 @@
 
     const/16 p0, 0xe
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
-    :sswitch_d6
+    :sswitch_e2
     const-string v1, "updates"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1274,9 +1311,9 @@
 
     const/16 p0, 0x1a
 
-    goto/16 :goto_144
+    goto/16 :goto_150
 
-    :sswitch_e2
+    :sswitch_ee
     const-string v1, "policy_schedule"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1287,9 +1324,9 @@
 
     const/4 p0, 0x6
 
-    goto :goto_144
+    goto :goto_150
 
-    :sswitch_ec
+    :sswitch_f8
     const-string v1, "reset_stats"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1300,9 +1337,9 @@
 
     const/16 p0, 0x15
 
-    goto :goto_144
+    goto :goto_150
 
-    :sswitch_f7
+    :sswitch_103
     const-string v1, "sched_start"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1313,9 +1350,9 @@
 
     const/16 p0, 0xd
 
-    goto :goto_144
+    goto :goto_150
 
-    :sswitch_102
+    :sswitch_10e
     const-string v1, "share_latest"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1326,9 +1363,9 @@
 
     const/16 p0, 0x13
 
-    goto :goto_144
+    goto :goto_150
 
-    :sswitch_10d
+    :sswitch_119
     const-string v1, "storage_min_mb"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1339,9 +1376,9 @@
 
     const/16 p0, 0x10
 
-    goto :goto_144
+    goto :goto_150
 
-    :sswitch_118
+    :sswitch_124
     const-string v1, "dashboard"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1352,9 +1389,9 @@
 
     const/16 p0, 0x14
 
-    goto :goto_144
+    goto :goto_150
 
-    :sswitch_123
+    :sswitch_12f
     const-string v1, "policy_boot_resume"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1365,9 +1402,9 @@
 
     const/16 p0, 0x8
 
-    goto :goto_144
+    goto :goto_150
 
-    :sswitch_12e
+    :sswitch_13a
     const-string v1, "import_export"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1378,9 +1415,9 @@
 
     const/16 p0, 0x19
 
-    goto :goto_144
+    goto :goto_150
 
-    :sswitch_139
+    :sswitch_145
     const-string v1, "policy_battery"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1391,49 +1428,50 @@
 
     const/4 p0, 0x7
 
-    goto :goto_144
+    goto :goto_150
 
-    :goto_143
+    :goto_14f
     const/4 p0, -0x1
 
-    :goto_144
-    packed-switch p0, :pswitch_data_1ba
+    :goto_150
+    packed-switch p0, :pswitch_data_1ca
 
-    .line 94
+    .line 96
     return v0
 
-    .line 92
-    :pswitch_148
+    .line 94
+    :pswitch_154
     return v2
 
-    .line 81
-    :pswitch_149
+    .line 82
+    :pswitch_155
     return v3
 
-    .line 76
-    :pswitch_14a
+    .line 77
+    :pswitch_156
     return v4
 
     nop
 
-    :sswitch_data_14c
+    :sswitch_data_158
     .sparse-switch
-        -0x6dd85800 -> :sswitch_139
-        -0x689dd672 -> :sswitch_12e
-        -0x61878173 -> :sswitch_123
-        -0x3e75156c -> :sswitch_118
-        -0x3d82a31a -> :sswitch_10d
-        -0x1cdd8c19 -> :sswitch_102
-        -0x1aa2db26 -> :sswitch_f7
-        -0x19a03251 -> :sswitch_ec
-        -0x12c028fc -> :sswitch_e2
-        -0xdf91f36 -> :sswitch_d6
-        -0x99e58ad -> :sswitch_ca
-        -0x276dbe8 -> :sswitch_bf
-        0x3385dd4 -> :sswitch_b4
-        0x7747c78 -> :sswitch_a8
-        0xf5a9bf9 -> :sswitch_9d
-        0x14e1790e -> :sswitch_92
+        -0x6dd85800 -> :sswitch_145
+        -0x689dd672 -> :sswitch_13a
+        -0x61878173 -> :sswitch_12f
+        -0x3e75156c -> :sswitch_124
+        -0x3d82a31a -> :sswitch_119
+        -0x1cdd8c19 -> :sswitch_10e
+        -0x1aa2db26 -> :sswitch_103
+        -0x19a03251 -> :sswitch_f8
+        -0x12c028fc -> :sswitch_ee
+        -0xdf91f36 -> :sswitch_e2
+        -0x99e58ad -> :sswitch_d6
+        -0x276dbe8 -> :sswitch_cb
+        0x3385dd4 -> :sswitch_c0
+        0x7747c78 -> :sswitch_b4
+        0xf5a9bf9 -> :sswitch_a9
+        0x14e1790e -> :sswitch_9e
+        0x1843ede7 -> :sswitch_92
         0x1d5fff4d -> :sswitch_86
         0x2313e157 -> :sswitch_7b
         0x35963c6e -> :sswitch_6f
@@ -1447,61 +1485,62 @@
         0x789eb520 -> :sswitch_10
     .end sparse-switch
 
-    :pswitch_data_1ba
+    :pswitch_data_1ca
     .packed-switch 0x0
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_14a
-        :pswitch_149
-        :pswitch_149
-        :pswitch_149
-        :pswitch_149
-        :pswitch_148
-        :pswitch_148
-        :pswitch_148
-        :pswitch_148
-        :pswitch_148
-        :pswitch_148
-        :pswitch_148
-        :pswitch_148
-        :pswitch_148
-        :pswitch_148
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_156
+        :pswitch_155
+        :pswitch_155
+        :pswitch_155
+        :pswitch_155
+        :pswitch_154
+        :pswitch_154
+        :pswitch_154
+        :pswitch_154
+        :pswitch_154
+        :pswitch_154
+        :pswitch_154
+        :pswitch_154
+        :pswitch_154
+        :pswitch_154
+        :pswitch_154
     .end packed-switch
 .end method
 
 .method public static label(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
     .registers 6
 
-    .line 456
+    .line 461
     const-string v0, ""
 
-    if-eqz p0, :cond_2d6
+    if-eqz p0, :cond_2e5
 
     if-nez p1, :cond_8
 
-    goto/16 :goto_2d6
+    goto/16 :goto_2e5
 
-    .line 458
+    .line 463
     :cond_8
     :try_start_8
     invoke-virtual {p1}, Ljava/lang/String;->hashCode()I
 
     move-result v1
 
-    sparse-switch v1, :sswitch_data_2d8
+    sparse-switch v1, :sswitch_data_2e6
 
     :cond_f
-    goto/16 :goto_144
+    goto/16 :goto_150
 
     :sswitch_11
     const-string v1, "battery_min"
@@ -1514,7 +1553,7 @@
 
     const/16 p1, 0xa
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_1d
     const-string v1, "notify_controls"
@@ -1527,7 +1566,7 @@
 
     const/4 p1, 0x5
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_28
     const-string v1, "policy_dedupe"
@@ -1540,7 +1579,7 @@
 
     const/16 p1, 0xe
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_34
     const-string v1, "haptic_feedback"
@@ -1553,7 +1592,7 @@
 
     const/16 p1, 0x10
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_40
     const-string v1, "complete_alert"
@@ -1566,7 +1605,7 @@
 
     const/16 p1, 0xf
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_4c
     const-string v1, "save_queue"
@@ -1579,7 +1618,7 @@
 
     const/16 p1, 0x16
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_58
     const-string v1, "open_downloads"
@@ -1592,7 +1631,7 @@
 
     const/16 p1, 0x11
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_64
     const-string v1, "export_movies"
@@ -1605,7 +1644,7 @@
 
     const/16 p1, 0x12
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_70
     const-string v1, "policy_storage"
@@ -1618,7 +1657,7 @@
 
     const/16 p1, 0xc
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_7c
     const-string v1, "auto_resume_wifi"
@@ -1631,7 +1670,7 @@
 
     const/4 p1, 0x1
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_87
     const-string v1, "integrity"
@@ -1644,9 +1683,22 @@
 
     const/16 p1, 0x18
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
     :sswitch_93
+    const-string v1, "download_options"
+
+    invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p1
+
+    if-eqz p1, :cond_f
+
+    const/16 p1, 0x1b
+
+    goto/16 :goto_151
+
+    :sswitch_9f
     const-string v1, "show_overlay"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1657,9 +1709,9 @@
 
     const/4 p1, 0x2
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
-    :sswitch_9e
+    :sswitch_aa
     const-string v1, "pause_on_mobile"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1670,9 +1722,9 @@
 
     const/4 p1, 0x0
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
-    :sswitch_a9
+    :sswitch_b5
     const-string v1, "load_queue"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1683,9 +1735,9 @@
 
     const/16 p1, 0x17
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
-    :sswitch_b5
+    :sswitch_c1
     const-string v1, "resume_on_start"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1696,9 +1748,9 @@
 
     const/4 p1, 0x4
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
-    :sswitch_c0
+    :sswitch_cc
     const-string v1, "auto_retry"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1709,9 +1761,9 @@
 
     const/4 p1, 0x3
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
-    :sswitch_cb
+    :sswitch_d7
     const-string v1, "sched_end"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1722,9 +1774,9 @@
 
     const/16 p1, 0x8
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
-    :sswitch_d7
+    :sswitch_e3
     const-string v1, "updates"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1735,9 +1787,9 @@
 
     const/16 p1, 0x1a
 
-    goto/16 :goto_145
+    goto/16 :goto_151
 
-    :sswitch_e3
+    :sswitch_ef
     const-string v1, "policy_schedule"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1748,9 +1800,9 @@
 
     const/4 p1, 0x6
 
-    goto :goto_145
+    goto :goto_151
 
-    :sswitch_ed
+    :sswitch_f9
     const-string v1, "reset_stats"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1761,9 +1813,9 @@
 
     const/16 p1, 0x15
 
-    goto :goto_145
+    goto :goto_151
 
-    :sswitch_f8
+    :sswitch_104
     const-string v1, "sched_start"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1774,9 +1826,9 @@
 
     const/4 p1, 0x7
 
-    goto :goto_145
+    goto :goto_151
 
-    :sswitch_102
+    :sswitch_10e
     const-string v1, "share_latest"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1787,9 +1839,9 @@
 
     const/16 p1, 0x13
 
-    goto :goto_145
+    goto :goto_151
 
-    :sswitch_10d
+    :sswitch_119
     const-string v1, "storage_min_mb"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1800,9 +1852,9 @@
 
     const/16 p1, 0xd
 
-    goto :goto_145
+    goto :goto_151
 
-    :sswitch_118
+    :sswitch_124
     const-string v1, "dashboard"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1813,9 +1865,9 @@
 
     const/16 p1, 0x14
 
-    goto :goto_145
+    goto :goto_151
 
-    :sswitch_123
+    :sswitch_12f
     const-string v1, "policy_boot_resume"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1826,9 +1878,9 @@
 
     const/16 p1, 0xb
 
-    goto :goto_145
+    goto :goto_151
 
-    :sswitch_12e
+    :sswitch_13a
     const-string v1, "import_export"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1839,80 +1891,86 @@
 
     const/16 p1, 0x19
 
-    goto :goto_145
+    goto :goto_151
 
-    :sswitch_139
+    :sswitch_145
     const-string v1, "policy_battery"
 
     invoke-virtual {p1, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result p1
-    :try_end_13f
-    .catchall {:try_start_8 .. :try_end_13f} :catchall_2d4
+    :try_end_14b
+    .catchall {:try_start_8 .. :try_end_14b} :catchall_2e3
 
     if-eqz p1, :cond_f
 
     const/16 p1, 0x9
 
-    goto :goto_145
+    goto :goto_151
 
-    :goto_144
+    :goto_150
     const/4 p1, -0x1
 
-    :goto_145
+    :goto_151
     const-string v1, ":00 \u00b7 tap to pick a preset or custom"
 
-    packed-switch p1, :pswitch_data_346
+    packed-switch p1, :pswitch_data_358
 
-    .line 529
-    goto/16 :goto_2d3
+    .line 536
+    goto/16 :goto_2e2
 
-    .line 527
-    :pswitch_14c
-    :try_start_14c
+    .line 534
+    :pswitch_158
+    :try_start_158
+    const-string p0, "Mobile data, quiet hours, battery, storage and more"
+
+    return-object p0
+
+    .line 532
+    :pswitch_15b
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->counterLine(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object p0
 
     return-object p0
 
-    .line 525
-    :pswitch_151
+    .line 530
+    :pswitch_160
     const-string p0, "Settings, queue and full backup \u2014 export, import, reset"
 
     return-object p0
 
-    .line 523
-    :pswitch_154
+    .line 528
+    :pswitch_163
     const-string p0, "Check every finished file against its real size"
 
     return-object p0
 
-    .line 521
-    :pswitch_157
+    .line 526
+    :pswitch_166
     const-string p0, "Pick a queue file and add its entries to this queue"
 
     return-object p0
 
-    .line 519
-    :pswitch_15a
+    .line 524
+    :pswitch_169
     const-string p0, "Writes the whole queue into one JSON file you can move to a new phone"
 
     return-object p0
 
-    .line 517
-    :pswitch_15d
+    .line 522
+    :pswitch_16c
     const-string p0, "Clear today\'s bytes, peak speed, sessions and duplicate counts"
 
     return-object p0
 
-    .line 511
-    :pswitch_160
+    .line 516
+    :pswitch_16f
     invoke-static {p0}, Lspace/flip/flow/tools/RtStats;->read(Landroid/content/Context;)Lspace/flip/flow/tools/RtStats$Snapshot;
 
     move-result-object p0
 
-    .line 512
+    .line 517
     iget-wide v1, p0, Lspace/flip/flow/tools/RtStats$Snapshot;->todayBytes:J
 
     invoke-static {v1, v2}, Lspace/flip/flow/tools/RtIntegrity;->pretty(J)Ljava/lang/String;
@@ -1921,7 +1979,7 @@
 
     iget-wide v1, p0, Lspace/flip/flow/tools/RtStats$Snapshot;->peakSpeed:J
 
-    .line 513
+    .line 518
     invoke-static {v1, v2}, Lspace/flip/flow/tools/RtIntegrity;->pretty(J)Ljava/lang/String;
 
     move-result-object p0
@@ -1960,17 +2018,17 @@
 
     move-result-object p0
 
-    .line 512
+    .line 517
     return-object p0
 
-    .line 509
-    :pswitch_194
+    .line 514
+    :pswitch_1a3
     const-string p0, "Send the latest finished download to another app"
 
     return-object p0
 
-    .line 506
-    :pswitch_197
+    .line 511
+    :pswitch_1a6
     invoke-static {p0}, Lspace/flip/flow/tools/RtMediaExport;->exportedCount(Landroid/content/Context;)I
 
     move-result p0
@@ -1995,26 +2053,26 @@
 
     return-object p0
 
-    .line 504
-    :pswitch_1af
+    .line 509
+    :pswitch_1be
     const-string p0, "Queue, stats and backup in one place"
 
     return-object p0
 
-    .line 502
-    :pswitch_1b2
+    .line 507
+    :pswitch_1c1
     const-string p0, "Light vibration on taps and switches"
 
     return-object p0
 
-    .line 500
-    :pswitch_1b5
+    .line 505
+    :pswitch_1c4
     const-string p0, "Get a notification with Play and Share when a download finishes"
 
     return-object p0
 
-    .line 498
-    :pswitch_1b8
+    .line 503
+    :pswitch_1c7
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->lastNote(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object p0
@@ -2039,18 +2097,18 @@
 
     return-object p0
 
-    .line 492
-    :pswitch_1d0
+    .line 497
+    :pswitch_1df
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->storageMinMb(Landroid/content/Context;)I
 
     move-result p1
 
-    .line 493
+    .line 498
     invoke-static {p1}, Lspace/flip/flow/tools/RtSettings;->prettyStorage(I)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 494
+    .line 499
     invoke-static {p0}, Lspace/flip/flow/tools/RtIntegrity;->freeBytes(Landroid/content/Context;)J
 
     move-result-wide v1
@@ -2093,40 +2151,40 @@
 
     move-result-object p0
 
-    .line 493
+    .line 498
     return-object p0
 
-    .line 490
-    :pswitch_204
+    .line 495
+    :pswitch_213
     const-string p0, "When space drops under the limit, the oldest finished download is cleared"
 
     return-object p0
 
-    .line 488
-    :pswitch_207
+    .line 493
+    :pswitch_216
     const-string p0, "A phone that reboots mid-download resumes the queue by itself"
 
     return-object p0
 
-    .line 482
-    :pswitch_20a
+    .line 487
+    :pswitch_219
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->batteryLevel(Landroid/content/Context;)I
 
     move-result p1
 
-    .line 483
+    .line 488
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->batteryMin(Landroid/content/Context;)I
 
     move-result v1
 
-    .line 484
-    if-gez p1, :cond_217
+    .line 489
+    if-gez p1, :cond_226
 
     const-string p1, "battery unknown"
 
-    goto :goto_230
+    goto :goto_23f
 
-    :cond_217
+    :cond_226
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -2151,22 +2209,22 @@
 
     move-result-object p1
 
-    .line 485
-    :goto_230
+    .line 490
+    :goto_23f
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->charging(Landroid/content/Context;)Z
 
     move-result p0
 
-    if-eqz p0, :cond_239
+    if-eqz p0, :cond_248
 
     const-string p0, ", charging"
 
-    goto :goto_23b
+    goto :goto_24a
 
-    :cond_239
+    :cond_248
     const-string p0, ", on battery"
 
-    :goto_23b
+    :goto_24a
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
@@ -2199,17 +2257,17 @@
 
     move-result-object p0
 
-    .line 483
+    .line 488
     return-object p0
 
-    .line 480
-    :pswitch_25d
+    .line 485
+    :pswitch_26c
     const-string p0, "Stops under the level while unplugged and resumes when charging"
 
     return-object p0
 
-    .line 478
-    :pswitch_260
+    .line 483
+    :pswitch_26f
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->schedEnd(Landroid/content/Context;)I
 
     move-result p0
@@ -2242,8 +2300,8 @@
 
     return-object p0
 
-    .line 476
-    :pswitch_280
+    .line 481
+    :pswitch_28f
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->schedStart(Landroid/content/Context;)I
 
     move-result p0
@@ -2276,8 +2334,8 @@
 
     return-object p0
 
-    .line 474
-    :pswitch_2a0
+    .line 479
+    :pswitch_2af
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->windowLabel(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object p0
@@ -2302,95 +2360,94 @@
 
     return-object p0
 
-    .line 472
-    :pswitch_2b8
+    .line 477
+    :pswitch_2c7
     const-string p0, "Pause all / resume all from the notification shade"
 
     return-object p0
 
-    .line 470
-    :pswitch_2bb
+    .line 475
+    :pswitch_2ca
     const-string p0, "Interrupted transfers restart when you come back"
 
     return-object p0
 
-    .line 468
-    :pswitch_2be
+    .line 473
+    :pswitch_2cd
     const-string p0, "Backs off 5s, 20s, 60s before giving up"
 
     return-object p0
 
-    .line 464
-    :pswitch_2c1
+    .line 469
+    :pswitch_2d0
     invoke-static {p0}, Lspace/flip/flow/tools/RtOverlay;->canDraw(Landroid/content/Context;)Z
 
     move-result p0
 
-    if-eqz p0, :cond_2ca
+    if-eqz p0, :cond_2d9
 
-    .line 465
+    .line 470
     const-string p0, "Tap to pause or resume without leaving the movie list"
 
-    goto :goto_2cc
+    goto :goto_2db
 
-    .line 466
-    :cond_2ca
+    .line 471
+    :cond_2d9
     const-string p0, "Needs \"display over other apps\" permission"
 
-    .line 464
-    :goto_2cc
+    .line 469
+    :goto_2db
     return-object p0
 
-    .line 462
-    :pswitch_2cd
+    .line 467
+    :pswitch_2dc
     const-string p0, "Pick up again once a Wi-Fi network is back"
 
     return-object p0
 
-    .line 460
-    :pswitch_2d0
+    .line 465
+    :pswitch_2df
     const-string p0, "Stop transfers when Wi-Fi drops, keep every byte for later"
-    :try_end_2d2
-    .catchall {:try_start_14c .. :try_end_2d2} :catchall_2d4
+    :try_end_2e1
+    .catchall {:try_start_158 .. :try_end_2e1} :catchall_2e3
 
     return-object p0
 
-    .line 529
-    :goto_2d3
+    .line 536
+    :goto_2e2
     return-object v0
 
-    .line 531
-    :catchall_2d4
+    .line 538
+    :catchall_2e3
     move-exception p0
 
-    .line 532
+    .line 539
     return-object v0
 
-    .line 456
-    :cond_2d6
-    :goto_2d6
+    .line 461
+    :cond_2e5
+    :goto_2e5
     return-object v0
 
-    nop
-
-    :sswitch_data_2d8
+    :sswitch_data_2e6
     .sparse-switch
-        -0x6dd85800 -> :sswitch_139
-        -0x689dd672 -> :sswitch_12e
-        -0x61878173 -> :sswitch_123
-        -0x3e75156c -> :sswitch_118
-        -0x3d82a31a -> :sswitch_10d
-        -0x1cdd8c19 -> :sswitch_102
-        -0x1aa2db26 -> :sswitch_f8
-        -0x19a03251 -> :sswitch_ed
-        -0x12c028fc -> :sswitch_e3
-        -0xdf91f36 -> :sswitch_d7
-        -0x99e58ad -> :sswitch_cb
-        -0x276dbe8 -> :sswitch_c0
-        0x3385dd4 -> :sswitch_b5
-        0x7747c78 -> :sswitch_a9
-        0xf5a9bf9 -> :sswitch_9e
-        0x14e1790e -> :sswitch_93
+        -0x6dd85800 -> :sswitch_145
+        -0x689dd672 -> :sswitch_13a
+        -0x61878173 -> :sswitch_12f
+        -0x3e75156c -> :sswitch_124
+        -0x3d82a31a -> :sswitch_119
+        -0x1cdd8c19 -> :sswitch_10e
+        -0x1aa2db26 -> :sswitch_104
+        -0x19a03251 -> :sswitch_f9
+        -0x12c028fc -> :sswitch_ef
+        -0xdf91f36 -> :sswitch_e3
+        -0x99e58ad -> :sswitch_d7
+        -0x276dbe8 -> :sswitch_cc
+        0x3385dd4 -> :sswitch_c1
+        0x7747c78 -> :sswitch_b5
+        0xf5a9bf9 -> :sswitch_aa
+        0x14e1790e -> :sswitch_9f
+        0x1843ede7 -> :sswitch_93
         0x1d5fff4d -> :sswitch_87
         0x2313e157 -> :sswitch_7c
         0x35963c6e -> :sswitch_70
@@ -2404,42 +2461,43 @@
         0x789eb520 -> :sswitch_11
     .end sparse-switch
 
-    :pswitch_data_346
+    :pswitch_data_358
     .packed-switch 0x0
+        :pswitch_2df
+        :pswitch_2dc
         :pswitch_2d0
         :pswitch_2cd
-        :pswitch_2c1
-        :pswitch_2be
-        :pswitch_2bb
-        :pswitch_2b8
-        :pswitch_2a0
-        :pswitch_280
-        :pswitch_260
-        :pswitch_25d
-        :pswitch_20a
-        :pswitch_207
-        :pswitch_204
-        :pswitch_1d0
-        :pswitch_1b8
-        :pswitch_1b5
-        :pswitch_1b2
-        :pswitch_1af
-        :pswitch_197
-        :pswitch_194
+        :pswitch_2ca
+        :pswitch_2c7
+        :pswitch_2af
+        :pswitch_28f
+        :pswitch_26f
+        :pswitch_26c
+        :pswitch_219
+        :pswitch_216
+        :pswitch_213
+        :pswitch_1df
+        :pswitch_1c7
+        :pswitch_1c4
+        :pswitch_1c1
+        :pswitch_1be
+        :pswitch_1a6
+        :pswitch_1a3
+        :pswitch_16f
+        :pswitch_16c
+        :pswitch_169
+        :pswitch_166
+        :pswitch_163
         :pswitch_160
-        :pswitch_15d
-        :pswitch_15a
-        :pswitch_157
-        :pswitch_154
-        :pswitch_151
-        :pswitch_14c
+        :pswitch_15b
+        :pswitch_158
     .end packed-switch
 .end method
 
 .method private static labelOfToggle(Ljava/lang/String;)Ljava/lang/String;
     .registers 2
 
-    .line 537
+    .line 544
     invoke-virtual {p0}, Ljava/lang/String;->hashCode()I
 
     move-result v0
@@ -2624,84 +2682,84 @@
     :goto_94
     packed-switch p0, :pswitch_data_f8
 
-    .line 565
+    .line 572
     const-string p0, "Download setting"
 
     return-object p0
 
-    .line 563
+    .line 570
     :pswitch_9a
     const-string p0, "Haptic feedback"
 
     return-object p0
 
-    .line 561
+    .line 568
     :pswitch_9d
     const-string p0, "Download finished alerts"
 
     return-object p0
 
-    .line 559
+    .line 566
     :pswitch_a0
     const-string p0, "Duplicate guard"
 
     return-object p0
 
-    .line 557
+    .line 564
     :pswitch_a3
     const-string p0, "Storage guard"
 
     return-object p0
 
-    .line 555
+    .line 562
     :pswitch_a6
     const-string p0, "Reboot recovery"
 
     return-object p0
 
-    .line 553
+    .line 560
     :pswitch_a9
     const-string p0, "Battery guard"
 
     return-object p0
 
-    .line 551
+    .line 558
     :pswitch_ac
     const-string p0, "Quiet hours"
 
     return-object p0
 
-    .line 549
+    .line 556
     :pswitch_af
     const-string p0, "Control notification"
 
     return-object p0
 
-    .line 547
+    .line 554
     :pswitch_b2
     const-string p0, "Resume after the app is killed"
 
     return-object p0
 
-    .line 545
+    .line 552
     :pswitch_b5
     const-string p0, "Retry failed downloads"
 
     return-object p0
 
-    .line 543
+    .line 550
     :pswitch_b8
     const-string p0, "Floating pill"
 
     return-object p0
 
-    .line 541
+    .line 548
     :pswitch_bb
     const-string p0, "Resume on Wi-Fi"
 
     return-object p0
 
-    .line 539
+    .line 546
     :pswitch_be
     const-string p0, "Pause on mobile data"
 
@@ -2747,13 +2805,13 @@
 .method private static openOverlayPermission(Landroid/content/Context;)V
     .registers 6
 
-    .line 577
+    .line 584
     :try_start_0
     new-instance v0, Landroid/content/Intent;
 
     const-string v1, "android.settings.action.MANAGE_OVERLAY_PERMISSION"
 
-    .line 578
+    .line 585
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v2
@@ -2782,29 +2840,29 @@
 
     invoke-direct {v0, v1, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
 
-    .line 579
+    .line 586
     const/high16 v1, 0x10000000
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 580
+    .line 587
     invoke-virtual {p0, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
     :try_end_2a
     .catchall {:try_start_0 .. :try_end_2a} :catchall_2b
 
-    .line 583
+    .line 590
     goto :goto_31
 
-    .line 581
+    .line 588
     :catchall_2b
     move-exception v0
 
-    .line 582
+    .line 589
     const-string v0, "Your phone did not open the permission screen"
 
     invoke-static {p0, v0}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 584
+    .line 591
     :goto_31
     return-void
 .end method
@@ -2820,13 +2878,13 @@
         }
     .end annotation
 
-    .line 318
+    .line 323
     :try_start_0
     new-instance v0, Landroid/content/Intent;
 
     invoke-direct {v0, p0, p1}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
 
-    .line 319
+    .line 324
     instance-of p1, p0, Landroid/app/Activity;
 
     if-nez p1, :cond_e
@@ -2835,25 +2893,25 @@
 
     invoke-virtual {v0, p1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 320
+    .line 325
     :cond_e
     invoke-virtual {p0, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
     :try_end_11
     .catchall {:try_start_0 .. :try_end_11} :catchall_12
 
-    .line 323
+    .line 328
     goto :goto_18
 
-    .line 321
+    .line 326
     :catchall_12
     move-exception p1
 
-    .line 322
+    .line 327
     const-string p1, "Could not open the page"
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 324
+    .line 329
     :goto_18
     return-void
 .end method
@@ -2861,7 +2919,7 @@
 .method public static optionCurrent(Landroid/content/Context;Ljava/lang/String;)I
     .registers 4
 
-    .line 379
+    .line 384
     const/4 v0, 0x0
 
     if-eqz p0, :cond_51
@@ -2870,7 +2928,7 @@
 
     goto :goto_51
 
-    .line 381
+    .line 386
     :cond_6
     :try_start_6
     invoke-virtual {p1}, Ljava/lang/String;->hashCode()I
@@ -2940,10 +2998,10 @@
     :goto_37
     packed-switch p1, :pswitch_data_64
 
-    .line 391
+    .line 396
     return v0
 
-    .line 389
+    .line 394
     :pswitch_3b
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->storageMinMb(Landroid/content/Context;)I
 
@@ -2951,7 +3009,7 @@
 
     return p0
 
-    .line 387
+    .line 392
     :pswitch_40
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->batteryMin(Landroid/content/Context;)I
 
@@ -2959,7 +3017,7 @@
 
     return p0
 
-    .line 385
+    .line 390
     :pswitch_45
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->schedEnd(Landroid/content/Context;)I
 
@@ -2967,7 +3025,7 @@
 
     return p0
 
-    .line 383
+    .line 388
     :pswitch_4a
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->schedStart(Landroid/content/Context;)I
 
@@ -2977,14 +3035,14 @@
 
     return p0
 
-    .line 393
+    .line 398
     :catchall_4f
     move-exception p0
 
-    .line 394
+    .line 399
     return v0
 
-    .line 379
+    .line 384
     :cond_51
     :goto_51
     return v0
@@ -3009,7 +3067,7 @@
 .method public static optionLabels(Landroid/content/Context;Ljava/lang/String;)[Ljava/lang/String;
     .registers 8
 
-    .line 344
+    .line 349
     const/4 p0, 0x0
 
     if-nez p1, :cond_6
@@ -3018,7 +3076,7 @@
 
     return-object p0
 
-    .line 345
+    .line 350
     :cond_6
     invoke-virtual {p1}, Ljava/lang/String;->hashCode()I
 
@@ -3087,12 +3145,12 @@
     :goto_37
     packed-switch p1, :pswitch_data_90
 
-    .line 358
+    .line 363
     new-array p0, p0, [Ljava/lang/String;
 
     return-object p0
 
-    .line 356
+    .line 361
     :pswitch_3d
     const-string p0, "4 GB"
 
@@ -3110,7 +3168,7 @@
 
     return-object p0
 
-    .line 353
+    .line 358
     :pswitch_4c
     const-string v4, "40%"
 
@@ -3130,7 +3188,7 @@
 
     return-object p0
 
-    .line 350
+    .line 355
     :pswitch_5d
     const-string p0, "08:00"
 
@@ -3148,7 +3206,7 @@
 
     return-object p0
 
-    .line 347
+    .line 352
     :pswitch_6c
     const-string v4, "00:00 (midnight)"
 
@@ -3190,7 +3248,7 @@
 .method public static optionValues(Landroid/content/Context;Ljava/lang/String;)[I
     .registers 5
 
-    .line 363
+    .line 368
     const/4 p0, 0x0
 
     if-nez p1, :cond_6
@@ -3199,7 +3257,7 @@
 
     return-object p0
 
-    .line 364
+    .line 369
     :cond_6
     invoke-virtual {p1}, Ljava/lang/String;->hashCode()I
 
@@ -3270,12 +3328,12 @@
 
     packed-switch p1, :pswitch_data_76
 
-    .line 374
+    .line 379
     new-array p0, p0, [I
 
     return-object p0
 
-    .line 372
+    .line 377
     :pswitch_3e
     const/16 p0, 0x1000
 
@@ -3293,7 +3351,7 @@
 
     return-object p0
 
-    .line 370
+    .line 375
     :pswitch_4d
     new-array p0, v0, [I
 
@@ -3301,7 +3359,7 @@
 
     return-object p0
 
-    .line 368
+    .line 373
     :pswitch_53
     const/16 p0, 0x8
 
@@ -3317,7 +3375,7 @@
 
     return-object p0
 
-    .line 366
+    .line 371
     :pswitch_5e
     new-array p0, v0, [I
 
@@ -3365,7 +3423,7 @@
 .method private static prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
     .registers 1
 
-    .line 102
+    .line 104
     invoke-static {p0}, Lspace/flip/flow/tools/RtControlService;->prefsOf(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
@@ -3376,7 +3434,7 @@
 .method private static prettyStorage(I)Ljava/lang/String;
     .registers 3
 
-    .line 448
+    .line 453
     const/16 v0, 0x400
 
     if-lt p0, v0, :cond_32
@@ -3407,7 +3465,7 @@
 
     goto :goto_45
 
-    .line 449
+    .line 454
     :cond_1d
     sget-object v0, Ljava/util/Locale;->US:Ljava/util/Locale;
 
@@ -3452,7 +3510,7 @@
 
     move-result-object p0
 
-    .line 448
+    .line 453
     :goto_45
     return-object p0
 .end method
@@ -3460,14 +3518,14 @@
 .method public static set(Landroid/content/Context;Ljava/lang/String;Z)V
     .registers 12
 
-    .line 151
+    .line 153
     if-eqz p0, :cond_14e
 
     if-nez p1, :cond_6
 
     goto/16 :goto_14e
 
-    .line 153
+    .line 155
     :cond_6
     :try_start_6
     invoke-virtual {p1}, Ljava/lang/String;->hashCode()I
@@ -3657,31 +3715,31 @@
     :goto_99
     packed-switch p1, :pswitch_data_186
 
-    .line 202
+    .line 204
     return-void
 
-    .line 199
+    .line 201
     :pswitch_9d
     invoke-static {p0, v2, p2}, Lspace/flip/flow/tools/RtFeatures;->set(Landroid/content/Context;Ljava/lang/String;Z)V
 
-    .line 200
+    .line 202
     goto/16 :goto_148
 
-    .line 196
+    .line 198
     :pswitch_a2
     invoke-static {p0, v3, p2}, Lspace/flip/flow/tools/RtFeatures;->set(Landroid/content/Context;Ljava/lang/String;Z)V
 
-    .line 197
+    .line 199
     goto/16 :goto_148
 
-    .line 193
+    .line 195
     :pswitch_a7
     invoke-static {p0, p2}, Lspace/flip/flow/tools/RtPolicy;->setDedupeOn(Landroid/content/Context;Z)V
 
-    .line 194
+    .line 196
     goto/16 :goto_148
 
-    .line 190
+    .line 192
     :pswitch_ac
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->storageMinMb(Landroid/content/Context;)I
 
@@ -3689,17 +3747,17 @@
 
     invoke-static {p0, p2, p1}, Lspace/flip/flow/tools/RtPolicy;->setStorageGuard(Landroid/content/Context;ZI)V
 
-    .line 191
+    .line 193
     goto/16 :goto_148
 
-    .line 187
+    .line 189
     :pswitch_b5
     invoke-static {p0, p2}, Lspace/flip/flow/tools/RtPolicy;->setBootResumeOn(Landroid/content/Context;Z)V
 
-    .line 188
+    .line 190
     goto/16 :goto_148
 
-    .line 183
+    .line 185
     :pswitch_ba
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->batteryMin(Landroid/content/Context;)I
 
@@ -3707,25 +3765,25 @@
 
     invoke-static {p0, p2, p1}, Lspace/flip/flow/tools/RtPolicy;->setBatteryGuard(Landroid/content/Context;ZI)V
 
-    .line 184
+    .line 186
     if-nez p2, :cond_148
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->release(Landroid/content/Context;)I
 
     goto/16 :goto_148
 
-    .line 179
+    .line 181
     :pswitch_c8
     invoke-static {p0, p2}, Lspace/flip/flow/tools/RtPolicy;->setScheduleOn(Landroid/content/Context;Z)V
 
-    .line 180
+    .line 182
     if-nez p2, :cond_148
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->release(Landroid/content/Context;)I
 
     goto/16 :goto_148
 
-    .line 176
+    .line 178
     :pswitch_d2
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -3741,10 +3799,10 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 177
+    .line 179
     goto :goto_148
 
-    .line 173
+    .line 175
     :pswitch_e2
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -3760,10 +3818,10 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 174
+    .line 176
     goto :goto_148
 
-    .line 170
+    .line 172
     :pswitch_f2
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -3779,10 +3837,10 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 171
+    .line 173
     goto :goto_148
 
-    .line 161
+    .line 163
     :pswitch_102
     if-eqz p2, :cond_113
 
@@ -3792,18 +3850,18 @@
 
     if-nez p1, :cond_113
 
-    .line 162
+    .line 164
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->openOverlayPermission(Landroid/content/Context;)V
 
-    .line 163
+    .line 165
     const-string p1, "Allow display over other apps, then turn this on"
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 164
+    .line 166
     return-void
 
-    .line 166
+    .line 168
     :cond_113
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -3819,14 +3877,14 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 167
+    .line 169
     if-nez p2, :cond_148
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtOverlay;->hide(Landroid/content/Context;)V
 
     goto :goto_148
 
-    .line 158
+    .line 160
     :pswitch_128
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -3842,10 +3900,10 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 159
+    .line 161
     goto :goto_148
 
-    .line 155
+    .line 157
     :pswitch_138
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -3861,28 +3919,28 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 156
+    .line 158
     nop
 
-    .line 204
+    .line 206
     :cond_148
     :goto_148
     invoke-static {p0}, Lspace/flip/flow/tools/RtControlService;->nudge(Landroid/content/Context;)V
     :try_end_14b
     .catchall {:try_start_1f .. :try_end_14b} :catchall_14c
 
-    .line 206
+    .line 208
     goto :goto_14d
 
-    .line 205
+    .line 207
     :catchall_14c
     move-exception p0
 
-    .line 207
+    .line 209
     :goto_14d
     return-void
 
-    .line 151
+    .line 153
     :cond_14e
     :goto_14e
     return-void
@@ -3927,25 +3985,25 @@
 .method public static tap(Landroid/content/Context;Ljava/lang/String;)V
     .registers 4
 
-    .line 213
+    .line 215
     if-eqz p0, :cond_61
 
     if-nez p1, :cond_5
 
     goto :goto_61
 
-    .line 214
+    .line 216
     :cond_5
     invoke-static {p1}, Lspace/flip/flow/tools/RtSettings;->kindOf(Ljava/lang/String;)I
 
     move-result v0
 
-    .line 216
+    .line 218
     const/4 v1, 0x1
 
     if-ne v0, v1, :cond_47
 
-    .line 217
+    .line 219
     :try_start_c
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->value(Landroid/content/Context;Ljava/lang/String;)Z
 
@@ -3958,11 +4016,11 @@
     :cond_13
     const/4 v1, 0x0
 
-    .line 218
+    .line 220
     :goto_14
     invoke-static {p0, p1, v1}, Lspace/flip/flow/tools/RtSettings;->set(Landroid/content/Context;Ljava/lang/String;Z)V
 
-    .line 219
+    .line 221
     const-string v0, "show_overlay"
 
     invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -3979,7 +4037,7 @@
 
     if-eqz v0, :cond_46
 
-    .line 220
+    .line 222
     :cond_27
     invoke-static {p1}, Lspace/flip/flow/tools/RtSettings;->labelOfToggle(Ljava/lang/String;)Ljava/lang/String;
 
@@ -4013,7 +4071,7 @@
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->toast(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 222
+    .line 224
     :cond_46
     goto :goto_5f
 
@@ -4022,51 +4080,51 @@
 
     if-ne v0, v1, :cond_56
 
-    .line 223
+    .line 225
     instance-of v0, p0, Landroid/app/Activity;
 
     if-eqz v0, :cond_52
 
-    .line 224
+    .line 226
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSheets;->show(Landroid/content/Context;Ljava/lang/String;)V
 
     goto :goto_5f
 
-    .line 226
+    .line 228
     :cond_52
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->cycle(Landroid/content/Context;Ljava/lang/String;)V
 
     goto :goto_5f
 
-    .line 228
+    .line 230
     :cond_56
     const/4 v1, 0x3
 
     if-ne v0, v1, :cond_5f
 
-    .line 229
+    .line 231
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtSettings;->action(Landroid/content/Context;Ljava/lang/String;)V
     :try_end_5c
     .catchall {:try_start_c .. :try_end_5c} :catchall_5d
 
     goto :goto_5f
 
-    .line 231
+    .line 233
     :catchall_5d
     move-exception p0
 
     goto :goto_60
 
-    .line 232
+    .line 234
     :cond_5f
     :goto_5f
     nop
 
-    .line 233
+    .line 235
     :goto_60
     return-void
 
-    .line 213
+    .line 215
     :cond_61
     :goto_61
     return-void
@@ -4075,7 +4133,7 @@
 .method public static titleOf(Ljava/lang/String;)Ljava/lang/String;
     .registers 2
 
-    .line 329
+    .line 334
     invoke-virtual {p0}, Ljava/lang/String;->hashCode()I
 
     move-result v0
@@ -4143,30 +4201,30 @@
     :goto_31
     packed-switch p0, :pswitch_data_56
 
-    .line 339
+    .line 344
     const-string p0, "Download setting"
 
     return-object p0
 
-    .line 337
+    .line 342
     :pswitch_37
     const-string p0, "Storage guard limit"
 
     return-object p0
 
-    .line 335
+    .line 340
     :pswitch_3a
     const-string p0, "Battery guard level"
 
     return-object p0
 
-    .line 333
+    .line 338
     :pswitch_3d
     const-string p0, "Quiet hours end"
 
     return-object p0
 
-    .line 331
+    .line 336
     :pswitch_40
     const-string p0, "Quiet hours start"
 
@@ -4194,7 +4252,7 @@
 .method private static toast(Landroid/content/Context;Ljava/lang/String;)V
     .registers 3
 
-    .line 588
+    .line 595
     const/4 v0, 0x0
 
     :try_start_1
@@ -4206,14 +4264,14 @@
     :try_end_8
     .catchall {:try_start_1 .. :try_end_8} :catchall_9
 
-    .line 590
+    .line 597
     goto :goto_a
 
-    .line 589
+    .line 596
     :catchall_9
     move-exception p0
 
-    .line 591
+    .line 598
     :goto_a
     return-void
 .end method
@@ -4221,7 +4279,7 @@
 .method private static two(I)Ljava/lang/String;
     .registers 3
 
-    .line 572
+    .line 579
     const/16 v0, 0xa
 
     if-ge p0, v0, :cond_18
@@ -4258,7 +4316,7 @@
 .method public static value(Landroid/content/Context;Ljava/lang/String;)Z
     .registers 9
 
-    .line 109
+    .line 111
     const/4 v0, 0x0
 
     if-eqz p0, :cond_fe
@@ -4267,7 +4325,7 @@
 
     goto/16 :goto_fe
 
-    .line 111
+    .line 113
     :cond_7
     :try_start_7
     invoke-virtual {p1}, Ljava/lang/String;->hashCode()I
@@ -4459,10 +4517,10 @@
     :goto_9c
     packed-switch p1, :pswitch_data_136
 
-    .line 140
+    .line 142
     return v0
 
-    .line 138
+    .line 140
     :pswitch_a0
     invoke-static {p0}, Lspace/flip/flow/tools/RtFeatures;->haptic(Landroid/content/Context;)Z
 
@@ -4470,7 +4528,7 @@
 
     return p0
 
-    .line 136
+    .line 138
     :pswitch_a5
     invoke-static {p0}, Lspace/flip/flow/tools/RtFeatures;->completeAlert(Landroid/content/Context;)Z
 
@@ -4478,7 +4536,7 @@
 
     return p0
 
-    .line 134
+    .line 136
     :pswitch_aa
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->dedupeOn(Landroid/content/Context;)Z
 
@@ -4486,7 +4544,7 @@
 
     return p0
 
-    .line 132
+    .line 134
     :pswitch_af
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->storageGuardOn(Landroid/content/Context;)Z
 
@@ -4494,7 +4552,7 @@
 
     return p0
 
-    .line 130
+    .line 132
     :pswitch_b4
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->bootResumeOn(Landroid/content/Context;)Z
 
@@ -4502,7 +4560,7 @@
 
     return p0
 
-    .line 128
+    .line 130
     :pswitch_b9
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->batteryGuardOn(Landroid/content/Context;)Z
 
@@ -4510,7 +4568,7 @@
 
     return p0
 
-    .line 126
+    .line 128
     :pswitch_be
     invoke-static {p0}, Lspace/flip/flow/tools/RtPolicy;->scheduleOn(Landroid/content/Context;)Z
 
@@ -4518,7 +4576,7 @@
 
     return p0
 
-    .line 124
+    .line 126
     :pswitch_c3
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -4530,7 +4588,7 @@
 
     return p0
 
-    .line 122
+    .line 124
     :pswitch_cc
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -4542,7 +4600,7 @@
 
     return p0
 
-    .line 120
+    .line 122
     :pswitch_d5
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -4554,7 +4612,7 @@
 
     return p0
 
-    .line 117
+    .line 119
     :pswitch_de
     invoke-static {p0}, Lspace/flip/flow/tools/RtSettings;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -4566,7 +4624,7 @@
 
     if-eqz p1, :cond_f0
 
-    .line 118
+    .line 120
     invoke-static {p0}, Lspace/flip/flow/tools/RtOverlay;->canDraw(Landroid/content/Context;)Z
 
     move-result p0
@@ -4580,11 +4638,11 @@
     :cond_f0
     nop
 
-    .line 117
+    .line 119
     :goto_f1
     return v0
 
-    .line 115
+    .line 117
     :pswitch_f2
     invoke-static {p0}, Lspace/flip/flow/tools/RtGuard;->resumeOnWifi(Landroid/content/Context;)Z
 
@@ -4592,7 +4650,7 @@
 
     return p0
 
-    .line 113
+    .line 115
     :pswitch_f7
     invoke-static {p0}, Lspace/flip/flow/tools/RtGuard;->pauseOnMobile(Landroid/content/Context;)Z
 
@@ -4602,14 +4660,14 @@
 
     return p0
 
-    .line 142
+    .line 144
     :catchall_fc
     move-exception p0
 
-    .line 143
+    .line 145
     return v0
 
-    .line 109
+    .line 111
     :cond_fe
     :goto_fe
     return v0

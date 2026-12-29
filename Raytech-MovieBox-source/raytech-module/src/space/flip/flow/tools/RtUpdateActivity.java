@@ -80,6 +80,23 @@ public final class RtUpdateActivity extends Activity {
         } else {
             info = RtUpdate.cached(this);
         }
+        // Drop a stale "done" download that belongs to this (or an older) build,
+        // so the button offers a fresh download instead of reinstalling it.
+        try {
+            String dv = RtUpdate.downloadVersion(this);
+            if (dv != null && dv.trim().equalsIgnoreCase(currentName == null ? "" : currentName.trim())) {
+                RtUpdate.clearDownloadState(this);
+            }
+            if (info != null && !RtUpdate.updateAvailable(info, currentCode)) {
+                RtUpdate.clearDownloadState(this);
+            }
+            if (info != null && dv != null && dv.trim().length() > 0
+                    && info.latestName != null && info.latestName.trim().length() > 0
+                    && !dv.trim().equalsIgnoreCase(info.latestName.trim())) {
+                RtUpdate.clearDownloadState(this);
+            }
+        } catch (Throwable ignored) {
+        }
         if (MODE_GATE.equals(mode)) buildGate();
         else if (MODE_SOFT.equals(mode)) buildSoft();
         else if (MODE_ANNOUNCE.equals(mode)) buildAnnounce();
@@ -249,11 +266,7 @@ public final class RtUpdateActivity extends Activity {
 
     private void buildGate() {
         try {
-            final int bgColor = 0xFF0B0C10;
-            bars(false, bgColor);
-            LinearLayout root = new LinearLayout(this);
-            root.setOrientation(LinearLayout.VERTICAL);
-            root.setBackgroundColor(bgColor);
+            LinearLayout root = themeRoot();
             root.setGravity(Gravity.CENTER);
             root.setPadding(dp(26), dp(40), dp(26), dp(30));
 
@@ -262,7 +275,7 @@ public final class RtUpdateActivity extends Activity {
             ip.gravity = Gravity.CENTER_HORIZONTAL;
             root.addView(icon, ip);
 
-            TextView title = label("Update required", 26f, 0xFFF5F3EC, true);
+            TextView title = label("Update required", 26f, RtTheme.text(this), true);
             title.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -270,21 +283,21 @@ public final class RtUpdateActivity extends Activity {
             root.addView(title, tp);
 
             gateMessage = label(info.message == null || info.message.length() == 0
-                    ? RtUpdate.DEFAULT_MESSAGE : info.message, 15f, 0xFFC9C4B8, false);
+                    ? RtUpdate.DEFAULT_MESSAGE : info.message, 15f, RtTheme.dim(this), false);
             gateMessage.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             mp.topMargin = dp(10);
             root.addView(gateMessage, mp);
 
-            gateVersions = label(versionsLine(), 12f, 0xFF9AA08F, false);
+            gateVersions = label(versionsLine(), 12f, RtTheme.dim(this), false);
             gateVersions.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             vp.topMargin = dp(18);
             root.addView(gateVersions, vp);
 
-            gateUpdate = button(updateButtonText(), true, 0xFFFFD54F, 0xFF101010);
+            gateUpdate = button(updateButtonText(), true, RtTheme.accent(this), RtTheme.onAccent(this));
             gateUpdate.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -313,7 +326,7 @@ public final class RtUpdateActivity extends Activity {
             root.addView(again, ap);
 
             TextView foot = label("RT Movies \u00b7 safe installs from the official release page",
-                    11f, 0xFF7E8474, false);
+                    11f, RtTheme.dim(this), false);
             foot.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -558,6 +571,7 @@ public final class RtUpdateActivity extends Activity {
             row.addView(check, flex());
 
             centerDownload = button(updateButtonText(), false, 0, RtTheme.text(this));
+            centerDownload.setVisibility(shouldShowUpdateButton() ? View.VISIBLE : View.GONE);
             centerDownload.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -584,15 +598,22 @@ public final class RtUpdateActivity extends Activity {
             // ---- what's new
             LinearLayout whats = card();
             whats.addView(label("What's new in " + (info.latestName == null || info.latestName.length() == 0
-                    ? "RT Movies 4.4" : "RT Movies " + info.latestName), 15f, RtTheme.text(this), true));
-            String[] notes = new String[]{
-                    "Developer page opens on every phone, with no crash and no blank screen.",
-                    "New update prompt: pick Update now or Later. After the waiting days, the update is required.",
-                    "Announcements from the RT Movies team, shown once per message.",
-                    "Pause stays paused, preset pickers, the new Downloads screen with stats, Import & Export, shortcuts and finished alerts from 4.2 are all here."
-            };
+                    ? "RT Movies " + currentName : "RT Movies " + info.latestName), 15f, RtTheme.text(this), true));
+            String notesRaw = (info == null || info.updateNotes == null) ? "" : info.updateNotes.trim();
+            String[] notes;
+            if (notesRaw.length() > 0) {
+                notes = notesRaw.split("\\n");
+            } else {
+                notes = new String[]{
+                        "Playback now opens the real stream instead of the update notice video.",
+                        "Update prompt: pick Update now or Later. After the waiting days, the update is required.",
+                        "Announcements from the RT Movies team, shown once per message.",
+                        "Pause stays paused, preset pickers, the new Downloads screen with stats, Import & Export, shortcuts and finished alerts."
+                };
+            }
             for (String n : notes) {
-                TextView line = label("\u2022  " + n, 13f, RtTheme.dim(this), false);
+                if (n.trim().length() == 0) continue;
+                TextView line = label("\u2022  " + n.trim(), 13f, RtTheme.dim(this), false);
                 line.setPadding(0, dp(8), 0, 0);
                 whats.addView(line);
             }
@@ -604,6 +625,24 @@ public final class RtUpdateActivity extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
             setContentView(root);
         } catch (Throwable ignored) {
+        }
+    }
+
+    private boolean shouldShowUpdateButton() {
+        try {
+            if (info == null) return false;
+            if (!RtUpdate.updateAvailable(info, currentCode)) return false;
+            String st = RtUpdate.downloadState(this);
+            if ("done".equals(st)) {
+                String v = RtUpdate.downloadVersion(this);
+                if (v != null && v.trim().length() > 0
+                        && v.trim().equalsIgnoreCase(currentName == null ? "" : currentName.trim())) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -694,7 +733,11 @@ public final class RtUpdateActivity extends Activity {
                 }
             }
             if (downloadsView != null) downloadsView.setText(counterBig());
-            if (centerDownload != null) centerDownload.setText(updateButtonText());
+            if (centerDownload != null) {
+                boolean showBtn = shouldShowUpdateButton();
+                centerDownload.setVisibility(showBtn ? View.VISIBLE : View.GONE);
+                if (showBtn) centerDownload.setText(updateButtonText());
+            }
             String dlCenter = downloadLine();
             if (dlCenter.length() > 0 && statusView != null) {
                 statusView.setText(statusView.getText() + "\n" + dlCenter);

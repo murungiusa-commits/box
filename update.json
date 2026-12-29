@@ -1,14 +1,10 @@
 {
-  "latestVersionCode": 46,
-  "latestVersionName": "4.5.9",
-  "minVersionCode": 45,
+  "latestVersionCode": 53,
+  "latestVersionName": "4.5.16",
+  "minVersionCode": 52,
   "graceDays": 7,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.9",
-  "message": "Please update RT Movies to continue using it.",
-  "updateTitle": "Update available",
-  "updateNotes": "Playback now uses real streams and no longer shows the update video. Update button downloads and installs the new version.",
-  "announcementTitle": "Playback fixed",
-  "announcement": "Real streams now play instead of the update video. Update button downloads the new version.",
-  "announcementId": "",
-  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.9/RTMovies-4.5.9.apk"
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.16",
+  "announcement": "Playback fixed again, and Settings is cleaner. RT Movies now uses the client identity the server still gives real streams. Update to v4.5.16.",
+  "announcementId": "v4.5.16",
+  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.16/RTMovies-4.5.16.apk"
 }

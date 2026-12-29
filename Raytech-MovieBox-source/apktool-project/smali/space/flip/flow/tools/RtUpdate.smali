@@ -264,7 +264,7 @@
 
     if-nez v1, :cond_2c
 
-    const-string p0, "4.5.2"
+    const-string p0, "4.5.10"
 
     .line 514
     :cond_2c
@@ -581,6 +581,53 @@
     .line 138
     :goto_d7
     return-object v3
+.end method
+
+.method public static clearDownloadState(Landroid/content/Context;)V
+    .registers 3
+
+    .line 563
+    if-nez p0, :cond_3
+
+    return-void
+
+    .line 565
+    :cond_3
+    :try_start_3
+    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object p0
+
+    const-string v0, "rtmovies_update_dl"
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object p0
+
+    invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object p0
+
+    invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->clear()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object p0
+
+    invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    :try_end_19
+    .catchall {:try_start_3 .. :try_end_19} :catchall_1a
+
+    .line 567
+    goto :goto_1b
+
+    .line 566
+    :catchall_1a
+    move-exception p0
+
+    .line 568
+    :goto_1b
+    return-void
 .end method
 
 .method public static clearUpdateSeen(Landroid/content/Context;)V
@@ -904,14 +951,14 @@
 .method public static downloadGot(Landroid/content/Context;)J
     .registers 5
 
-    .line 532
+    .line 543
     const-wide/16 v0, 0x0
 
     if-nez p0, :cond_5
 
     return-wide v0
 
-    .line 534
+    .line 545
     :cond_5
     :try_start_5
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
@@ -928,21 +975,21 @@
 
     const-string v2, "got"
 
-    .line 535
+    .line 546
     invoke-interface {p0, v2, v0, v1}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
 
     move-result-wide v0
     :try_end_16
     .catchall {:try_start_5 .. :try_end_16} :catchall_17
 
-    .line 534
+    .line 545
     return-wide v0
 
-    .line 536
+    .line 547
     :catchall_17
     move-exception p0
 
-    .line 537
+    .line 548
     return-wide v0
 .end method
 
@@ -994,14 +1041,14 @@
 .method public static downloadTotal(Landroid/content/Context;)J
     .registers 5
 
-    .line 542
+    .line 553
     const-wide/16 v0, 0x0
 
     if-nez p0, :cond_5
 
     return-wide v0
 
-    .line 544
+    .line 555
     :cond_5
     :try_start_5
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
@@ -1018,22 +1065,75 @@
 
     const-string v2, "total"
 
-    .line 545
+    .line 556
     invoke-interface {p0, v2, v0, v1}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
 
     move-result-wide v0
     :try_end_16
     .catchall {:try_start_5 .. :try_end_16} :catchall_17
 
-    .line 544
+    .line 555
     return-wide v0
 
-    .line 546
+    .line 557
     :catchall_17
     move-exception p0
 
-    .line 547
+    .line 558
     return-wide v0
+.end method
+
+.method public static downloadVersion(Landroid/content/Context;)Ljava/lang/String;
+    .registers 4
+
+    .line 532
+    const-string v0, ""
+
+    if-nez p0, :cond_5
+
+    return-object v0
+
+    .line 534
+    :cond_5
+    :try_start_5
+    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object p0
+
+    const-string v1, "rtmovies_update_dl"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {p0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object p0
+
+    const-string v1, "version"
+
+    .line 535
+    invoke-interface {p0, v1, v0}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+    :try_end_16
+    .catchall {:try_start_5 .. :try_end_16} :catchall_1b
+
+    .line 536
+    if-nez p0, :cond_19
+
+    goto :goto_1a
+
+    :cond_19
+    move-object v0, p0
+
+    :goto_1a
+    return-object v0
+
+    .line 537
+    :catchall_1b
+    move-exception p0
+
+    .line 538
+    return-object v0
 .end method
 
 .method public static fetch(Landroid/content/Context;)Lspace/flip/flow/tools/RtUpdate$Info;
@@ -1829,12 +1929,12 @@
 .method public static installUpdate(Landroid/content/Context;)V
     .registers 5
 
-    .line 584
+    .line 603
     if-nez p0, :cond_3
 
     return-void
 
-    .line 586
+    .line 605
     :cond_3
     :try_start_3
     new-instance v0, Ljava/io/File;
@@ -1847,7 +1947,7 @@
 
     invoke-direct {v0, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
-    .line 587
+    .line 606
     invoke-virtual {v0}, Ljava/io/File;->exists()Z
 
     move-result v0
@@ -1856,11 +1956,11 @@
 
     return-void
 
-    .line 588
+    .line 607
     :cond_15
     nop
 
-    .line 589
+    .line 608
     invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
 
     move-result-object v0
@@ -1871,14 +1971,14 @@
 
     if-nez v0, :cond_4e
 
-    .line 590
+    .line 609
     new-instance v0, Landroid/content/Intent;
 
     const-string v1, "android.settings.MANAGE_UNKNOWN_APP_SOURCES"
 
     invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    .line 591
+    .line 610
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v1
@@ -1907,18 +2007,18 @@
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
 
-    .line 592
+    .line 611
     const/high16 v1, 0x10000000
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 593
+    .line 612
     invoke-virtual {p0, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
 
-    .line 594
+    .line 613
     return-void
 
-    .line 596
+    .line 615
     :cond_4e
     const-string v0, "content://space.flip.flow.rtupdate/RTMovies-update.apk"
 
@@ -1926,36 +2026,36 @@
 
     move-result-object v0
 
-    .line 598
+    .line 617
     new-instance v1, Landroid/content/Intent;
 
     const-string v2, "android.intent.action.VIEW"
 
     invoke-direct {v1, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    .line 599
+    .line 618
     const-string v2, "application/vnd.android.package-archive"
 
     invoke-virtual {v1, v0, v2}, Landroid/content/Intent;->setDataAndType(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 600
+    .line 619
     const v0, 0x10000001
 
     invoke-virtual {v1, v0}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 601
+    .line 620
     invoke-virtual {p0, v1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
     :try_end_69
     .catchall {:try_start_3 .. :try_end_69} :catchall_6a
 
-    .line 603
+    .line 622
     goto :goto_6b
 
-    .line 602
+    .line 621
     :catchall_6a
     move-exception p0
 
-    .line 604
+    .line 623
     :goto_6b
     return-void
 .end method
@@ -2258,7 +2358,7 @@
     .line 174
     const-string v1, "User-Agent"
 
-    const-string v2, "RTMovies-Android/4.5.2"
+    const-string v2, "RTMovies-Android/4.5.16"
 
     invoke-virtual {p0, v1, v2}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
@@ -2877,12 +2977,12 @@
 .method public static setDownloadState(Landroid/content/Context;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;)V
     .registers 10
 
-    .line 552
+    .line 571
     if-nez p0, :cond_3
 
     return-void
 
-    .line 554
+    .line 573
     :cond_3
     :try_start_3
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
@@ -2903,7 +3003,7 @@
 
     const-string v0, "state"
 
-    .line 555
+    .line 574
     if-nez p1, :cond_18
 
     const-string p1, "idle"
@@ -2915,7 +3015,7 @@
 
     const-string p1, "got"
 
-    .line 556
+    .line 575
     const-wide/16 v0, 0x0
 
     invoke-static {v0, v1, p2, p3}, Ljava/lang/Math;->max(JJ)J
@@ -2928,7 +3028,7 @@
 
     const-string p1, "total"
 
-    .line 557
+    .line 576
     invoke-interface {p0, p1, p4, p5}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
@@ -2937,7 +3037,7 @@
     :try_end_30
     .catchall {:try_start_3 .. :try_end_30} :catchall_46
 
-    .line 558
+    .line 577
     const-string p2, ""
 
     if-nez p6, :cond_35
@@ -2952,7 +3052,7 @@
 
     const-string p1, "version"
 
-    .line 559
+    .line 578
     if-nez p7, :cond_3e
 
     move-object p7, p2
@@ -2962,19 +3062,19 @@
 
     move-result-object p0
 
-    .line 560
+    .line 579
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
     :try_end_45
     .catchall {:try_start_35 .. :try_end_45} :catchall_46
 
-    .line 562
+    .line 581
     goto :goto_47
 
-    .line 561
+    .line 580
     :catchall_46
     move-exception p0
 
-    .line 563
+    .line 582
     :goto_47
     return-void
 .end method
@@ -3003,12 +3103,12 @@
 .method public static startDownload(Landroid/content/Context;Lspace/flip/flow/tools/RtUpdate$Info;)V
     .registers 12
 
-    .line 566
+    .line 585
     if-nez p0, :cond_3
 
     return-void
 
-    .line 568
+    .line 587
     :cond_3
     if-nez p1, :cond_a
 
@@ -3043,7 +3143,7 @@
     :try_end_1d
     .catchall {:try_start_5 .. :try_end_1d} :catchall_4d
 
-    .line 569
+    .line 588
     :goto_1d
     const-string v1, ""
 
@@ -3067,7 +3167,7 @@
 
     goto :goto_21
 
-    .line 570
+    .line 589
     :goto_2b
     new-instance p1, Landroid/content/Intent;
 
@@ -3075,23 +3175,23 @@
 
     invoke-direct {p1, p0, v1}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
 
-    .line 571
+    .line 590
     const-string v1, "url"
 
     invoke-virtual {p1, v1, v0}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 572
+    .line 591
     const-string v0, "version"
 
     invoke-virtual {p1, v0, v9}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 573
+    .line 592
     nop
 
-    .line 574
+    .line 593
     invoke-virtual {p0, p1}, Landroid/content/Context;->startForegroundService(Landroid/content/Intent;)Landroid/content/ComponentName;
 
-    .line 578
+    .line 597
     const-string v3, "downloading"
 
     const-string v8, ""
@@ -3106,14 +3206,14 @@
     :try_end_4c
     .catchall {:try_start_23 .. :try_end_4c} :catchall_4d
 
-    .line 580
+    .line 599
     goto :goto_4e
 
-    .line 579
+    .line 598
     :catchall_4d
     move-exception v0
 
-    .line 581
+    .line 600
     :goto_4e
     return-void
 .end method

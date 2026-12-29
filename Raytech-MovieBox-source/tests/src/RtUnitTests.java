@@ -226,6 +226,13 @@ public final class RtUnitTests {
         eq("canonical POST hashes body",
                 "POST\napplication/json\napplication/json\n2\n1700000000000\n99914b932bd37a50b983c5e7c90ae93b\n/wefeed-mobile-bff/user-api/visitor-login",
                 RtStreams.canonicalForTest("POST", "https://api.inmoviebox.com/wefeed-mobile-bff/user-api/visitor-login", "{}", 1700000000000L));
+
+        // ---- 4.5.15: MovieBox X-Client-Build tag (cert hash + salt + ts)
+        eq("build tag derives from cert hash",
+                "1700000000000.1c22125ebf25ac8f291a40f458cc249e",
+                RtStreams.buildTagForTest(1700000000000L));
+        check("build tag starts with the timestamp",
+                RtStreams.buildTagForTest(1700000000123L).startsWith("1700000000123."));
         System.out.println("RtUnitTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

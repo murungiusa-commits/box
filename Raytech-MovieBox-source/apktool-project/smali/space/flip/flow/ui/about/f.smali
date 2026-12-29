@@ -479,7 +479,6 @@
 
     invoke-static {v8, v7}, Landroidx/compose/foundation/layout/b;->g(Landroidx/compose/runtime/n;Landroidx/compose/ui/t;)V
 
-    invoke-static {v8, v5}, Lspace/flip/flow/rtx/RtCounter;->c(Landroidx/compose/runtime/n;I)V
 
     invoke-static {v3, v4}, Landroidx/compose/foundation/layout/T0;->f(Landroidx/compose/ui/t;F)Landroidx/compose/ui/t;
 
@@ -495,7 +494,6 @@
 
     invoke-static {v8, v7}, Landroidx/compose/foundation/layout/b;->g(Landroidx/compose/runtime/n;Landroidx/compose/ui/t;)V
 
-    invoke-static {v8, v5}, Lspace/flip/flow/ui/about/f;->g(Landroidx/compose/runtime/n;I)V
 
     invoke-static {v3, v2}, Landroidx/compose/foundation/layout/T0;->f(Landroidx/compose/ui/t;F)Landroidx/compose/ui/t;
 

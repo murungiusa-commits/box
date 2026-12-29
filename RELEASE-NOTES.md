@@ -1,14 +1,12 @@
-RT Movies 4.5.2 (versionCode 39)
+RT Movies 4.5.16 (versionCode 53)
 
-## What changed
+Playback fix:
+- The MovieBox gateway now serves the 23-second "update the app" clip to the 4.0.05 build identity that 4.5.15 used. RT Movies now signs in with the 4.0.03 client identity (build 50020133) that the gateway still gives the real full-length stream. A second fallback identity (50020120) is kept in case the server changes again.
+- Movies, series episodes and catalogue titles such as Bible Bees now resolve to their real stream again.
 
-- **Playback fixed:** movies and shows no longer play the short video that asks you to update the app. MovieBox now sends that 23 second notice on the old web play request. RT Movies 4.5.2 asks the signed mobile gateway for the real download streams instead, filters the notice clip out, and plays the real file.
-- **Series episodes:** episode streams are looked up per season and episode from the title's collection list.
-- **Subtitles kept:** subtitles still come from the old play response when MovieBox has them.
-- **Safe fallback:** if the new stream lookup fails (no network, unsupported title), the app falls back to the old play request, so nothing breaks.
-- **Version bump:** 4.5.2, versionCode 39. Installs on 38 are told to update (minVersionCode 38).
+Settings and UI cleanup:
+- The "RT Movies downloads" counter row and the "Downloads / Queue · Backup" card are gone from the Developer (About) page. They were out of place there.
+- Settings > Downloads is now short: Open Downloads, Download options, Updates & downloads, Import & Export.
+- All download switches and tools moved into a new "Download options" page (Styled like the app, grouped into Queue, Quiet hours, Battery & storage, Pill & feedback, and Files & tools cards).
 
-## Checks
-
-- Java module compiles, unit tests (including the new request-signing checks), smali assembly and invariant checks.
-- Not checked here: live playback from this build machine, because the MovieBox mobile gateway refuses this server's region with 403. The stream path itself is the same signed flow used by working MovieBox clients.
+Version bump: 4.5.16, versionCode 53. Installs on 52 get the "Update now / Later" prompt; installs below 52 must update now.

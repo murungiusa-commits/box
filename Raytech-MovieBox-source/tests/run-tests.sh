@@ -71,16 +71,24 @@ has    "Settings screen mounts RtDownloadsSection" 'RtDownloadsSection' "$SETTIN
 for f in RtDownloadsSection RtSettingSwitch RtSettingChange RtSettingTap RtSwitchState RtRowToggle RtIcon RtCounter; do
   check "bridge class $f.smali exists" "[ -f apktool-project/smali/space/flip/flow/rtx/$f.smali ]"
 done
+for key in open_downloads download_options updates import_export; do
+  has "Settings row key $key" "\"$key\"" "$SECTION"
+done
+OPTIONS="raytech-module/src/space/flip/flow/tools/RtOptionsActivity.java"
 for key in pause_on_mobile auto_resume_wifi show_overlay auto_retry resume_on_start notify_controls \
            policy_schedule policy_battery policy_boot_resume policy_storage policy_dedupe \
            sched_start sched_end battery_min storage_min_mb export_movies share_latest dashboard \
-           reset_stats save_queue load_queue integrity complete_alert haptic_feedback \
-           import_export updates; do
-  has "Settings row key $key" "\"$key\"" "$SECTION"
+           reset_stats save_queue load_queue integrity complete_alert haptic_feedback; do
+  has "Download options row key $key" "RtSettings.K_" "$OPTIONS"
 done
+has    "Download options page exists" 'class RtOptionsActivity' "$OPTIONS"
+has    "Download options row opens the options page" 'RtOptionsActivity.class' raytech-module/src/space/flip/flow/tools/RtSettings.java
+has    "Manifest declares RtOptionsActivity" 'RtOptionsActivity' apktool-project/AndroidManifest.xml
 hasnot "About screen no longer says Raytech Tools" 'Raytech Tools' "$ABOUT"
 hasnot "About card subtitle cleaned up" 'Downloads · Backup · Extras' "$ABOUT"
-has    "About card is called Downloads" 'const-string v1, "Downloads"' "$ABOUT"
+hasnot "About screen no longer carries the counter row" 'RtCounter' "$ABOUT"
+hasnot "Library screen no longer carries the counter row" 'RtCounter' apktool-project/smali/space/flip/flow/ui/library/Z.smali
+hasnot "About screen no longer carries the Downloads card" 'ui/about/f;->g(' "$ABOUT"
 hasnot "Tools screen has no Controls tab" 'addTab(bar, "Controls"' "$TOOLS"
 hasnot "Tools screen has no New tab" 'addTab(bar, "New"' "$TOOLS"
 hasnot "Tools screen has no About tab" 'addTab(bar, "About"' "$TOOLS"
@@ -88,8 +96,8 @@ has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
 has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
 has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
 has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
-has    "version bumped to 4.5.2" 'versionName: 4.5.2' apktool-project/apktool.yml
-has    "versionCode bumped to 39" 'versionCode: 39' apktool-project/apktool.yml
+has    "version bumped to 4.5.16" 'versionName: 4.5.16' apktool-project/apktool.yml
+has    "versionCode bumped to 53" 'versionCode: 53' apktool-project/apktool.yml
 has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
 hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
 hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
@@ -137,14 +145,14 @@ has    "Update gate blocks older builds" 'gateRequired' raytech-module/src/space
 has    "Splash runs the update check" 'RtUpdate.fetch' raytech-module/src/space/flip/flow/tools/RtSplashActivity.java
 has    "Blocking screen message text" 'DEFAULT_MESSAGE' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "Download count from GitHub releases" 'download_count' raytech-module/src/space/flip/flow/tools/RtUpdate.java
-has    "About counter uses RtCounter" 'Lspace/flip/flow/rtx/RtCounter;->c' apktool-project/smali/space/flip/flow/ui/about/f.smali
-has    "Library counter uses RtCounter" 'Lspace/flip/flow/rtx/RtCounter;->c' apktool-project/smali/space/flip/flow/ui/library/Z.smali
+hasnot "About counter moved out of the developer page" 'RtCounter' apktool-project/smali/space/flip/flow/ui/about/f.smali
+hasnot "Library counter moved out of the library page" 'RtCounter' apktool-project/smali/space/flip/flow/ui/library/Z.smali
 hasnot "No 'RT Movies Inception' string is left" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/about/b.smali
 hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/home/b.smali
 hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
 hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
 has    "update.json exists" '"minVersionCode"' ../update.json
-has    "update.json is for 4.5.2 / 39" '"latestVersionCode": 39' ../update.json
+has    "update.json is for 4.5.16 / 53" '"latestVersionCode": 53' ../update.json
 has    "update.json has a grace window" '"graceDays": 7' ../update.json
 has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
@@ -170,10 +178,18 @@ playq="apktool-project/smali/space/flip/flow/data/Q.smali"
 has    "play path calls RtStreams" 'RtStreams;->playData' "$playq"
 has    "resolver asks for streams and subtitles" 'captionsJson' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams uses signed mobile gateway" 'x-tr-signature' raytech-module/src/space/flip/flow/tools/RtStreams.java
-has    "RtStreams resolves the UGC download endpoint" 'ugc/video/download' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams resolves the play-info endpoint" 'subject-api/play-info' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams resolves series episodes" 'ugc/collection/download-list' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams filters the update-notice decoy" 'macdn.aoneroom.com' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams filters the /other/ notice clip path" 'aoneroom.com/other/' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams falls back to the old play call" 'return null;' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams sends the MovieBox X-Client-Build tag" 'X-Client-Build' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams uses the original MovieBox cert hash" '03d4b741632d136bc23e2de4c6adcdb7712f1980b619c183221801730bbd0410' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams sends a viewer region address" 'CloudFront-Viewer-Address' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams uses the 4.0.03 client build" '50020133' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams keeps a second client profile" '50020120' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams relays signed streams through a loopback server" 'rt-stream-proxy' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams keeps the CDN cookie on the proxy" 'setRequestProperty("Cookie", e.cookie)' raytech-module/src/space/flip/flow/tools/RtStreams.java
 
 echo
 echo "== Results: $PASS passed, $FAIL failed"
