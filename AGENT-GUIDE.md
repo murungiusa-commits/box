@@ -1,5 +1,14 @@
 # RT Movies - Streaming Fix Guide (for AI agents)
 
+## Latest (4.5.20)
+- Synthesis now reads representation ids from the MPD (not assumed 0/2), uses the
+  MPD's own init/media filename templates, and matches AdaptationSets by
+  contentType or mimeType.
+- Segment templates with missing duration/timescale are supported; segments are
+  fetched until the server stops returning them.
+- The synthesized MP4 now carries the real duration from the DASH manifest, so
+  playback time/progress update instead of staying at 0:00.
+
 ## Problem
 Movies/shows played a 23-second "update the app" notice clip or crashed with
 `No suitable media source factory found for content type: 0`.
