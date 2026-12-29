@@ -589,7 +589,7 @@ public final class RtUpdateActivity extends Activity {
             count.addView(label("Downloads", 13f, RtTheme.dim(this), false));
             downloadsView = label(counterBig(), 26f, RtTheme.accent(this), true);
             count.addView(downloadsView, top(4));
-            count.addView(label("Counted from this app's GitHub release APK downloads. "
+            count.addView(label("Counted from this app's official release APK downloads. "
                     + "The same number shows on the Settings card and the website.",
                     12f, RtTheme.dim(this), false), top(6));
             body.addView(count);
@@ -728,7 +728,7 @@ public final class RtUpdateActivity extends Activity {
                             + (info.networkError ? " (checked from the saved copy)" : "") + ".");
                     statusView.setTextColor(RtTheme.statusColor(this, 3));
                 } else {
-                    statusView.setText("Could not reach GitHub. Check your connection and try again.");
+                    statusView.setText("Could not reach the update server. Check your connection and try again.");
                     statusView.setTextColor(RtTheme.dim(this));
                 }
             }

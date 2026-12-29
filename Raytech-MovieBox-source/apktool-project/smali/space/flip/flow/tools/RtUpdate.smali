@@ -808,7 +808,7 @@
 
     move-result-object p0
 
-    const-string v0, " downloads \u00b7 counted from GitHub releases"
+    const-string v0, " downloads \u00b7 counted from official releases"
 
     invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -2358,7 +2358,7 @@
     .line 174
     const-string v1, "User-Agent"
 
-    const-string v2, "RTMovies-Android/4.5.16"
+    const-string v2, "RTMovies-Android/4.5.17"
 
     invoke-virtual {p0, v1, v2}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 

@@ -1,12 +1,20 @@
-RT Movies 4.5.16 (versionCode 53)
+RT Movies 4.5.20 (versionCode 57)
 
-Playback fix:
-- The MovieBox gateway now serves the 23-second "update the app" clip to the 4.0.05 build identity that 4.5.15 used. RT Movies now signs in with the 4.0.03 client identity (build 50020133) that the gateway still gives the real full-length stream. A second fallback identity (50020120) is kept in case the server changes again.
-- Movies, series episodes and catalogue titles such as Bible Bees now resolve to their real stream again.
+Playback fix (all DASH titles):
+- Every DASH title now uses the same segment synthesis path as Bible Black: representation ids are read from the MPD (not assumed 0/2), init and segment filenames use the MPD's own $RepresentationID$ and $Number%0Nd$ placeholders, and AdaptationSets are matched by contentType or mimeType.
+- Segment templates with missing duration/timescale are supported; segments are fetched until the server stops returning them, so titles of any length play.
+- The synthesized MP4 now carries the real duration from the DASH manifest, so playback time and progress update instead of staying at 0:00.
+- Retry and clean-stop behaviour on missing segments is preserved; completed streams are cached for seeking and replay.
 
-Settings and UI cleanup:
-- The "RT Movies downloads" counter row and the "Downloads / Queue · Backup" card are gone from the Developer (About) page. They were out of place there.
-- Settings > Downloads is now short: Open Downloads, Download options, Updates & downloads, Import & Export.
-- All download switches and tools moved into a new "Download options" page (Styled like the app, grouped into Queue, Quiet hours, Battery & storage, Pill & feedback, and Files & tools cards).
+Version bump: 4.5.20, versionCode 57. Installs on 55 get the "Update now / Later" prompt; installs below 55 must update now.
 
-Version bump: 4.5.16, versionCode 53. Installs on 52 get the "Update now / Later" prompt; installs below 52 must update now.
+RT Movies 4.5.19 (versionCode 56)
+
+Playback fix (streaming):
+- DASH titles now stream segment-by-segment instead of downloading the whole file first. The loopback relay writes each segment to the player as it is fetched, so playback starts after the first few seconds instead of waiting for the entire video.
+- Segment fetching runs until the server stops returning segments, so titles of any length play (no fixed segment count from the MPD duration).
+- More MPD variants are supported: AdaptationSets matched by mimeType as well as contentType, and segment URLs handle both $Number$ and $Number%05d$ placeholders.
+- Failed segment fetches are retried; a missing middle segment stops the stream cleanly instead of corrupting it.
+- Completed streams are cached so seeking and replay use the full file with range requests.
+
+Version bump: 4.5.19, versionCode 56. Installs on 55 get the "Update now / Later" prompt; installs below 55 must update now.

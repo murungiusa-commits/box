@@ -171,7 +171,7 @@ public final class RtUpdate {
             conn.setConnectTimeout(2200);
             conn.setReadTimeout(2200);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.5.16");
+            conn.setRequestProperty("User-Agent", "RTMovies-Android/" + "4.5.17");
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("Cache-Control", "no-cache");
             int code = conn.getResponseCode();
@@ -469,7 +469,7 @@ public final class RtUpdate {
                         + i.latestName + " \u00b7 tap for updates";
             }
             if (i.downloads > 0) {
-                return formatCount(i.downloads) + " downloads \u00b7 counted from GitHub releases";
+                return formatCount(i.downloads) + " downloads \u00b7 counted from official releases";
             }
             if (i.latestName != null && i.latestName.length() > 0) {
                 return "Latest version " + i.latestName + " \u00b7 tap to check for updates";

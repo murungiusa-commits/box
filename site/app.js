@@ -82,7 +82,7 @@
         }
         var dlCount = $('dl-count');
         if (dlCount) {
-          dlCount.textContent = fmt(total) + ' downloads counted from GitHub' +
+          dlCount.textContent = fmt(total) + ' downloads counted from the official release page' +
             (latestTag ? '. Newest release: ' + latestTag + '.' : '.');
         }
         if (apkAsset) {
