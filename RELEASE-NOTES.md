@@ -1,4 +1,4 @@
-RT Movies 4.5.17 (versionCode 54)
+RT Movies 4.5.18 (versionCode 55)
 
 Playback fix (DASH titles):
 - Signed DASH streams (index.mpd) are now synthesized into a single progressive MP4 by the loopback relay, so titles like Bible Black play instead of showing a black screen.
@@ -9,4 +9,4 @@ UI and cleanup:
 - GitHub references removed from app and website wording.
 - Settings, About/Developer page and download options page cleaned up.
 
-Version bump: 4.5.17, versionCode 54. Installs on 53 get the "Update now / Later" prompt; installs below 53 must update now.
+Version bump: 4.5.18, versionCode 55. Installs on 54 get the "Update now / Later" prompt; installs below 54 must update now.

@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 54,
-  "latestVersionName": "4.5.17",
-  "minVersionCode": 53,
+  "latestVersionCode": 55,
+  "latestVersionName": "4.5.18",
+  "minVersionCode": 54,
   "graceDays": 7,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.17",
-  "announcement": "Movies and shows now play their real streams, including DASH titles that used to crash. Update to v4.5.17.",
-  "announcementId": "v4.5.17",
-  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.17/RTMovies-4.5.17.apk"
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.18",
+  "announcement": "Movies and shows now play their real streams, including DASH titles that used to crash. Update to v4.5.18.",
+  "announcementId": "v4.5.18",
+  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.18/RTMovies-4.5.18.apk"
 }
