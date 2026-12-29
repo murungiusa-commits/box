@@ -1,12 +1,10 @@
-RT Movies 4.5.18 (versionCode 55)
+RT Movies 4.5.19 (versionCode 56)
 
-Playback fix (DASH titles):
-- Signed DASH streams (index.mpd) are now synthesized into a single progressive MP4 by the loopback relay, so titles like Bible Black play instead of showing a black screen.
-- The MovieBox gateway is signed with the 4.0.03 client identity (build 50020133) that still returns real streams; a 50020120 fallback profile is kept.
-- Decoy "update the app" clips (macdn / aoneroom /other/) and short (<120s) streams are filtered out.
+Playback fix (streaming):
+- DASH titles now stream segment-by-segment instead of downloading the whole file first. The loopback relay writes each segment to the player as it is fetched, so playback starts after the first few seconds instead of waiting for the entire video.
+- Segment fetching runs until the server stops returning segments, so titles of any length play (no fixed segment count from the MPD duration).
+- More MPD variants are supported: AdaptationSets matched by mimeType as well as contentType, and segment URLs handle both $Number$ and $Number%05d$ placeholders.
+- Failed segment fetches are retried; a missing middle segment stops the stream cleanly instead of corrupting it.
+- Completed streams are cached so seeking and replay use the full file with range requests.
 
-UI and cleanup:
-- GitHub references removed from app and website wording.
-- Settings, About/Developer page and download options page cleaned up.
-
-Version bump: 4.5.18, versionCode 55. Installs on 54 get the "Update now / Later" prompt; installs below 54 must update now.
+Version bump: 4.5.19, versionCode 56. Installs on 55 get the "Update now / Later" prompt; installs below 55 must update now.

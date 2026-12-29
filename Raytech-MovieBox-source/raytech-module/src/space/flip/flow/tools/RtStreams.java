@@ -1446,23 +1446,43 @@ public final class RtStreams {
     private static void serveDash(OutputStream out, java.net.Socket sock, ProxyEntry e, String method, String range) {
         String base = e.base;
         if (!base.endsWith("/")) base = base + "/";
-        byte[] data;
-        Object lock = DASH_LOCKS.computeIfAbsent(base, k -> new Object());
-        synchronized (lock) {
-            data = DASH_CACHE.get(base);
-            if (data == null) {
-                data = synthesizeDash(base, e.cookie);
-                if (data != null) DASH_CACHE.put(base, data);
+
+        // parse range start if present
+        int rangeStart = 0;
+        boolean hasRange = false;
+        if (range != null && range.startsWith("bytes=")) {
+            hasRange = true;
+            try {
+                String r = range.substring(6).trim();
+                String[] parts = r.split("-", 2);
+                if (parts.length > 0 && parts[0].length() > 0) {
+                    rangeStart = Integer.parseInt(parts[0].trim());
+                }
+            } catch (Throwable ignored) {
+                rangeStart = 0;
             }
         }
-        if (data == null) {
-            try {
-                writeText(out, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-            } catch (Throwable ignored) {
-            }
+
+        // serve from cache when available (supports range requests / seeking)
+        byte[] cached = DASH_CACHE.get(base);
+        if (cached != null) {
+            serveBytes(out, sock, cached, method, range);
             return;
         }
-        serveBytes(out, sock, data, method, range);
+
+        // range request on an incomplete stream: build the full file first
+        if (hasRange && rangeStart > 0) {
+            byte[] data = synthesizeDashBytes(base, e.cookie);
+            if (data == null) {
+                try { writeText(out, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); } catch (Throwable ignored) { }
+                return;
+            }
+            serveBytes(out, sock, data, method, range);
+            return;
+        }
+
+        // otherwise stream segments as they are fetched (no full-download wait)
+        streamDash(out, sock, base, e.cookie);
     }
 
     private static void serveBytes(OutputStream out, java.net.Socket sock, byte[] data, String method, String range) {
@@ -1516,94 +1536,207 @@ public final class RtStreams {
         }
     }
 
-    private static byte[] synthesizeDash(String base, String cookie) {
+    private static final class DashTpl {
+        String vRid, aRid;
+        String vInitT, vMediaT, aInitT, aMediaT;
+        int vStart, aStart;
+    }
+
+    private static DashTpl parseDashTpl(String mpd) {
+        if (mpd == null) return null;
+        String vAdapt = adaptationBlock(mpd, "video");
+        String aAdapt = adaptationBlock(mpd, "audio");
+        if (vAdapt == null || aAdapt == null) return null;
+
+        String vRid = match(vAdapt, "<Representation\\s+id=\"([^\"]+)\"");
+        String aRid = match(aAdapt, "<Representation\\s+id=\"([^\"]+)\"");
+        if (vRid == null || aRid == null) return null;
+
+        String[] vAttrs = segmentTemplateAttrs(vAdapt);
+        String[] aAttrs = segmentTemplateAttrs(aAdapt);
+        if (vAttrs == null || aAttrs == null) return null;
+
+        DashTpl t = new DashTpl();
+        t.vRid = vRid;
+        t.aRid = aRid;
+        try { t.vStart = Integer.parseInt(vAttrs[4]); } catch (Throwable e) { t.vStart = 1; }
+        try { t.aStart = Integer.parseInt(aAttrs[4]); } catch (Throwable e) { t.aStart = 1; }
+        t.vInitT = vAttrs[2];
+        t.vMediaT = vAttrs[3];
+        t.aInitT = aAttrs[2];
+        t.aMediaT = aAttrs[3];
+        return t;
+    }
+
+    private static String buildMediaName(String mediaT, String rid, int num) {
+        String name = mediaT.replace("$RepresentationID$", rid);
+        // $Number%0Nd$
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\$Number%0(\\d+)d\\$").matcher(name);
+            StringBuffer sb = new StringBuffer();
+            while (m.find()) {
+                int width = Integer.parseInt(m.group(1));
+                String fmt = String.format(java.util.Locale.US, "%0" + width + "d", num);
+                m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(fmt));
+            }
+            m.appendTail(sb);
+            name = sb.toString();
+        } catch (Throwable ignored) {
+        }
+        name = name.replace("$Number$", Integer.toString(num));
+        return name;
+    }
+
+    private static byte[] fetchBytesRetry(String url, String cookie, int retries) {
+        for (int i = 0; i <= retries; i++) {
+            byte[] b = fetchBytes(url, cookie);
+            if (b != null) return b;
+            try { Thread.sleep(250); } catch (Throwable ignored) { }
+        }
+        return null;
+    }
+
+    // Blocking full synthesis: fetches every segment until the first missing one.
+    private static byte[] synthesizeDashBytes(String base, String cookie) {
+        byte[] cached = DASH_CACHE.get(base);
+        if (cached != null) return cached;
+        Object lock = DASH_LOCKS.computeIfAbsent(base, k -> new Object());
+        synchronized (lock) {
+            cached = DASH_CACHE.get(base);
+            if (cached != null) return cached;
+            byte[] data = synthesizeDashBytesLocked(base, cookie);
+            if (data != null) DASH_CACHE.put(base, data);
+            return data;
+        }
+    }
+
+    private static byte[] synthesizeDashBytesLocked(String base, String cookie) {
         try {
             String mpd = fetchText(base + "index.mpd", cookie);
             if (mpd == null || mpd.length() == 0) return null;
+            DashTpl tpl = parseDashTpl(mpd);
+            if (tpl == null) return null;
 
-            long totalMs = parseDurationMs(match(mpd, "mediaPresentationDuration=\"([^\"]+)\""));
-            if (totalMs <= 0) totalMs = 600000L;
+            String vInitName = tpl.vInitT.replace("$RepresentationID$", tpl.vRid);
+            String aInitName = tpl.aInitT.replace("$RepresentationID$", tpl.aRid);
 
-            String vAdapt = adaptationBlock(mpd, "video");
-            String aAdapt = adaptationBlock(mpd, "audio");
-            if (vAdapt == null || aAdapt == null) return null;
-
-            String vRid = match(vAdapt, "<Representation\\s+id=\"([^\"]+)\"");
-            String aRid = match(aAdapt, "<Representation\\s+id=\"([^\"]+)\"");
-            if (vRid == null || aRid == null) return null;
-
-            String[] vAttrs = segmentTemplateAttrs(vAdapt);
-            String[] aAttrs = segmentTemplateAttrs(aAdapt);
-            if (vAttrs == null || aAttrs == null) return null;
-
-            int vTs = Integer.parseInt(vAttrs[0]);
-            int vDur = Integer.parseInt(vAttrs[1]);
-            String vInitT = vAttrs[2];
-            String vMediaT = vAttrs[3];
-            int vStart = Integer.parseInt(vAttrs[4]);
-            int aTs = Integer.parseInt(aAttrs[0]);
-            int aDur = Integer.parseInt(aAttrs[1]);
-            String aInitT = aAttrs[2];
-            String aMediaT = aAttrs[3];
-            int aStart = Integer.parseInt(aAttrs[4]);
-
-            double segMs = (vDur * 1000.0) / vTs;
-            int nSeg = (int) Math.ceil(totalMs / segMs);
-            if (nSeg < 1) nSeg = 1;
-            if (nSeg > 10000) nSeg = 10000;
-
-            String vInitName = vInitT.replace("$RepresentationID$", vRid);
-            String aInitName = aInitT.replace("$RepresentationID$", aRid);
-
-            byte[] vInit = fetchBytes(base + vInitName, cookie);
-            byte[] aInit = fetchBytes(base + aInitName, cookie);
+            byte[] vInit = fetchBytesRetry(base + vInitName, cookie, 2);
+            byte[] aInit = fetchBytesRetry(base + aInitName, cookie, 2);
             if (vInit == null || aInit == null) return null;
 
-            // patch audio init track id 1 -> 2
             aInit = patchAudioInit(aInit);
-
             byte[] mergedInit = mergeInit(vInit, aInit);
             if (mergedInit == null) return null;
-
-            // fetch all segments in parallel
-            byte[][] vChunks = new byte[nSeg][];
-            byte[][] aChunks = new byte[nSeg][];
-            java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(6);
-            java.util.List<java.util.concurrent.Future<?>> futures = new java.util.ArrayList<>();
-            for (int i = 0; i < nSeg; i++) {
-                final int idx = i;
-                final int vNum = vStart + i;
-                final int aNum = aStart + i;
-                futures.add(pool.submit(new Runnable() {
-                    @Override
-                    public void run() {
-                        String vn = vMediaT.replace("$RepresentationID$", vRid).replace("$Number%05d$", String.format(java.util.Locale.US, "%05d", vNum));
-                        String an = aMediaT.replace("$RepresentationID$", aRid).replace("$Number%05d$", String.format(java.util.Locale.US, "%05d", aNum));
-                        vChunks[idx] = fetchBytes(base + vn, cookie);
-                        aChunks[idx] = fetchBytes(base + an, cookie);
-                    }
-                }));
-            }
-            for (java.util.concurrent.Future<?> f : futures) {
-                try { f.get(); } catch (Throwable t) { pool.shutdownNow(); return null; }
-            }
-            pool.shutdown();
-
-            for (int i = 0; i < nSeg; i++) {
-                if (vChunks[i] == null || aChunks[i] == null) return null;
-            }
 
             java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
             baos.write(mergedInit);
 
             int seq = 1;
-            for (int i = 0; i < nSeg; i++) {
-                baos.write(patchChunk(vChunks[i], 1, seq++));
-                baos.write(patchChunk(aChunks[i], 2, seq++));
+            int i = 0;
+            while (true) {
+                int vNum = tpl.vStart + i;
+                int aNum = tpl.aStart + i;
+                String vn = buildMediaName(tpl.vMediaT, tpl.vRid, vNum);
+                String an = buildMediaName(tpl.aMediaT, tpl.aRid, aNum);
+                byte[] vc = fetchBytesRetry(base + vn, cookie, 1);
+                byte[] ac = fetchBytesRetry(base + an, cookie, 1);
+                if (vc == null || ac == null) break;
+                byte[] vChunk = patchChunk(vc, 1, seq++);
+                byte[] aChunk = patchChunk(ac, 2, seq++);
+                if (vChunk == null || aChunk == null) break;
+                baos.write(vChunk);
+                baos.write(aChunk);
+                i++;
+                if (i > 100000) break;
             }
+            if (i == 0) return null;
             return baos.toByteArray();
         } catch (Throwable t) {
             return null;
+        }
+    }
+
+    // Streaming synthesis: writes merged init then each segment as it is fetched.
+    private static void streamDash(OutputStream out, java.net.Socket sock, String base, String cookie) {
+        try {
+            StringBuilder h = new StringBuilder();
+            h.append("HTTP/1.1 200 OK\r\n");
+            h.append("Content-Type: video/mp4\r\n");
+            h.append("Accept-Ranges: bytes\r\n");
+            h.append("Access-Control-Allow-Origin: *\r\n");
+            h.append("Connection: close\r\n\r\n");
+            writeText(out, h.toString());
+            out.flush();
+        } catch (Throwable t) {
+            return;
+        }
+
+        try {
+            String mpd = fetchText(base + "index.mpd", cookie);
+            if (mpd == null || mpd.length() == 0) return;
+            DashTpl tpl = parseDashTpl(mpd);
+            if (tpl == null) return;
+
+            String vInitName = tpl.vInitT.replace("$RepresentationID$", tpl.vRid);
+            String aInitName = tpl.aInitT.replace("$RepresentationID$", tpl.aRid);
+
+            byte[] vInit = fetchBytesRetry(base + vInitName, cookie, 2);
+            byte[] aInit = fetchBytesRetry(base + aInitName, cookie, 2);
+            if (vInit == null || aInit == null) return;
+
+            aInit = patchAudioInit(aInit);
+            byte[] mergedInit = mergeInit(vInit, aInit);
+            if (mergedInit == null) return;
+
+            java.io.ByteArrayOutputStream cache = new java.io.ByteArrayOutputStream();
+            try {
+                out.write(mergedInit); out.flush();
+                cache.write(mergedInit);
+            } catch (Throwable t) {
+                return;
+            }
+
+            int seq = 1;
+            int i = 0;
+            while (true) {
+                int vNum = tpl.vStart + i;
+                int aNum = tpl.aStart + i;
+                String vn = buildMediaName(tpl.vMediaT, tpl.vRid, vNum);
+                String an = buildMediaName(tpl.aMediaT, tpl.aRid, aNum);
+
+                byte[][] vc = new byte[1][];
+                byte[][] ac = new byte[1][];
+                java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+                java.util.concurrent.Future<?> fv = pool.submit(new Runnable() {
+                    @Override
+                    public void run() { vc[0] = fetchBytesRetry(base + vn, cookie, 1); }
+                });
+                java.util.concurrent.Future<?> fa = pool.submit(new Runnable() {
+                    @Override
+                    public void run() { ac[0] = fetchBytesRetry(base + an, cookie, 1); }
+                });
+                try { fv.get(); fa.get(); } catch (Throwable t) { pool.shutdownNow(); break; }
+                pool.shutdown();
+
+                if (vc[0] == null || ac[0] == null) break;
+                byte[] vChunk = patchChunk(vc[0], 1, seq++);
+                byte[] aChunk = patchChunk(ac[0], 2, seq++);
+                if (vChunk == null || aChunk == null) break;
+                try {
+                    out.write(vChunk); out.write(aChunk); out.flush();
+                    cache.write(vChunk); cache.write(aChunk);
+                } catch (Throwable t) {
+                    return;
+                }
+                i++;
+                if (i > 100000) break;
+            }
+
+            if (i > 0) {
+                byte[] full = cache.toByteArray();
+                DASH_CACHE.put(base, full);
+            }
+        } catch (Throwable t) {
         }
     }
 
@@ -1622,6 +1755,11 @@ public final class RtStreams {
             while (m.find()) {
                 String attrs = m.group(1);
                 if (attrs.contains("contentType=\"" + contentType + "\"")) {
+                    return m.group(2);
+                }
+                // fallback: mimeType="video/..." / "audio/..."
+                String mt = "mimeType=\"" + contentType + "/";
+                if (attrs.toLowerCase().contains(mt)) {
                     return m.group(2);
                 }
             }
