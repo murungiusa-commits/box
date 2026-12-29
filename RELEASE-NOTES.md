@@ -1,3 +1,13 @@
+RT Movies 4.5.20 (versionCode 57)
+
+Playback fix (all DASH titles):
+- Every DASH title now uses the same segment synthesis path as Bible Black: representation ids are read from the MPD (not assumed 0/2), init and segment filenames use the MPD's own $RepresentationID$ and $Number%0Nd$ placeholders, and AdaptationSets are matched by contentType or mimeType.
+- Segment templates with missing duration/timescale are supported; segments are fetched until the server stops returning them, so titles of any length play.
+- The synthesized MP4 now carries the real duration from the DASH manifest, so playback time and progress update instead of staying at 0:00.
+- Retry and clean-stop behaviour on missing segments is preserved; completed streams are cached for seeking and replay.
+
+Version bump: 4.5.20, versionCode 57. Installs on 55 get the "Update now / Later" prompt; installs below 55 must update now.
+
 RT Movies 4.5.19 (versionCode 56)
 
 Playback fix (streaming):

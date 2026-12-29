@@ -24,7 +24,7 @@
     .line 0
     check-cast p1, Ljava/lang/String;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RtStreams;->lambda$serveDash$0(Ljava/lang/String;)Ljava/lang/Object;
+    invoke-static {p1}, Lspace/flip/flow/tools/RtStreams;->lambda$synthesizeDashBytes$0(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p1
 

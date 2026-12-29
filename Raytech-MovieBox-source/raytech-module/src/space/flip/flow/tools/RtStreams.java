@@ -1625,7 +1625,8 @@ public final class RtStreams {
             if (vInit == null || aInit == null) return null;
 
             aInit = patchAudioInit(aInit);
-            byte[] mergedInit = mergeInit(vInit, aInit);
+            long durMs = parseDurationMs(match(mpd, "mediaPresentationDuration=\"([^\"]+)\""));
+            byte[] mergedInit = mergeInit(vInit, aInit, durMs);
             if (mergedInit == null) return null;
 
             java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
@@ -1685,7 +1686,8 @@ public final class RtStreams {
             if (vInit == null || aInit == null) return;
 
             aInit = patchAudioInit(aInit);
-            byte[] mergedInit = mergeInit(vInit, aInit);
+            long durMs = parseDurationMs(match(mpd, "mediaPresentationDuration=\"([^\"]+)\""));
+            byte[] mergedInit = mergeInit(vInit, aInit, durMs);
             if (mergedInit == null) return;
 
             java.io.ByteArrayOutputStream cache = new java.io.ByteArrayOutputStream();
@@ -1754,14 +1756,22 @@ public final class RtStreams {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("<AdaptationSet\\b([^>]*)>(.*?)</AdaptationSet>", java.util.regex.Pattern.DOTALL).matcher(mpd);
             while (m.find()) {
                 String attrs = m.group(1);
-                if (attrs.contains("contentType=\"" + contentType + "\"")) {
-                    return m.group(2);
-                }
+                String al = attrs.toLowerCase();
+                boolean match = false;
+                if (al.contains("contenttype=\"" + contentType + "\"")) match = true;
                 // fallback: mimeType="video/..." / "audio/..."
-                String mt = "mimeType=\"" + contentType + "/";
-                if (attrs.toLowerCase().contains(mt)) {
+                if (!match && al.contains("mimetype=\"" + contentType + "/")) match = true;
+                // fallback: contentType token without quotes (rare)
+                if (!match && al.contains("contenttype=" + contentType)) match = true;
+                if (match) {
                     return m.group(2);
                 }
+            }
+            // last resort: pick the adaptation set whose mimeType/codecs look right
+            m = java.util.regex.Pattern.compile("<AdaptationSet\\b([^>]*)>(.*?)</AdaptationSet>", java.util.regex.Pattern.DOTALL).matcher(mpd);
+            while (m.find()) {
+                String attrs = m.group(1).toLowerCase();
+                if (attrs.contains(contentType)) return m.group(2);
             }
         } catch (Throwable ignored) {
         }
@@ -1778,7 +1788,9 @@ public final class RtStreams {
             String init = attr(attrs, "initialization");
             String media = attr(attrs, "media");
             String start = attr(attrs, "startNumber");
-            if (ts == null || dur == null || init == null || media == null) return null;
+            if (init == null || media == null) return null;
+            if (ts == null) ts = "1";
+            if (dur == null) dur = "0";
             if (start == null) start = "1";
             return new String[]{ts, dur, init, media, start};
         } catch (Throwable ignored) {
@@ -1902,7 +1914,7 @@ public final class RtStreams {
         }
     }
 
-    private static byte[] mergeInit(byte[] vInit, byte[] aInit) {
+    private static byte[] mergeInit(byte[] vInit, byte[] aInit, long durationMs) {
         try {
             // parse video moov children
             int[] vMoov = findBox(vInit, "moov", 0, vInit.length);
@@ -1931,6 +1943,15 @@ public final class RtStreams {
                     byte[] b = java.util.Arrays.copyOfRange(vInit, i, i + box[1]);
                     // patch next track id
                     writeInt(b, box[1] - 4, 3);
+                    // patch duration so players can show progress/time instead of 0:00
+                    if (durationMs > 0 && box[1] >= 28) {
+                        int ts = readInt(b, 20);
+                        if (ts > 0) {
+                            long dur = durationMs * ts / 1000L;
+                            if (dur > Integer.MAX_VALUE) dur = Integer.MAX_VALUE;
+                            writeInt(b, 24, (int) dur);
+                        }
+                    }
                     content.write(b);
                 } else if (type.equals("trak")) {
                     content.write(vInit, i, box[1]);
