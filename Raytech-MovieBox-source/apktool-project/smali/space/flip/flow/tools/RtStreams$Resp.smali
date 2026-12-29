@@ -24,15 +24,15 @@
 .method constructor <init>(ILjava/lang/String;)V
     .registers 3
 
-    .line 131
+    .line 138
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 132
+    .line 139
     iput p1, p0, Lspace/flip/flow/tools/RtStreams$Resp;->code:I
 
-    .line 133
+    .line 140
     iput-object p2, p0, Lspace/flip/flow/tools/RtStreams$Resp;->body:Ljava/lang/String;
 
-    .line 134
+    .line 141
     return-void
 .end method

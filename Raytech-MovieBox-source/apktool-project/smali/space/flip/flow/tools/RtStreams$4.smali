@@ -30,7 +30,7 @@
         }
     .end annotation
 
-    .line 1268
+    .line 1291
     iput-object p1, p0, Lspace/flip/flow/tools/RtStreams$4;->val$ss:Ljava/net/ServerSocket;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -43,7 +43,7 @@
 .method public run()V
     .registers 4
 
-    .line 1271
+    .line 1294
     nop
 
     :goto_1
@@ -55,7 +55,7 @@
 
     if-nez v0, :cond_2c
 
-    .line 1273
+    .line 1296
     :try_start_9
     iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$4;->val$ss:Ljava/net/ServerSocket;
 
@@ -63,7 +63,7 @@
 
     move-result-object v0
 
-    .line 1274
+    .line 1297
     new-instance v1, Ljava/lang/Thread;
 
     new-instance v2, Lspace/flip/flow/tools/RtStreams$4$1;
@@ -72,23 +72,23 @@
 
     invoke-direct {v1, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
-    .line 1280
+    .line 1303
     const/4 v0, 0x1
 
     invoke-virtual {v1, v0}, Ljava/lang/Thread;->setDaemon(Z)V
 
-    .line 1281
+    .line 1304
     invoke-virtual {v1}, Ljava/lang/Thread;->start()V
     :try_end_20
     .catchall {:try_start_9 .. :try_end_20} :catchall_21
 
     goto :goto_2b
 
-    .line 1282
+    .line 1305
     :catchall_21
     move-exception v0
 
-    .line 1283
+    .line 1306
     iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$4;->val$ss:Ljava/net/ServerSocket;
 
     invoke-virtual {v0}, Ljava/net/ServerSocket;->isClosed()Z
@@ -99,12 +99,12 @@
 
     goto :goto_2c
 
-    .line 1284
+    .line 1307
     :cond_2b
     :goto_2b
     goto :goto_1
 
-    .line 1286
+    .line 1309
     :cond_2c
     :goto_2c
     return-void

@@ -55,6 +55,7 @@ public final class RtSettings {
     public static final String K_INTEGRITY = "integrity";
     public static final String K_IMPORT_EXPORT = "import_export";
     public static final String K_UPDATES = "updates";
+    public static final String K_OPTIONS = "download_options";
 
     /** 1 = toggle switch, 2 = choice value, 3 = action, 0 = unknown. */
     public static int kindOf(String key) {
@@ -89,6 +90,7 @@ public final class RtSettings {
             case K_INTEGRITY:
             case K_IMPORT_EXPORT:
             case K_UPDATES:
+            case K_OPTIONS:
                 return 3;
             default:
                 return 0;
@@ -306,6 +308,9 @@ public final class RtSettings {
                 break;
             case K_UPDATES:
                 openPage(c, RtUpdateActivity.class);
+                break;
+            case K_OPTIONS:
+                openPage(c, RtOptionsActivity.class);
                 break;
             default:
                 break;
@@ -525,6 +530,8 @@ public final class RtSettings {
                     return "Settings, queue and full backup — export, import, reset";
                 case K_UPDATES:
                     return RtUpdate.counterLine(c);
+                case K_OPTIONS:
+                    return "Mobile data, quiet hours, battery, storage and more";
                 default:
                     return "";
             }

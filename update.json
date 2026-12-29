@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 52,
-  "latestVersionName": "4.5.15",
-  "minVersionCode": 51,
+  "latestVersionCode": 53,
+  "latestVersionName": "4.5.16",
+  "minVersionCode": 52,
   "graceDays": 7,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.15",
-  "announcement": "Playback fixed. RT Movies now signs requests like the current MovieBox app and plays the real streams. Update to v4.5.15.",
-  "announcementId": "v4.5.15",
-  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.15/RTMovies-4.5.15.apk"
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.16",
+  "announcement": "Playback fixed again, and Settings is cleaner. RT Movies now uses the client identity the server still gives real streams. Update to v4.5.16.",
+  "announcementId": "v4.5.16",
+  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.16/RTMovies-4.5.16.apk"
 }

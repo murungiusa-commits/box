@@ -24,15 +24,15 @@
 .method constructor <init>(Ljava/lang/String;Ljava/lang/String;)V
     .registers 3
 
-    .line 1228
+    .line 1251
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 1229
+    .line 1252
     iput-object p1, p0, Lspace/flip/flow/tools/RtStreams$ProxyEntry;->base:Ljava/lang/String;
 
-    .line 1230
+    .line 1253
     iput-object p2, p0, Lspace/flip/flow/tools/RtStreams$ProxyEntry;->cookie:Ljava/lang/String;
 
-    .line 1231
+    .line 1254
     return-void
 .end method

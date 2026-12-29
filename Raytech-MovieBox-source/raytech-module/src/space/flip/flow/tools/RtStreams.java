@@ -64,10 +64,17 @@ public final class RtStreams {
 
 
     private static final String PKG = "com.community.oneroom";
-    // Current MovieBox build (4.0.05.1214.03). The server sends the 23s update
-    // notice clip to older builds and to requests without a valid X-Client-Build.
-    private static final int VERSION_CODE = 50020141;
-    private static final String VERSION_NAME = "4.0.05.1214.03";
+    // Client identities. The gateway currently answers the 4.0.05 builds with
+    // the 23s update-notice clip for guest sessions, while the 4.0.03 clients
+    // still get the real full-length stream. Keep both profiles so the second
+    // one works if the server flips its allow list again.
+    private static final int[] PROFILE_CODES = {50020133, 50020120};
+    private static final String[] PROFILE_NAMES = {"4.0.03.1028.03", "4.0.03.1028.02"};
+    private static final String[] PROFILE_OS = {"14", "14"};
+    private static final String[] PROFILE_BUILD = {"UP1A.231005.007", "UP1A.231005.007"};
+    private static final String[] PROFILE_MODEL = {"Pixel 7", "Pixel 7"};
+    private static final String[] PROFILE_BRAND = {"Google", "Google"};
+    private static int sProfile = 0;
 
     private static final String GATEWAY_KEY_B64 = "76iRl07s0xSN9jqmEWAt79EBJZulIQIsV64FZr2O";
     // SHA-256 of the original MovieBox signing certificate (CN=tsoneroom).
@@ -331,19 +338,22 @@ public final class RtStreams {
         sDeviceId = dev;
         sGaid = gaid;
 
-        String osVersion = "13";
-        String build = "TQ2A.230405.003";
-        String model = "23078RKD5C";
-        String brand = "Xiaomi";
+        int idx = Math.abs(sProfile) % PROFILE_CODES.length;
+        int versionCode = PROFILE_CODES[idx];
+        String versionName = PROFILE_NAMES[idx];
+        String osVersion = PROFILE_OS[idx];
+        String build = PROFILE_BUILD[idx];
+        String model = PROFILE_MODEL[idx];
+        String brand = PROFILE_BRAND[idx];
 
-        sUserAgent = PKG + "/" + VERSION_CODE + " (Linux; U; Android " + osVersion
+        sUserAgent = PKG + "/" + versionCode + " (Linux; U; Android " + osVersion
                 + "; en_US; " + model + "; Build/" + build + "; Cronet/135.0.7012.3)";
 
         JSONObject ci = new JSONObject();
         try {
             ci.put("package_name", PKG);
-            ci.put("version_name", VERSION_NAME);
-            ci.put("version_code", VERSION_CODE);
+            ci.put("version_name", versionName);
+            ci.put("version_code", versionCode);
             ci.put("os", "android");
             ci.put("os_version", osVersion);
             ci.put("install_ch", "ps");
@@ -354,13 +364,23 @@ public final class RtStreams {
             ci.put("model", model);
             ci.put("system_language", "en");
             ci.put("net", "NETWORK_WIFI");
-            ci.put("region", "NG");
-            ci.put("timezone", "Africa/Lagos");
+            ci.put("region", "US");
+            ci.put("timezone", "Asia/Kolkata");
             ci.put("sp_code", "40401");
             ci.put("X-Play-Mode", "2");
         } catch (Throwable ignored) {
         }
         sClientInfo = ci.toString();
+    }
+
+    /** Switches the client identity used by signedHeaders() for the next call. */
+    private static void useProfile(Context c, int idx) {
+        int want = Math.abs(idx) % PROFILE_CODES.length;
+        if (sProfile == want && sClientInfo != null && sUserAgent != null) return;
+        sProfile = want;
+        sClientInfo = null;
+        sUserAgent = null;
+        ensureIdentity(c);
     }
 
     private static String oldUserAgent() {
@@ -1005,6 +1025,8 @@ public final class RtStreams {
             }
 
             JSONObject firstRoot = null;
+            for (int prof = 0; prof < PROFILE_CODES.length; prof++) {
+            useProfile(c, prof);
             int tried = 0;
             for (String base : bases) {
                 if (tried >= 4) break;
@@ -1060,6 +1082,7 @@ public final class RtStreams {
                     return root;
                 }
                 if (firstRoot == null) firstRoot = root;
+            }
             }
             return firstRoot;
         } catch (Throwable t) {

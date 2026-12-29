@@ -55,6 +55,18 @@
 
 .field private static final PREFS:Ljava/lang/String; = "rtmovies_stream"
 
+.field private static final PROFILE_BRAND:[Ljava/lang/String;
+
+.field private static final PROFILE_BUILD:[Ljava/lang/String;
+
+.field private static final PROFILE_CODES:[I
+
+.field private static final PROFILE_MODEL:[Ljava/lang/String;
+
+.field private static final PROFILE_NAMES:[Ljava/lang/String;
+
+.field private static final PROFILE_OS:[Ljava/lang/String;
+
 .field private static final PROXY_ENTRIES:Ljava/util/Map;
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -72,10 +84,6 @@
 
 .field private static final TOKEN_KEY:Ljava/lang/String; = "token"
 
-.field private static final VERSION_CODE:I = 0x2fb3f2d
-
-.field private static final VERSION_NAME:Ljava/lang/String; = "4.0.05.1214.03"
-
 .field private static final VIEWER_IPS:[Ljava/lang/String;
 
 .field private static sBase:Ljava/lang/String;
@@ -85,6 +93,8 @@
 .field private static sDeviceId:Ljava/lang/String;
 
 .field private static sGaid:Ljava/lang/String;
+
+.field private static sProfile:I
 
 .field private static sProxyPort:I
 
@@ -124,7 +134,70 @@
 
     sput-object v0, Lspace/flip/flow/tools/RtStreams;->BASES:[Ljava/lang/String;
 
-    .line 81
+    .line 71
+    const v0, 0x2fb3f25
+
+    const v1, 0x2fb3f18
+
+    filled-new-array {v0, v1}, [I
+
+    move-result-object v0
+
+    sput-object v0, Lspace/flip/flow/tools/RtStreams;->PROFILE_CODES:[I
+
+    .line 72
+    const-string v0, "4.0.03.1028.03"
+
+    const-string v1, "4.0.03.1028.02"
+
+    filled-new-array {v0, v1}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    sput-object v0, Lspace/flip/flow/tools/RtStreams;->PROFILE_NAMES:[Ljava/lang/String;
+
+    .line 73
+    const-string v0, "14"
+
+    filled-new-array {v0, v0}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    sput-object v0, Lspace/flip/flow/tools/RtStreams;->PROFILE_OS:[Ljava/lang/String;
+
+    .line 74
+    const-string v0, "UP1A.231005.007"
+
+    filled-new-array {v0, v0}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    sput-object v0, Lspace/flip/flow/tools/RtStreams;->PROFILE_BUILD:[Ljava/lang/String;
+
+    .line 75
+    const-string v0, "Pixel 7"
+
+    filled-new-array {v0, v0}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    sput-object v0, Lspace/flip/flow/tools/RtStreams;->PROFILE_MODEL:[Ljava/lang/String;
+
+    .line 76
+    const-string v0, "Google"
+
+    filled-new-array {v0, v0}, [Ljava/lang/String;
+
+    move-result-object v0
+
+    sput-object v0, Lspace/flip/flow/tools/RtStreams;->PROFILE_BRAND:[Ljava/lang/String;
+
+    .line 77
+    const/4 v0, 0x0
+
+    sput v0, Lspace/flip/flow/tools/RtStreams;->sProfile:I
+
+    .line 88
     const-string v5, "145.112.0.10"
 
     const-string v6, "53.128.0.10"
@@ -139,16 +212,14 @@
 
     filled-new-array/range {v1 .. v6}, [Ljava/lang/String;
 
-    move-result-object v0
+    move-result-object v1
 
-    sput-object v0, Lspace/flip/flow/tools/RtStreams;->VIEWER_IPS:[Ljava/lang/String;
+    sput-object v1, Lspace/flip/flow/tools/RtStreams;->VIEWER_IPS:[Ljava/lang/String;
 
-    .line 89
-    const/4 v0, 0x0
-
+    .line 96
     sput v0, Lspace/flip/flow/tools/RtStreams;->sViewerIdx:I
 
-    .line 99
+    .line 106
     new-instance v0, Lspace/flip/flow/tools/RtStreams$1;
 
     const/high16 v1, 0x3f400000    # 0.75f
@@ -159,21 +230,21 @@
 
     invoke-direct {v0, v3, v1, v2}, Lspace/flip/flow/tools/RtStreams$1;-><init>(IFZ)V
 
-    .line 100
+    .line 107
     invoke-static {v0}, Ljava/util/Collections;->synchronizedMap(Ljava/util/Map;)Ljava/util/Map;
 
     move-result-object v0
 
     sput-object v0, Lspace/flip/flow/tools/RtStreams;->CACHE:Ljava/util/Map;
 
-    .line 1234
+    .line 1257
     new-instance v0, Ljava/util/concurrent/ConcurrentHashMap;
 
     invoke-direct {v0}, Ljava/util/concurrent/ConcurrentHashMap;-><init>()V
 
     sput-object v0, Lspace/flip/flow/tools/RtStreams;->PROXY_ENTRIES:Ljava/util/Map;
 
-    .line 1236
+    .line 1259
     new-instance v0, Ljava/util/concurrent/atomic/AtomicInteger;
 
     invoke-direct {v0}, Ljava/util/concurrent/atomic/AtomicInteger;-><init>()V
@@ -186,17 +257,17 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 114
+    .line 121
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 115
+    .line 122
     return-void
 .end method
 
 .method private static api(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/json/JSONObject;
     .registers 10
 
-    .line 644
+    .line 664
     const/4 v0, 0x0
 
     :goto_1
@@ -206,12 +277,12 @@
 
     if-ge v0, v1, :cond_9e
 
-    .line 645
+    .line 665
     invoke-static {p0}, Lspace/flip/flow/tools/RtStreams;->token(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v1
 
-    .line 646
+    .line 666
     if-eqz v1, :cond_9d
 
     invoke-virtual {v1}, Ljava/lang/String;->length()I
@@ -222,7 +293,7 @@
 
     goto/16 :goto_9d
 
-    .line 647
+    .line 667
     :cond_13
     sget-object v3, Lspace/flip/flow/tools/RtStreams;->sBase:Ljava/lang/String;
 
@@ -241,7 +312,7 @@
 
     sput-object v3, Lspace/flip/flow/tools/RtStreams;->sBase:Ljava/lang/String;
 
-    .line 649
+    .line 669
     :cond_23
     sget-object v3, Lspace/flip/flow/tools/RtStreams;->sBase:Ljava/lang/String;
 
@@ -265,12 +336,12 @@
 
     move-result-object v1
 
-    .line 650
+    .line 670
     if-nez v1, :cond_3d
 
     return-object v2
 
-    .line 652
+    .line 672
     :cond_3d
     iget v3, v1, Lspace/flip/flow/tools/RtStreams$Resp;->code:I
 
@@ -289,10 +360,10 @@
     :cond_4b
     if-nez v0, :cond_64
 
-    .line 653
+    .line 673
     sput-object v2, Lspace/flip/flow/tools/RtStreams;->sToken:Ljava/lang/String;
 
-    .line 654
+    .line 674
     if-nez p0, :cond_52
 
     goto :goto_56
@@ -302,7 +373,7 @@
 
     move-result-object v2
 
-    .line 655
+    .line 675
     :goto_56
     if-eqz v2, :cond_8a
 
@@ -318,7 +389,7 @@
 
     goto :goto_8a
 
-    .line 658
+    .line 678
     :cond_64
     iget v3, v1, Lspace/flip/flow/tools/RtStreams$Resp;->code:I
 
@@ -328,12 +399,12 @@
 
     if-nez v0, :cond_8e
 
-    .line 660
+    .line 680
     sput-object v2, Lspace/flip/flow/tools/RtStreams;->sToken:Ljava/lang/String;
 
     sput-object v2, Lspace/flip/flow/tools/RtStreams;->sBase:Ljava/lang/String;
 
-    .line 661
+    .line 681
     if-nez p0, :cond_73
 
     goto :goto_77
@@ -343,7 +414,7 @@
 
     move-result-object v2
 
-    .line 662
+    .line 682
     :goto_77
     if-eqz v2, :cond_8a
 
@@ -363,14 +434,14 @@
 
     invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 644
+    .line 664
     :cond_8a
     :goto_8a
     add-int/lit8 v0, v0, 0x1
 
     goto/16 :goto_1
 
-    .line 665
+    .line 685
     :cond_8e
     iget p0, v1, Lspace/flip/flow/tools/RtStreams$Resp;->code:I
 
@@ -378,7 +449,7 @@
 
     return-object v2
 
-    .line 667
+    .line 687
     :cond_93
     :try_start_93
     new-instance p0, Lorg/json/JSONObject;
@@ -391,19 +462,19 @@
 
     return-object p0
 
-    .line 668
+    .line 688
     :catchall_9b
     move-exception p0
 
-    .line 669
+    .line 689
     return-object v2
 
-    .line 646
+    .line 666
     :cond_9d
     :goto_9d
     return-object v2
 
-    .line 672
+    .line 692
     :cond_9e
     return-object v2
 .end method
@@ -411,7 +482,7 @@
 .method private static buildStreams(Lorg/json/JSONArray;)Lorg/json/JSONArray;
     .registers 31
 
-    .line 802
+    .line 822
     move-object/from16 v1, p0
 
     const/4 v2, 0x0
@@ -420,18 +491,18 @@
 
     return-object v2
 
-    .line 804
+    .line 824
     :cond_6
     new-instance v3, Ljava/util/ArrayList;
 
     invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
 
-    .line 805
+    .line 825
     new-instance v4, Ljava/util/HashMap;
 
     invoke-direct {v4}, Ljava/util/HashMap;-><init>()V
 
-    .line 807
+    .line 827
     const/4 v6, 0x0
 
     :goto_11
@@ -441,12 +512,12 @@
 
     if-ge v6, v0, :cond_1a0
 
-    .line 808
+    .line 828
     invoke-virtual {v1, v6}, Lorg/json/JSONArray;->optJSONObject(I)Lorg/json/JSONObject;
 
     move-result-object v0
 
-    .line 809
+    .line 829
     if-nez v0, :cond_24
 
     move-object/from16 v17, v2
@@ -457,7 +528,7 @@
 
     goto/16 :goto_197
 
-    .line 810
+    .line 830
     :cond_24
     const-string v7, "ugcVideoId"
 
@@ -467,19 +538,19 @@
 
     move-result-object v7
 
-    .line 812
+    .line 832
     const-string v9, "resources"
 
     invoke-virtual {v0, v9}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
     move-result-object v9
 
-    .line 813
+    .line 833
     const-string v10, "url"
 
     if-nez v9, :cond_50
 
-    .line 815
+    .line 835
     invoke-virtual {v0, v10, v8}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v9
@@ -490,17 +561,17 @@
 
     if-lez v9, :cond_49
 
-    .line 816
+    .line 836
     new-instance v9, Lorg/json/JSONArray;
 
     invoke-direct {v9}, Lorg/json/JSONArray;-><init>()V
 
-    .line 817
+    .line 837
     invoke-virtual {v9, v0}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
 
     goto :goto_50
 
-    .line 815
+    .line 835
     :cond_49
     move-object/from16 v17, v2
 
@@ -510,7 +581,7 @@
 
     goto/16 :goto_197
 
-    .line 823
+    .line 843
     :cond_50
     :goto_50
     const/4 v11, 0x0
@@ -522,12 +593,12 @@
 
     if-ge v11, v0, :cond_192
 
-    .line 824
+    .line 844
     invoke-virtual {v9, v11}, Lorg/json/JSONArray;->optJSONObject(I)Lorg/json/JSONObject;
 
     move-result-object v0
 
-    .line 825
+    .line 845
     if-nez v0, :cond_6c
 
     move-object/from16 v17, v2
@@ -546,13 +617,13 @@
 
     goto/16 :goto_181
 
-    .line 830
+    .line 850
     :cond_6c
     invoke-virtual {v0, v10, v8}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v12
 
-    .line 831
+    .line 851
     const-string v13, "duration"
 
     const-wide/16 v14, 0x0
@@ -563,7 +634,7 @@
 
     move-result-wide v5
 
-    .line 832
+    .line 852
     invoke-static {v12, v5, v6}, Lspace/flip/flow/tools/RtStreams;->isDecoy(Ljava/lang/String;J)Z
 
     move-result v17
@@ -584,7 +655,7 @@
 
     goto/16 :goto_181
 
-    .line 834
+    .line 854
     :cond_8d
     move-object/from16 v17, v2
 
@@ -594,7 +665,7 @@
 
     move-result-object v18
 
-    .line 835
+    .line 855
     invoke-virtual/range {v18 .. v18}, Ljava/lang/String;->length()I
 
     move-result v19
@@ -607,7 +678,7 @@
 
     move-result-object v18
 
-    .line 836
+    .line 856
     :cond_a1
     invoke-virtual/range {v18 .. v18}, Ljava/lang/String;->length()I
 
@@ -624,12 +695,12 @@
     :cond_ad
     move-object/from16 v14, v18
 
-    .line 838
+    .line 858
     invoke-static {v14}, Lspace/flip/flow/tools/RtStreams;->resolutionNumber(Ljava/lang/String;)I
 
     move-result v1
 
-    .line 839
+    .line 859
     if-lez v1, :cond_cd
 
     move-object/from16 v18, v9
@@ -674,7 +745,7 @@
     :cond_d9
     const-string v1, "Auto"
 
-    .line 841
+    .line 861
     :goto_db
     const-string v9, "sizeBytes"
 
@@ -694,7 +765,7 @@
 
     move-result-wide v5
 
-    .line 842
+    .line 862
     move-object/from16 v20, v3
 
     const-string v3, "codec"
@@ -711,7 +782,7 @@
 
     move-result-object v3
 
-    .line 843
+    .line 863
     move-object/from16 v25, v3
 
     const-string v3, "mp4"
@@ -724,7 +795,7 @@
 
     move-result-object v3
 
-    .line 844
+    .line 864
     move-object/from16 v27, v3
 
     const-string v3, "id"
@@ -733,7 +804,7 @@
 
     move-result-object v0
 
-    .line 846
+    .line 866
     move-object/from16 v28, v7
 
     new-instance v7, Ljava/lang/StringBuilder;
@@ -760,7 +831,7 @@
 
     move-result-object v0
 
-    .line 847
+    .line 867
     invoke-interface {v4, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
 
     move-result v7
@@ -771,66 +842,66 @@
 
     goto :goto_181
 
-    .line 848
+    .line 868
     :cond_135
     sget-object v7, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
     invoke-interface {v4, v0, v7}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 851
+    .line 871
     :try_start_13a
     new-instance v0, Lorg/json/JSONObject;
 
     invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
 
-    .line 852
+    .line 872
     invoke-virtual {v0, v10, v12}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 853
+    .line 873
     const-string v7, "streamUrl"
 
     invoke-virtual {v0, v7, v12}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 854
+    .line 874
     const-string v7, "downloadUrl"
 
     invoke-virtual {v0, v7, v12}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 855
+    .line 875
     invoke-virtual {v0, v2, v14}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 856
+    .line 876
     invoke-virtual {v0, v15, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 857
+    .line 877
     invoke-virtual {v0, v9, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 858
+    .line 878
     invoke-virtual {v0, v11, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 859
+    .line 879
     move-wide/from16 v1, v22
 
     invoke-virtual {v0, v13, v1, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 860
+    .line 880
     move-object/from16 v1, v25
 
     move-object/from16 v2, v26
 
     invoke-virtual {v0, v2, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 861
+    .line 881
     move-object/from16 v1, v27
 
     invoke-virtual {v0, v8, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 862
+    .line 882
     move-object/from16 v1, v29
 
     invoke-virtual {v0, v3, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 863
+    .line 883
     invoke-static/range {v21 .. v21}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
     move-result-object v1
@@ -848,10 +919,10 @@
     :try_end_17b
     .catchall {:try_start_178 .. :try_end_17b} :catchall_17c
 
-    .line 865
+    .line 885
     goto :goto_181
 
-    .line 864
+    .line 884
     :catchall_17c
     move-exception v0
 
@@ -862,7 +933,7 @@
 
     move-object/from16 v1, v20
 
-    .line 823
+    .line 843
     :goto_181
     add-int/lit8 v11, v19, 0x1
 
@@ -889,7 +960,7 @@
 
     move/from16 v16, v6
 
-    .line 807
+    .line 827
     :goto_197
     add-int/lit8 v6, v16, 0x1
 
@@ -901,7 +972,7 @@
 
     goto/16 :goto_11
 
-    .line 869
+    .line 889
     :cond_1a0
     move-object/from16 v17, v2
 
@@ -915,7 +986,7 @@
 
     return-object v17
 
-    .line 871
+    .line 891
     :cond_1aa
     new-instance v0, Lspace/flip/flow/tools/RtStreams$2;
 
@@ -923,12 +994,12 @@
 
     invoke-static {v1, v0}, Ljava/util/Collections;->sort(Ljava/util/List;Ljava/util/Comparator;)V
 
-    .line 878
+    .line 898
     new-instance v0, Lorg/json/JSONArray;
 
     invoke-direct {v0}, Lorg/json/JSONArray;-><init>()V
 
-    .line 879
+    .line 899
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v1
@@ -954,7 +1025,7 @@
 
     goto :goto_1bb
 
-    .line 880
+    .line 900
     :cond_1ce
     return-object v0
 .end method
@@ -962,7 +1033,7 @@
 .method private static buildStreamsFromPlayInfo(Lorg/json/JSONArray;)Lorg/json/JSONArray;
     .registers 32
 
-    .line 1145
+    .line 1168
     move-object/from16 v1, p0
 
     const/4 v2, 0x0
@@ -971,18 +1042,18 @@
 
     return-object v2
 
-    .line 1146
+    .line 1169
     :cond_6
     new-instance v3, Ljava/util/ArrayList;
 
     invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
 
-    .line 1147
+    .line 1170
     new-instance v4, Ljava/util/HashMap;
 
     invoke-direct {v4}, Ljava/util/HashMap;-><init>()V
 
-    .line 1148
+    .line 1171
     const/4 v0, 0x0
 
     move v5, v0
@@ -994,12 +1065,12 @@
 
     if-ge v5, v0, :cond_1b2
 
-    .line 1149
+    .line 1172
     invoke-virtual {v1, v5}, Lorg/json/JSONArray;->optJSONObject(I)Lorg/json/JSONObject;
 
     move-result-object v0
 
-    .line 1150
+    .line 1173
     if-nez v0, :cond_25
 
     move-object/from16 v16, v2
@@ -1010,7 +1081,7 @@
 
     goto/16 :goto_1a9
 
-    .line 1151
+    .line 1174
     :cond_25
     const-string v6, "url"
 
@@ -1020,7 +1091,7 @@
 
     move-result-object v8
 
-    .line 1152
+    .line 1175
     invoke-virtual {v8}, Ljava/lang/String;->length()I
 
     move-result v9
@@ -1033,7 +1104,7 @@
 
     move-result-object v8
 
-    .line 1153
+    .line 1176
     :cond_39
     invoke-virtual {v8}, Ljava/lang/String;->length()I
 
@@ -1047,7 +1118,7 @@
 
     move-result-object v8
 
-    .line 1154
+    .line 1177
     :cond_45
     const-string v9, "signCookie"
 
@@ -1055,7 +1126,7 @@
 
     move-result-object v11
 
-    .line 1155
+    .line 1178
     invoke-virtual {v11}, Ljava/lang/String;->length()I
 
     move-result v12
@@ -1068,23 +1139,23 @@
 
     move-result-object v11
 
-    .line 1156
+    .line 1179
     :cond_57
     nop
 
-    .line 1157
+    .line 1180
     invoke-virtual {v11}, Ljava/lang/String;->length()I
 
     move-result v12
 
     if-lez v12, :cond_80
 
-    .line 1158
+    .line 1181
     invoke-static {v8, v11}, Lspace/flip/flow/tools/RtStreams;->extractRealStreamUrl(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v12
 
-    .line 1159
+    .line 1182
     if-eqz v12, :cond_6b
 
     invoke-virtual {v12}, Ljava/lang/String;->length()I
@@ -1095,16 +1166,16 @@
 
     move-object v8, v12
 
-    .line 1160
+    .line 1183
     :cond_6b
     nop
 
-    .line 1163
+    .line 1186
     invoke-static {v8, v11}, Lspace/flip/flow/tools/RtStreams;->proxyStreamUrl(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v12
 
-    .line 1164
+    .line 1187
     if-eqz v12, :cond_7e
 
     invoke-virtual {v12}, Ljava/lang/String;->length()I
@@ -1121,17 +1192,17 @@
 
     goto :goto_81
 
-    .line 1166
+    .line 1189
     :cond_7e
     move-object v12, v8
 
     goto :goto_81
 
-    .line 1157
+    .line 1180
     :cond_80
     move-object v12, v8
 
-    .line 1166
+    .line 1189
     :goto_81
     const-string v13, "duration"
 
@@ -1145,7 +1216,7 @@
 
     move-result-wide v2
 
-    .line 1167
+    .line 1190
     invoke-static {v8, v2, v3}, Lspace/flip/flow/tools/RtStreams;->isDecoy(Ljava/lang/String;J)Z
 
     move-result v18
@@ -1158,7 +1229,7 @@
 
     goto/16 :goto_1a9
 
-    .line 1169
+    .line 1192
     :cond_99
     const-string v14, "resolutions"
 
@@ -1166,7 +1237,7 @@
 
     move-result-object v15
 
-    .line 1170
+    .line 1193
     invoke-virtual {v15}, Ljava/lang/String;->length()I
 
     move-result v20
@@ -1179,7 +1250,7 @@
 
     move-result-object v15
 
-    .line 1171
+    .line 1194
     :cond_ab
     invoke-virtual {v15}, Ljava/lang/String;->length()I
 
@@ -1193,7 +1264,7 @@
 
     move-result-object v15
 
-    .line 1172
+    .line 1195
     :cond_b7
     invoke-virtual {v15}, Ljava/lang/String;->length()I
 
@@ -1207,7 +1278,7 @@
 
     move-result-object v15
 
-    .line 1173
+    .line 1196
     :cond_c3
     move/from16 v20, v5
 
@@ -1215,7 +1286,7 @@
 
     move-result v5
 
-    .line 1174
+    .line 1197
     if-lez v5, :cond_e3
 
     move-object/from16 v21, v12
@@ -1260,7 +1331,7 @@
     :cond_ef
     const-string v5, "Auto"
 
-    .line 1176
+    .line 1199
     :goto_f1
     const-string v12, "sizeBytes"
 
@@ -1280,7 +1351,7 @@
 
     move-result-wide v2
 
-    .line 1177
+    .line 1200
     move-object/from16 v19, v11
 
     const-string v11, "codec"
@@ -1297,7 +1368,7 @@
 
     move-result-object v11
 
-    .line 1178
+    .line 1201
     move-object/from16 v26, v11
 
     const-string v11, "mp4"
@@ -1310,7 +1381,7 @@
 
     move-result-object v11
 
-    .line 1179
+    .line 1202
     move-object/from16 v28, v11
 
     const-string v11, "id"
@@ -1319,7 +1390,7 @@
 
     move-result-object v0
 
-    .line 1181
+    .line 1204
     new-instance v7, Ljava/lang/StringBuilder;
 
     invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
@@ -1344,7 +1415,7 @@
 
     move-result-object v0
 
-    .line 1182
+    .line 1205
     invoke-interface {v4, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
 
     move-result v7
@@ -1355,87 +1426,87 @@
 
     goto :goto_1a9
 
-    .line 1183
+    .line 1206
     :cond_149
     sget-object v7, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
     invoke-interface {v4, v0, v7}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 1186
+    .line 1209
     :try_start_14e
     new-instance v0, Lorg/json/JSONObject;
 
     invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
 
-    .line 1187
+    .line 1210
     invoke-virtual {v0, v6, v8}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 1188
+    .line 1211
     invoke-virtual {v0, v10, v8}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 1189
+    .line 1212
     const-string v6, "downloadUrl"
 
     invoke-virtual {v0, v6, v8}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 1190
+    .line 1213
     invoke-virtual {v0, v14, v15}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 1191
+    .line 1214
     invoke-virtual {v0, v1, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 1192
+    .line 1215
     invoke-virtual {v0, v12, v2, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 1193
+    .line 1216
     invoke-virtual {v0, v9, v2, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 1194
+    .line 1217
     move-wide/from16 v1, v23
 
     move-object/from16 v3, v25
 
     invoke-virtual {v0, v3, v1, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 1195
+    .line 1218
     move-object/from16 v1, v26
 
     move-object/from16 v2, v27
 
     invoke-virtual {v0, v2, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 1196
+    .line 1219
     move-object/from16 v1, v28
 
     invoke-virtual {v0, v13, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 1197
+    .line 1220
     move-object/from16 v1, v29
 
     invoke-virtual {v0, v11, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 1198
+    .line 1221
     invoke-virtual/range {v19 .. v19}, Ljava/lang/String;->length()I
 
     move-result v1
 
     if-lez v1, :cond_196
 
-    .line 1199
+    .line 1222
     move-object/from16 v1, v18
 
     move-object/from16 v11, v19
 
     invoke-virtual {v0, v1, v11}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 1200
+    .line 1223
     const-string v1, "originalUrl"
 
     move-object/from16 v8, v21
 
     invoke-virtual {v0, v1, v8}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 1202
+    .line 1225
     :cond_196
     invoke-static/range {v22 .. v22}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
@@ -1454,10 +1525,10 @@
     :try_end_1a3
     .catchall {:try_start_1a0 .. :try_end_1a3} :catchall_1a4
 
-    .line 1204
+    .line 1227
     goto :goto_1a9
 
-    .line 1203
+    .line 1226
     :catchall_1a4
     move-exception v0
 
@@ -1468,7 +1539,7 @@
 
     move-object/from16 v1, v17
 
-    .line 1148
+    .line 1171
     :goto_1a9
     add-int/lit8 v5, v20, 0x1
 
@@ -1480,7 +1551,7 @@
 
     goto/16 :goto_12
 
-    .line 1206
+    .line 1229
     :cond_1b2
     move-object/from16 v16, v2
 
@@ -1494,7 +1565,7 @@
 
     return-object v16
 
-    .line 1207
+    .line 1230
     :cond_1bc
     new-instance v0, Lspace/flip/flow/tools/RtStreams$3;
 
@@ -1502,12 +1573,12 @@
 
     invoke-static {v1, v0}, Ljava/util/Collections;->sort(Ljava/util/List;Ljava/util/Comparator;)V
 
-    .line 1213
+    .line 1236
     new-instance v0, Lorg/json/JSONArray;
 
     invoke-direct {v0}, Lorg/json/JSONArray;-><init>()V
 
-    .line 1214
+    .line 1237
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v1
@@ -1533,7 +1604,7 @@
 
     goto :goto_1cd
 
-    .line 1215
+    .line 1238
     :cond_1e0
     return-object v0
 .end method
@@ -1541,12 +1612,12 @@
 .method private static buildTag(J)Ljava/lang/String;
     .registers 3
 
-    .line 482
+    .line 502
     invoke-static {p0, p1}, Ljava/lang/Long;->toString(J)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 483
+    .line 503
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
@@ -1603,7 +1674,7 @@
 .method public static buildTagForTest(J)Ljava/lang/String;
     .registers 2
 
-    .line 478
+    .line 498
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtStreams;->buildTag(J)Ljava/lang/String;
 
     move-result-object p0
@@ -1614,13 +1685,13 @@
 .method public static canonicalForTest(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)Ljava/lang/String;
     .registers 7
 
-    .line 1435
+    .line 1458
     nop
 
-    .line 1436
+    .line 1459
     nop
 
-    .line 1437
+    .line 1460
     if-eqz p2, :cond_1a
 
     invoke-virtual {p2}, Ljava/lang/String;->length()I
@@ -1629,19 +1700,19 @@
 
     if-lez v0, :cond_1a
 
-    .line 1438
+    .line 1461
     sget-object v0, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {p2, v0}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
 
     move-result-object p2
 
-    .line 1439
+    .line 1462
     invoke-static {p2}, Lspace/flip/flow/tools/RtStreams;->md5Hex([B)Ljava/lang/String;
 
     move-result-object v0
 
-    .line 1440
+    .line 1463
     array-length p2, p2
 
     invoke-static {p2}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
@@ -1650,7 +1721,7 @@
 
     goto :goto_1d
 
-    .line 1442
+    .line 1465
     :cond_1a
     const-string v0, ""
 
@@ -1663,7 +1734,7 @@
 
     move-result-object p0
 
-    .line 1443
+    .line 1466
     invoke-static {p1}, Lspace/flip/flow/tools/RtStreams;->resourceOf(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
@@ -1716,14 +1787,14 @@
 
     move-result-object p0
 
-    .line 1442
+    .line 1465
     return-object p0
 .end method
 
 .method public static captionsJson(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;II)Lorg/json/JSONArray;
     .registers 10
 
-    .line 272
+    .line 279
     const-string v0, "0"
 
     const/4 v1, 0x0
@@ -1746,7 +1817,7 @@
     :try_end_e
     .catchall {:try_start_8 .. :try_end_e} :catchall_119
 
-    .line 273
+    .line 280
     :goto_e
     const-string v3, ""
 
@@ -1764,7 +1835,7 @@
 
     move-result-object p0
 
-    .line 274
+    .line 281
     :goto_1a
     if-eqz p0, :cond_118
 
@@ -1776,7 +1847,7 @@
 
     goto/16 :goto_118
 
-    .line 277
+    .line 284
     :cond_24
     if-nez p1, :cond_27
 
@@ -1787,7 +1858,7 @@
 
     move-result-object p1
 
-    .line 280
+    .line 287
     if-nez p2, :cond_2e
 
     move-object p2, v3
@@ -1851,7 +1922,7 @@
 
     move-result-object p1
 
-    .line 285
+    .line 292
     new-instance p2, Ljava/net/URL;
 
     invoke-direct {p2, p1}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
@@ -1862,22 +1933,22 @@
 
     check-cast p1, Ljava/net/HttpURLConnection;
 
-    .line 286
+    .line 293
     const/16 p2, 0x1770
 
     invoke-virtual {p1, p2}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 
-    .line 287
+    .line 294
     const/16 p2, 0x2328
 
     invoke-virtual {p1, p2}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
 
-    .line 288
+    .line 295
     const-string p2, "GET"
 
     invoke-virtual {p1, p2}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
 
-    .line 289
+    .line 296
     const-string p2, "User-Agent"
 
     invoke-static {}, Lspace/flip/flow/tools/RtStreams;->oldUserAgent()Ljava/lang/String;
@@ -1886,45 +1957,45 @@
 
     invoke-virtual {p1, p2, p3}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 290
+    .line 297
     const-string p2, "Accept"
 
     const-string p3, "application/json"
 
     invoke-virtual {p1, p2, p3}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 291
+    .line 298
     const-string p2, "x-client-info"
 
     const-string p3, "{\"timezone\":\"Asia/Calcutta\"}"
 
     invoke-virtual {p1, p2, p3}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 292
+    .line 299
     const-string p2, "x-request-lang"
 
     const-string p3, "en"
 
     invoke-virtual {p1, p2, p3}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 293
+    .line 300
     const-string p2, "x-vip-restrict"
 
     invoke-virtual {p1, p2, v0}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 294
+    .line 301
     const-string p2, "x-no-high-risk-restrict"
 
     invoke-virtual {p1, p2, v0}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 295
+    .line 302
     const-string p2, "x-source"
 
     const-string p3, "moviebox"
 
     invoke-virtual {p1, p2, p3}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 296
+    .line 303
     const-string p2, "Authorization"
 
     new-instance p3, Ljava/lang/StringBuilder;
@@ -1947,12 +2018,12 @@
 
     invoke-virtual {p1, p2, p0}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 297
+    .line 304
     invoke-virtual {p1}, Ljava/net/HttpURLConnection;->getResponseCode()I
 
     move-result p0
 
-    .line 298
+    .line 305
     const/16 p2, 0xc8
 
     if-lt p0, p2, :cond_db
@@ -1977,28 +2048,28 @@
 
     move-result-object p3
 
-    .line 299
+    .line 306
     invoke-virtual {p1}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    .line 300
+    .line 307
     if-eq p0, p2, :cond_e9
 
     return-object v2
 
-    .line 302
+    .line 309
     :cond_e9
     new-instance p0, Lorg/json/JSONObject;
 
     invoke-direct {p0, p3}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
-    .line 303
+    .line 310
     const-string p1, "data"
 
     invoke-virtual {p0, p1}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object p1
 
-    .line 304
+    .line 311
     if-nez p1, :cond_f7
 
     goto :goto_f8
@@ -2006,7 +2077,7 @@
     :cond_f7
     move-object p0, p1
 
-    .line 305
+    .line 312
     :goto_f8
     const-string p1, "captions"
 
@@ -2025,12 +2096,12 @@
 
     aget-object p2, p1, v1
 
-    .line 306
+    .line 313
     invoke-virtual {p0, p2}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
     move-result-object p2
 
-    .line 307
+    .line 314
     if-eqz p2, :cond_114
 
     invoke-virtual {p2}, Lorg/json/JSONArray;->length()I
@@ -2043,33 +2114,33 @@
 
     return-object p2
 
-    .line 305
+    .line 312
     :cond_114
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_102
 
-    .line 309
+    .line 316
     :cond_117
     return-object v2
 
-    .line 274
+    .line 281
     :cond_118
     :goto_118
     return-object v2
 
-    .line 310
+    .line 317
     :catchall_119
     move-exception p0
 
-    .line 311
+    .line 318
     return-object v2
 .end method
 
 .method private static captureTokenFromConn(Ljava/net/HttpURLConnection;Ljava/lang/String;Landroid/content/Context;)V
     .registers 6
 
-    .line 1072
+    .line 1095
     const-string v0, "token"
 
     :try_start_2
@@ -2079,7 +2150,7 @@
 
     move-result-object p0
 
-    .line 1073
+    .line 1096
     if-eqz p0, :cond_72
 
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
@@ -2094,20 +2165,20 @@
 
     goto :goto_72
 
-    .line 1074
+    .line 1097
     :cond_15
     new-instance v1, Lorg/json/JSONObject;
 
     invoke-direct {v1, p0}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
-    .line 1075
+    .line 1098
     const-string p0, ""
 
     invoke-virtual {v1, v0, p0}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 1076
+    .line 1099
     if-eqz p0, :cond_71
 
     invoke-virtual {p0}, Ljava/lang/String;->length()I
@@ -2116,18 +2187,18 @@
 
     if-lez v1, :cond_71
 
-    .line 1077
+    .line 1100
     sput-object p0, Lspace/flip/flow/tools/RtStreams;->sToken:Ljava/lang/String;
     :try_end_2a
     .catchall {:try_start_2 .. :try_end_2a} :catchall_73
 
-    .line 1079
+    .line 1102
     :try_start_2a
     new-instance v1, Ljava/net/URI;
 
     invoke-direct {v1, p1}, Ljava/net/URI;-><init>(Ljava/lang/String;)V
 
-    .line 1080
+    .line 1103
     invoke-virtual {v1}, Ljava/net/URI;->getScheme()Ljava/lang/String;
 
     move-result-object p1
@@ -2162,14 +2233,14 @@
     :try_end_50
     .catchall {:try_start_2a .. :try_end_50} :catchall_51
 
-    .line 1082
+    .line 1105
     goto :goto_52
 
-    .line 1081
+    .line 1104
     :catchall_51
     move-exception p1
 
-    .line 1084
+    .line 1107
     :goto_52
     if-nez p2, :cond_56
 
@@ -2183,7 +2254,7 @@
 
     move-result-object p1
 
-    .line 1085
+    .line 1108
     :goto_5a
     if-eqz p1, :cond_6f
 
@@ -2207,29 +2278,29 @@
     :try_end_6f
     .catchall {:try_start_56 .. :try_end_6f} :catchall_70
 
-    .line 1087
+    .line 1110
     :cond_6f
     goto :goto_71
 
-    .line 1086
+    .line 1109
     :catchall_70
     move-exception p0
 
-    .line 1090
+    .line 1113
     :cond_71
     :goto_71
     goto :goto_74
 
-    .line 1073
+    .line 1096
     :cond_72
     :goto_72
     return-void
 
-    .line 1089
+    .line 1112
     :catchall_73
     move-exception p0
 
-    .line 1091
+    .line 1114
     :goto_74
     return-void
 .end method
@@ -2237,12 +2308,12 @@
 .method private static copyHeader(Ljava/net/HttpURLConnection;Ljava/lang/String;Ljava/lang/StringBuilder;)V
     .registers 4
 
-    .line 1314
+    .line 1337
     invoke-virtual {p0, p1}, Ljava/net/HttpURLConnection;->getHeaderField(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 1315
+    .line 1338
     if-eqz p0, :cond_1f
 
     invoke-virtual {p0}, Ljava/lang/String;->length()I
@@ -2269,7 +2340,7 @@
 
     invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1316
+    .line 1339
     :cond_1f
     return-void
 .end method
@@ -2277,7 +2348,7 @@
 .method private static enc(Ljava/lang/String;)Ljava/lang/String;
     .registers 5
 
-    .line 1416
+    .line 1439
     const-string v0, ""
 
     if-nez p0, :cond_6
@@ -2309,11 +2380,11 @@
 
     return-object p0
 
-    .line 1417
+    .line 1440
     :catchall_16
     move-exception v1
 
-    .line 1418
+    .line 1441
     if-nez p0, :cond_1a
 
     move-object p0, v0
@@ -2325,7 +2396,7 @@
 .method private static ensureIdentity(Landroid/content/Context;)V
     .registers 11
 
-    .line 318
+    .line 325
     const-string v0, "ps"
 
     sget-object v1, Lspace/flip/flow/tools/RtStreams;->sClientInfo:Ljava/lang/String;
@@ -2338,7 +2409,7 @@
 
     return-void
 
-    .line 320
+    .line 327
     :cond_b
     const/4 v1, 0x0
 
@@ -2357,7 +2428,7 @@
 
     move-result-object p0
 
-    .line 321
+    .line 328
     :goto_17
     const-string v2, "device_id"
 
@@ -2372,7 +2443,7 @@
 
     move-result-object v3
 
-    .line 322
+    .line 329
     :goto_21
     const-string v4, "gaid"
 
@@ -2385,7 +2456,7 @@
 
     move-result-object v1
 
-    .line 323
+    .line 330
     :goto_2a
     if-eqz v3, :cond_34
 
@@ -2397,7 +2468,7 @@
 
     if-eq v5, v6, :cond_47
 
-    .line 324
+    .line 331
     :cond_34
     const/16 v3, 0x10
 
@@ -2405,7 +2476,7 @@
 
     move-result-object v3
 
-    .line 325
+    .line 332
     if-eqz p0, :cond_47
 
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
@@ -2418,7 +2489,7 @@
 
     invoke-interface {v5}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 327
+    .line 334
     :cond_47
     if-eqz v1, :cond_51
 
@@ -2430,7 +2501,7 @@
 
     if-ge v5, v6, :cond_a4
 
-    .line 328
+    .line 335
     :cond_51
     const/4 v1, 0x4
 
@@ -2504,7 +2575,7 @@
 
     move-result-object v1
 
-    .line 329
+    .line 336
     if-eqz p0, :cond_a4
 
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
@@ -2517,207 +2588,238 @@
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 331
+    .line 338
     :cond_a4
     sput-object v3, Lspace/flip/flow/tools/RtStreams;->sDeviceId:Ljava/lang/String;
 
-    .line 332
+    .line 339
     sput-object v1, Lspace/flip/flow/tools/RtStreams;->sGaid:Ljava/lang/String;
 
-    .line 334
-    nop
+    .line 341
+    sget p0, Lspace/flip/flow/tools/RtStreams;->sProfile:I
 
-    .line 335
-    nop
+    invoke-static {p0}, Ljava/lang/Math;->abs(I)I
 
-    .line 336
-    nop
+    move-result p0
 
-    .line 337
-    const-string p0, "Xiaomi"
+    sget-object v1, Lspace/flip/flow/tools/RtStreams;->PROFILE_CODES:[I
 
-    .line 339
-    new-instance v1, Ljava/lang/StringBuilder;
+    array-length v1, v1
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v3, "com.community.oneroom/50020141 (Linux; U; Android "
-
-    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    const-string v3, "13"
-
-    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    const-string v5, "; en_US; "
-
-    invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    const-string v5, "23078RKD5C"
-
-    invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    const-string v6, "; Build/"
-
-    invoke-virtual {v1, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    const-string v6, "TQ2A.230405.003"
-
-    invoke-virtual {v1, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    const-string v6, "; Cronet/135.0.7012.3)"
-
-    invoke-virtual {v1, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v1
-
-    sput-object v1, Lspace/flip/flow/tools/RtStreams;->sUserAgent:Ljava/lang/String;
+    rem-int/2addr p0, v1
 
     .line 342
-    new-instance v1, Lorg/json/JSONObject;
+    sget-object v1, Lspace/flip/flow/tools/RtStreams;->PROFILE_CODES:[I
 
-    invoke-direct {v1}, Lorg/json/JSONObject;-><init>()V
+    aget v1, v1, p0
+
+    .line 343
+    sget-object v3, Lspace/flip/flow/tools/RtStreams;->PROFILE_NAMES:[Ljava/lang/String;
+
+    aget-object v3, v3, p0
 
     .line 344
-    :try_start_e7
-    const-string v6, "package_name"
+    sget-object v5, Lspace/flip/flow/tools/RtStreams;->PROFILE_OS:[Ljava/lang/String;
 
-    const-string v7, "com.community.oneroom"
-
-    invoke-virtual {v1, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    aget-object v5, v5, p0
 
     .line 345
-    const-string v6, "version_name"
+    sget-object v6, Lspace/flip/flow/tools/RtStreams;->PROFILE_BUILD:[Ljava/lang/String;
 
-    const-string v7, "4.0.05.1214.03"
-
-    invoke-virtual {v1, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    aget-object v6, v6, p0
 
     .line 346
-    const-string v6, "version_code"
+    sget-object v7, Lspace/flip/flow/tools/RtStreams;->PROFILE_MODEL:[Ljava/lang/String;
 
-    const v7, 0x2fb3f2d
-
-    invoke-virtual {v1, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
+    aget-object v7, v7, p0
 
     .line 347
-    const-string v6, "os"
+    sget-object v8, Lspace/flip/flow/tools/RtStreams;->PROFILE_BRAND:[Ljava/lang/String;
 
-    const-string v7, "android"
-
-    invoke-virtual {v1, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 348
-    const-string v6, "os_version"
-
-    invoke-virtual {v1, v6, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    aget-object p0, v8, p0
 
     .line 349
-    const-string v3, "install_ch"
+    new-instance v8, Ljava/lang/StringBuilder;
 
-    invoke-virtual {v1, v3, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-direct {v8}, Ljava/lang/StringBuilder;-><init>()V
 
-    .line 350
-    sget-object v3, Lspace/flip/flow/tools/RtStreams;->sDeviceId:Ljava/lang/String;
+    const-string v9, "com.community.oneroom/"
 
-    invoke-virtual {v1, v2, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 351
-    const-string v2, "install_store"
+    move-result-object v8
 
-    invoke-virtual {v1, v2, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v8, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v8
+
+    const-string v9, " (Linux; U; Android "
+
+    invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v8
+
+    invoke-virtual {v8, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v8
+
+    const-string v9, "; en_US; "
+
+    invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v8
+
+    invoke-virtual {v8, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v8
+
+    const-string v9, "; Build/"
+
+    invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v8
+
+    invoke-virtual {v8, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v6
+
+    const-string v8, "; Cronet/135.0.7012.3)"
+
+    invoke-virtual {v6, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v6
+
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v6
+
+    sput-object v6, Lspace/flip/flow/tools/RtStreams;->sUserAgent:Ljava/lang/String;
 
     .line 352
-    sget-object v0, Lspace/flip/flow/tools/RtStreams;->sGaid:Ljava/lang/String;
+    new-instance v6, Lorg/json/JSONObject;
 
-    invoke-virtual {v1, v4, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 353
-    const-string v0, "brand"
-
-    invoke-virtual {v1, v0, p0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-direct {v6}, Lorg/json/JSONObject;-><init>()V
 
     .line 354
-    const-string p0, "model"
+    :try_start_108
+    const-string v8, "package_name"
 
-    invoke-virtual {v1, p0, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v9, "com.community.oneroom"
+
+    invoke-virtual {v6, v8, v9}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
     .line 355
+    const-string v8, "version_name"
+
+    invoke-virtual {v6, v8, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 356
+    const-string v3, "version_code"
+
+    invoke-virtual {v6, v3, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
+
+    .line 357
+    const-string v1, "os"
+
+    const-string v3, "android"
+
+    invoke-virtual {v6, v1, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 358
+    const-string v1, "os_version"
+
+    invoke-virtual {v6, v1, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 359
+    const-string v1, "install_ch"
+
+    invoke-virtual {v6, v1, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 360
+    sget-object v1, Lspace/flip/flow/tools/RtStreams;->sDeviceId:Ljava/lang/String;
+
+    invoke-virtual {v6, v2, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 361
+    const-string v1, "install_store"
+
+    invoke-virtual {v6, v1, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 362
+    sget-object v0, Lspace/flip/flow/tools/RtStreams;->sGaid:Ljava/lang/String;
+
+    invoke-virtual {v6, v4, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 363
+    const-string v0, "brand"
+
+    invoke-virtual {v6, v0, p0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 364
+    const-string p0, "model"
+
+    invoke-virtual {v6, p0, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    .line 365
     const-string p0, "system_language"
 
     const-string v0, "en"
 
-    invoke-virtual {v1, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v6, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 356
+    .line 366
     const-string p0, "net"
 
     const-string v0, "NETWORK_WIFI"
 
-    invoke-virtual {v1, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v6, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 357
+    .line 367
     const-string p0, "region"
 
-    const-string v0, "NG"
+    const-string v0, "US"
 
-    invoke-virtual {v1, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v6, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 358
+    .line 368
     const-string p0, "timezone"
 
-    const-string v0, "Africa/Lagos"
+    const-string v0, "Asia/Kolkata"
 
-    invoke-virtual {v1, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v6, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 359
+    .line 369
     const-string p0, "sp_code"
 
     const-string v0, "40401"
 
-    invoke-virtual {v1, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v6, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 360
+    .line 370
     const-string p0, "X-Play-Mode"
 
     const-string v0, "2"
 
-    invoke-virtual {v1, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-    :try_end_151
-    .catchall {:try_start_e7 .. :try_end_151} :catchall_152
+    invoke-virtual {v6, p0, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    :try_end_16d
+    .catchall {:try_start_108 .. :try_end_16d} :catchall_16e
 
-    .line 362
-    goto :goto_153
+    .line 372
+    goto :goto_16f
 
-    .line 361
-    :catchall_152
+    .line 371
+    :catchall_16e
     move-exception p0
 
-    .line 363
-    :goto_153
-    invoke-virtual {v1}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+    .line 373
+    :goto_16f
+    invoke-virtual {v6}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
 
     move-result-object p0
 
     sput-object p0, Lspace/flip/flow/tools/RtStreams;->sClientInfo:Ljava/lang/String;
 
-    .line 364
+    .line 374
     return-void
 .end method
 
@@ -2728,7 +2830,7 @@
 
     monitor-enter v0
 
-    .line 1263
+    .line 1286
     :try_start_3
     sget v1, Lspace/flip/flow/tools/RtStreams;->sProxyPort:I
 
@@ -2742,7 +2844,7 @@
 
     return v1
 
-    .line 1265
+    .line 1288
     :cond_b
     const/4 v1, 0x0
 
@@ -2751,7 +2853,7 @@
 
     const-string v3, "127.0.0.1"
 
-    .line 1266
+    .line 1289
     invoke-static {v3}, Ljava/net/InetAddress;->getByName(Ljava/lang/String;)Ljava/net/InetAddress;
 
     move-result-object v3
@@ -2760,14 +2862,14 @@
 
     invoke-direct {v2, v1, v4, v3}, Ljava/net/ServerSocket;-><init>(IILjava/net/InetAddress;)V
 
-    .line 1267
+    .line 1290
     invoke-virtual {v2}, Ljava/net/ServerSocket;->getLocalPort()I
 
     move-result v3
 
     sput v3, Lspace/flip/flow/tools/RtStreams;->sProxyPort:I
 
-    .line 1268
+    .line 1291
     new-instance v3, Ljava/lang/Thread;
 
     new-instance v4, Lspace/flip/flow/tools/RtStreams$4;
@@ -2776,20 +2878,20 @@
 
     invoke-direct {v3, v4}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
-    .line 1288
+    .line 1311
     const/4 v2, 0x1
 
     invoke-virtual {v3, v2}, Ljava/lang/Thread;->setDaemon(Z)V
 
-    .line 1289
+    .line 1312
     const-string v2, "rt-stream-proxy"
 
     invoke-virtual {v3, v2}, Ljava/lang/Thread;->setName(Ljava/lang/String;)V
 
-    .line 1290
+    .line 1313
     invoke-virtual {v3}, Ljava/lang/Thread;->start()V
 
-    .line 1291
+    .line 1314
     sget v1, Lspace/flip/flow/tools/RtStreams;->sProxyPort:I
     :try_end_37
     .catchall {:try_start_c .. :try_end_37} :catchall_39
@@ -2798,16 +2900,16 @@
 
     return v1
 
-    .line 1292
+    .line 1315
     :catchall_39
     move-exception v2
 
-    .line 1293
+    .line 1316
     monitor-exit v0
 
     return v1
 
-    .line 1262
+    .line 1285
     :catchall_3c
     move-exception v1
 
@@ -2822,7 +2924,7 @@
 .method private static extractRealStreamUrl(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .registers 13
 
-    .line 713
+    .line 733
     const-string v0, "Statement"
 
     const-string v1, "CloudFront-Policy="
@@ -2835,19 +2937,19 @@
 
     move-object p0, v3
 
-    .line 714
+    .line 734
     :cond_b
     if-nez p1, :cond_e
 
     move-object p1, v3
 
-    .line 715
+    .line 735
     :cond_e
     invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object p1
 
-    .line 717
+    .line 737
     :try_start_12
     invoke-virtual {p1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
@@ -2867,7 +2969,7 @@
 
     if-eqz v4, :cond_88
 
-    .line 718
+    .line 738
     :try_start_21
     invoke-virtual {p1, v2}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
 
@@ -2883,19 +2985,19 @@
 
     move-result-object v2
 
-    .line 719
+    .line 739
     invoke-virtual {v2, v7}, Ljava/lang/String;->indexOf(I)I
 
     move-result v4
 
-    .line 720
+    .line 740
     if-ltz v4, :cond_38
 
     invoke-virtual {v2, v9, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object v2
 
-    .line 721
+    .line 741
     :cond_38
     const-string v4, ":sign="
 
@@ -2903,7 +3005,7 @@
 
     move-result v4
 
-    .line 722
+    .line 742
     if-ltz v4, :cond_44
 
     invoke-virtual {v2, v9, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
@@ -2912,7 +3014,7 @@
     :try_end_44
     .catchall {:try_start_21 .. :try_end_44} :catchall_151
 
-    .line 724
+    .line 744
     :cond_44
     const/16 v4, 0x8
 
@@ -2921,7 +3023,7 @@
 
     move-result-object v2
 
-    .line 725
+    .line 745
     new-instance v4, Ljava/lang/String;
 
     sget-object v10, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
@@ -2932,14 +3034,14 @@
 
     move-result-object v2
 
-    .line 726
+    .line 746
     invoke-virtual {v2, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v4
 
     if-eqz v4, :cond_86
 
-    .line 727
+    .line 747
     invoke-virtual {v2, v8}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
     move-result v4
@@ -2968,7 +3070,7 @@
 
     goto :goto_61
 
-    .line 728
+    .line 748
     :goto_74
     new-instance v4, Ljava/lang/StringBuilder;
 
@@ -2990,15 +3092,15 @@
 
     return-object p0
 
-    .line 731
+    .line 751
     :cond_86
     goto :goto_88
 
-    .line 730
+    .line 750
     :catchall_87
     move-exception v2
 
-    .line 733
+    .line 753
     :cond_88
     :goto_88
     :try_start_88
@@ -3008,7 +3110,7 @@
 
     if-eqz v2, :cond_150
 
-    .line 734
+    .line 754
     invoke-virtual {p1, v1}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
 
     move-result v2
@@ -3023,19 +3125,19 @@
 
     move-result-object p1
 
-    .line 735
+    .line 755
     invoke-virtual {p1, v7}, Ljava/lang/String;->indexOf(I)I
 
     move-result v1
 
-    .line 736
+    .line 756
     if-ltz v1, :cond_a5
 
     invoke-virtual {p1, v9, v1}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 737
+    .line 757
     :cond_a5
     const/16 v1, 0x2d
 
@@ -3061,7 +3163,7 @@
 
     move-result-object p1
 
-    .line 738
+    .line 758
     :goto_bd
     invoke-virtual {p1}, Ljava/lang/String;->length()I
 
@@ -3091,7 +3193,7 @@
 
     goto :goto_bd
 
-    .line 739
+    .line 759
     :cond_d9
     new-instance v1, Ljava/lang/String;
 
@@ -3103,17 +3205,17 @@
 
     invoke-direct {v1, p1, v2}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
 
-    .line 741
+    .line 761
     new-instance p1, Lorg/json/JSONObject;
 
     invoke-direct {p1, v1}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
-    .line 742
+    .line 762
     invoke-virtual {p1, v0}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
     move-result-object v1
 
-    .line 743
+    .line 763
     if-nez v1, :cond_101
 
     invoke-virtual {p1, v0}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
@@ -3122,19 +3224,19 @@
 
     if-eqz v2, :cond_101
 
-    .line 744
+    .line 764
     new-instance v1, Lorg/json/JSONArray;
 
     invoke-direct {v1}, Lorg/json/JSONArray;-><init>()V
 
-    .line 745
+    .line 765
     invoke-virtual {p1, v0}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object p1
 
     invoke-virtual {v1, p1}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
 
-    .line 747
+    .line 767
     :cond_101
     if-eqz v1, :cond_150
 
@@ -3144,43 +3246,43 @@
 
     if-lez p1, :cond_150
 
-    .line 748
+    .line 768
     invoke-virtual {v1, v9}, Lorg/json/JSONArray;->optJSONObject(I)Lorg/json/JSONObject;
 
     move-result-object p1
 
-    .line 749
+    .line 769
     if-eqz p1, :cond_150
 
-    .line 750
+    .line 770
     const-string v0, "Resource"
 
     invoke-virtual {p1, v0, v3}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 751
+    .line 771
     invoke-virtual {p1, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v0
 
     if-eqz v0, :cond_150
 
-    .line 752
+    .line 772
     const/16 v0, 0x2a
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->lastIndexOf(I)I
 
     move-result v0
 
-    .line 753
+    .line 773
     if-ltz v0, :cond_127
 
     invoke-virtual {p1, v9, v0}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 754
+    .line 774
     :cond_127
     invoke-virtual {p1, v8}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
 
@@ -3204,7 +3306,7 @@
 
     move-result-object p1
 
-    .line 755
+    .line 775
     :cond_13e
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -3226,15 +3328,15 @@
 
     return-object p0
 
-    .line 761
+    .line 781
     :cond_150
     goto :goto_152
 
-    .line 760
+    .line 780
     :catchall_151
     move-exception p1
 
-    .line 762
+    .line 782
     :goto_152
     if-nez p0, :cond_155
 
@@ -3250,7 +3352,7 @@
 .method private static findEpisode(Landroid/content/Context;Ljava/lang/String;II)Lorg/json/JSONArray;
     .registers 21
 
-    .line 678
+    .line 698
     const/4 v1, 0x1
 
     :goto_1
@@ -3260,10 +3362,10 @@
 
     if-gt v1, v2, :cond_f5
 
-    .line 679
+    .line 699
     nop
 
-    .line 680
+    .line 700
     invoke-static/range {p1 .. p1}, Lspace/flip/flow/tools/RtStreams;->enc(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v2
@@ -3302,7 +3404,7 @@
 
     move-result-object v2
 
-    .line 679
+    .line 699
     const-string v4, "GET"
 
     move-object/from16 v5, p0
@@ -3311,7 +3413,7 @@
 
     move-result-object v2
 
-    .line 682
+    .line 702
     if-nez v2, :cond_3a
 
     move-object v2, v3
@@ -3325,7 +3427,7 @@
 
     move-result-object v2
 
-    .line 683
+    .line 703
     :goto_40
     if-nez v2, :cond_46
 
@@ -3333,7 +3435,7 @@
 
     goto/16 :goto_f7
 
-    .line 685
+    .line 705
     :cond_46
     const-string v4, "items"
 
@@ -3341,12 +3443,12 @@
 
     move-result-object v4
 
-    .line 686
+    .line 706
     const/4 v6, 0x0
 
     if-eqz v4, :cond_d7
 
-    .line 687
+    .line 707
     move v7, v6
 
     :goto_50
@@ -3356,12 +3458,12 @@
 
     if-ge v7, v8, :cond_d0
 
-    .line 688
+    .line 708
     invoke-virtual {v4, v7}, Lorg/json/JSONArray;->optJSONObject(I)Lorg/json/JSONObject;
 
     move-result-object v8
 
-    .line 689
+    .line 709
     if-nez v8, :cond_63
 
     move/from16 v12, p2
@@ -3372,7 +3474,7 @@
 
     goto :goto_c2
 
-    .line 690
+    .line 710
     :cond_63
     const-string v9, "epTitle"
 
@@ -3388,7 +3490,7 @@
 
     move-result-object v9
 
-    .line 691
+    .line 711
     new-instance v10, Ljava/lang/StringBuilder;
 
     invoke-direct {v10}, Ljava/lang/StringBuilder;-><init>()V
@@ -3421,7 +3523,7 @@
 
     move-result-object v10
 
-    .line 692
+    .line 712
     invoke-static {v12}, Lspace/flip/flow/tools/RtStreams;->pad2(I)Ljava/lang/String;
 
     move-result-object v15
@@ -3456,7 +3558,7 @@
 
     move-result-object v0
 
-    .line 693
+    .line 713
     invoke-virtual {v9, v10}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result v3
@@ -3471,7 +3573,7 @@
 
     goto :goto_c7
 
-    .line 687
+    .line 707
     :cond_c2
     :goto_c2
     add-int/lit8 v7, v7, 0x1
@@ -3480,20 +3582,20 @@
 
     goto :goto_50
 
-    .line 694
+    .line 714
     :cond_c7
     :goto_c7
     new-instance v0, Lorg/json/JSONArray;
 
     invoke-direct {v0}, Lorg/json/JSONArray;-><init>()V
 
-    .line 695
+    .line 715
     invoke-virtual {v0, v8}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
 
-    .line 696
+    .line 716
     return-object v0
 
-    .line 687
+    .line 707
     :cond_d0
     move/from16 v12, p2
 
@@ -3503,7 +3605,7 @@
 
     goto :goto_dd
 
-    .line 686
+    .line 706
     :cond_d7
     move/from16 v12, p2
 
@@ -3511,7 +3613,7 @@
 
     move-object/from16 v16, v3
 
-    .line 701
+    .line 721
     :goto_dd
     const-string v0, "pager"
 
@@ -3519,7 +3621,7 @@
 
     move-result-object v0
 
-    .line 702
+    .line 722
     if-eqz v0, :cond_ee
 
     const-string v2, "hasMore"
@@ -3532,13 +3634,13 @@
 
     const/4 v6, 0x1
 
-    .line 703
+    .line 723
     :cond_ee
     if-nez v6, :cond_f1
 
     goto :goto_f7
 
-    .line 678
+    .line 698
     :cond_f1
     add-int/lit8 v1, v1, 0x1
 
@@ -3547,7 +3649,7 @@
     :cond_f5
     move-object/from16 v16, v3
 
-    .line 705
+    .line 725
     :goto_f7
     return-object v16
 .end method
@@ -3555,10 +3657,10 @@
 .method private static handleProxy(Ljava/net/Socket;)V
     .registers 15
 
-    .line 1319
+    .line 1342
     const-string v0, "HEAD"
 
-    .line 1321
+    .line 1344
     const/16 v1, 0x7530
 
     const/4 v2, 0x0
@@ -3566,47 +3668,47 @@
     :try_start_5
     invoke-virtual {p0, v1}, Ljava/net/Socket;->setSoTimeout(I)V
 
-    .line 1322
+    .line 1345
     invoke-virtual {p0}, Ljava/net/Socket;->getInputStream()Ljava/io/InputStream;
 
     move-result-object v3
 
-    .line 1323
+    .line 1346
     invoke-virtual {p0}, Ljava/net/Socket;->getOutputStream()Ljava/io/OutputStream;
 
     move-result-object v4
 
-    .line 1324
+    .line 1347
     invoke-static {v3}, Lspace/flip/flow/tools/RtStreams;->readLine(Ljava/io/InputStream;)Ljava/lang/String;
 
     move-result-object v5
     :try_end_14
     .catchall {:try_start_5 .. :try_end_14} :catchall_1c3
 
-    .line 1325
+    .line 1348
     if-nez v5, :cond_1d
 
-    .line 1404
+    .line 1427
     nop
 
-    .line 1406
+    .line 1429
     :try_start_17
     invoke-virtual {p0}, Ljava/net/Socket;->close()V
     :try_end_1a
     .catchall {:try_start_17 .. :try_end_1a} :catchall_1b
 
-    .line 1408
+    .line 1431
     goto :goto_1c
 
-    .line 1407
+    .line 1430
     :catchall_1b
     move-exception p0
 
-    .line 1325
+    .line 1348
     :goto_1c
     return-void
 
-    .line 1326
+    .line 1349
     :cond_1d
     :try_start_1d
     const-string v6, " "
@@ -3615,7 +3717,7 @@
 
     move-result-object v5
 
-    .line 1327
+    .line 1350
     array-length v6, v5
     :try_end_24
     .catchall {:try_start_1d .. :try_end_24} :catchall_1c3
@@ -3624,42 +3726,42 @@
 
     if-ge v6, v7, :cond_2e
 
-    .line 1404
+    .line 1427
     nop
 
-    .line 1406
+    .line 1429
     :try_start_28
     invoke-virtual {p0}, Ljava/net/Socket;->close()V
     :try_end_2b
     .catchall {:try_start_28 .. :try_end_2b} :catchall_2c
 
-    .line 1408
+    .line 1431
     goto :goto_2d
 
-    .line 1407
+    .line 1430
     :catchall_2c
     move-exception p0
 
-    .line 1327
+    .line 1350
     :goto_2d
     return-void
 
-    .line 1328
+    .line 1351
     :cond_2e
     const/4 v6, 0x0
 
     :try_start_2f
     aget-object v7, v5, v6
 
-    .line 1329
+    .line 1352
     const/4 v8, 0x1
 
     aget-object v5, v5, v8
 
-    .line 1330
+    .line 1353
     move-object v9, v2
 
-    .line 1332
+    .line 1355
     :goto_35
     invoke-static {v3}, Lspace/flip/flow/tools/RtStreams;->readLine(Ljava/io/InputStream;)Ljava/lang/String;
 
@@ -3673,14 +3775,14 @@
 
     if-lez v11, :cond_64
 
-    .line 1333
+    .line 1356
     const/16 v11, 0x3a
 
     invoke-virtual {v10, v11}, Ljava/lang/String;->indexOf(I)I
 
     move-result v11
 
-    .line 1334
+    .line 1357
     if-lez v11, :cond_63
 
     invoke-virtual {v10, v6, v11}, Ljava/lang/String;->substring(II)Ljava/lang/String;
@@ -3699,7 +3801,7 @@
 
     if-eqz v12, :cond_63
 
-    .line 1335
+    .line 1358
     add-int/lit8 v11, v11, 0x1
 
     invoke-virtual {v10, v11}, Ljava/lang/String;->substring(I)Ljava/lang/String;
@@ -3710,38 +3812,38 @@
 
     move-result-object v9
 
-    .line 1337
+    .line 1360
     :cond_63
     goto :goto_35
 
-    .line 1338
+    .line 1361
     :cond_64
     nop
 
-    .line 1339
+    .line 1362
     const-string v3, ""
 
-    .line 1340
+    .line 1363
     const/16 v10, 0x3f
 
     invoke-virtual {v5, v10}, Ljava/lang/String;->indexOf(I)I
 
     move-result v10
 
-    .line 1341
+    .line 1364
     if-ltz v10, :cond_77
 
-    .line 1342
+    .line 1365
     invoke-virtual {v5, v10}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object v3
 
-    .line 1343
+    .line 1366
     invoke-virtual {v5, v6, v10}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object v5
 
-    .line 1345
+    .line 1368
     :cond_77
     const-string v10, "/d/"
 
@@ -3755,33 +3857,33 @@
 
     if-nez v10, :cond_8b
 
-    .line 1346
+    .line 1369
     :try_start_81
     invoke-static {v4, v11}, Lspace/flip/flow/tools/RtStreams;->writeText(Ljava/io/OutputStream;Ljava/lang/String;)V
     :try_end_84
     .catchall {:try_start_81 .. :try_end_84} :catchall_1c3
 
-    .line 1404
+    .line 1427
     nop
 
-    .line 1406
+    .line 1429
     :try_start_85
     invoke-virtual {p0}, Ljava/net/Socket;->close()V
     :try_end_88
     .catchall {:try_start_85 .. :try_end_88} :catchall_89
 
-    .line 1408
+    .line 1431
     goto :goto_8a
 
-    .line 1407
+    .line 1430
     :catchall_89
     move-exception p0
 
-    .line 1347
+    .line 1370
     :goto_8a
     return-void
 
-    .line 1349
+    .line 1372
     :cond_8b
     const/16 v10, 0x2f
 
@@ -3792,49 +3894,49 @@
 
     move-result v10
 
-    .line 1350
+    .line 1373
     if-gez v10, :cond_9e
 
-    .line 1351
+    .line 1374
     invoke-static {v4, v11}, Lspace/flip/flow/tools/RtStreams;->writeText(Ljava/io/OutputStream;Ljava/lang/String;)V
     :try_end_97
     .catchall {:try_start_8e .. :try_end_97} :catchall_1c3
 
-    .line 1404
+    .line 1427
     nop
 
-    .line 1406
+    .line 1429
     :try_start_98
     invoke-virtual {p0}, Ljava/net/Socket;->close()V
     :try_end_9b
     .catchall {:try_start_98 .. :try_end_9b} :catchall_9c
 
-    .line 1408
+    .line 1431
     goto :goto_9d
 
-    .line 1407
+    .line 1430
     :catchall_9c
     move-exception p0
 
-    .line 1352
+    .line 1375
     :goto_9d
     return-void
 
-    .line 1354
+    .line 1377
     :cond_9e
     :try_start_9e
     invoke-virtual {v5, v12, v10}, Ljava/lang/String;->substring(II)Ljava/lang/String;
 
     move-result-object v12
 
-    .line 1355
+    .line 1378
     add-int/2addr v10, v8
 
     invoke-virtual {v5, v10}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object v5
 
-    .line 1356
+    .line 1379
     sget-object v10, Lspace/flip/flow/tools/RtStreams;->PROXY_ENTRIES:Ljava/util/Map;
 
     invoke-interface {v10, v12}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -3843,35 +3945,35 @@
 
     check-cast v10, Lspace/flip/flow/tools/RtStreams$ProxyEntry;
 
-    .line 1357
+    .line 1380
     if-nez v10, :cond_bb
 
-    .line 1358
+    .line 1381
     invoke-static {v4, v11}, Lspace/flip/flow/tools/RtStreams;->writeText(Ljava/io/OutputStream;Ljava/lang/String;)V
     :try_end_b4
     .catchall {:try_start_9e .. :try_end_b4} :catchall_1c3
 
-    .line 1404
+    .line 1427
     nop
 
-    .line 1406
+    .line 1429
     :try_start_b5
     invoke-virtual {p0}, Ljava/net/Socket;->close()V
     :try_end_b8
     .catchall {:try_start_b5 .. :try_end_b8} :catchall_b9
 
-    .line 1408
+    .line 1431
     goto :goto_ba
 
-    .line 1407
+    .line 1430
     :catchall_b9
     move-exception p0
 
-    .line 1359
+    .line 1382
     :goto_ba
     return-void
 
-    .line 1361
+    .line 1384
     :cond_bb
     :try_start_bb
     const-string v11, "OPTIONS"
@@ -3882,34 +3984,34 @@
 
     if-eqz v11, :cond_cf
 
-    .line 1362
+    .line 1385
     const-string v0, "HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: *\r\nConnection: close\r\n\r\n"
 
     invoke-static {v4, v0}, Lspace/flip/flow/tools/RtStreams;->writeText(Ljava/io/OutputStream;Ljava/lang/String;)V
     :try_end_c8
     .catchall {:try_start_bb .. :try_end_c8} :catchall_1c3
 
-    .line 1404
+    .line 1427
     nop
 
-    .line 1406
+    .line 1429
     :try_start_c9
     invoke-virtual {p0}, Ljava/net/Socket;->close()V
     :try_end_cc
     .catchall {:try_start_c9 .. :try_end_cc} :catchall_cd
 
-    .line 1408
+    .line 1431
     goto :goto_ce
 
-    .line 1407
+    .line 1430
     :catchall_cd
     move-exception p0
 
-    .line 1363
+    .line 1386
     :goto_ce
     return-void
 
-    .line 1366
+    .line 1389
     :cond_cf
     :try_start_cf
     iget-object v11, v10, Lspace/flip/flow/tools/RtStreams$ProxyEntry;->base:Ljava/lang/String;
@@ -3934,7 +4036,7 @@
 
     move-result-object v3
 
-    .line 1367
+    .line 1390
     new-instance v5, Ljava/net/URL;
 
     invoke-direct {v5, v3}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
@@ -3947,19 +4049,19 @@
     :try_end_f1
     .catchall {:try_start_cf .. :try_end_f1} :catchall_1c3
 
-    .line 1368
+    .line 1391
     const/16 v2, 0x3a98
 
     :try_start_f3
     invoke-virtual {v3, v2}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 
-    .line 1369
+    .line 1392
     invoke-virtual {v3, v1}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
 
-    .line 1370
+    .line 1393
     invoke-virtual {v3, v8}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
 
-    .line 1371
+    .line 1394
     invoke-virtual {v0, v7}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
     move-result v1
@@ -3976,14 +4078,14 @@
     :goto_106
     invoke-virtual {v3, v1}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
 
-    .line 1372
+    .line 1395
     const-string v1, "Cookie"
 
     iget-object v2, v10, Lspace/flip/flow/tools/RtStreams$ProxyEntry;->cookie:Ljava/lang/String;
 
     invoke-virtual {v3, v1, v2}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1373
+    .line 1396
     const-string v1, "User-Agent"
 
     sget-object v2, Lspace/flip/flow/tools/RtStreams;->sUserAgent:Ljava/lang/String;
@@ -4002,20 +4104,20 @@
     :goto_11d
     invoke-virtual {v3, v1, v2}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1374
+    .line 1397
     if-eqz v9, :cond_127
 
     const-string v1, "Range"
 
     invoke-virtual {v3, v1, v9}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 1376
+    .line 1399
     :cond_127
     invoke-virtual {v3}, Ljava/net/HttpURLConnection;->getResponseCode()I
 
     move-result v1
 
-    .line 1377
+    .line 1400
     const/16 v2, 0xc8
 
     if-lt v1, v2, :cond_138
@@ -4035,7 +4137,7 @@
 
     move-result-object v5
 
-    .line 1378
+    .line 1401
     :goto_13c
     const/16 v8, 0xce
 
@@ -4064,13 +4166,13 @@
     :cond_14f
     const-string v2, "Error"
 
-    .line 1379
+    .line 1402
     :goto_151
     new-instance v8, Ljava/lang/StringBuilder;
 
     invoke-direct {v8}, Ljava/lang/StringBuilder;-><init>()V
 
-    .line 1380
+    .line 1403
     const-string v9, "HTTP/1.1 "
 
     invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -4095,54 +4197,54 @@
 
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1381
+    .line 1404
     const-string v1, "Content-Type"
 
     invoke-static {v3, v1, v8}, Lspace/flip/flow/tools/RtStreams;->copyHeader(Ljava/net/HttpURLConnection;Ljava/lang/String;Ljava/lang/StringBuilder;)V
 
-    .line 1382
+    .line 1405
     const-string v1, "Content-Length"
 
     invoke-static {v3, v1, v8}, Lspace/flip/flow/tools/RtStreams;->copyHeader(Ljava/net/HttpURLConnection;Ljava/lang/String;Ljava/lang/StringBuilder;)V
 
-    .line 1383
+    .line 1406
     const-string v1, "Content-Range"
 
     invoke-static {v3, v1, v8}, Lspace/flip/flow/tools/RtStreams;->copyHeader(Ljava/net/HttpURLConnection;Ljava/lang/String;Ljava/lang/StringBuilder;)V
 
-    .line 1384
+    .line 1407
     const-string v1, "Accept-Ranges"
 
     invoke-static {v3, v1, v8}, Lspace/flip/flow/tools/RtStreams;->copyHeader(Ljava/net/HttpURLConnection;Ljava/lang/String;Ljava/lang/StringBuilder;)V
 
-    .line 1385
+    .line 1408
     const-string v1, "Last-Modified"
 
     invoke-static {v3, v1, v8}, Lspace/flip/flow/tools/RtStreams;->copyHeader(Ljava/net/HttpURLConnection;Ljava/lang/String;Ljava/lang/StringBuilder;)V
 
-    .line 1386
+    .line 1409
     const-string v1, "ETag"
 
     invoke-static {v3, v1, v8}, Lspace/flip/flow/tools/RtStreams;->copyHeader(Ljava/net/HttpURLConnection;Ljava/lang/String;Ljava/lang/StringBuilder;)V
 
-    .line 1387
+    .line 1410
     const-string v1, "Access-Control-Allow-Origin: *\r\n"
 
     invoke-virtual {v8, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1388
+    .line 1411
     const-string v1, "Connection: close\r\n\r\n"
 
     invoke-virtual {v8, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1389
+    .line 1412
     invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v1
 
     invoke-static {v4, v1}, Lspace/flip/flow/tools/RtStreams;->writeText(Ljava/io/OutputStream;Ljava/lang/String;)V
 
-    .line 1390
+    .line 1413
     invoke-virtual {v0, v7}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
     move-result v0
@@ -4151,12 +4253,12 @@
 
     if-eqz v5, :cond_1b7
 
-    .line 1391
+    .line 1414
     const/16 v0, 0x4000
 
     new-array v0, v0, [B
 
-    .line 1393
+    .line 1416
     :goto_1aa
     invoke-virtual {v5, v0}, Ljava/io/InputStream;->read([B)I
 
@@ -4168,19 +4270,19 @@
 
     goto :goto_1aa
 
-    .line 1394
+    .line 1417
     :cond_1b4
     invoke-virtual {v4}, Ljava/io/OutputStream;->flush()V
     :try_end_1b7
     .catchall {:try_start_f3 .. :try_end_1b7} :catchall_1c0
 
-    .line 1404
+    .line 1427
     :cond_1b7
     if-eqz v3, :cond_1bc
 
     invoke-virtual {v3}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    .line 1406
+    .line 1429
     :cond_1bc
     :try_start_1bc
     invoke-virtual {p0}, Ljava/net/Socket;->close()V
@@ -4189,7 +4291,7 @@
 
     goto :goto_1db
 
-    .line 1396
+    .line 1419
     :catchall_1c0
     move-exception v0
 
@@ -4200,11 +4302,11 @@
     :catchall_1c3
     move-exception v0
 
-    .line 1398
+    .line 1421
     :goto_1c4
     if-eqz p0, :cond_1d2
 
-    .line 1399
+    .line 1422
     :try_start_1c6
     invoke-virtual {p0}, Ljava/net/Socket;->getOutputStream()Ljava/io/OutputStream;
 
@@ -4218,42 +4320,42 @@
 
     goto :goto_1d2
 
-    .line 1401
+    .line 1424
     :catchall_1d0
     move-exception v0
 
     goto :goto_1d3
 
-    .line 1402
+    .line 1425
     :cond_1d2
     :goto_1d2
     nop
 
-    .line 1404
+    .line 1427
     :goto_1d3
     if-eqz v2, :cond_1d8
 
     invoke-virtual {v2}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    .line 1406
+    .line 1429
     :cond_1d8
     :try_start_1d8
     invoke-virtual {p0}, Ljava/net/Socket;->close()V
     :try_end_1db
     .catchall {:try_start_1d8 .. :try_end_1db} :catchall_1dc
 
-    .line 1408
+    .line 1431
     :goto_1db
     goto :goto_1de
 
-    .line 1407
+    .line 1430
     :catchall_1dc
     move-exception p0
 
-    .line 1409
+    .line 1432
     nop
 
-    .line 1410
+    .line 1433
     :goto_1de
     return-void
 .end method
@@ -4261,24 +4363,24 @@
 .method private static hex(I)Ljava/lang/String;
     .registers 7
 
-    .line 1423
+    .line 1446
     new-array v0, p0, [B
 
-    .line 1424
+    .line 1447
     new-instance v1, Ljava/security/SecureRandom;
 
     invoke-direct {v1}, Ljava/security/SecureRandom;-><init>()V
 
     invoke-virtual {v1, v0}, Ljava/security/SecureRandom;->nextBytes([B)V
 
-    .line 1425
+    .line 1448
     new-instance v1, Ljava/lang/StringBuilder;
 
     mul-int/lit8 v2, p0, 0x2
 
     invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(I)V
 
-    .line 1426
+    .line 1449
     const/4 v2, 0x0
 
     :goto_12
@@ -4286,7 +4388,7 @@
 
     aget-byte v3, v0, v2
 
-    .line 1427
+    .line 1450
     shr-int/lit8 v4, v3, 0x4
 
     and-int/lit8 v4, v4, 0xf
@@ -4299,7 +4401,7 @@
 
     invoke-virtual {v1, v4}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 1428
+    .line 1451
     and-int/lit8 v3, v3, 0xf
 
     invoke-static {v3, v5}, Ljava/lang/Character;->forDigit(II)C
@@ -4308,12 +4410,12 @@
 
     invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 1426
+    .line 1449
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_12
 
-    .line 1430
+    .line 1453
     :cond_2f
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -4325,7 +4427,7 @@
 .method private static isDecoy(Ljava/lang/String;J)Z
     .registers 6
 
-    .line 766
+    .line 786
     const/4 v0, 0x1
 
     if-eqz p0, :cond_54
@@ -4338,7 +4440,7 @@
 
     goto :goto_54
 
-    .line 767
+    .line 787
     :cond_a
     sget-object v1, Ljava/util/Locale;->US:Ljava/util/Locale;
 
@@ -4346,7 +4448,7 @@
 
     move-result-object p0
 
-    .line 768
+    .line 788
     const-string v1, "macdn.aoneroom.com"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
@@ -4357,7 +4459,7 @@
 
     return v0
 
-    .line 769
+    .line 789
     :cond_19
     const-string v1, "macdn.aoneroom.com/other/"
 
@@ -4369,7 +4471,7 @@
 
     return v0
 
-    .line 771
+    .line 791
     :cond_22
     const-string v1, "aoneroom.com/other/"
 
@@ -4381,7 +4483,7 @@
 
     return v0
 
-    .line 772
+    .line 792
     :cond_2b
     const-string v1, "b164fbfb43477929"
 
@@ -4393,7 +4495,7 @@
 
     return v0
 
-    .line 773
+    .line 793
     :cond_34
     const-string v1, "80da52722ee7de7a4303290af6783424"
 
@@ -4405,11 +4507,11 @@
 
     return v0
 
-    .line 774
+    .line 794
     :cond_3d
     nop
 
-    .line 775
+    .line 795
     const-wide/16 v1, 0x3e8
 
     cmp-long p0, p1, v1
@@ -4418,7 +4520,7 @@
 
     div-long/2addr p1, v1
 
-    .line 776
+    .line 796
     :cond_45
     const-wide/16 v1, 0x0
 
@@ -4434,13 +4536,13 @@
 
     return v0
 
-    .line 777
+    .line 797
     :cond_52
     const/4 p0, 0x0
 
     return p0
 
-    .line 766
+    .line 786
     :cond_54
     :goto_54
     return v0
@@ -4449,7 +4551,7 @@
 .method private static login(Landroid/content/Context;)Ljava/lang/String;
     .registers 15
 
-    .line 569
+    .line 589
     const/4 v0, 0x0
 
     if-nez p0, :cond_5
@@ -4463,13 +4565,13 @@
 
     move-result-object v1
 
-    .line 570
+    .line 590
     :goto_9
     new-instance v2, Ljava/util/ArrayList;
 
     invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
 
-    .line 571
+    .line 591
     const-string v3, "base"
 
     const-string v4, ""
@@ -4485,7 +4587,7 @@
 
     move-result-object v5
 
-    .line 572
+    .line 592
     :goto_1a
     if-eqz v5, :cond_25
 
@@ -4497,7 +4599,7 @@
 
     invoke-interface {v2, v5}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 573
+    .line 593
     :cond_25
     sget-object v5, Lspace/flip/flow/tools/RtStreams;->BASES:[Ljava/lang/String;
 
@@ -4512,7 +4614,7 @@
 
     aget-object v9, v5, v8
 
-    .line 574
+    .line 594
     invoke-interface {v2, v9}, Ljava/util/List;->contains(Ljava/lang/Object;)Z
 
     move-result v10
@@ -4521,13 +4623,13 @@
 
     invoke-interface {v2, v9}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 573
+    .line 593
     :cond_37
     add-int/lit8 v8, v8, 0x1
 
     goto :goto_2a
 
-    .line 577
+    .line 597
     :cond_3a
     const-string v5, "/tab-operating?host=api.inmoviebox.com&page=1&pageSize=24&tabId=1::GET::"
 
@@ -4539,7 +4641,7 @@
 
     move-result-object v5
 
-    .line 583
+    .line 603
     invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v2
@@ -4557,7 +4659,7 @@
 
     check-cast v6, Ljava/lang/String;
 
-    .line 584
+    .line 604
     move v8, v7
 
     :goto_55
@@ -4567,17 +4669,17 @@
 
     aget-object v10, v5, v8
 
-    .line 585
+    .line 605
     const-string v11, "::"
 
     invoke-virtual {v10, v11, v9}, Ljava/lang/String;->split(Ljava/lang/String;I)[Ljava/lang/String;
 
     move-result-object v9
 
-    .line 586
+    .line 606
     aget-object v10, v9, v7
 
-    .line 587
+    .line 607
     array-length v11, v9
 
     const/4 v12, 0x1
@@ -4591,7 +4693,7 @@
     :cond_69
     const-string v11, "GET"
 
-    .line 588
+    .line 608
     :goto_6b
     array-length v12, v9
 
@@ -4606,7 +4708,7 @@
     :cond_72
     move-object v9, v4
 
-    .line 589
+    .line 609
     :goto_73
     invoke-virtual {v9}, Ljava/lang/String;->length()I
 
@@ -4616,7 +4718,7 @@
 
     move-object v9, v0
 
-    .line 590
+    .line 610
     :cond_7a
     new-instance v12, Ljava/lang/StringBuilder;
 
@@ -4644,12 +4746,12 @@
 
     move-result-object v9
 
-    .line 591
+    .line 611
     if-nez v9, :cond_99
 
     goto/16 :goto_111
 
-    .line 593
+    .line 613
     :cond_99
     sget-object v10, Lspace/flip/flow/tools/RtStreams;->sToken:Ljava/lang/String;
 
@@ -4677,7 +4779,7 @@
 
     if-eqz v10, :cond_c9
 
-    .line 594
+    .line 614
     if-eqz v1, :cond_c6
 
     invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
@@ -4696,13 +4798,13 @@
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 595
+    .line 615
     :cond_c6
     sget-object p0, Lspace/flip/flow/tools/RtStreams;->sToken:Ljava/lang/String;
 
     return-object p0
 
-    .line 597
+    .line 617
     :cond_c9
     iget v10, v9, Lspace/flip/flow/tools/RtStreams$Resp;->code:I
 
@@ -4712,11 +4814,11 @@
 
     goto :goto_111
 
-    .line 598
+    .line 618
     :cond_d0
     nop
 
-    .line 600
+    .line 620
     :try_start_d1
     new-instance v10, Lorg/json/JSONObject;
 
@@ -4724,14 +4826,14 @@
 
     invoke-direct {v10, v9}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
-    .line 601
+    .line 621
     const-string v9, "data"
 
     invoke-virtual {v10, v9}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object v9
 
-    .line 602
+    .line 622
     if-eqz v9, :cond_e5
 
     invoke-virtual {v9, v11, v4}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -4745,7 +4847,7 @@
     :cond_e5
     move-object v9, v4
 
-    .line 603
+    .line 623
     :goto_e6
     :try_start_e6
     invoke-virtual {v9}, Ljava/lang/String;->length()I
@@ -4760,11 +4862,11 @@
     :try_end_f0
     .catchall {:try_start_e6 .. :try_end_f0} :catchall_f1
 
-    .line 605
+    .line 625
     :cond_f0
     goto :goto_f5
 
-    .line 604
+    .line 624
     :catchall_f1
     move-exception v10
 
@@ -4775,7 +4877,7 @@
 
     move-object v9, v4
 
-    .line 606
+    .line 626
     :goto_f5
     invoke-virtual {v9}, Ljava/lang/String;->length()I
 
@@ -4783,13 +4885,13 @@
 
     if-lez v10, :cond_111
 
-    .line 607
+    .line 627
     sput-object v9, Lspace/flip/flow/tools/RtStreams;->sToken:Ljava/lang/String;
 
-    .line 608
+    .line 628
     sput-object v6, Lspace/flip/flow/tools/RtStreams;->sBase:Ljava/lang/String;
 
-    .line 609
+    .line 629
     if-eqz v1, :cond_110
 
     invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
@@ -4806,22 +4908,22 @@
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 610
+    .line 630
     :cond_110
     return-object v9
 
-    .line 584
+    .line 604
     :cond_111
     :goto_111
     add-int/lit8 v8, v8, 0x1
 
     goto/16 :goto_55
 
-    .line 613
+    .line 633
     :cond_115
     goto/16 :goto_48
 
-    .line 614
+    .line 634
     :cond_117
     return-object v4
 .end method
@@ -4829,7 +4931,7 @@
 .method private static md5Hex([B)Ljava/lang/String;
     .registers 7
 
-    .line 374
+    .line 394
     :try_start_0
     const-string v0, "MD5"
 
@@ -4837,12 +4939,12 @@
 
     move-result-object v0
 
-    .line 375
+    .line 395
     invoke-virtual {v0, p0}, Ljava/security/MessageDigest;->digest([B)[B
 
     move-result-object p0
 
-    .line 376
+    .line 396
     new-instance v0, Ljava/lang/StringBuilder;
 
     array-length v1, p0
@@ -4851,7 +4953,7 @@
 
     invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(I)V
 
-    .line 377
+    .line 397
     array-length v1, p0
 
     const/4 v2, 0x0
@@ -4861,7 +4963,7 @@
 
     aget-byte v3, p0, v2
 
-    .line 378
+    .line 398
     shr-int/lit8 v4, v3, 0x4
 
     and-int/lit8 v4, v4, 0xf
@@ -4874,7 +4976,7 @@
 
     invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 379
+    .line 399
     and-int/lit8 v3, v3, 0xf
 
     invoke-static {v3, v5}, Ljava/lang/Character;->forDigit(II)C
@@ -4883,12 +4985,12 @@
 
     invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 377
+    .line 397
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_14
 
-    .line 381
+    .line 401
     :cond_31
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
@@ -4898,20 +5000,20 @@
 
     return-object p0
 
-    .line 382
+    .line 402
     :catchall_36
     move-exception p0
 
-    .line 383
+    .line 403
     const-string p0, ""
 
     return-object p0
 .end method
 
 .method private static mobilePlayInfo(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;II)Lorg/json/JSONObject;
-    .registers 23
+    .registers 24
 
-    .line 987
+    .line 1007
     move-object/from16 v1, p0
 
     move/from16 v2, p3
@@ -4920,78 +5022,74 @@
 
     const-string v4, "GET"
 
-    const/4 v5, 0x0
-
-    :try_start_9
+    :try_start_8
     invoke-static {v1}, Lspace/flip/flow/tools/RtStreams;->token(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v6
 
-    .line 988
-    if-eqz v6, :cond_209
+    .line 1008
+    if-eqz v6, :cond_21e
 
     invoke-virtual {v6}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    if-nez v0, :cond_19
+    if-nez v0, :cond_16
 
-    move-object/from16 v17, v5
+    goto/16 :goto_21e
 
-    goto/16 :goto_20b
+    .line 1010
+    :cond_16
+    if-nez v1, :cond_1a
 
-    .line 990
-    :cond_19
-    if-nez v1, :cond_1d
+    const/4 v0, 0x0
 
-    move-object v0, v5
+    goto :goto_1e
 
-    goto :goto_21
-
-    :cond_1d
+    :cond_1a
     invoke-static {v1}, Lspace/flip/flow/tools/RtStreams;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object v0
 
-    .line 991
-    :goto_21
+    .line 1011
+    :goto_1e
     new-instance v7, Ljava/util/ArrayList;
 
     invoke-direct {v7}, Ljava/util/ArrayList;-><init>()V
-    :try_end_26
-    .catchall {:try_start_9 .. :try_end_26} :catchall_20c
+    :try_end_23
+    .catchall {:try_start_8 .. :try_end_23} :catchall_221
 
-    .line 992
+    .line 1012
     const-string v8, ""
 
-    if-nez v0, :cond_2c
+    if-nez v0, :cond_29
 
     move-object v0, v8
 
-    goto :goto_32
+    goto :goto_2f
 
-    :cond_2c
-    :try_start_2c
+    :cond_29
+    :try_start_29
     const-string v9, "base"
 
     invoke-interface {v0, v9, v8}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
 
-    .line 993
-    :goto_32
-    if-eqz v0, :cond_3d
+    .line 1013
+    :goto_2f
+    if-eqz v0, :cond_3a
 
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v9
 
-    if-lez v9, :cond_3d
+    if-lez v9, :cond_3a
 
     invoke-interface {v7, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 994
-    :cond_3d
+    .line 1014
+    :cond_3a
     sget-object v0, Lspace/flip/flow/tools/RtStreams;->BASES:[Ljava/lang/String;
 
     array-length v9, v0
@@ -5000,8 +5098,8 @@
 
     move v11, v10
 
-    :goto_42
-    if-ge v11, v9, :cond_52
+    :goto_3f
+    if-ge v11, v9, :cond_4f
 
     aget-object v12, v0, v11
 
@@ -5009,54 +5107,54 @@
 
     move-result v13
 
-    if-nez v13, :cond_4f
+    if-nez v13, :cond_4c
 
     invoke-interface {v7, v12}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    :cond_4f
+    :cond_4c
     add-int/lit8 v11, v11, 0x1
 
-    goto :goto_42
+    goto :goto_3f
 
-    .line 995
-    :cond_52
+    .line 1015
+    :cond_4f
     invoke-interface {v7}, Ljava/util/List;->isEmpty()Z
 
     move-result v0
 
-    if-eqz v0, :cond_5d
+    if-eqz v0, :cond_5a
 
     const-string v0, "https://api.inmoviebox.com"
 
     invoke-interface {v7, v0}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 997
-    :cond_5d
-    if-nez p2, :cond_61
+    .line 1017
+    :cond_5a
+    if-nez p2, :cond_5e
 
     move-object v9, v8
 
-    goto :goto_66
+    goto :goto_63
 
-    :cond_61
+    :cond_5e
     invoke-virtual/range {p2 .. p2}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object v0
 
     move-object v9, v0
 
-    .line 998
-    :goto_66
+    .line 1018
+    :goto_63
     const-string v0, "https://moviebox.ph"
 
-    .line 1000
+    .line 1020
     invoke-virtual {v9}, Ljava/lang/String;->length()I
 
     move-result v11
 
-    if-lez v11, :cond_b1
+    if-lez v11, :cond_ae
 
-    .line 1001
+    .line 1021
     const-string v11, "^/+"
 
     invoke-virtual {v9, v11, v8}, Ljava/lang/String;->replaceFirst(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -5121,10 +5219,10 @@
 
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    goto :goto_c5
+    goto :goto_c2
 
-    .line 1004
-    :cond_b1
+    .line 1024
+    :cond_ae
     move-object/from16 v8, p1
 
     new-instance v11, Ljava/lang/StringBuilder;
@@ -5143,177 +5241,196 @@
 
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    .line 1007
+    .line 1027
+    :goto_c2
+    nop
+
+    .line 1028
+    move v11, v10
+
+    const/4 v0, 0x0
+
     :goto_c5
+    sget-object v12, Lspace/flip/flow/tools/RtStreams;->PROFILE_CODES:[I
+
+    array-length v12, v12
+
+    if-ge v11, v12, :cond_21d
+
+    .line 1029
+    invoke-static {v1, v11}, Lspace/flip/flow/tools/RtStreams;->useProfile(Landroid/content/Context;I)V
+
+    .line 1030
     nop
 
-    .line 1008
-    nop
-
-    .line 1009
+    .line 1031
     invoke-interface {v7}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
-    move-result-object v7
+    move-result-object v12
 
-    move-object v11, v5
+    move-object v13, v0
 
     move v0, v10
 
-    :goto_cd
-    invoke-interface {v7}, Ljava/util/Iterator;->hasNext()Z
+    :goto_d4
+    invoke-interface {v12}, Ljava/util/Iterator;->hasNext()Z
 
-    move-result v12
+    move-result v14
 
-    if-eqz v12, :cond_208
+    if-eqz v14, :cond_214
 
-    invoke-interface {v7}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    invoke-interface {v12}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
-    move-result-object v12
+    move-result-object v14
 
-    check-cast v12, Ljava/lang/String;
+    check-cast v14, Ljava/lang/String;
 
-    .line 1010
-    const/4 v13, 0x4
+    .line 1032
+    const/4 v15, 0x4
 
-    if-lt v0, v13, :cond_de
+    if-lt v0, v15, :cond_e6
 
-    goto/16 :goto_208
+    move v5, v10
 
-    .line 1011
-    :cond_de
-    add-int/lit8 v13, v0, 0x1
+    goto/16 :goto_215
 
-    .line 1012
+    .line 1033
+    :cond_e6
+    add-int/lit8 v15, v0, 0x1
+
+    .line 1034
     new-instance v0, Ljava/lang/StringBuilder;
 
-    invoke-direct {v0, v12}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-direct {v0, v14}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    .line 1013
-    const-string v12, "/wefeed-mobile-bff"
+    .line 1035
+    const-string v14, "/wefeed-mobile-bff"
 
-    invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v12
+    move-result-object v14
 
-    const-string v14, "/subject-api/play-info/v2"
+    const-string v5, "/subject-api/play-info/v2"
 
-    invoke-virtual {v12, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v14, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1014
-    const-string v12, "?subjectId="
+    .line 1036
+    const-string v5, "?subjectId="
 
-    invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v12
+    move-result-object v5
 
     invoke-static {v8}, Lspace/flip/flow/tools/RtStreams;->enc(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v14
 
-    invoke-virtual {v12, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1015
-    const-string v12, "&se="
+    .line 1037
+    const-string v5, "&se="
 
-    invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v12
+    move-result-object v5
 
-    invoke-virtual {v12, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    .line 1016
-    const-string v12, "&ep="
+    .line 1038
+    const-string v5, "&ep="
 
-    invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v12
+    move-result-object v5
 
-    invoke-virtual {v12, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    .line 1017
-    const-string v12, "&streamSignType=1"
+    .line 1039
+    const-string v5, "&streamSignType=1"
 
-    invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1018
-    const-string v12, "&supportCodecs%5Bhevc%5D=1"
+    .line 1040
+    const-string v5, "&supportCodecs%5Bhevc%5D=1"
 
-    invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1019
-    const-string v12, "&supportCodecs%5Bh264%5D=1"
+    .line 1041
+    const-string v5, "&supportCodecs%5Bh264%5D=1"
 
-    invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1020
-    const-string v12, "&isVip=true"
+    .line 1042
+    const-string v5, "&isVip=true"
 
-    invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1021
+    .line 1043
     invoke-virtual {v9}, Ljava/lang/String;->length()I
 
-    move-result v12
+    move-result v5
 
-    if-lez v12, :cond_136
+    if-lez v5, :cond_13e
 
-    const-string v12, "&detailPath="
+    const-string v5, "&detailPath="
 
-    invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v12
+    move-result-object v5
 
     invoke-static {v9}, Lspace/flip/flow/tools/RtStreams;->enc(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v14
 
-    invoke-virtual {v12, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 1023
-    :cond_136
+    .line 1045
+    :cond_13e
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    .line 1024
-    new-instance v12, Ljava/net/URL;
+    .line 1046
+    new-instance v5, Ljava/net/URL;
 
-    invoke-direct {v12, v0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
+    invoke-direct {v5, v0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
 
-    invoke-virtual {v12}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
+    invoke-virtual {v5}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
 
-    move-result-object v12
+    move-result-object v5
 
-    check-cast v12, Ljava/net/HttpURLConnection;
+    check-cast v5, Ljava/net/HttpURLConnection;
 
-    .line 1025
+    .line 1047
     const/16 v14, 0x1770
 
-    invoke-virtual {v12, v14}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
+    invoke-virtual {v5, v14}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 
-    .line 1026
+    .line 1048
     const/16 v14, 0x2328
 
-    invoke-virtual {v12, v14}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
+    invoke-virtual {v5, v14}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
 
-    .line 1027
-    invoke-virtual {v12, v4}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
+    .line 1049
+    invoke-virtual {v5, v4}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
 
-    .line 1028
+    .line 1050
     const/4 v14, 0x1
 
-    invoke-virtual {v12, v14}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
+    invoke-virtual {v5, v14}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
 
-    .line 1029
-    invoke-virtual {v12, v10}, Ljava/net/HttpURLConnection;->setUseCaches(Z)V
+    .line 1051
+    invoke-virtual {v5, v10}, Ljava/net/HttpURLConnection;->setUseCaches(Z)V
 
-    .line 1031
-    invoke-static {v4, v0, v5, v6}, Lspace/flip/flow/tools/RtStreams;->signedHeaders(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/Map;
+    .line 1053
+    const/4 v14, 0x0
 
-    move-result-object v14
+    invoke-static {v4, v0, v14, v6}, Lspace/flip/flow/tools/RtStreams;->signedHeaders(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/Map;
 
-    .line 1032
-    invoke-interface {v14}, Ljava/util/Map;->entrySet()Ljava/util/Set;
+    move-result-object v17
+
+    .line 1054
+    invoke-interface/range {v17 .. v17}, Ljava/util/Map;->entrySet()Ljava/util/Set;
 
     move-result-object v14
 
@@ -5321,259 +5438,277 @@
 
     move-result-object v14
 
-    :goto_165
+    :goto_16e
     invoke-interface {v14}, Ljava/util/Iterator;->hasNext()Z
 
-    move-result v15
+    move-result v17
 
-    if-eqz v15, :cond_187
+    if-eqz v17, :cond_191
 
     invoke-interface {v14}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
-    move-result-object v15
+    move-result-object v17
 
-    check-cast v15, Ljava/util/Map$Entry;
-
-    .line 1033
-    invoke-interface {v15}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
-
-    move-result-object v16
-    :try_end_175
-    .catchall {:try_start_2c .. :try_end_175} :catchall_20c
-
-    move-object/from16 v17, v5
-
-    :try_start_177
-    move-object/from16 v5, v16
-
-    check-cast v5, Ljava/lang/String;
-
-    invoke-interface {v15}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
-
-    move-result-object v15
-
-    check-cast v15, Ljava/lang/String;
-
-    invoke-virtual {v12, v5, v15}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
-
-    .line 1034
-    move-object/from16 v5, v17
-
-    goto :goto_165
-
-    .line 1038
-    :cond_187
-    move-object/from16 v17, v5
-
-    invoke-virtual {v12}, Ljava/net/HttpURLConnection;->getResponseCode()I
-
-    move-result v5
-
-    .line 1039
-    invoke-static {v12, v0, v1}, Lspace/flip/flow/tools/RtStreams;->captureTokenFromConn(Ljava/net/HttpURLConnection;Ljava/lang/String;Landroid/content/Context;)V
-
-    .line 1040
-    const/16 v0, 0xc8
-
-    if-lt v5, v0, :cond_19d
-
-    const/16 v14, 0x12c
-
-    if-ge v5, v14, :cond_19d
-
-    invoke-virtual {v12}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
-
-    move-result-object v14
-
-    goto :goto_1a1
-
-    :cond_19d
-    invoke-virtual {v12}, Ljava/net/HttpURLConnection;->getErrorStream()Ljava/io/InputStream;
-
-    move-result-object v14
-
-    :goto_1a1
-    invoke-static {v14}, Lspace/flip/flow/tools/RtStreams;->readBody(Ljava/io/InputStream;)Ljava/lang/String;
-
-    move-result-object v14
-
-    .line 1041
-    invoke-virtual {v12}, Ljava/net/HttpURLConnection;->disconnect()V
-
-    .line 1042
-    if-ne v5, v0, :cond_201
-
-    if-eqz v14, :cond_201
-
-    invoke-virtual {v14}, Ljava/lang/String;->length()I
-
-    move-result v0
-    :try_end_1b0
-    .catchall {:try_start_177 .. :try_end_1b0} :catchall_206
-
-    if-nez v0, :cond_1b3
-
-    goto :goto_201
-
-    .line 1045
-    :cond_1b3
-    :try_start_1b3
-    new-instance v0, Lorg/json/JSONObject;
-
-    invoke-direct {v0, v14}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
-    :try_end_1b8
-    .catchall {:try_start_1b3 .. :try_end_1b8} :catchall_1ff
-
-    .line 1048
-    nop
-
-    .line 1049
-    :try_start_1b9
-    const-string v5, "code"
-
-    invoke-virtual {v0, v5, v10}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;I)I
-
-    move-result v5
-
-    if-eqz v5, :cond_1c2
-
-    goto :goto_201
-
-    .line 1051
-    :cond_1c2
-    const-string v5, "data"
-
-    invoke-virtual {v0, v5}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
-
-    move-result-object v5
-
-    .line 1052
-    if-nez v5, :cond_1cb
-
-    move-object v5, v0
-
-    .line 1053
-    :cond_1cb
-    const-string v12, "streams"
-
-    invoke-virtual {v5, v12}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
-
-    move-result-object v12
-
-    .line 1054
-    if-nez v12, :cond_1d9
-
-    const-string v12, "streamList"
-
-    invoke-virtual {v5, v12}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
-
-    move-result-object v12
+    check-cast v17, Ljava/util/Map$Entry;
 
     .line 1055
-    :cond_1d9
-    if-nez v12, :cond_1e1
+    invoke-interface/range {v17 .. v17}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
 
-    const-string v12, "list"
+    move-result-object v18
 
-    invoke-virtual {v5, v12}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+    move-object/from16 v10, v18
 
-    move-result-object v12
+    check-cast v10, Ljava/lang/String;
+
+    invoke-interface/range {v17 .. v17}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+
+    move-result-object v17
+
+    move-object/from16 v2, v17
+
+    check-cast v2, Ljava/lang/String;
+
+    invoke-virtual {v5, v10, v2}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
     .line 1056
-    :cond_1e1
-    if-eqz v12, :cond_201
+    move/from16 v2, p3
 
-    invoke-virtual {v12}, Lorg/json/JSONArray;->length()I
+    const/4 v10, 0x0
 
-    move-result v5
-
-    if-nez v5, :cond_1ea
-
-    goto :goto_201
-
-    .line 1058
-    :cond_1ea
-    invoke-static {v12}, Lspace/flip/flow/tools/RtStreams;->buildStreamsFromPlayInfo(Lorg/json/JSONArray;)Lorg/json/JSONArray;
-
-    move-result-object v5
-
-    .line 1059
-    if-eqz v5, :cond_1f7
-
-    invoke-virtual {v5}, Lorg/json/JSONArray;->length()I
-
-    move-result v5
-    :try_end_1f4
-    .catchall {:try_start_1b9 .. :try_end_1f4} :catchall_206
-
-    if-lez v5, :cond_1f7
+    goto :goto_16e
 
     .line 1060
-    return-object v0
+    :cond_191
+    invoke-virtual {v5}, Ljava/net/HttpURLConnection;->getResponseCode()I
+
+    move-result v2
+
+    .line 1061
+    invoke-static {v5, v0, v1}, Lspace/flip/flow/tools/RtStreams;->captureTokenFromConn(Ljava/net/HttpURLConnection;Ljava/lang/String;Landroid/content/Context;)V
 
     .line 1062
-    :cond_1f7
-    if-nez v11, :cond_1fa
+    const/16 v0, 0xc8
 
-    move-object v11, v0
+    if-lt v2, v0, :cond_1a5
+
+    const/16 v10, 0x12c
+
+    if-ge v2, v10, :cond_1a5
+
+    invoke-virtual {v5}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
+
+    move-result-object v10
+
+    goto :goto_1a9
+
+    :cond_1a5
+    invoke-virtual {v5}, Ljava/net/HttpURLConnection;->getErrorStream()Ljava/io/InputStream;
+
+    move-result-object v10
+
+    :goto_1a9
+    invoke-static {v10}, Lspace/flip/flow/tools/RtStreams;->readBody(Ljava/io/InputStream;)Ljava/lang/String;
+
+    move-result-object v10
 
     .line 1063
-    :cond_1fa
-    move v0, v13
-
-    move-object/from16 v5, v17
-
-    goto/16 :goto_cd
-
-    .line 1046
-    :catchall_1ff
-    move-exception v0
-
-    .line 1047
-    nop
-
-    .line 1009
-    :cond_201
-    :goto_201
-    move v0, v13
-
-    move-object/from16 v5, v17
-
-    goto/16 :goto_cd
-
-    .line 1065
-    :catchall_206
-    move-exception v0
-
-    goto :goto_20f
+    invoke-virtual {v5}, Ljava/net/HttpURLConnection;->disconnect()V
 
     .line 1064
-    :cond_208
-    :goto_208
-    return-object v11
+    if-ne v2, v0, :cond_20d
 
-    .line 988
-    :cond_209
-    move-object/from16 v17, v5
+    if-eqz v10, :cond_20d
 
-    :goto_20b
-    return-object v17
+    invoke-virtual {v10}, Ljava/lang/String;->length()I
 
-    .line 1065
-    :catchall_20c
+    move-result v0
+    :try_end_1b8
+    .catchall {:try_start_29 .. :try_end_1b8} :catchall_221
+
+    if-nez v0, :cond_1bc
+
+    const/4 v5, 0x0
+
+    goto :goto_20e
+
+    .line 1067
+    :cond_1bc
+    :try_start_1bc
+    new-instance v0, Lorg/json/JSONObject;
+
+    invoke-direct {v0, v10}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
+    :try_end_1c1
+    .catchall {:try_start_1bc .. :try_end_1c1} :catchall_20a
+
+    .line 1070
+    nop
+
+    .line 1071
+    :try_start_1c2
+    const-string v2, "code"
+
+    const/4 v5, 0x0
+
+    invoke-virtual {v0, v2, v5}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;I)I
+
+    move-result v2
+
+    if-eqz v2, :cond_1cc
+
+    goto :goto_20e
+
+    .line 1073
+    :cond_1cc
+    const-string v2, "data"
+
+    invoke-virtual {v0, v2}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
+
+    move-result-object v2
+
+    .line 1074
+    if-nez v2, :cond_1d5
+
+    move-object v2, v0
+
+    .line 1075
+    :cond_1d5
+    const-string v10, "streams"
+
+    invoke-virtual {v2, v10}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+
+    move-result-object v10
+
+    .line 1076
+    if-nez v10, :cond_1e3
+
+    const-string v10, "streamList"
+
+    invoke-virtual {v2, v10}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+
+    move-result-object v10
+
+    .line 1077
+    :cond_1e3
+    if-nez v10, :cond_1eb
+
+    const-string v10, "list"
+
+    invoke-virtual {v2, v10}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+
+    move-result-object v10
+
+    .line 1078
+    :cond_1eb
+    if-eqz v10, :cond_20e
+
+    invoke-virtual {v10}, Lorg/json/JSONArray;->length()I
+
+    move-result v2
+
+    if-nez v2, :cond_1f4
+
+    goto :goto_20e
+
+    .line 1080
+    :cond_1f4
+    invoke-static {v10}, Lspace/flip/flow/tools/RtStreams;->buildStreamsFromPlayInfo(Lorg/json/JSONArray;)Lorg/json/JSONArray;
+
+    move-result-object v2
+
+    .line 1081
+    if-eqz v2, :cond_201
+
+    invoke-virtual {v2}, Lorg/json/JSONArray;->length()I
+
+    move-result v2
+    :try_end_1fe
+    .catchall {:try_start_1c2 .. :try_end_1fe} :catchall_221
+
+    if-lez v2, :cond_201
+
+    .line 1082
+    return-object v0
+
+    .line 1084
+    :cond_201
+    if-nez v13, :cond_204
+
+    move-object v13, v0
+
+    .line 1085
+    :cond_204
+    move/from16 v2, p3
+
+    move v10, v5
+
+    move v0, v15
+
+    goto/16 :goto_d4
+
+    .line 1068
+    :catchall_20a
     move-exception v0
 
-    move-object/from16 v17, v5
+    const/4 v5, 0x0
 
-    .line 1066
-    :goto_20f
-    return-object v17
+    .line 1069
+    goto :goto_20e
+
+    .line 1064
+    :cond_20d
+    const/4 v5, 0x0
+
+    .line 1031
+    :cond_20e
+    :goto_20e
+    move/from16 v2, p3
+
+    move v10, v5
+
+    move v0, v15
+
+    goto/16 :goto_d4
+
+    :cond_214
+    move v5, v10
+
+    .line 1028
+    :goto_215
+    add-int/lit8 v11, v11, 0x1
+
+    move/from16 v2, p3
+
+    move v10, v5
+
+    move-object v0, v13
+
+    goto/16 :goto_c5
+
+    .line 1087
+    :cond_21d
+    return-object v0
+
+    .line 1008
+    :cond_21e
+    :goto_21e
+    const/16 v16, 0x0
+
+    return-object v16
+
+    .line 1088
+    :catchall_221
+    move-exception v0
+
+    const/16 v16, 0x0
+
+    .line 1089
+    return-object v16
 .end method
 
 .method private static oldUserAgent()Ljava/lang/String;
     .registers 1
 
-    .line 367
+    .line 387
     const-string v0, "Mozilla/5.0 (Linux; Android 13; 23078RKD5C) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
 
     return-object v0
@@ -5582,7 +5717,7 @@
 .method private static pad2(I)Ljava/lang/String;
     .registers 3
 
-    .line 709
+    .line 729
     const/16 v0, 0xa
 
     if-ge p0, v0, :cond_18
@@ -5619,14 +5754,14 @@
 .method public static playData(Landroid/content/Context;Ljava/util/Map;)Lorg/json/JSONObject;
     .registers 9
 
-    .line 232
+    .line 239
     const/4 v0, 0x0
 
     if-nez p1, :cond_4
 
     return-object v0
 
-    .line 233
+    .line 240
     :cond_4
     :try_start_4
     const-string v1, "subjectId"
@@ -5635,12 +5770,12 @@
 
     move-result-object v1
 
-    .line 234
+    .line 241
     if-nez v1, :cond_d
 
     return-object v0
 
-    .line 235
+    .line 242
     :cond_d
     invoke-static {v1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -5650,7 +5785,7 @@
 
     move-result-object v1
 
-    .line 236
+    .line 243
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
     move-result v2
@@ -5659,7 +5794,7 @@
 
     return-object v0
 
-    .line 238
+    .line 245
     :cond_1c
     const-string v2, "se"
 
@@ -5671,7 +5806,7 @@
 
     move-result v2
 
-    .line 239
+    .line 246
     const-string v3, "ep"
 
     invoke-interface {p1, v3}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -5682,14 +5817,14 @@
 
     move-result v3
 
-    .line 240
+    .line 247
     const-string v4, "detailPath"
 
     invoke-interface {p1, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object p1
 
-    .line 241
+    .line 248
     if-nez p1, :cond_3b
 
     const-string p1, ""
@@ -5701,13 +5836,13 @@
 
     move-result-object p1
 
-    .line 243
+    .line 250
     :goto_3f
     invoke-static {p0, v1, p1, v2, v3}, Lspace/flip/flow/tools/RtStreams;->playJson(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;II)Lorg/json/JSONArray;
 
     move-result-object v4
 
-    .line 244
+    .line 251
     if-eqz v4, :cond_68
 
     invoke-virtual {v4}, Lorg/json/JSONArray;->length()I
@@ -5718,23 +5853,23 @@
 
     goto :goto_68
 
-    .line 246
+    .line 253
     :cond_4c
     new-instance v5, Lorg/json/JSONObject;
 
     invoke-direct {v5}, Lorg/json/JSONObject;-><init>()V
 
-    .line 247
+    .line 254
     const-string v6, "streams"
 
     invoke-virtual {v5, v6, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 248
+    .line 255
     invoke-static {p0, v1, p1, v2, v3}, Lspace/flip/flow/tools/RtStreams;->captionsJson(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;II)Lorg/json/JSONArray;
 
     move-result-object p0
 
-    .line 249
+    .line 256
     if-eqz p0, :cond_67
 
     invoke-virtual {p0}, Lorg/json/JSONArray;->length()I
@@ -5749,34 +5884,34 @@
     :try_end_67
     .catchall {:try_start_4 .. :try_end_67} :catchall_69
 
-    .line 250
+    .line 257
     :cond_67
     return-object v5
 
-    .line 244
+    .line 251
     :cond_68
     :goto_68
     return-object v0
 
-    .line 251
+    .line 258
     :catchall_69
     move-exception p0
 
-    .line 252
+    .line 259
     return-object v0
 .end method
 
 .method private static playFromPlayerDomain(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;II)Lorg/json/JSONArray;
     .registers 12
 
-    .line 919
+    .line 939
     const/4 v0, 0x0
 
     if-nez p0, :cond_4
 
     return-object v0
 
-    .line 920
+    .line 940
     :cond_4
     :try_start_4
     const-string v1, "filmyflow_auth"
@@ -5789,7 +5924,7 @@
     :try_end_b
     .catchall {:try_start_4 .. :try_end_b} :catchall_19b
 
-    .line 921
+    .line 941
     const-string v3, ""
 
     if-nez v1, :cond_11
@@ -5806,7 +5941,7 @@
 
     move-result-object v4
 
-    .line 922
+    .line 942
     :goto_17
     if-eqz v4, :cond_1f
 
@@ -5832,7 +5967,7 @@
 
     move-object v4, v1
 
-    .line 923
+    .line 943
     :cond_2a
     :goto_2a
     if-eqz v4, :cond_32
@@ -5843,17 +5978,17 @@
 
     if-nez v1, :cond_34
 
-    .line 924
+    .line 944
     :cond_32
     const-string v4, "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOjcyOTgzNzU2MDM0MzU0OTI5MTIsImF0cCI6MywiZXh0IjoiMTc5MjI1NTMwMSIsImV4cCI6MTgwMDAzMTMwMSwiaWF0IjoxNzkyMjU1MDAxfQ.yebzJAiss-jxfhberxN1Zeb12D079M9yYoFyPiUdF_g"
 
-    .line 927
+    .line 947
     :cond_34
     invoke-static {p0, v4}, Lspace/flip/flow/tools/RtStreams;->playerDomain(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 928
+    .line 948
     if-eqz p0, :cond_40
 
     invoke-virtual {p0}, Ljava/lang/String;->length()I
@@ -5865,7 +6000,7 @@
     :cond_40
     const-string p0, "https://mzfi.me"
 
-    .line 930
+    .line 950
     :cond_42
     if-nez p2, :cond_46
 
@@ -5878,18 +6013,18 @@
 
     move-result-object p2
 
-    .line 932
+    .line 952
     :goto_4a
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1, p0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    .line 933
+    .line 953
     const-string v5, "/wefeed-h5api-bff/subject/play"
 
     invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 934
+    .line 954
     const-string v5, "?subjectId="
 
     invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -5902,7 +6037,7 @@
 
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 935
+    .line 955
     const-string v5, "&se="
 
     invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -5911,7 +6046,7 @@
 
     invoke-virtual {v5, p3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    .line 936
+    .line 956
     const-string v5, "&ep="
 
     invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -5920,7 +6055,7 @@
 
     invoke-virtual {v5, p4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    .line 937
+    .line 957
     invoke-virtual {p2}, Ljava/lang/String;->length()I
 
     move-result v5
@@ -5939,7 +6074,7 @@
 
     invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 939
+    .line 959
     :cond_86
     new-instance v5, Ljava/lang/StringBuilder;
 
@@ -5999,7 +6134,7 @@
 
     move-result-object p1
 
-    .line 942
+    .line 962
     new-instance p2, Ljava/net/URL;
 
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
@@ -6014,72 +6149,72 @@
 
     check-cast p2, Ljava/net/HttpURLConnection;
 
-    .line 943
+    .line 963
     const/16 p3, 0x1770
 
     invoke-virtual {p2, p3}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 
-    .line 944
+    .line 964
     const/16 p3, 0x2328
 
     invoke-virtual {p2, p3}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
 
-    .line 945
+    .line 965
     const-string p3, "GET"
 
     invoke-virtual {p2, p3}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
 
-    .line 946
+    .line 966
     const-string p3, "User-Agent"
 
     const-string p4, "Mozilla/5.0 (Linux; Android 11; vivo 1951 Build/RP1A.200720.012) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.8059.43 Mobile Safari/537.36"
 
     invoke-virtual {p2, p3, p4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 947
+    .line 967
     const-string p3, "Accept"
 
     const-string p4, "application/json"
 
     invoke-virtual {p2, p3, p4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 948
+    .line 968
     const-string p3, "Accept-Language"
 
     const-string p4, "en-US,en;q=0.9"
 
     invoke-virtual {p2, p3, p4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 949
+    .line 969
     const-string p3, "x-client-info"
 
     const-string p4, "{\"timezone\":\"Asia/Calcutta\"}"
 
     invoke-virtual {p2, p3, p4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 950
+    .line 970
     const-string p3, "x-source"
 
     invoke-virtual {p2, p3, v3}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 951
+    .line 971
     const-string p3, "X-Raw"
 
     const-string p4, "1"
 
     invoke-virtual {p2, p3, p4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 952
+    .line 972
     const-string p3, "Origin"
 
     invoke-virtual {p2, p3, p0}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 953
+    .line 973
     const-string p0, "Referer"
 
     invoke-virtual {p2, p0, p1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 954
+    .line 974
     const-string p0, "Authorization"
 
     new-instance p1, Ljava/lang/StringBuilder;
@@ -6102,12 +6237,12 @@
 
     invoke-virtual {p2, p0, p1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 955
+    .line 975
     invoke-virtual {p2}, Ljava/net/HttpURLConnection;->getResponseCode()I
 
     move-result p0
 
-    .line 956
+    .line 976
     const/16 p1, 0xc8
 
     if-lt p0, p1, :cond_13a
@@ -6132,10 +6267,10 @@
 
     move-result-object p3
 
-    .line 957
+    .line 977
     invoke-virtual {p2}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    .line 958
+    .line 978
     if-ne p0, p1, :cond_19a
 
     if-eqz p3, :cond_19a
@@ -6148,25 +6283,25 @@
 
     goto :goto_19a
 
-    .line 960
+    .line 980
     :cond_150
     new-instance p0, Lorg/json/JSONObject;
 
     invoke-direct {p0, p3}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
-    .line 961
+    .line 981
     const-string p1, "code"
 
     invoke-virtual {p0, p1, v2}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;I)I
 
     move-result p1
 
-    .line 962
+    .line 982
     if-eqz p1, :cond_15e
 
     return-object v0
 
-    .line 963
+    .line 983
     :cond_15e
     const-string p1, "data"
 
@@ -6174,7 +6309,7 @@
 
     move-result-object p1
 
-    .line 964
+    .line 984
     if-nez p1, :cond_167
 
     goto :goto_168
@@ -6182,11 +6317,11 @@
     :cond_167
     move-object p0, p1
 
-    .line 966
+    .line 986
     :goto_168
     nop
 
-    .line 967
+    .line 987
     const-string p1, "streams"
 
     const-string p2, "streamList"
@@ -6204,12 +6339,12 @@
 
     aget-object p2, p1, v2
 
-    .line 968
+    .line 988
     invoke-virtual {p0, p2}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
     move-result-object p2
 
-    .line 969
+    .line 989
     if-eqz p2, :cond_185
 
     invoke-virtual {p2}, Lorg/json/JSONArray;->length()I
@@ -6220,7 +6355,7 @@
 
     goto :goto_189
 
-    .line 967
+    .line 987
     :cond_185
     add-int/lit8 v2, v2, 0x1
 
@@ -6229,19 +6364,19 @@
     :cond_188
     move-object p2, v0
 
-    .line 971
+    .line 991
     :goto_189
     if-nez p2, :cond_18c
 
     return-object v0
 
-    .line 973
+    .line 993
     :cond_18c
     invoke-static {p2}, Lspace/flip/flow/tools/RtStreams;->buildStreamsFromPlayInfo(Lorg/json/JSONArray;)Lorg/json/JSONArray;
 
     move-result-object p0
 
-    .line 974
+    .line 994
     if-eqz p0, :cond_199
 
     invoke-virtual {p0}, Lorg/json/JSONArray;->length()I
@@ -6254,27 +6389,27 @@
 
     return-object p0
 
-    .line 975
+    .line 995
     :cond_199
     return-object v0
 
-    .line 958
+    .line 978
     :cond_19a
     :goto_19a
     return-object v0
 
-    .line 976
+    .line 996
     :catchall_19b
     move-exception p0
 
-    .line 977
+    .line 997
     return-object v0
 .end method
 
 .method public static playJson(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;II)Lorg/json/JSONArray;
     .registers 15
 
-    .line 145
+    .line 152
     const-string v0, "|"
 
     const-string v1, ""
@@ -6298,13 +6433,13 @@
 
     goto/16 :goto_1c7
 
-    .line 146
+    .line 153
     :cond_15
     invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object p1
 
-    .line 148
+    .line 155
     new-instance v4, Ljava/lang/StringBuilder;
 
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
@@ -6333,7 +6468,7 @@
 
     move-result-object v0
 
-    .line 149
+    .line 156
     sget-object v4, Lspace/flip/flow/tools/RtStreams;->CACHE:Ljava/util/Map;
 
     invoke-interface {v4, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -6342,7 +6477,7 @@
 
     check-cast v4, Lspace/flip/flow/tools/RtStreams$CacheEntry;
 
-    .line 150
+    .line 157
     if-eqz v4, :cond_51
 
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
@@ -6359,12 +6494,12 @@
 
     if-gez v5, :cond_51
 
-    .line 151
+    .line 158
     iget-object p0, v4, Lspace/flip/flow/tools/RtStreams$CacheEntry;->json:Lorg/json/JSONArray;
 
     return-object p0
 
-    .line 157
+    .line 164
     :cond_51
     invoke-static {p0, p1, p2, p3, p4}, Lspace/flip/flow/tools/RtStreams;->mobilePlayInfo(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;II)Lorg/json/JSONObject;
 
@@ -6372,7 +6507,7 @@
     :try_end_55
     .catchall {:try_start_9 .. :try_end_55} :catchall_1c5
 
-    .line 158
+    .line 165
     const-string v4, "data"
 
     if-nez p2, :cond_5b
@@ -6389,7 +6524,7 @@
     :try_end_5f
     .catchall {:try_start_5b .. :try_end_5f} :catchall_1c5
 
-    .line 159
+    .line 166
     :goto_5f
     const-string v6, "streams"
 
@@ -6406,19 +6541,19 @@
 
     goto :goto_6d
 
-    .line 160
+    .line 167
     :cond_6c
     move-object p2, v5
 
     :goto_6d
     if-eqz p2, :cond_a2
 
-    .line 161
+    .line 168
     invoke-virtual {p2, v6}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
     move-result-object v5
 
-    .line 162
+    .line 169
     if-nez v5, :cond_7b
 
     const-string v5, "streamList"
@@ -6427,7 +6562,7 @@
 
     move-result-object v5
 
-    .line 163
+    .line 170
     :cond_7b
     if-nez v5, :cond_83
 
@@ -6437,7 +6572,7 @@
 
     move-result-object v5
 
-    .line 164
+    .line 171
     :cond_83
     if-eqz v5, :cond_a2
 
@@ -6447,12 +6582,12 @@
 
     if-lez p2, :cond_a2
 
-    .line 165
+    .line 172
     invoke-static {v5}, Lspace/flip/flow/tools/RtStreams;->buildStreamsFromPlayInfo(Lorg/json/JSONArray;)Lorg/json/JSONArray;
 
     move-result-object p2
 
-    .line 166
+    .line 173
     if-eqz p2, :cond_a2
 
     invoke-virtual {p2}, Lorg/json/JSONArray;->length()I
@@ -6461,7 +6596,7 @@
 
     if-lez v5, :cond_a2
 
-    .line 167
+    .line 174
     sget-object p0, Lspace/flip/flow/tools/RtStreams;->CACHE:Ljava/util/Map;
 
     new-instance p1, Lspace/flip/flow/tools/RtStreams$CacheEntry;
@@ -6470,14 +6605,14 @@
 
     invoke-interface {p0, v0, p1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 168
+    .line 175
     return-object p2
 
-    .line 174
+    .line 181
     :cond_a2
     nop
 
-    .line 175
+    .line 182
     invoke-static {p1}, Lspace/flip/flow/tools/RtStreams;->enc(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p2
@@ -6500,12 +6635,12 @@
 
     move-result-object p2
 
-    .line 174
+    .line 181
     invoke-static {p0, v2, p2, v3}, Lspace/flip/flow/tools/RtStreams;->api(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object p2
 
-    .line 176
+    .line 183
     if-nez p2, :cond_c2
 
     move-object p2, v3
@@ -6517,28 +6652,28 @@
 
     move-result-object p2
 
-    .line 177
+    .line 184
     :goto_c6
     if-eqz p2, :cond_1ad
 
-    .line 178
+    .line 185
     const-string v5, "ugcVideoId"
 
     invoke-virtual {p2, v5, v1}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v5
 
-    .line 179
+    .line 186
     nop
 
-    .line 180
+    .line 187
     const-string v6, "belongToCollection"
 
     invoke-virtual {p2, v6}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object p2
 
-    .line 181
+    .line 188
     if-eqz p2, :cond_dd
 
     const-string v6, "collectionId"
@@ -6549,11 +6684,11 @@
     :try_end_dd
     .catchall {:try_start_65 .. :try_end_dd} :catchall_1c5
 
-    .line 183
+    .line 190
     :cond_dd
     nop
 
-    .line 185
+    .line 192
     const-string p2, "0"
 
     if-lez p3, :cond_f5
@@ -6573,7 +6708,7 @@
 
     if-nez v6, :cond_f5
 
-    .line 186
+    .line 193
     invoke-static {p0, v1, p3, p4}, Lspace/flip/flow/tools/RtStreams;->findEpisode(Landroid/content/Context;Ljava/lang/String;II)Lorg/json/JSONArray;
 
     move-result-object v6
@@ -6582,7 +6717,7 @@
 
     goto :goto_f6
 
-    .line 189
+    .line 196
     :cond_f5
     move-object v6, v3
 
@@ -6611,7 +6746,7 @@
 
     if-nez v8, :cond_135
 
-    .line 190
+    .line 197
     invoke-static {v5}, Lspace/flip/flow/tools/RtStreams;->enc(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v5
@@ -6638,7 +6773,7 @@
 
     move-result-object v5
 
-    .line 191
+    .line 198
     if-nez v5, :cond_12b
 
     move-object v5, v3
@@ -6650,7 +6785,7 @@
 
     move-result-object v5
 
-    .line 192
+    .line 199
     :goto_12f
     if-eqz v5, :cond_135
 
@@ -6658,7 +6793,7 @@
 
     move-result-object v6
 
-    .line 195
+    .line 202
     :cond_135
     if-eqz v6, :cond_13d
 
@@ -6681,10 +6816,10 @@
 
     if-nez p2, :cond_196
 
-    .line 196
+    .line 203
     nop
 
-    .line 197
+    .line 204
     invoke-static {v1}, Lspace/flip/flow/tools/RtStreams;->enc(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p2
@@ -6713,12 +6848,12 @@
 
     move-result-object p2
 
-    .line 196
+    .line 203
     invoke-static {p0, v2, p2, v3}, Lspace/flip/flow/tools/RtStreams;->api(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object p2
 
-    .line 199
+    .line 206
     if-nez p2, :cond_16f
 
     move-object p2, v3
@@ -6730,7 +6865,7 @@
 
     move-result-object p2
 
-    .line 200
+    .line 207
     :goto_173
     if-eqz p2, :cond_196
 
@@ -6750,12 +6885,12 @@
 
     if-lez v1, :cond_196
 
-    .line 201
+    .line 208
     new-instance v6, Lorg/json/JSONArray;
 
     invoke-direct {v6}, Lorg/json/JSONArray;-><init>()V
 
-    .line 202
+    .line 209
     invoke-virtual {p2, v7}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
     move-result-object p2
@@ -6768,13 +6903,13 @@
 
     invoke-virtual {v6, p2}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
 
-    .line 206
+    .line 213
     :cond_196
     invoke-static {v6}, Lspace/flip/flow/tools/RtStreams;->buildStreams(Lorg/json/JSONArray;)Lorg/json/JSONArray;
 
     move-result-object p2
 
-    .line 207
+    .line 214
     if-eqz p2, :cond_1ad
 
     invoke-virtual {p2}, Lorg/json/JSONArray;->length()I
@@ -6783,7 +6918,7 @@
 
     if-lez v1, :cond_1ad
 
-    .line 208
+    .line 215
     sget-object p0, Lspace/flip/flow/tools/RtStreams;->CACHE:Ljava/util/Map;
 
     new-instance p1, Lspace/flip/flow/tools/RtStreams$CacheEntry;
@@ -6792,16 +6927,16 @@
 
     invoke-interface {p0, v0, p1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 209
+    .line 216
     return-object p2
 
-    .line 214
+    .line 221
     :cond_1ad
     invoke-static {p0, p1, p3, p4}, Lspace/flip/flow/tools/RtStreams;->resourceStreams(Landroid/content/Context;Ljava/lang/String;II)Lorg/json/JSONArray;
 
     move-result-object p0
 
-    .line 215
+    .line 222
     if-eqz p0, :cond_1c4
 
     invoke-virtual {p0}, Lorg/json/JSONArray;->length()I
@@ -6810,7 +6945,7 @@
 
     if-lez p1, :cond_1c4
 
-    .line 216
+    .line 223
     sget-object p1, Lspace/flip/flow/tools/RtStreams;->CACHE:Ljava/util/Map;
 
     new-instance p2, Lspace/flip/flow/tools/RtStreams$CacheEntry;
@@ -6821,21 +6956,21 @@
     :try_end_1c3
     .catchall {:try_start_fa .. :try_end_1c3} :catchall_1c5
 
-    .line 217
+    .line 224
     return-object p0
 
-    .line 219
+    .line 226
     :cond_1c4
     return-object v3
 
-    .line 220
+    .line 227
     :catchall_1c5
     move-exception p0
 
-    .line 221
+    .line 228
     return-object v3
 
-    .line 145
+    .line 152
     :cond_1c7
     :goto_1c7
     return-object v3
@@ -6844,11 +6979,11 @@
 .method private static playerDomain(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
     .registers 5
 
-    .line 885
+    .line 905
     :try_start_0
     const-string p0, "https://h5-api.aoneroom.com/wefeed-h5api-bff/media-player/get-domain"
 
-    .line 886
+    .line 906
     new-instance v0, Ljava/net/URL;
 
     invoke-direct {v0, p0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
@@ -6859,22 +6994,22 @@
 
     check-cast p0, Ljava/net/HttpURLConnection;
 
-    .line 887
+    .line 907
     const/16 v0, 0x1770
 
     invoke-virtual {p0, v0}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 
-    .line 888
+    .line 908
     const/16 v0, 0x2328
 
     invoke-virtual {p0, v0}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
 
-    .line 889
+    .line 909
     const-string v0, "GET"
 
     invoke-virtual {p0, v0}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
 
-    .line 890
+    .line 910
     const-string v0, "User-Agent"
 
     invoke-static {}, Lspace/flip/flow/tools/RtStreams;->oldUserAgent()Ljava/lang/String;
@@ -6883,14 +7018,14 @@
 
     invoke-virtual {p0, v0, v1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 891
+    .line 911
     const-string v0, "Accept"
 
     const-string v1, "application/json"
 
     invoke-virtual {p0, v0, v1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 892
+    .line 912
     if-eqz p1, :cond_4c
 
     invoke-virtual {p1}, Ljava/lang/String;->length()I
@@ -6921,13 +7056,13 @@
 
     invoke-virtual {p0, v0, p1}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 893
+    .line 913
     :cond_4c
     invoke-virtual {p0}, Ljava/net/HttpURLConnection;->getResponseCode()I
 
     move-result p1
 
-    .line 894
+    .line 914
     const/16 v0, 0xc8
 
     if-lt p1, v0, :cond_5d
@@ -6952,28 +7087,28 @@
 
     move-result-object v1
 
-    .line 895
+    .line 915
     invoke-virtual {p0}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    .line 896
+    .line 916
     if-ne p1, v0, :cond_be
 
-    .line 897
+    .line 917
     new-instance p0, Lorg/json/JSONObject;
 
     invoke-direct {p0, v1}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
-    .line 898
+    .line 918
     const-string p1, "data"
 
     invoke-virtual {p0, p1}, Lorg/json/JSONObject;->opt(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p0
 
-    .line 899
+    .line 919
     nop
 
-    .line 900
+    .line 920
     instance-of p1, p0, Ljava/lang/String;
     :try_end_78
     .catchall {:try_start_0 .. :try_end_78} :catchall_bf
@@ -6987,16 +7122,16 @@
 
     goto :goto_99
 
-    .line 901
+    .line 921
     :cond_7f
     instance-of p1, p0, Lorg/json/JSONObject;
 
     if-eqz p1, :cond_98
 
-    .line 902
+    .line 922
     check-cast p0, Lorg/json/JSONObject;
 
-    .line 903
+    .line 923
     const-string p1, "domain"
 
     const-string v1, "value"
@@ -7017,11 +7152,11 @@
 
     goto :goto_99
 
-    .line 901
+    .line 921
     :cond_98
     move-object p0, v0
 
-    .line 905
+    .line 925
     :goto_99
     if-nez p0, :cond_9c
 
@@ -7030,13 +7165,13 @@
     :cond_9c
     move-object v0, p0
 
-    .line 906
+    .line 926
     :goto_9d
     invoke-virtual {v0}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object p0
 
-    .line 907
+    .line 927
     const-string p1, "http"
 
     invoke-virtual {p0, p1}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
@@ -7045,7 +7180,7 @@
 
     if-eqz p1, :cond_be
 
-    .line 908
+    .line 928
     :goto_a9
     const-string p1, "/"
 
@@ -7071,19 +7206,19 @@
 
     goto :goto_a9
 
-    .line 909
+    .line 929
     :cond_bd
     return-object p0
 
-    .line 913
+    .line 933
     :cond_be
     goto :goto_c0
 
-    .line 912
+    .line 932
     :catchall_bf
     move-exception p0
 
-    .line 914
+    .line 934
     :goto_c0
     const-string p0, "https://mzfi.me"
 
@@ -7093,7 +7228,7 @@
 .method private static prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
     .registers 3
 
-    .line 489
+    .line 509
     const-string v0, "rtmovies_stream"
 
     const/4 v1, 0x0
@@ -7108,7 +7243,7 @@
 .method private static proxyStreamUrl(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .registers 8
 
-    .line 1242
+    .line 1265
     const/4 v0, 0x0
 
     if-eqz p0, :cond_97
@@ -7122,7 +7257,7 @@
 
     goto/16 :goto_97
 
-    .line 1243
+    .line 1266
     :cond_b
     const-string v1, "http://"
 
@@ -7142,7 +7277,7 @@
 
     return-object v0
 
-    .line 1244
+    .line 1267
     :cond_1c
     if-eqz p1, :cond_94
 
@@ -7154,7 +7289,7 @@
 
     goto :goto_94
 
-    .line 1245
+    .line 1268
     :cond_25
     const/16 v1, 0x3f
 
@@ -7162,7 +7297,7 @@
 
     move-result v1
 
-    .line 1246
+    .line 1269
     const/4 v2, 0x0
 
     if-ltz v1, :cond_32
@@ -7171,7 +7306,7 @@
 
     move-result-object p0
 
-    .line 1247
+    .line 1270
     :cond_32
     const/16 v1, 0x2f
 
@@ -7179,12 +7314,12 @@
 
     move-result v1
 
-    .line 1248
+    .line 1271
     if-gez v1, :cond_3b
 
     return-object v0
 
-    .line 1249
+    .line 1272
     :cond_3b
     add-int/lit8 v1, v1, 0x1
 
@@ -7192,12 +7327,12 @@
 
     move-result-object v2
 
-    .line 1250
+    .line 1273
     invoke-virtual {p0, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 1251
+    .line 1274
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v1
@@ -7206,18 +7341,18 @@
 
     const-string p0, "index.mpd"
 
-    .line 1252
+    .line 1275
     :cond_4d
     invoke-static {}, Lspace/flip/flow/tools/RtStreams;->ensureProxy()I
 
     move-result v1
 
-    .line 1253
+    .line 1276
     if-gtz v1, :cond_54
 
     return-object v0
 
-    .line 1254
+    .line 1277
     :cond_54
     sget-object v3, Lspace/flip/flow/tools/RtStreams;->PROXY_IDS:Ljava/util/concurrent/atomic/AtomicInteger;
 
@@ -7229,7 +7364,7 @@
 
     move-result-object v3
 
-    .line 1255
+    .line 1278
     sget-object v4, Lspace/flip/flow/tools/RtStreams;->PROXY_ENTRIES:Ljava/util/Map;
 
     new-instance v5, Lspace/flip/flow/tools/RtStreams$ProxyEntry;
@@ -7242,7 +7377,7 @@
 
     invoke-interface {v4, v3, v5}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 1256
+    .line 1279
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
@@ -7285,19 +7420,19 @@
 
     return-object p0
 
-    .line 1244
+    .line 1267
     :cond_94
     :goto_94
     return-object v0
 
-    .line 1257
+    .line 1280
     :catchall_95
     move-exception p0
 
-    .line 1258
+    .line 1281
     return-object v0
 
-    .line 1242
+    .line 1265
     :cond_97
     :goto_97
     return-object v0
@@ -7306,21 +7441,21 @@
 .method private static rawRequest(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lspace/flip/flow/tools/RtStreams$Resp;
     .registers 10
 
-    .line 493
+    .line 513
     const-string v0, "token"
 
-    .line 495
+    .line 515
     const/4 v1, 0x0
 
     :try_start_3
     invoke-static {p0}, Lspace/flip/flow/tools/RtStreams;->ensureIdentity(Landroid/content/Context;)V
 
-    .line 496
+    .line 516
     new-instance v2, Ljava/net/URL;
 
     invoke-direct {v2, p2}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
 
-    .line 497
+    .line 517
     invoke-virtual {v2}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
 
     move-result-object v2
@@ -7329,36 +7464,36 @@
     :try_end_11
     .catchall {:try_start_3 .. :try_end_11} :catchall_fe
 
-    .line 498
+    .line 518
     const/16 v3, 0x1770
 
     :try_start_13
     invoke-virtual {v2, v3}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 
-    .line 499
+    .line 519
     const/16 v3, 0x2328
 
     invoke-virtual {v2, v3}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
 
-    .line 500
+    .line 520
     invoke-virtual {v2, p1}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
 
-    .line 501
+    .line 521
     const/4 v3, 0x1
 
     invoke-virtual {v2, v3}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
 
-    .line 502
+    .line 522
     const/4 v4, 0x0
 
     invoke-virtual {v2, v4}, Ljava/net/HttpURLConnection;->setUseCaches(Z)V
 
-    .line 503
+    .line 523
     invoke-static {p1, p2, p3, p4}, Lspace/flip/flow/tools/RtStreams;->signedHeaders(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/Map;
 
     move-result-object p1
 
-    .line 504
+    .line 524
     invoke-interface {p1}, Ljava/util/Map;->entrySet()Ljava/util/Set;
 
     move-result-object p1
@@ -7380,7 +7515,7 @@
 
     check-cast p4, Ljava/util/Map$Entry;
 
-    .line 505
+    .line 525
     invoke-interface {p4}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
 
     move-result-object v4
@@ -7395,43 +7530,43 @@
 
     invoke-virtual {v2, v4, p4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 506
+    .line 526
     goto :goto_32
 
-    .line 507
+    .line 527
     :cond_4e
     if-eqz p3, :cond_6a
 
-    .line 508
+    .line 528
     invoke-virtual {v2, v3}, Ljava/net/HttpURLConnection;->setDoOutput(Z)V
 
-    .line 509
+    .line 529
     sget-object p1, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {p3, p1}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
 
     move-result-object p1
 
-    .line 510
+    .line 530
     array-length p3, p1
 
     invoke-virtual {v2, p3}, Ljava/net/HttpURLConnection;->setFixedLengthStreamingMode(I)V
 
-    .line 511
+    .line 531
     invoke-virtual {v2}, Ljava/net/HttpURLConnection;->getOutputStream()Ljava/io/OutputStream;
 
     move-result-object p3
 
-    .line 512
+    .line 532
     invoke-virtual {p3, p1}, Ljava/io/OutputStream;->write([B)V
 
-    .line 513
+    .line 533
     invoke-virtual {p3}, Ljava/io/OutputStream;->flush()V
 
-    .line 514
+    .line 534
     invoke-virtual {p3}, Ljava/io/OutputStream;->close()V
 
-    .line 516
+    .line 536
     :cond_6a
     invoke-virtual {v2}, Ljava/net/HttpURLConnection;->getResponseCode()I
 
@@ -7439,7 +7574,7 @@
     :try_end_6e
     .catchall {:try_start_13 .. :try_end_6e} :catchall_fc
 
-    .line 519
+    .line 539
     :try_start_6e
     const-string p3, "x-user"
 
@@ -7447,7 +7582,7 @@
 
     move-result-object p3
 
-    .line 520
+    .line 540
     if-eqz p3, :cond_da
 
     invoke-virtual {p3}, Ljava/lang/String;->trim()Ljava/lang/String;
@@ -7460,19 +7595,19 @@
 
     if-lez p4, :cond_da
 
-    .line 521
+    .line 541
     new-instance p4, Lorg/json/JSONObject;
 
     invoke-direct {p4, p3}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
-    .line 522
+    .line 542
     const-string p3, ""
 
     invoke-virtual {p4, v0, p3}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p3
 
-    .line 523
+    .line 543
     if-eqz p3, :cond_da
 
     invoke-virtual {p3}, Ljava/lang/String;->length()I
@@ -7481,18 +7616,18 @@
 
     if-lez p4, :cond_da
 
-    .line 524
+    .line 544
     sput-object p3, Lspace/flip/flow/tools/RtStreams;->sToken:Ljava/lang/String;
     :try_end_95
     .catchall {:try_start_6e .. :try_end_95} :catchall_db
 
-    .line 526
+    .line 546
     :try_start_95
     new-instance p4, Ljava/net/URI;
 
     invoke-direct {p4, p2}, Ljava/net/URI;-><init>(Ljava/lang/String;)V
 
-    .line 527
+    .line 547
     invoke-virtual {p4}, Ljava/net/URI;->getScheme()Ljava/lang/String;
 
     move-result-object p2
@@ -7527,24 +7662,24 @@
     :try_end_bb
     .catchall {:try_start_95 .. :try_end_bb} :catchall_bc
 
-    .line 529
+    .line 549
     goto :goto_bd
 
-    .line 528
+    .line 548
     :catchall_bc
     move-exception p2
 
-    .line 530
+    .line 550
     :goto_bd
     if-eqz p0, :cond_da
 
-    .line 532
+    .line 552
     :try_start_bf
     invoke-static {p0}, Lspace/flip/flow/tools/RtStreams;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
 
-    .line 533
+    .line 553
     if-eqz p0, :cond_d8
 
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
@@ -7567,24 +7702,24 @@
     :try_end_d8
     .catchall {:try_start_bf .. :try_end_d8} :catchall_d9
 
-    .line 535
+    .line 555
     :cond_d8
     goto :goto_da
 
-    .line 534
+    .line 554
     :catchall_d9
     move-exception p0
 
-    .line 540
+    .line 560
     :cond_da
     :goto_da
     goto :goto_dc
 
-    .line 539
+    .line 559
     :catchall_db
     move-exception p0
 
-    .line 541
+    .line 561
     :goto_dc
     const/16 p0, 0xc8
 
@@ -7611,23 +7746,23 @@
 
     move-result-object p0
 
-    .line 542
+    .line 562
     new-instance p2, Lspace/flip/flow/tools/RtStreams$Resp;
 
     invoke-direct {p2, p1, p0}, Lspace/flip/flow/tools/RtStreams$Resp;-><init>(ILjava/lang/String;)V
     :try_end_f6
     .catchall {:try_start_e4 .. :try_end_f6} :catchall_fc
 
-    .line 546
+    .line 566
     if-eqz v2, :cond_fb
 
     invoke-virtual {v2}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    .line 542
+    .line 562
     :cond_fb
     return-object p2
 
-    .line 543
+    .line 563
     :catchall_fc
     move-exception p0
 
@@ -7638,16 +7773,16 @@
 
     move-object v2, v1
 
-    .line 544
+    .line 564
     :goto_100
     nop
 
-    .line 546
+    .line 566
     if-eqz v2, :cond_106
 
     invoke-virtual {v2}, Ljava/net/HttpURLConnection;->disconnect()V
 
-    .line 544
+    .line 564
     :cond_106
     return-object v1
 .end method
@@ -7655,26 +7790,26 @@
 .method private static readBody(Ljava/io/InputStream;)Ljava/lang/String;
     .registers 6
 
-    .line 551
+    .line 571
     const-string v0, ""
 
     if-nez p0, :cond_5
 
     return-object v0
 
-    .line 553
+    .line 573
     :cond_5
     :try_start_5
     new-instance v1, Ljava/io/ByteArrayOutputStream;
 
     invoke-direct {v1}, Ljava/io/ByteArrayOutputStream;-><init>()V
 
-    .line 554
+    .line 574
     const/16 v2, 0x2000
 
     new-array v2, v2, [B
 
-    .line 556
+    .line 576
     :goto_e
     invoke-virtual {p0, v2}, Ljava/io/InputStream;->read([B)I
 
@@ -7688,7 +7823,7 @@
 
     goto :goto_e
 
-    .line 557
+    .line 577
     :cond_19
     new-instance v2, Ljava/lang/String;
 
@@ -7702,44 +7837,44 @@
     :try_end_24
     .catchall {:try_start_5 .. :try_end_24} :catchall_2a
 
-    .line 562
+    .line 582
     :try_start_24
     invoke-virtual {p0}, Ljava/io/InputStream;->close()V
     :try_end_27
     .catchall {:try_start_24 .. :try_end_27} :catchall_28
 
-    .line 564
+    .line 584
     goto :goto_29
 
-    .line 563
+    .line 583
     :catchall_28
     move-exception p0
 
-    .line 557
+    .line 577
     :goto_29
     return-object v2
 
-    .line 558
+    .line 578
     :catchall_2a
     move-exception v1
 
-    .line 559
+    .line 579
     nop
 
-    .line 562
+    .line 582
     :try_start_2c
     invoke-virtual {p0}, Ljava/io/InputStream;->close()V
     :try_end_2f
     .catchall {:try_start_2c .. :try_end_2f} :catchall_30
 
-    .line 564
+    .line 584
     goto :goto_31
 
-    .line 563
+    .line 583
     :catchall_30
     move-exception p0
 
-    .line 559
+    .line 579
     :goto_31
     return-object v0
 .end method
@@ -7752,12 +7887,12 @@
         }
     .end annotation
 
-    .line 1298
+    .line 1321
     new-instance v0, Ljava/io/ByteArrayOutputStream;
 
     invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
 
-    .line 1300
+    .line 1323
     :cond_5
     :goto_5
     invoke-virtual {p0}, Ljava/io/InputStream;->read()I
@@ -7766,14 +7901,14 @@
 
     if-ltz v1, :cond_18
 
-    .line 1301
+    .line 1324
     const/16 v2, 0xa
 
     if-ne v1, v2, :cond_10
 
     goto :goto_18
 
-    .line 1302
+    .line 1325
     :cond_10
     const/16 v2, 0xd
 
@@ -7783,7 +7918,7 @@
 
     goto :goto_5
 
-    .line 1304
+    .line 1327
     :cond_18
     :goto_18
     if-gez v1, :cond_22
@@ -7798,7 +7933,7 @@
 
     return-object p0
 
-    .line 1305
+    .line 1328
     :cond_22
     new-instance p0, Ljava/lang/String;
 
@@ -7816,18 +7951,18 @@
 .method private static resolutionNumber(Ljava/lang/String;)I
     .registers 6
 
-    .line 781
+    .line 801
     const/4 v0, 0x0
 
     if-nez p0, :cond_4
 
     return v0
 
-    .line 782
+    .line 802
     :cond_4
     nop
 
-    .line 783
+    .line 803
     const-string v1, ""
 
     move v2, v0
@@ -7839,12 +7974,12 @@
 
     if-ge v2, v3, :cond_3d
 
-    .line 784
+    .line 804
     invoke-virtual {p0, v2}, Ljava/lang/String;->charAt(I)C
 
     move-result v3
 
-    .line 785
+    .line 805
     const/16 v4, 0x30
 
     if-lt v3, v4, :cond_33
@@ -7853,7 +7988,7 @@
 
     if-gt v3, v4, :cond_33
 
-    .line 786
+    .line 806
     new-instance v4, Ljava/lang/StringBuilder;
 
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
@@ -7870,7 +8005,7 @@
 
     move-result-object v1
 
-    .line 787
+    .line 807
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
     move-result v3
@@ -7881,7 +8016,7 @@
 
     goto :goto_3d
 
-    .line 788
+    .line 808
     :cond_33
     invoke-virtual {v1}, Ljava/lang/String;->length()I
 
@@ -7889,16 +8024,16 @@
 
     if-lez v3, :cond_3a
 
-    .line 789
+    .line 809
     goto :goto_3d
 
-    .line 783
+    .line 803
     :cond_3a
     add-int/lit8 v2, v2, 0x1
 
     goto :goto_8
 
-    .line 792
+    .line 812
     :cond_3d
     :goto_3d
     invoke-virtual {v1}, Ljava/lang/String;->length()I
@@ -7909,7 +8044,7 @@
 
     return v0
 
-    .line 794
+    .line 814
     :cond_44
     :try_start_44
     invoke-static {v1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
@@ -7918,7 +8053,7 @@
     :try_end_48
     .catchall {:try_start_44 .. :try_end_48} :catchall_52
 
-    .line 795
+    .line 815
     const/16 v1, 0x90
 
     if-lt p0, v1, :cond_51
@@ -7932,18 +8067,18 @@
     :cond_51
     return v0
 
-    .line 796
+    .line 816
     :catchall_52
     move-exception p0
 
-    .line 797
+    .line 817
     return v0
 .end method
 
 .method private static resourceOf(Ljava/lang/String;)Ljava/lang/String;
     .registers 12
 
-    .line 389
+    .line 409
     const-string v0, "UTF-8"
 
     :try_start_2
@@ -7951,12 +8086,12 @@
 
     invoke-direct {v1, p0}, Ljava/net/URI;-><init>(Ljava/lang/String;)V
 
-    .line 390
+    .line 410
     invoke-virtual {v1}, Ljava/net/URI;->getRawPath()Ljava/lang/String;
 
     move-result-object v2
 
-    .line 391
+    .line 411
     if-eqz v2, :cond_13
 
     invoke-virtual {v2}, Ljava/lang/String;->length()I
@@ -7968,13 +8103,13 @@
     :cond_13
     const-string v2, "/"
 
-    .line 392
+    .line 412
     :cond_15
     invoke-virtual {v1}, Ljava/net/URI;->getRawQuery()Ljava/lang/String;
 
     move-result-object v1
 
-    .line 393
+    .line 413
     if-eqz v1, :cond_cd
 
     invoke-virtual {v1}, Ljava/lang/String;->length()I
@@ -7985,13 +8120,13 @@
 
     goto/16 :goto_cd
 
-    .line 395
+    .line 415
     :cond_23
     new-instance v3, Ljava/util/TreeMap;
 
     invoke-direct {v3}, Ljava/util/TreeMap;-><init>()V
 
-    .line 396
+    .line 416
     const-string v4, "&"
 
     invoke-virtual {v1, v4}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
@@ -8016,7 +8151,7 @@
     :try_start_37
     aget-object v9, v1, v6
 
-    .line 397
+    .line 417
     invoke-virtual {v9}, Ljava/lang/String;->length()I
 
     move-result v10
@@ -8025,13 +8160,13 @@
 
     goto :goto_5f
 
-    .line 398
+    .line 418
     :cond_40
     invoke-virtual {v9, v8}, Ljava/lang/String;->indexOf(I)I
 
     move-result v8
 
-    .line 399
+    .line 419
     if-ltz v8, :cond_4b
 
     invoke-virtual {v9, v5, v8}, Ljava/lang/String;->substring(II)Ljava/lang/String;
@@ -8043,7 +8178,7 @@
     :cond_4b
     move-object v10, v9
 
-    .line 400
+    .line 420
     :goto_4c
     if-ltz v8, :cond_54
 
@@ -8053,33 +8188,33 @@
 
     move-result-object v7
 
-    .line 401
+    .line 421
     :cond_54
     invoke-static {v10, v0}, Ljava/net/URLDecoder;->decode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v8
 
-    .line 402
+    .line 422
     invoke-static {v7, v0}, Ljava/net/URLDecoder;->decode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v7
 
-    .line 403
+    .line 423
     invoke-virtual {v3, v8, v7}, Ljava/util/TreeMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 396
+    .line 416
     :goto_5f
     add-int/lit8 v6, v6, 0x1
 
     goto :goto_31
 
-    .line 405
+    .line 425
     :cond_62
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
 
-    .line 406
+    .line 426
     invoke-virtual {v3}, Ljava/util/TreeMap;->entrySet()Ljava/util/Set;
 
     move-result-object v1
@@ -8101,7 +8236,7 @@
 
     check-cast v3, Ljava/util/Map$Entry;
 
-    .line 407
+    .line 427
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->length()I
 
     move-result v4
@@ -8112,7 +8247,7 @@
 
     invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 
-    .line 408
+    .line 428
     :cond_86
     invoke-interface {v3}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
 
@@ -8136,10 +8271,10 @@
 
     invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 409
+    .line 429
     goto :goto_6f
 
-    .line 410
+    .line 430
     :cond_9e
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->length()I
 
@@ -8190,23 +8325,23 @@
 
     return-object p0
 
-    .line 393
+    .line 413
     :cond_cd
     :goto_cd
     return-object v2
 
-    .line 411
+    .line 431
     :catchall_ce
     move-exception v0
 
-    .line 412
+    .line 432
     return-object p0
 .end method
 
 .method private static resourceStreams(Landroid/content/Context;Ljava/lang/String;II)Lorg/json/JSONArray;
     .registers 11
 
-    .line 1099
+    .line 1122
     const-string v0, "list"
 
     const-string v1, "&ep="
@@ -8220,7 +8355,7 @@
 
     move-result-object v4
 
-    .line 1100
+    .line 1123
     if-eqz v4, :cond_105
 
     invoke-virtual {v4}, Ljava/lang/String;->length()I
@@ -8231,7 +8366,7 @@
 
     goto/16 :goto_105
 
-    .line 1101
+    .line 1124
     :cond_15
     sget-object v4, Lspace/flip/flow/tools/RtStreams;->sBase:Ljava/lang/String;
 
@@ -8250,11 +8385,11 @@
 
     sput-object v4, Lspace/flip/flow/tools/RtStreams;->sBase:Ljava/lang/String;
 
-    .line 1102
+    .line 1125
     :cond_25
     nop
 
-    .line 1103
+    .line 1126
     invoke-static {p1}, Lspace/flip/flow/tools/RtStreams;->enc(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
@@ -8299,7 +8434,7 @@
 
     move-result-object v4
 
-    .line 1106
+    .line 1129
     invoke-static {p1}, Lspace/flip/flow/tools/RtStreams;->enc(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
@@ -8348,7 +8483,7 @@
 
     move-result-object p1
 
-    .line 1110
+    .line 1133
     const/4 p2, 0x0
 
     move p3, p2
@@ -8362,7 +8497,7 @@
     :try_end_8b
     .catchall {:try_start_7 .. :try_end_8b} :catchall_106
 
-    .line 1112
+    .line 1135
     :try_start_8b
     const-string v2, "GET"
 
@@ -8370,12 +8505,12 @@
 
     move-result-object v1
 
-    .line 1113
+    .line 1136
     if-nez v1, :cond_95
 
     goto/16 :goto_101
 
-    .line 1114
+    .line 1137
     :cond_95
     const-string v2, "data"
 
@@ -8383,7 +8518,7 @@
 
     move-result-object v2
 
-    .line 1115
+    .line 1138
     if-nez v2, :cond_9e
 
     goto :goto_9f
@@ -8391,7 +8526,7 @@
     :cond_9e
     move-object v1, v2
 
-    .line 1117
+    .line 1140
     :goto_9f
     const-string v2, "streams"
 
@@ -8410,12 +8545,12 @@
 
     aget-object v5, v2, v4
 
-    .line 1118
+    .line 1141
     invoke-virtual {v1, v5}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
     move-result-object v5
 
-    .line 1119
+    .line 1142
     if-eqz v5, :cond_c6
 
     invoke-virtual {v5}, Lorg/json/JSONArray;->length()I
@@ -8424,12 +8559,12 @@
 
     if-lez v6, :cond_c6
 
-    .line 1120
+    .line 1143
     invoke-static {v5}, Lspace/flip/flow/tools/RtStreams;->buildStreamsFromPlayInfo(Lorg/json/JSONArray;)Lorg/json/JSONArray;
 
     move-result-object v5
 
-    .line 1121
+    .line 1144
     if-eqz v5, :cond_c6
 
     invoke-virtual {v5}, Lorg/json/JSONArray;->length()I
@@ -8440,13 +8575,13 @@
 
     return-object v5
 
-    .line 1117
+    .line 1140
     :cond_c6
     add-int/lit8 v4, v4, 0x1
 
     goto :goto_a8
 
-    .line 1125
+    .line 1148
     :cond_c9
     const-string v2, "items"
 
@@ -8454,7 +8589,7 @@
 
     move-result-object v2
 
-    .line 1126
+    .line 1149
     if-nez v2, :cond_d7
 
     const-string v2, "resources"
@@ -8463,7 +8598,7 @@
 
     move-result-object v2
 
-    .line 1127
+    .line 1150
     :cond_d7
     if-nez v2, :cond_dd
 
@@ -8471,7 +8606,7 @@
 
     move-result-object v2
 
-    .line 1128
+    .line 1151
     :cond_dd
     if-eqz v2, :cond_ff
 
@@ -8481,12 +8616,12 @@
 
     if-lez v1, :cond_ff
 
-    .line 1130
+    .line 1153
     invoke-static {v2}, Lspace/flip/flow/tools/RtStreams;->buildStreams(Lorg/json/JSONArray;)Lorg/json/JSONArray;
 
     move-result-object v1
 
-    .line 1131
+    .line 1154
     if-eqz v1, :cond_f2
 
     invoke-virtual {v1}, Lorg/json/JSONArray;->length()I
@@ -8497,13 +8632,13 @@
 
     return-object v1
 
-    .line 1133
+    .line 1156
     :cond_f2
     invoke-static {v2}, Lspace/flip/flow/tools/RtStreams;->buildStreamsFromPlayInfo(Lorg/json/JSONArray;)Lorg/json/JSONArray;
 
     move-result-object v1
 
-    .line 1134
+    .line 1157
     if-eqz v1, :cond_ff
 
     invoke-virtual {v1}, Lorg/json/JSONArray;->length()I
@@ -8516,34 +8651,34 @@
 
     return-object v1
 
-    .line 1137
+    .line 1160
     :cond_ff
     goto :goto_101
 
-    .line 1136
+    .line 1159
     :catchall_100
     move-exception v1
 
-    .line 1110
+    .line 1133
     :goto_101
     add-int/lit8 p3, p3, 0x1
 
     goto :goto_86
 
-    .line 1140
+    .line 1163
     :cond_104
     goto :goto_107
 
-    .line 1100
+    .line 1123
     :cond_105
     :goto_105
     return-object v3
 
-    .line 1139
+    .line 1162
     :catchall_106
     move-exception p0
 
-    .line 1141
+    .line 1164
     :goto_107
     return-object v3
 .end method
@@ -8565,25 +8700,25 @@
         }
     .end annotation
 
-    .line 417
+    .line 437
     const-string v0, "HmacMD5"
 
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v1
 
-    .line 418
+    .line 438
     invoke-static {v1, v2}, Ljava/lang/Long;->toString(J)Ljava/lang/String;
 
     move-result-object v3
 
-    .line 420
+    .line 440
     nop
 
-    .line 421
+    .line 441
     nop
 
-    .line 422
+    .line 442
     const/4 v4, 0x0
 
     const-string v5, ""
@@ -8596,14 +8731,14 @@
 
     if-lez v6, :cond_3a
 
-    .line 423
+    .line 443
     sget-object v6, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {p2, v6}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
 
     move-result-object p2
 
-    .line 424
+    .line 444
     array-length v6, p2
 
     const v7, 0x19000
@@ -8612,33 +8747,33 @@
 
     move-result v6
 
-    .line 425
+    .line 445
     nop
 
-    .line 426
+    .line 446
     array-length v7, p2
 
     if-ge v6, v7, :cond_2f
 
-    .line 427
+    .line 447
     new-array v7, v6, [B
 
-    .line 428
+    .line 448
     invoke-static {p2, v4, v7, v4, v6}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
 
     goto :goto_30
 
-    .line 426
+    .line 446
     :cond_2f
     move-object v7, p2
 
-    .line 430
+    .line 450
     :goto_30
     invoke-static {v7}, Lspace/flip/flow/tools/RtStreams;->md5Hex([B)Ljava/lang/String;
 
     move-result-object v6
 
-    .line 431
+    .line 451
     array-length p2, p2
 
     invoke-static {p2}, Ljava/lang/Integer;->toString(I)Ljava/lang/String;
@@ -8647,7 +8782,7 @@
 
     goto :goto_3c
 
-    .line 434
+    .line 454
     :cond_3a
     move-object p2, v5
 
@@ -8656,17 +8791,17 @@
     :goto_3c
     nop
 
-    .line 435
+    .line 455
     nop
 
-    .line 436
+    .line 456
     sget-object v7, Ljava/util/Locale;->US:Ljava/util/Locale;
 
     invoke-virtual {p0, v7}, Ljava/lang/String;->toUpperCase(Ljava/util/Locale;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 442
+    .line 462
     invoke-static {p1}, Lspace/flip/flow/tools/RtStreams;->resourceOf(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
@@ -8735,10 +8870,10 @@
 
     move-result-object p0
 
-    .line 444
+    .line 464
     nop
 
-    .line 446
+    .line 466
     :try_start_8a
     const-string p1, "76iRl07s0xSN9jqmEWAt79EBJZulIQIsV64FZr2O"
 
@@ -8746,19 +8881,19 @@
 
     move-result-object p1
 
-    .line 447
+    .line 467
     invoke-static {v0}, Ljavax/crypto/Mac;->getInstance(Ljava/lang/String;)Ljavax/crypto/Mac;
 
     move-result-object p2
 
-    .line 448
+    .line 468
     new-instance v4, Ljavax/crypto/spec/SecretKeySpec;
 
     invoke-direct {v4, p1, v0}, Ljavax/crypto/spec/SecretKeySpec;-><init>([BLjava/lang/String;)V
 
     invoke-virtual {p2, v4}, Ljavax/crypto/Mac;->init(Ljava/security/Key;)V
 
-    .line 449
+    .line 469
     sget-object p1, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {p0, p1}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
@@ -8769,7 +8904,7 @@
 
     move-result-object p0
 
-    .line 450
+    .line 470
     const/4 p1, 0x2
 
     invoke-static {p0, p1}, Landroid/util/Base64;->encodeToString([BI)Ljava/lang/String;
@@ -8778,14 +8913,14 @@
     :try_end_ab
     .catchall {:try_start_8a .. :try_end_ab} :catchall_ac
 
-    .line 452
+    .line 472
     goto :goto_ad
 
-    .line 451
+    .line 471
     :catchall_ac
     move-exception p0
 
-    .line 454
+    .line 474
     :goto_ad
     new-instance p0, Ljava/lang/StringBuilder;
 
@@ -8799,7 +8934,7 @@
 
     move-result-object p0
 
-    .line 455
+    .line 475
     sget-object p1, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {p0, p1}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
@@ -8832,12 +8967,12 @@
 
     move-result-object p0
 
-    .line 457
+    .line 477
     new-instance p1, Ljava/util/HashMap;
 
     invoke-direct {p1}, Ljava/util/HashMap;-><init>()V
 
-    .line 458
+    .line 478
     sget-object p2, Lspace/flip/flow/tools/RtStreams;->sUserAgent:Ljava/lang/String;
 
     if-eqz p2, :cond_e7
@@ -8856,22 +8991,22 @@
 
     invoke-interface {p1, v0, p2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 459
+    .line 479
     const-string p2, "Accept"
 
     invoke-interface {p1, p2, v8}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 460
+    .line 480
     const-string p2, "Content-Type"
 
     invoke-interface {p1, p2, v8}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 461
+    .line 481
     const-string p2, "x-client-token"
 
     invoke-interface {p1, p2, p0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 462
+    .line 482
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -8898,7 +9033,7 @@
 
     invoke-interface {p1, p2, p0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 463
+    .line 483
     sget-object p0, Lspace/flip/flow/tools/RtStreams;->sClientInfo:Ljava/lang/String;
 
     if-eqz p0, :cond_122
@@ -8915,14 +9050,14 @@
 
     invoke-interface {p1, p2, p0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 464
+    .line 484
     const-string p0, "x-client-status"
 
     const-string p2, "0"
 
     invoke-interface {p1, p0, p2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 467
+    .line 487
     const-string p0, "X-Client-Build"
 
     invoke-static {v1, v2}, Lspace/flip/flow/tools/RtStreams;->buildTag(J)Ljava/lang/String;
@@ -8931,7 +9066,7 @@
 
     invoke-interface {p1, p0, p2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 469
+    .line 489
     sget-object p0, Lspace/flip/flow/tools/RtStreams;->VIEWER_IPS:[Ljava/lang/String;
 
     sget p2, Lspace/flip/flow/tools/RtStreams;->sViewerIdx:I
@@ -8948,12 +9083,12 @@
 
     aget-object p0, p0, p2
 
-    .line 470
+    .line 490
     const-string p2, "x-forwarded-for"
 
     invoke-interface {p1, p2, p0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 471
+    .line 491
     new-instance p2, Ljava/lang/StringBuilder;
 
     invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
@@ -8976,7 +9111,7 @@
 
     invoke-interface {p1, p2, p0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 472
+    .line 492
     if-eqz p3, :cond_184
 
     invoke-virtual {p3}, Ljava/lang/String;->length()I
@@ -9007,7 +9142,7 @@
 
     invoke-interface {p1, p2, p0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 473
+    .line 493
     :cond_184
     return-object p1
 .end method
@@ -9015,14 +9150,14 @@
 .method private static toInt(Ljava/lang/Object;)I
     .registers 3
 
-    .line 257
+    .line 264
     const/4 v0, 0x0
 
     if-nez p0, :cond_4
 
     return v0
 
-    .line 258
+    .line 265
     :cond_4
     instance-of v1, p0, Ljava/lang/Number;
 
@@ -9036,7 +9171,7 @@
 
     return p0
 
-    .line 260
+    .line 267
     :cond_f
     :try_start_f
     invoke-static {p0}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
@@ -9055,18 +9190,18 @@
 
     return p0
 
-    .line 261
+    .line 268
     :catchall_1c
     move-exception p0
 
-    .line 262
+    .line 269
     return v0
 .end method
 
 .method private static token(Landroid/content/Context;)Ljava/lang/String;
     .registers 6
 
-    .line 618
+    .line 638
     sget-object v0, Lspace/flip/flow/tools/RtStreams;->sToken:Ljava/lang/String;
 
     if-eqz v0, :cond_f
@@ -9083,7 +9218,7 @@
 
     return-object p0
 
-    .line 619
+    .line 639
     :cond_f
     const/4 v0, 0x0
 
@@ -9098,7 +9233,7 @@
 
     move-result-object v1
 
-    .line 620
+    .line 640
     :goto_18
     const-string v2, ""
 
@@ -9115,7 +9250,7 @@
 
     move-result-object v3
 
-    .line 621
+    .line 641
     :goto_24
     if-eqz v3, :cond_3f
 
@@ -9125,17 +9260,17 @@
 
     if-lez v4, :cond_3f
 
-    .line 622
+    .line 642
     sput-object v3, Lspace/flip/flow/tools/RtStreams;->sToken:Ljava/lang/String;
 
-    .line 623
+    .line 643
     const-string p0, "base"
 
     invoke-interface {v1, p0, v0}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
 
-    .line 624
+    .line 644
     if-eqz p0, :cond_3e
 
     invoke-virtual {p0}, Ljava/lang/String;->length()I
@@ -9146,17 +9281,17 @@
 
     sput-object p0, Lspace/flip/flow/tools/RtStreams;->sBase:Ljava/lang/String;
 
-    .line 625
+    .line 645
     :cond_3e
     return-object v3
 
-    .line 627
+    .line 647
     :cond_3f
     invoke-static {p0}, Lspace/flip/flow/tools/RtStreams;->login(Landroid/content/Context;)Ljava/lang/String;
 
     move-result-object v1
 
-    .line 628
+    .line 648
     if-eqz v1, :cond_4c
 
     invoke-virtual {v1}, Ljava/lang/String;->length()I
@@ -9167,7 +9302,7 @@
 
     return-object v1
 
-    .line 631
+    .line 651
     :cond_4c
     if-nez p0, :cond_4f
 
@@ -9186,7 +9321,7 @@
 
     goto :goto_4e
 
-    .line 632
+    .line 652
     :goto_57
     if-nez v0, :cond_5b
 
@@ -9201,7 +9336,7 @@
 
     move-result-object p0
 
-    .line 633
+    .line 653
     :goto_61
     if-eqz p0, :cond_7c
 
@@ -9211,10 +9346,10 @@
 
     if-lez v0, :cond_7c
 
-    .line 634
+    .line 654
     sput-object p0, Lspace/flip/flow/tools/RtStreams;->sToken:Ljava/lang/String;
 
-    .line 635
+    .line 655
     sget-object v0, Lspace/flip/flow/tools/RtStreams;->sBase:Ljava/lang/String;
 
     if-eqz v0, :cond_77
@@ -9234,21 +9369,69 @@
     :try_end_7b
     .catchall {:try_start_4f .. :try_end_7b} :catchall_7d
 
-    .line 636
+    .line 656
     :cond_7b
     return-object p0
 
-    .line 639
+    .line 659
     :cond_7c
     goto :goto_7e
 
-    .line 638
+    .line 658
     :catchall_7d
     move-exception p0
 
-    .line 640
+    .line 660
     :goto_7e
     return-object v2
+.end method
+
+.method private static useProfile(Landroid/content/Context;I)V
+    .registers 3
+
+    .line 378
+    invoke-static {p1}, Ljava/lang/Math;->abs(I)I
+
+    move-result p1
+
+    sget-object v0, Lspace/flip/flow/tools/RtStreams;->PROFILE_CODES:[I
+
+    array-length v0, v0
+
+    rem-int/2addr p1, v0
+
+    .line 379
+    sget v0, Lspace/flip/flow/tools/RtStreams;->sProfile:I
+
+    if-ne v0, p1, :cond_15
+
+    sget-object v0, Lspace/flip/flow/tools/RtStreams;->sClientInfo:Ljava/lang/String;
+
+    if-eqz v0, :cond_15
+
+    sget-object v0, Lspace/flip/flow/tools/RtStreams;->sUserAgent:Ljava/lang/String;
+
+    if-eqz v0, :cond_15
+
+    return-void
+
+    .line 380
+    :cond_15
+    sput p1, Lspace/flip/flow/tools/RtStreams;->sProfile:I
+
+    .line 381
+    const/4 p1, 0x0
+
+    sput-object p1, Lspace/flip/flow/tools/RtStreams;->sClientInfo:Ljava/lang/String;
+
+    .line 382
+    sput-object p1, Lspace/flip/flow/tools/RtStreams;->sUserAgent:Ljava/lang/String;
+
+    .line 383
+    invoke-static {p0}, Lspace/flip/flow/tools/RtStreams;->ensureIdentity(Landroid/content/Context;)V
+
+    .line 384
+    return-void
 .end method
 
 .method private static writeText(Ljava/io/OutputStream;Ljava/lang/String;)V
@@ -9259,7 +9442,7 @@
         }
     .end annotation
 
-    .line 1309
+    .line 1332
     sget-object v0, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
@@ -9268,9 +9451,9 @@
 
     invoke-virtual {p0, p1}, Ljava/io/OutputStream;->write([B)V
 
-    .line 1310
+    .line 1333
     invoke-virtual {p0}, Ljava/io/OutputStream;->flush()V
 
-    .line 1311
+    .line 1334
     return-void
 .end method

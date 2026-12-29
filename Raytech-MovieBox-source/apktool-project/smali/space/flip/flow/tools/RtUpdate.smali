@@ -2358,7 +2358,7 @@
     .line 174
     const-string v1, "User-Agent"
 
-    const-string v2, "RTMovies-Android/4.5.15"
+    const-string v2, "RTMovies-Android/4.5.16"
 
     invoke-virtual {p0, v1, v2}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 

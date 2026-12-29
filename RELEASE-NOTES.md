@@ -1,9 +1,12 @@
-RT Movies 4.5.15 (versionCode 52)
+RT Movies 4.5.16 (versionCode 53)
 
-Playback fix (real streams, no update video):
-- The MovieBox server now rejects old clients and answers with the 23-second "update the app" clip. RT Movies now sends the same X-Client-Build header as the current 4.0.05.1214.03 app: <time>.<md5(cert_hash + "oneroom" + time)>, using the original MovieBox certificate hash.
-- Requests now carry a viewer region address (x-forwarded-for and CloudFront-Viewer-Address), so the region gate accepts them.
-- The signed play-info/v2 response now returns the real full-length stream. Stream resolution tries it first, then UGC direct files, then the resource list. The update-notice clip is still filtered out.
-- The CDN needs the stream's signCookie as a Cookie header. The player cannot send cookies, so RT Movies runs a small relay on 127.0.0.1 that adds the cookie and passes the manifest and segments through.
+Playback fix:
+- The MovieBox gateway now serves the 23-second "update the app" clip to the 4.0.05 build identity that 4.5.15 used. RT Movies now signs in with the 4.0.03 client identity (build 50020133) that the gateway still gives the real full-length stream. A second fallback identity (50020120) is kept in case the server changes again.
+- Movies, series episodes and catalogue titles such as Bible Bees now resolve to their real stream again.
 
-Version bump: 4.5.15, versionCode 52. Installs on 51 are offered the update with a 7-day grace window; installs below 51 must update now.
+Settings and UI cleanup:
+- The "RT Movies downloads" counter row and the "Downloads / Queue · Backup" card are gone from the Developer (About) page. They were out of place there.
+- Settings > Downloads is now short: Open Downloads, Download options, Updates & downloads, Import & Export.
+- All download switches and tools moved into a new "Download options" page (Styled like the app, grouped into Queue, Quiet hours, Battery & storage, Pill & feedback, and Files & tools cards).
+
+Version bump: 4.5.16, versionCode 53. Installs on 52 get the "Update now / Later" prompt; installs below 52 must update now.

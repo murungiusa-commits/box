@@ -31,7 +31,7 @@
 .method constructor <init>()V
     .registers 1
 
-    .line 1207
+    .line 1230
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -42,7 +42,7 @@
 .method public bridge synthetic compare(Ljava/lang/Object;Ljava/lang/Object;)I
     .registers 3
 
-    .line 1207
+    .line 1230
     check-cast p1, [Ljava/lang/Object;
 
     check-cast p2, [Ljava/lang/Object;
@@ -57,7 +57,7 @@
 .method public compare([Ljava/lang/Object;[Ljava/lang/Object;)I
     .registers 4
 
-    .line 1210
+    .line 1233
     const/4 v0, 0x0
 
     aget-object p2, p2, v0

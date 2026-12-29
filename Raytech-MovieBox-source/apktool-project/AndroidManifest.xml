@@ -47,6 +47,7 @@
         <provider android:authorities="space.flip.flow.rtupdate" android:exported="false" android:grantUriPermissions="true" android:name="space.flip.flow.tools.RtUpdateProvider"/>
         <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:label="Downloads" android:name="space.flip.flow.tools.RaytechToolsActivity" android:theme="@style/Theme.FilmyFlow"/>
         <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:label="Import &amp; Export" android:name="space.flip.flow.tools.RtTransferActivity" android:theme="@style/Theme.FilmyFlow"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:label="Download options" android:name="space.flip.flow.tools.RtOptionsActivity" android:theme="@style/Theme.FilmyFlow"/>
         <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:label="Update" android:name="space.flip.flow.tools.RtUpdateActivity" android:theme="@style/Theme.FilmyFlow"/>
         <activity android:exported="true" android:name="space.flip.flow.tools.RtShortcutActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
