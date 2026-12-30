@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   probe:
@@ -179,3 +179,21 @@ jobs:
           path: screenshots/
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Publish probe results to the probe-results branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          rm -rf /tmp/probe-publish && mkdir -p /tmp/probe-publish
+          cp -r screenshots/* /tmp/probe-publish/ || true
+          grep -aE "RTProbe|ExoPlayer|Playback error|HttpDataSource|AndroidRuntime|player open" screenshots/logcat.txt \
+            | tail -n 300 > /tmp/probe-publish/probe-log.txt || true
+          cd /tmp/probe-publish
+          git init -q -b probe-results
+          git config user.email probe@local
+          git config user.name probe
+          git add -A
+          git commit -q -m "Probe results for ${GITHUB_SHA}" || true
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/probe-results
