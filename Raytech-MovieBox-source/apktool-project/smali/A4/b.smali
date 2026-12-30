@@ -146,7 +146,7 @@
 
     const-string v9, "RTProbe"
 
-    invoke-static {v9, v10}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {v9, v10}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 
     invoke-virtual {v1, v0}, LA4/g;->b(Lokhttp3/B;)Lokhttp3/F;
 

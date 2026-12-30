@@ -439,7 +439,7 @@
 
     move-result-object v10
 
-    invoke-static {v0, v10}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {v0, v10}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 
     iget-object v0, v2, Lokhttp3/F;->s:Lokhttp3/H;
 
