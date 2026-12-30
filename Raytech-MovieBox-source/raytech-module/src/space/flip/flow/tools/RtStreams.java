@@ -278,6 +278,7 @@ public final class RtStreams {
             }
             if (caps == null || caps.length() == 0) caps = captionsJson(c, subjectId, detailPath, se, ep);
             if (caps != null && caps.length() > 0) data.put("captions", caps);
+            android.util.Log.d("RTProbe", "playData " + subjectId + " se=" + se + " ep=" + ep + " streams=" + streams.length() + " captions=" + (caps == null ? 0 : caps.length()));
             return data;
         } catch (Throwable t) {
             return null;
