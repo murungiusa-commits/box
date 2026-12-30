@@ -952,6 +952,13 @@
     :goto_9
     iget v3, v0, Lspace/flip/flow/ui/components/P;->r:I
 
+    const/4 v10, 1
+
+    if-ge v3, v10, :cond_rt_r
+
+    move v3, v10
+
+    :cond_rt_r
     invoke-virtual {v13, v3}, Landroidx/compose/runtime/u;->e(I)Z
 
     move-result v5
@@ -1040,6 +1047,18 @@
 
     iget v9, v0, Lspace/flip/flow/ui/components/P;->t:I
 
+    if-le v9, v3, :cond_rt_hi
+
+    move v9, v3
+
+    :cond_rt_hi
+    const/4 v10, 1
+
+    if-ge v9, v10, :cond_rt_lo
+
+    move v9, v10
+
+    :cond_rt_lo
     if-nez v7, :cond_f
 
     if-ne v8, v6, :cond_10

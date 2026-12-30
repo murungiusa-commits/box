@@ -1341,6 +1341,8 @@ public final class RtStreams {
     private static final java.util.concurrent.ConcurrentHashMap<String, Object> DASH_LOCKS =
             new java.util.concurrent.ConcurrentHashMap<>();
 
+    private static final String PROXY_UA = "okhttp/4.12.0";
+
     private static String proxyStreamUrl(String originUrl, String cookie) {
         try {
             if (originUrl == null || originUrl.length() == 0) return null;
@@ -1496,7 +1498,7 @@ public final class RtStreams {
                 cur.setInstanceFollowRedirects(true);
                 cur.setRequestMethod("HEAD".equalsIgnoreCase(method) ? "HEAD" : "GET");
                 cur.setRequestProperty("Cookie", e.cookie);
-                cur.setRequestProperty("User-Agent", sUserAgent != null ? sUserAgent : oldUserAgent());
+                cur.setRequestProperty("User-Agent", PROXY_UA);
                 if (range != null) cur.setRequestProperty("Range", range);
                 try {
                     code = cur.getResponseCode();

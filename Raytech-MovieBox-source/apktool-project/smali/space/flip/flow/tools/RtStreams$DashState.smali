@@ -52,17 +52,17 @@
 .method private constructor <init>()V
     .registers 2
 
-    .line 1567
+    .line 1569
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 1569
+    .line 1571
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
     iput-object v0, p0, Lspace/flip/flow/tools/RtStreams$DashState;->chunks:Ljava/util/ArrayList;
 
-    .line 1570
+    .line 1572
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V

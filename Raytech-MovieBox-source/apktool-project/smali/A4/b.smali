@@ -48,6 +48,63 @@
 
     iget-object v0, v1, LA4/g;->e:Lokhttp3/B;
 
+    iget-object v0, v0, Lokhttp3/B;->a:Lokhttp3/r;
+
+    invoke-virtual {v0}, Lokhttp3/r;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v9, "hakunaymatata.com"
+
+    invoke-static {v0, v9, v6}, Lkotlin/text/t;->O(Ljava/lang/String;Ljava/lang/String;Z)Z
+
+    move-result v10
+
+    if-nez v10, :cond_rt_pass
+
+    const-string v9, ".mp4"
+
+    invoke-static {v0, v9, v6}, Lkotlin/text/t;->O(Ljava/lang/String;Ljava/lang/String;Z)Z
+
+    move-result v10
+
+    if-nez v10, :cond_rt_pass
+
+    const-string v9, ".mpd"
+
+    invoke-static {v0, v9, v6}, Lkotlin/text/t;->O(Ljava/lang/String;Ljava/lang/String;Z)Z
+
+    move-result v10
+
+    if-nez v10, :cond_rt_pass
+
+    const-string v9, ".m3u8"
+
+    invoke-static {v0, v9, v6}, Lkotlin/text/t;->O(Ljava/lang/String;Ljava/lang/String;Z)Z
+
+    move-result v10
+
+    if-nez v10, :cond_rt_pass
+
+    iget-object v0, v1, LA4/g;->e:Lokhttp3/B;
+
+    iget-object v0, v0, Lokhttp3/B;->c:Lokhttp3/p;
+
+    const-string v9, "Range"
+
+    invoke-virtual {v0, v9}, Lokhttp3/p;->d(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_rt_nopass
+
+    :cond_rt_pass
+    goto/16 :goto_rt_pass
+
+    :cond_rt_nopass
+
+    iget-object v0, v1, LA4/g;->e:Lokhttp3/B;
+
     iget-object v0, v0, Lokhttp3/B;->c:Lokhttp3/p;
 
     const-string v9, "X-Raw"
@@ -71,6 +128,15 @@
     invoke-virtual {v0}, Lokhttp3/A;->b()Lokhttp3/B;
 
     move-result-object v0
+
+    invoke-virtual {v1, v0}, LA4/g;->b(Lokhttp3/B;)Lokhttp3/F;
+
+    move-result-object v0
+
+    goto/16 :goto_4
+
+    :goto_rt_pass
+    iget-object v0, v1, LA4/g;->e:Lokhttp3/B;
 
     invoke-virtual {v1, v0}, LA4/g;->b(Lokhttp3/B;)Lokhttp3/F;
 

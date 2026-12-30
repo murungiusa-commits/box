@@ -96,8 +96,8 @@ has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
 has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
 has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
 has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
-has    "version bumped to 4.7.0" 'versionName: 4.7.0' apktool-project/apktool.yml
-has    "versionCode bumped to 59" 'versionCode: 59' apktool-project/apktool.yml
+has    "version bumped to 4.7.1" 'versionName: 4.7.1' apktool-project/apktool.yml
+has    "versionCode bumped to 60" 'versionCode: 60' apktool-project/apktool.yml
 has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
 hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
 hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
@@ -152,7 +152,7 @@ hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/
 hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
 hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
 has    "update.json exists" '"minVersionCode"' ../update.json
-has    "update.json is for 4.7.0 / 59" '"latestVersionCode": 59' ../update.json
+has    "update.json is for 4.7.1 / 60" '"latestVersionCode": 60' ../update.json
 has    "update.json has a grace window" '"graceDays": 7' ../update.json
 has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
@@ -227,6 +227,14 @@ has    "RtStreams exposes the duration fallback" 'public static long playerDurat
 has    "Player uses the duration fallback" 'RtStreams;->playerDuration(J)J' apktool-project/smali/space/flip/flow/ui/player/W.smali
 has    "RtStreams prefers H.264 streams" 'public static int codecRank(String codec)' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "source-config disables moviebox" '"moviebox": false' ../source-config.json
+
+# 4.7.1: CDN header bypass, immersive re-hide, picker clamp, fresh update notes
+has    "OkHttp interceptor passes media URLs through without the MovieBox headers" 'cond_rt_pass' apktool-project/smali/A4/b.smali
+has    "Player re-applies immersive mode on focus" 'onWindowFocusChanged(Z)V' apktool-project/smali/space/flip/flow/ui/player/PlayerActivity.smali
+has    "Player re-applies immersive mode on resume" 'applyImmersive' apktool-project/smali/space/flip/flow/ui/player/PlayerActivity.smali
+has    "Episode picker clamps the selected page" 'cond_rt_lo' apktool-project/smali/space/flip/flow/ui/components/P.smali
+has    "Stream relay uses the okhttp user agent" 'PROXY_UA = "okhttp/4.12.0"' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "Update page fallback notes describe 4.7.1" 'Playback now starts on the Lookr source' apktool-project/smali/space/flip/flow/tools/RtUpdateActivity.smali
 
 echo
 echo "== Results: $PASS passed, $FAIL failed"

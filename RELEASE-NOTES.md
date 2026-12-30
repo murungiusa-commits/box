@@ -1,3 +1,30 @@
+# RT Movies 4.7.1 (versionCode 60)
+
+## Why playback still stalled on 4.7.0
+- The player's HTTP stack (OkHttp data source, `cloud/b` -> `f0.i`) runs the
+  app-wide interceptor `A4/b`. That interceptor added the old MovieBox headers
+  to every request: `Referer: https://movie-box.co/`, `Origin: https://movie-box.co`
+  and a vivo Chrome `User-Agent`.
+- Lookr's video CDN (`*.hakunaymatata.com`) answers those headers with HTTP
+  428/429 (HTML), not video. ExoPlayer kept retrying, so the player showed the
+  stream duration (from the resolver fallback) and stayed on a black screen
+  with the spinner. This happened on every device.
+- In 4.7.1 the interceptor leaves media requests untouched: any URL on
+  `hakunaymatata.com`, any URL ending in `.mp4` / `.mpd` / `.m3u8`, and any
+  request that carries a `Range` header are passed through with no extra
+  headers. The loopback relay now also sends `User-Agent: okhttp/4.12.0`
+  instead of the Chrome-like MovieBox UA (the CDN rejects that UA with 428).
+
+## Player and picker fixes
+- `PlayerActivity` re-applies the immersive hide (status bar + navigation
+  bar, sticky) in `onResume` and `onWindowFocusChanged(true)` through a new
+  `applyImmersive()` helper. The bars no longer come back after focus changes.
+- `components/P` (season/episode picker) clamps the selected page and the page
+  count to at least 1 before the chunk lookup, so the Compose `first {}` can no
+  longer throw `NoSuchElementException: Collection contains no element matching
+  the predicate.` (the 4.7.0 crash).
+- The Update centre fallback list and `update.json` now carry the 4.7.1 notes.
+
 # RT Movies 4.7.0 (versionCode 59)
 
 ## Playback rebuilt on Lookr

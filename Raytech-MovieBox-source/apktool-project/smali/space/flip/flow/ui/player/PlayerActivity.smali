@@ -767,6 +767,57 @@
     return-void
 .end method
 
+.method private final applyImmersive()V
+    .locals 4
+
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+
+    move-result-object v0
+
+    new-instance v1, Li0/o;
+
+    invoke-direct {v1, v0}, Li0/o;-><init>(Landroid/view/View;)V
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v2, 0x23
+
+    if-lt v0, v2, :cond_0
+
+    new-instance v2, Li0/e0;
+
+    invoke-direct {v2, p0, v1}, Li0/d0;-><init>(Landroid/view/Window;Li0/o;)V
+
+    goto :goto_0
+
+    :cond_0
+    const/16 v2, 0x1e
+
+    if-lt v0, v2, :cond_1
+
+    new-instance v2, Li0/d0;
+
+    invoke-direct {v2, p0, v1}, Li0/d0;-><init>(Landroid/view/Window;Li0/o;)V
+
+    goto :goto_0
+
+    :cond_1
+    new-instance v2, Li0/c0;
+
+    invoke-direct {v2, p0, v1}, Li0/c0;-><init>(Landroid/view/Window;Li0/o;)V
+
+    :goto_0
+    invoke-virtual {v2}, LF/c;->E()V
+
+    invoke-virtual {v2}, LF/c;->v()V
+
+    return-void
+.end method
+
 .method public final onCreate(Landroid/os/Bundle;)V
     .locals 11
 
@@ -1177,6 +1228,21 @@
     return p0
 .end method
 
+.method public final onWindowFocusChanged(Z)V
+    .locals 0
+
+    invoke-super {p0, p1}, Landroid/app/Activity;->onWindowFocusChanged(Z)V
+
+    if-nez p1, :cond_0
+
+    return-void
+
+    :cond_0
+    invoke-direct {p0}, Lspace/flip/flow/ui/player/PlayerActivity;->applyImmersive()V
+
+    return-void
+.end method
+
 .method public final onPause()V
     .locals 2
 
@@ -1263,6 +1329,8 @@
     invoke-virtual {v0}, Li0/o;->w()V
 
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
+
+    invoke-direct {p0}, Lspace/flip/flow/ui/player/PlayerActivity;->applyImmersive()V
 
     const/4 v1, 0x1
 

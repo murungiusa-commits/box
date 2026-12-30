@@ -1,14 +1,14 @@
 {
-  "latestVersionCode": 59,
-  "latestVersionName": "4.7.0",
+  "latestVersionCode": 60,
+  "latestVersionName": "4.7.1",
   "minVersionCode": 55,
   "graceDays": 7,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.7.0",
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.7.1",
   "message": "Please update RT Movies to continue using it.",
   "updateTitle": "Update available",
-  "updateNotes": "",
+  "updateNotes": "Playback now starts on every title: stream requests no longer carry the old MovieBox headers that made the video CDN refuse them.\nThe player hides the notification bar and gesture bar again after focus changes.\nFixed the crash in the season and episode picker.\nThe update page now shows the right notes for this release.",
   "announcementTitle": "",
-  "announcement": "Playback rebuilt on the Lookr source for every title. Total time now shows, skip-forward works, and links heal themselves. Update to v4.7.0.",
-  "announcementId": "v4.7.0",
-  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.7.0/RTMovies-4.7.0.apk"
+  "announcement": "Playback now starts on every title. The player stays full screen, the episode picker crash is fixed, and this page shows the right notes. Update to v4.7.1.",
+  "announcementId": "v4.7.1",
+  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.7.1/RTMovies-4.7.1.apk"
 }

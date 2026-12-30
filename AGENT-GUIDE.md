@@ -44,6 +44,22 @@
 
 # RT Movies - Streaming Fix Guide (for AI agents)
 
+## 4.7.1: player CDN header trap (read this first)
+- The player uses an OkHttp data source built from the shared client `f0.i`
+  (`space.flip.flow.cloud.b` -> `ui.player.d`). That client runs the global
+  interceptor `A4/b`, which adds `Referer: https://movie-box.co/`,
+  `Origin: https://movie-box.co` and a vivo Chrome `User-Agent` to every
+  request.
+- Lookr's CDN (`*.hakunaymatata.com`) rejects those headers with HTTP 428/429
+  HTML. Plain requests (no Referer, `okhttp/4.12.0` or VLC UA) return 206.
+  Symptom on device: duration shows, spinner spins forever, black screen.
+- Fix: `A4/b` now passes media requests through unchanged (host contains
+  `hakunaymatata.com`, URL contains `.mp4`/`.mpd`/`.m3u8`, or `Range` header).
+  The loopback relay uses `User-Agent: okhttp/4.12.0`.
+- If playback breaks again: curl a Lookr MP4 URL with and without
+  `-H 'Referer: https://movie-box.co/'` and with the vivo UA. 206 = good,
+  428/429 = headers are being added again.
+
 ## Latest (4.5.20)
 - Synthesis now reads representation ids from the MPD (not assumed 0/2), uses the
   MPD's own init/media filename templates, and matches AdaptationSets by
