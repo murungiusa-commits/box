@@ -192,13 +192,11 @@ NAV_WORDS = re.compile(r"^(home|search|downloads|settings|profile|library|more|s
 
 
 def dismiss_popups():
-    for labels in ([r"^ok$", r"^okay$"], [r"^later$", r"not now", r"^skip$", r"^close$"]):
-        for _ in range(3):
-            n = find(labels)
-            if n is None:
-                break
+    for labels in ([r"^ok$", r"^okay$"], [r"^later$", r"not now", r"^skip$"]):
+        n = find(labels)
+        if n is not None:
             tap(n, "popup")
-            wait(1.2)
+            wait(2.5)
 
 
 def capture_player(prefix, seconds=(3, 6, 10, 15, 21)):
@@ -220,37 +218,42 @@ def capture_player(prefix, seconds=(3, 6, 10, 15, 21)):
     log("player texts after wait: " + visible_texts(30))
 
 
+def on_home():
+    txt = visible_texts(30)
+    return ("Search movies" in txt or "Genres" in txt) and "Appearance" not in txt and "Settings" not in txt.split("|")[0]
+
+
+def go_home():
+    for _ in range(3):
+        if on_home():
+            return True
+        key(4)
+        wait(1.5)
+    return on_home()
+
+
 def open_detail_from_home():
-    """Tap a title on the home screen. Returns True if a detail page opened."""
+    """Tap the hero title on the home screen. Returns True if a detail page opened."""
     ns = dump_ui("home-nodes")
     log("home nodes: " + " | ".join(
         f"{(n['text'] or n['desc'])[:24]}@{n['c'][0]},{n['c'][1]}{'*' if n['clickable'] else ''}"
         for n in ns[:60]))
-    # Prefer a known title: the hero title or a poster label in the rows.
-    wanted = [r"a child called stay", r"mission cross", r"ghost soldier", r"emily in paris",
-              r"frisco king", r"focker in-law"]
+    skip = re.compile(r"^(home|movies|series|anime|genres|more|filter|profile|settings|search|\d+|\d+\.\d+|\d{4})$", re.I)
     target = None
-    for pat in wanted:
-        for n in ns:
-            label = (n["text"] or n["desc"]).strip()
-            if label and re.search(pat, label, re.I) and not NAV_WORDS.match(label):
-                target = n
-                break
-        if target is not None:
+    # The hero title sits between the poster and the genre chips, around
+    # 50-72% of the screen height.
+    for n in ns:
+        label = (n["text"] or n["desc"]).strip()
+        y = n["c"][1]
+        if not label or len(label) < 3 or skip.match(label) or "Search movies" in label:
+            continue
+        if int(H * 0.50) <= y <= int(H * 0.74):
+            target = n
             break
-    if target is None:
-        # Any title-like text in the body area (skip nav / genre / tabs).
-        for n in ns:
-            label = (n["text"] or n["desc"]).strip()
-            if not label or NAV_WORDS.match(label) or len(label) < 4:
-                continue
-            if n["c"][1] > int(H * 0.25) and n["c"][1] < int(H * 0.62):
-                target = n
-                break
     if target is None:
         log("NOT FOUND: a title on the home screen")
         return False
-    tap(target, "home title")
+    tap(target, "home hero title")
     wait(3.5)
     shot("02-detail.png")
     log("after title tap: " + visible_texts(50))
@@ -274,7 +277,13 @@ def open_from_app_search(title="Empress"):
     wait(4.0)
     shot("20-app-search.png")
     log("app search results: " + visible_texts(50))
-    n = find([r"empress"])
+    n = None
+    for cand in dump_ui("search-nodes"):
+        label = (cand["text"] or cand["desc"]).strip()
+        if re.search(r"the empress", label, re.I) and cand["c"][1] > int(H * 0.16):
+            n = cand
+            if "s1-s3" in label.lower():
+                break
     if n is None:
         log("NOT FOUND: search result for " + title)
         return False
@@ -380,12 +389,16 @@ def main():
     log("first screen: " + visible_texts(40))
     dismiss_popups()
     wait(2.5)
+    if not on_home():
+        log("not on home after popups, going home: " + visible_texts(20))
+        go_home()
+        wait(1.5)
     shot("01b-home.png")
     log("home: " + visible_texts(50))
     log("resumed: " + resumed_activity())
 
     in_player = False
-    if open_detail_from_home():
+    if on_home() and open_detail_from_home():
         in_player = press_play()
     if not in_player and "PlayerActivity" not in resumed_activity():
         log(f"not in player yet: resumed={resumed_activity()} texts={visible_texts(25)}")
