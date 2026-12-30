@@ -222,9 +222,11 @@ def probe_subtitles():
     """Show the player controls, open the subtitle menu if there is one."""
     adb("shell", "input", "tap", str(W // 2), str(int(H * 0.45)))
     wait(1.5)
+    shot("11-controls.png")
     txt = visible_texts(40)
     log("player controls: " + txt)
     ns = dump_ui("player-controls")
+    log("player nodes: " + " | ".join([ (n["text"] or n["desc"] or "") for n in ns ]))
     sub = find([r"^subtitles$", r"subtitle", r"^cc$", r"captions", r"^audio$", r"tracks"])
     if sub is None:
         log("no Subtitles button in player controls")
