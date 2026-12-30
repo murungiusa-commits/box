@@ -141,8 +141,17 @@ jobs:
           SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
           export PATH="$SDK/platform-tools:$PATH"
           APK="$(ls Raytech-MovieBox-source/RTMovies-*.apk | grep -v -- '-update' | head -1)"
-          echo "Installing $APK"
-          if ! adb install -r "$APK" > screenshots/install.txt 2>&1; then
+          echo "Installing $APK (native libs stripped for the x86_64 emulator)"
+          # The APK ships ARM-only androidx.graphics.path libs. Compose falls back
+          # to the Java path when they are missing, so a probe copy without lib/
+          # installs on an x86_64 emulator.
+          cp "$APK" /tmp/probe.apk
+          zip -q -d /tmp/probe.apk 'lib/*' || true
+          "$LOCAL_SDK/build-tools/36.0.0/zipalign" -p -f 4 /tmp/probe.apk /tmp/probe-aligned.apk
+          "$LOCAL_SDK/build-tools/36.0.0/apksigner" sign --ks Raytech-MovieBox-source/rtmovies-release.keystore \
+            --ks-pass pass:rtmovies --key-pass pass:rtmovies --ks-key-alias rtmovies \
+            --out /tmp/probe-signed.apk /tmp/probe-aligned.apk >> screenshots/install.txt 2>&1
+          if ! adb install -r /tmp/probe-signed.apk >> screenshots/install.txt 2>&1; then
             echo "::error title=adb install failed::$(tail -c 900 screenshots/install.txt | tr '\n' '|')"
             exit 1
           fi
