@@ -213,33 +213,67 @@ def capture_player(prefix, seconds=(2, 5, 9, 14, 20)):
 
 
 def open_detail_from_home():
-    """Tap a content card on the home screen. Returns True if a detail page opened."""
+    """Tap a title on the home screen. Returns True if a detail page opened."""
     ns = dump_ui("home-nodes")
     log("home nodes: " + " | ".join(
         f"{(n['text'] or n['desc'])[:24]}@{n['c'][0]},{n['c'][1]}{'*' if n['clickable'] else ''}"
         for n in ns[:60]))
-    # Candidates: big clickable boxes in the middle of the screen that are not nav.
-    cands = []
-    for n in ns:
-        x1, y1, x2, y2 = n["box"]
-        w, h = x2 - x1, y2 - y1
-        label = (n["text"] or n["desc"]).strip()
-        if not n["clickable"] or NAV_WORDS.match(label):
-            continue
-        if y1 < int(H * 0.10) or y2 > int(H * 0.90):
-            continue
-        if w < 120 or h < 120:
-            continue
-        cands.append(n)
-    log(f"home content candidates: {len(cands)}")
-    if not cands:
+    # Prefer a known title: the hero title or a poster label in the rows.
+    wanted = [r"a child called stay", r"mission cross", r"ghost soldier", r"emily in paris",
+              r"frisco king", r"focker in-law"]
+    target = None
+    for pat in wanted:
+        for n in ns:
+            label = (n["text"] or n["desc"]).strip()
+            if label and re.search(pat, label, re.I) and not NAV_WORDS.match(label):
+                target = n
+                break
+        if target is not None:
+            break
+    if target is None:
+        # Any title-like text in the body area (skip nav / genre / tabs).
+        for n in ns:
+            label = (n["text"] or n["desc"]).strip()
+            if not label or NAV_WORDS.match(label) or len(label) < 4:
+                continue
+            if n["c"][1] > int(H * 0.25) and n["c"][1] < int(H * 0.62):
+                target = n
+                break
+    if target is None:
+        log("NOT FOUND: a title on the home screen")
         return False
-    # Prefer the first card (top-left of the first row).
-    cands.sort(key=lambda n: (n["box"][1], n["box"][0]))
-    tap(cands[0], "home card")
-    wait(3.2)
+    tap(target, "home title")
+    wait(3.5)
     shot("02-detail.png")
-    log("after card tap: " + visible_texts(50))
+    log("after title tap: " + visible_texts(50))
+    log("resumed: " + resumed_activity())
+    return True
+
+
+def open_from_app_search(title="Empress"):
+    """Use the app's own search box (top of the home screen)."""
+    box = find([r"search movies", r"search series", r"search\.\.\.", r"search…"])
+    if box is None:
+        box = find([r"search"])
+    if box is None or box["c"][1] > int(H * 0.4):
+        log("NOT FOUND: app search box on home")
+        return False
+    tap(box, "app search box")
+    wait(1.5)
+    sh("input", "text", title)
+    wait(0.8)
+    key(66)
+    wait(4.0)
+    shot("20-app-search.png")
+    log("app search results: " + visible_texts(50))
+    n = find([r"empress"])
+    if n is None:
+        log("NOT FOUND: search result for " + title)
+        return False
+    tap(n, "app search result")
+    wait(3.5)
+    shot("21-app-search-detail.png")
+    log("app search detail: " + visible_texts(50))
     log("resumed: " + resumed_activity())
     return True
 
@@ -341,15 +375,25 @@ def main():
     if open_detail_from_home():
         in_player = press_play()
     if not in_player and "PlayerActivity" not in resumed_activity():
-        key(4)
-        wait(1.5)
-        log(f"after back 1: resumed={resumed_activity()} texts={visible_texts(25)}")
-        if "PlayerActivity" not in resumed_activity():
+        log(f"not in player yet: resumed={resumed_activity()} texts={visible_texts(25)}")
+        # If a detail page is still open, try the app search from home after
+        # going back once; if the launcher is in front, relaunch the app.
+        if "MainActivity" not in resumed_activity():
+            start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
+            wait(7)
+            dismiss_popups()
+            wait(1.5)
+        else:
             key(4)
             wait(1.5)
-            log(f"after back 2: resumed={resumed_activity()} texts={visible_texts(25)}")
+            log(f"after back: resumed={resumed_activity()} texts={visible_texts(20)}")
+            if "MainActivity" not in resumed_activity():
+                start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
+                wait(7)
+                dismiss_popups()
+                wait(1.5)
     if not in_player and "PlayerActivity" not in resumed_activity():
-        if try_search_flow():
+        if open_from_app_search():
             in_player = press_play()
     if in_player or "PlayerActivity" in resumed_activity():
         log("PLAYER OPEN: " + resumed_activity())
