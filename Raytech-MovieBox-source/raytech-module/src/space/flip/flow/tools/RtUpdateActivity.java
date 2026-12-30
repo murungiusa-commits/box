@@ -605,10 +605,10 @@ public final class RtUpdateActivity extends Activity {
                 notes = notesRaw.split("\\n");
             } else {
                 notes = new String[]{
-                        "Playback now opens the real stream instead of the update notice video.",
-                        "Update prompt: pick Update now or Later. After the waiting days, the update is required.",
-                        "Announcements from the RT Movies team, shown once per message.",
-                        "Pause stays paused, preset pickers, the new Downloads screen with stats, Import & Export, shortcuts and finished alerts."
+                        "Playback now starts on the Lookr source for every title, with the right H.264 stream picked first.",
+                        "Stream requests no longer carry the old MovieBox headers, so the video CDN accepts them and playback starts.",
+                        "The player hides the notification bar and gesture bar again after focus changes.",
+                        "Fixed the crash in the season and episode picker and the empty stream list on some series."
                 };
             }
             for (String n : notes) {

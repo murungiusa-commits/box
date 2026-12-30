@@ -2000,13 +2000,13 @@
 
     .line 607
     :cond_249
-    const-string v1, "Playback now opens the real stream instead of the update notice video."
+    const-string v1, "Playback now starts on the Lookr source for every title, with the right H.264 stream picked first."
 
-    const-string v7, "Update prompt: pick Update now or Later. After the waiting days, the update is required."
+    const-string v7, "Stream requests no longer carry the old MovieBox headers, so the video CDN accepts them and playback starts."
 
-    const-string v8, "Announcements from the RT Movies team, shown once per message."
+    const-string v8, "The player hides the notification bar and gesture bar again after focus changes."
 
-    const-string v9, "Pause stays paused, preset pickers, the new Downloads screen with stats, Import & Export, shortcuts and finished alerts."
+    const-string v9, "Fixed the crash in the season and episode picker and the empty stream list on some series."
 
     filled-new-array {v1, v7, v8, v9}, [Ljava/lang/String;
 
