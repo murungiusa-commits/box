@@ -1,0 +1,42 @@
+screen 1080x2220
+screenshot 01-start.png md5=45f00dd708 bytes=112693 mean=(250, 246, 237) nonblack=100%
+first screen: From RT Movies | Message from the RT Movies team | Playback now starts on every title. The player stays full screen, the episode picker crash is fixed, and this page shows the right notes. Update to v4.7.1. | OK
+tap 'OK' at 540,1963 (popup)
+screenshot 01b-home.png md5=dec3cde910 bytes=160556 mean=(240, 235, 218) nonblack=100%
+home: RT Movies | Search movies, series… | Filter | Home | Movies | Series | Anime | Frisco King | Mayfair Witches | 2025 | Drama | Fantasy | 6.2 | Genres | Horror | Action | Comedy | Thriller | Romance | Popular Series | More | Emily in Paris | 12 12 12 | 5.6 | Profile | Settings | Search
+resumed: mResumedActivity: ActivityRecord{fa7f2f7 u0 space.flip.flow/.MainActivity t6}
+tap 'Search movies, series…' at 573,148 (app search box)
+screenshot 20-app-search.png md5=1e7283c254 bytes=195864 mean=(231, 230, 220) nonblack=100%
+app search results: Search | Empress | Clear | The Remarried Empress | 7.2 | 2026 • Drama | The Remarried Empress [English] | En | The Empress S1-S3 | 7.8 | 2022 • Drama | Hexed | 6.6 | 2026 • Animation | My Bias, My Boss | 2026 • Comedy | The Empress [English] S1-S3 | 2024 • Drama | Chennai Express | 6.2 | The Empress Ki | 8.4 | Maxton Hall: The World Between Us [English] S1-S3 | 7.5 | Home | Profile | Settings
+tap 'The Empress S1-S3' at 881,618 (app search result)
+screenshot 21-app-search-detail.png md5=8bf831c014 bytes=1435888 mean=(166, 160, 159) nonblack=98%
+app search detail: The Empress S1-S3 | ★ 7.8 | 2022 | Germany | Drama | History | Language | Original Audio | Arabic sub | English dub | Play | Download | Two young people meet. A fateful encounter - the proverbial love at first sight. He is Emperor Franz Joseph of Austria-Hungary, she is Elisabeth von Wittelsbach, Princess of Bavaria and the sister of the woman Franz is to marry. | Back | Wishlist | Favorite
+resumed: mResumedActivity: ActivityRecord{fa7f2f7 u0 space.flip.flow/.MainActivity t6}
+screenshot 02b-detail-full.png md5=95aaa54fed bytes=1453915 mean=(170, 161, 156) nonblack=98%
+detail nodes: The Empress S1-S3@540,632 | The Empress S1-S3@349,1372 | ★ 7.8@139,1512 | 2022@347,1512 | Germany@585,1512 | Drama@836,1512 | History@1042,1512 | Language@142,1641 | Original Audio@268,1755 | Arabic sub@603,1755 | English dub@913,1755 | Play@331,1931 | Download@827,1931 | Two young people meet. A@540,2064 | Back@110,176 | Wishlist@816,176 | Favorite@970,176
+tap 'Play' at 331,1931 (Play button)
+screenshot 03-after-play.png md5=ee93c6d4c5 bytes=1060674 mean=(161, 157, 149) nonblack=96%
+after play: Close sheet | Drag handle | Season & episode | Season | 1 | 2 | 3 | Episode | 4 | 5 | 6
+resumed: mResumedActivity: ActivityRecord{fa7f2f7 u0 space.flip.flow/.MainActivity t6}
+picker nodes: Close sheet@540,508* | Drag handle@540,1082 | Season & episode@273,1190 | Season@118,1305 | 1@161,1430 | 2@305,1430 | 3@459,1430 | Episode@127,1582 | 1@144,1723 | 2@343,1723 | 3@541,1723 | 4@739,1723 | 5@937,1723 | 6@144,1922
+tap '1' at 144,1723 (first episode number)
+screenshot 04-episode-tap.png md5=3cf24d8c81 bytes=109414 mean=(11, 10, 6) nonblack=14%
+after episode tap: Close sheet | Drag handle | Season & episode | Season | 1 | 2 | 3 | Episode | 4 | 5 | 6
+resumed: mResumedActivity: ActivityRecord{8599bd2 u0 space.flip.flow/.ui.player.PlayerActivity t6}
+PLAYER OPEN: mResumedActivity: ActivityRecord{8599bd2 u0 space.flip.flow/.ui.player.PlayerActivity t6}
+tap 'Got it' at 1401,551 (full screen notice)
+screenshot 10-player-03s.png md5=c95311b4ef bytes=11979 mean=(1, 0, 1) nonblack=0%
+t=3s resumed=mResumedActivity: ActivityRecord{8599bd2 u0 space.flip.flow/.ui.player.PlayerActivity t6}
+screenshot 10-player-06s.png md5=1431c01490 bytes=1253706 mean=(52, 47, 48) nonblack=95%
+t=6s resumed=mResumedActivity: ActivityRecord{8599bd2 u0 space.flip.flow/.ui.player.PlayerActivity t6}
+screenshot 10-player-10s.png md5=20ea53b29b bytes=796839 mean=(69, 79, 82) nonblack=93%
+t=10s resumed=mResumedActivity: ActivityRecord{8599bd2 u0 space.flip.flow/.ui.player.PlayerActivity t6}
+screenshot 10-player-15s.png md5=8d37a3f2ea bytes=619333 mean=(33, 44, 53) nonblack=85%
+t=15s resumed=mResumedActivity: ActivityRecord{8599bd2 u0 space.flip.flow/.ui.player.PlayerActivity t6}
+screenshot 10-player-21s.png md5=ca864e9af0 bytes=782636 mean=(43, 39, 41) nonblack=100%
+t=21s resumed=mResumedActivity: ActivityRecord{8599bd2 u0 space.flip.flow/.ui.player.PlayerActivity t6}
+player texts after wait: 
+screenshot 11-controls.png md5=856cba80df bytes=686946 mean=(37, 44, 49) nonblack=95%
+player controls: 
+player nodes: 
+no Subtitles button in player controls
