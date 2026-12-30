@@ -271,7 +271,12 @@ public final class RtStreams {
 
             JSONObject data = new JSONObject();
             data.put("streams", streams);
-            JSONArray caps = captionsJson(c, subjectId, detailPath, se, ep);
+            JSONArray caps = null;
+            try {
+                caps = RtLookr.captions(c, streams, se, ep);
+            } catch (Throwable ignored) {
+            }
+            if (caps == null || caps.length() == 0) caps = captionsJson(c, subjectId, detailPath, se, ep);
             if (caps != null && caps.length() > 0) data.put("captions", caps);
             return data;
         } catch (Throwable t) {
