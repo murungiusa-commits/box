@@ -4,6 +4,10 @@
   "minVersionCode": 55,
   "graceDays": 7,
   "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.7.0",
+  "message": "Please update RT Movies to continue using it.",
+  "updateTitle": "Update available",
+  "updateNotes": "",
+  "announcementTitle": "",
   "announcement": "Playback rebuilt on the Lookr source for every title. Total time now shows, skip-forward works, and links heal themselves. Update to v4.7.0.",
   "announcementId": "v4.7.0",
   "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.7.0/RTMovies-4.7.0.apk"
