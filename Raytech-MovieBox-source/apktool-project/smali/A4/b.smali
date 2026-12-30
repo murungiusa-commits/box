@@ -56,7 +56,7 @@
 
     const-string v9, "hakunaymatata.com"
 
-    invoke-static {v0, v9, v6}, Lkotlin/text/t;->O(Ljava/lang/String;Ljava/lang/String;Z)Z
+    invoke-static {v0, v9, v6}, Lkotlin/text/m;->X(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Z)Z
 
     move-result v10
 
@@ -64,7 +64,7 @@
 
     const-string v9, ".mp4"
 
-    invoke-static {v0, v9, v6}, Lkotlin/text/t;->O(Ljava/lang/String;Ljava/lang/String;Z)Z
+    invoke-static {v0, v9, v6}, Lkotlin/text/m;->X(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Z)Z
 
     move-result v10
 
@@ -72,7 +72,7 @@
 
     const-string v9, ".mpd"
 
-    invoke-static {v0, v9, v6}, Lkotlin/text/t;->O(Ljava/lang/String;Ljava/lang/String;Z)Z
+    invoke-static {v0, v9, v6}, Lkotlin/text/m;->X(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Z)Z
 
     move-result v10
 
@@ -80,7 +80,7 @@
 
     const-string v9, ".m3u8"
 
-    invoke-static {v0, v9, v6}, Lkotlin/text/t;->O(Ljava/lang/String;Ljava/lang/String;Z)Z
+    invoke-static {v0, v9, v6}, Lkotlin/text/m;->X(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Z)Z
 
     move-result v10
 
@@ -425,7 +425,7 @@
 
     const-string v5, "hakunaymatata.com"
 
-    invoke-static {v2, v5, v6}, Lkotlin/text/t;->O(Ljava/lang/String;Ljava/lang/String;Z)Z
+    invoke-static {v2, v5, v6}, Lkotlin/text/m;->X(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Z)Z
 
     move-result v2
 

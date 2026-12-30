@@ -201,7 +201,15 @@ def dismiss_popups():
             wait(1.2)
 
 
-def capture_player(prefix, seconds=(2, 5, 9, 14, 20)):
+def capture_player(prefix, seconds=(3, 6, 10, 15, 21)):
+    # Android shows its "Viewing full screen" notice the first time; dismiss it
+    # so the screenshots show the video itself.
+    for _ in range(2):
+        n = find([r"^got it$", r"got it"])
+        if n is None:
+            break
+        tap(n, "full screen notice")
+        wait(1.0)
     last = 0
     for i, t in enumerate(seconds):
         wait(max(0, t - last))
