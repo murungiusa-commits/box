@@ -138,6 +138,16 @@
     :goto_rt_pass
     iget-object v0, v1, LA4/g;->e:Lokhttp3/B;
 
+    iget-object v10, v0, Lokhttp3/B;->a:Lokhttp3/r;
+
+    invoke-virtual {v10}, Lokhttp3/r;->toString()Ljava/lang/String;
+
+    move-result-object v10
+
+    const-string v9, "RTProbe"
+
+    invoke-static {v9, v10}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)V
+
     invoke-virtual {v1, v0}, LA4/g;->b(Lokhttp3/B;)Lokhttp3/F;
 
     move-result-object v0
