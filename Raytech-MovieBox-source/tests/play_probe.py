@@ -323,8 +323,19 @@ def try_search_flow():
     return False
 
 
+def hide_keyboard():
+    try:
+        shown = "mInputShown=true" in sh("dumpsys", "input_method")
+    except Exception:  # noqa: BLE001
+        shown = False
+    if shown:
+        key(4)
+        wait(1.0)
+
+
 def press_play():
     """On a detail page, start playback (handle a series picker if it opens)."""
+    hide_keyboard()
     shot("02b-detail-full.png")
     ns = dump_ui("detail-nodes")
     log("detail nodes: " + " | ".join(
@@ -398,28 +409,23 @@ def main():
     log("resumed: " + resumed_activity())
 
     in_player = False
-    if on_home() and open_detail_from_home():
-        in_player = press_play()
+    # Go through the app's own search: it is the same path a person uses and
+    # lands on a known title ("The Empress S1-S3").
+    if on_home():
+        if open_from_app_search():
+            hide_keyboard()
+            in_player = press_play()
     if not in_player and "PlayerActivity" not in resumed_activity():
         log(f"not in player yet: resumed={resumed_activity()} texts={visible_texts(25)}")
-        # If a detail page is still open, try the app search from home after
-        # going back once; if the launcher is in front, relaunch the app.
-        if "MainActivity" not in resumed_activity():
-            start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
-            wait(7)
-            dismiss_popups()
+        # Fallback: relaunch and tap the hero title on the home screen.
+        start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
+        wait(8)
+        dismiss_popups()
+        wait(2.0)
+        if not on_home():
+            go_home()
             wait(1.5)
-        else:
-            key(4)
-            wait(1.5)
-            log(f"after back: resumed={resumed_activity()} texts={visible_texts(20)}")
-            if "MainActivity" not in resumed_activity():
-                start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
-                wait(7)
-                dismiss_popups()
-                wait(1.5)
-    if not in_player and "PlayerActivity" not in resumed_activity():
-        if open_from_app_search():
+        if on_home() and open_detail_from_home():
             in_player = press_play()
     if in_player or "PlayerActivity" in resumed_activity():
         log("PLAYER OPEN: " + resumed_activity())
