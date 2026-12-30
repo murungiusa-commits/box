@@ -218,6 +218,35 @@ def capture_player(prefix, seconds=(3, 6, 10, 15, 21)):
     log("player texts after wait: " + visible_texts(30))
 
 
+def probe_subtitles():
+    """Show the player controls, open the subtitle menu if there is one."""
+    adb("shell", "input", "tap", str(W // 2), str(int(H * 0.45)))
+    wait(1.5)
+    txt = visible_texts(40)
+    log("player controls: " + txt)
+    ns = dump_ui("player-controls")
+    sub = find([r"^subtitles$", r"subtitle", r"^cc$", r"captions", r"^audio$", r"tracks"])
+    if sub is None:
+        log("no Subtitles button in player controls")
+        return
+    tap(sub, "Subtitles button")
+    wait(1.5)
+    shot("11-subtitle-menu.png")
+    log("subtitle menu: " + visible_texts(40))
+    eng = find([r"^english$", r"english", r"^en$"])
+    if eng is not None:
+        tap(eng, "English subtitle")
+        wait(1.5)
+        shot("12-subtitle-on-00s.png")
+        wait(6)
+        shot("12-subtitle-on-06s.png")
+        wait(6)
+        shot("12-subtitle-on-12s.png")
+        log("after subtitle pick: " + visible_texts(40))
+    else:
+        log("no English entry in subtitle menu")
+
+
 def on_home():
     txt = visible_texts(30)
     return ("Search movies" in txt or "Genres" in txt) and "Appearance" not in txt and "Settings" not in txt.split("|")[0]
@@ -430,6 +459,10 @@ def main():
     if in_player or "PlayerActivity" in resumed_activity():
         log("PLAYER OPEN: " + resumed_activity())
         capture_player("10-player")
+        try:
+            probe_subtitles()
+        except Exception as e:  # noqa: BLE001
+            log(f"subtitle probe error: {e}")
     else:
         log("PLAYER NOT REACHED")
         shot("30-final.png")

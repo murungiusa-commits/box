@@ -332,6 +332,20 @@ public final class RtLookr {
     }
 
     private static JSONArray buildFor(Context c, String sid, int se, int ep) {
+        JSONArray out = buildForInner(c, sid, se, ep);
+        if (out != null && out.length() > 0) {
+            // Remember the Lookr subjectId on the streams so the caption lookup
+            // uses the id space of the catalogue that produced them.
+            try {
+                JSONObject first = out.optJSONObject(0);
+                if (first != null) first.put("_lookrSid", sid);
+            } catch (Throwable ignored) {
+            }
+        }
+        return out;
+    }
+
+    private static JSONArray buildForInner(Context c, String sid, int se, int ep) {
         // Progressive MP4 first (onlyRes=true): direct links, real MP4 index,
         // so ExoPlayer shows the total duration and seeking works. DASH is the
         // last resort (the relay converts it to a progressive fMP4).
@@ -371,6 +385,64 @@ public final class RtLookr {
             }
         }
         return null;
+    }
+
+    /**
+     * Subtitle tracks for a Lookr subject/episode. The h5 caption endpoint keys
+     * its tracks on a Lookr stream id plus the Lookr subjectId, and returns
+     * signed SRT links on the subtitle CDN. Tries the stream ids of the current
+     * play response in order and merges the tracks it finds; null when none.
+     */
+    public static JSONArray captions(Context c, JSONArray streams, int se, int ep) {
+        try {
+            if (streams == null || streams.length() == 0) return null;
+            JSONObject first = streams.optJSONObject(0);
+            String sid = first == null ? "" : first.optString("_lookrSid", "");
+            if (sid.length() == 0) return null;
+            java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<String>();
+            if (streams != null) {
+                for (int i = 0; i < streams.length() && ids.size() < 4; i++) {
+                    JSONObject s = streams.optJSONObject(i);
+                    String id = s == null ? "" : s.optString("id", "");
+                    if (id.length() > 0) ids.add(id);
+                }
+            }
+            if (ids.isEmpty()) return null;
+            JSONArray out = new JSONArray();
+            java.util.HashSet<String> seen = new java.util.HashSet<String>();
+            String h5 = RtSources.h5Host(c);
+            for (String id : ids) {
+                String url = h5 + "/wefeed-h5api-bff/subject/caption?id=" + enc(id)
+                        + "&subjectId=" + enc(sid) + "&se=" + se + "&ep=" + ep;
+                for (int attempt = 0; attempt < 2; attempt++) {
+                    Resp r = h5Get(url, h5Token(c, attempt > 0));
+                    if (r == null) break;
+                    if (r.code == 401 && attempt == 0) continue;
+                    if (r.code != 200) break;
+                    try {
+                        JSONObject root = new JSONObject(r.body);
+                        JSONObject data = root.optJSONObject("data");
+                        JSONArray caps = data == null ? null : data.optJSONArray("captions");
+                        if (caps == null) break;
+                        for (int j = 0; j < caps.length(); j++) {
+                            JSONObject cap = caps.optJSONObject(j);
+                            if (cap == null) continue;
+                            String cu = cap.optString("url", "");
+                            String lan = cap.optString("lan", "");
+                            if (cu.length() == 0 || !seen.add(lan + "|" + cu)) continue;
+                            out.put(cap);
+                        }
+                        break;
+                    } catch (Throwable e) {
+                        break;
+                    }
+                }
+                if (out.length() > 0) break;
+            }
+            return out.length() > 0 ? out : null;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     public static JSONArray seasons(Context c, String sid) {

@@ -267,16 +267,17 @@ public final class RtStreams {
             String detailPath = dp == null ? "" : String.valueOf(dp);
 
             JSONArray streams = playJson(c, subjectId, detailPath, se, ep);
-            if (streams == null || streams.length() == 0) {
-                android.util.Log.d("RTProbe", "playData " + subjectId + " se=" + se + " ep=" + ep + " -> no streams");
-                return null;
-            }
+            if (streams == null || streams.length() == 0) return null;
 
             JSONObject data = new JSONObject();
             data.put("streams", streams);
-            JSONArray caps = captionsJson(c, subjectId, detailPath, se, ep);
+            JSONArray caps = null;
+            try {
+                caps = RtLookr.captions(c, streams, se, ep);
+            } catch (Throwable ignored) {
+            }
+            if (caps == null || caps.length() == 0) caps = captionsJson(c, subjectId, detailPath, se, ep);
             if (caps != null && caps.length() > 0) data.put("captions", caps);
-            android.util.Log.d("RTProbe", "playData " + subjectId + " se=" + se + " ep=" + ep + " -> " + data.toString());
             return data;
         } catch (Throwable t) {
             return null;
