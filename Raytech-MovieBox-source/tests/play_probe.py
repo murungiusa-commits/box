@@ -323,34 +323,39 @@ def press_play():
             log("resumed: " + resumed_activity())
             if "PlayerActivity" in resumed_activity():
                 return True
-            # Episode picker or quality sheet?
             picker = dump_ui("picker-nodes")
             log("picker nodes: " + " | ".join(
                 f"{(p['text'] or p['desc'])[:24]}@{p['c'][0]},{p['c'][1]}{'*' if p['clickable'] else ''}"
-                for p in picker[:60]))
-            for plabels in ([r"^episode\s*1$", r"^e1$", r"^ep\s*1$", r"episode 1", r"^1$", r"^play$"],
-                            [r"episode", r"^e\d+$", r"season"]):
-                pn = find(plabels)
-                if pn is not None:
-                    tap(pn, "picker item")
-                    wait(4.5)
-                    shot("04-picker-tap.png")
-                    log("after picker tap: " + visible_texts(40))
-                    log("resumed: " + resumed_activity())
-                    if "PlayerActivity" in resumed_activity():
-                        return True
-            # Try tapping the first episode row-like box in the lower half.
-            rows = [p for p in picker if p["clickable"] and p["box"][1] > int(H * 0.35)
-                    and (p["text"] or p["desc"]) and not NAV_WORDS.match((p["text"] or p["desc"]).strip())]
-            if rows:
-                rows.sort(key=lambda p: (p["box"][1], p["box"][0]))
-                tap(rows[0], "first lower list item")
-                wait(4.5)
-                shot("05-row-tap.png")
-                log("after row tap: " + visible_texts(40))
+                for p in picker[:80]))
+            # Season & episode sheet: tap the first episode number under the
+            # "Episode" label (the season numbers sit above it).
+            ep_label = None
+            for p in picker:
+                if re.match(r"^episode$", (p["text"] or p["desc"]).strip(), re.I):
+                    ep_label = p
+                    break
+            eps = []
+            if ep_label is not None:
+                ey = ep_label["box"][1]
+                for p in picker:
+                    t = (p["text"] or p["desc"]).strip()
+                    if re.match(r"^\d{1,3}$", t) and p["box"][1] > ey and p["c"][1] < int(H * 0.92):
+                        eps.append(p)
+            if eps:
+                eps.sort(key=lambda p: (p["box"][1], p["box"][0]))
+                tap(eps[0], "first episode number")
+                wait(5.0)
+                shot("04-episode-tap.png")
+                log("after episode tap: " + visible_texts(40))
                 log("resumed: " + resumed_activity())
                 if "PlayerActivity" in resumed_activity():
                     return True
+                wait(3.0)
+                shot("04b-after-episode-wait.png")
+                log("resumed after wait: " + resumed_activity())
+                if "PlayerActivity" in resumed_activity():
+                    return True
+            log("picker tap did not open the player")
     log("NOT FOUND: Play button on the detail page")
     return False
 
