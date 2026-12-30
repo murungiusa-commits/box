@@ -96,8 +96,8 @@ has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
 has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
 has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
 has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
-has    "version bumped to 4.5.20" 'versionName: 4.5.20' apktool-project/apktool.yml
-has    "versionCode bumped to 57" 'versionCode: 57' apktool-project/apktool.yml
+has    "version bumped to 4.7.0" 'versionName: 4.7.0' apktool-project/apktool.yml
+has    "versionCode bumped to 59" 'versionCode: 59' apktool-project/apktool.yml
 has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
 hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
 hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
@@ -152,7 +152,7 @@ hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/
 hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
 hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
 has    "update.json exists" '"minVersionCode"' ../update.json
-has    "update.json is for 4.5.20 / 57" '"latestVersionCode": 57' ../update.json
+has    "update.json is for 4.7.0 / 59" '"latestVersionCode": 59' ../update.json
 has    "update.json has a grace window" '"graceDays": 7' ../update.json
 has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
@@ -190,6 +190,43 @@ has    "RtStreams uses the 4.0.03 client build" '50020133' raytech-module/src/sp
 has    "RtStreams keeps a second client profile" '50020120' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams relays signed streams through a loopback server" 'rt-stream-proxy' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "RtStreams keeps the CDN cookie on the proxy" 'setRequestProperty("Cookie", e.cookie)' raytech-module/src/space/flip/flow/tools/RtStreams.java
+
+# 4.6.0: Lookr provider + live source config + keep-playing
+has    "Lookr provider exists" 'class RtLookr' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "Lookr uses the gogo play-info endpoint" 'subject/play-info' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "Lookr uses the gogo visitor login" 'user/visitor-login' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "Lookr uses the gogo search" 'subject/search/v3' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "Lookr sends the lookr client-info header" 'X-Client-Info' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "Lookr sends LR-Client-Token when no JWT" 'LR-Client-Token' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "Lookr title matching is normalised" 'public static int score' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "RtStreams falls back to Lookr" 'RtLookr.playByTitle' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams builds Lookr streams" 'buildLookrStreams' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams relays Lookr index_web.mpd" 'manifest' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams normalises Lookr duration" 'duration = duration * 1000L' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams self-heals an expired stream" 'healEntry' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams prefetches the next episode" 'prefetchNext' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtStreams tracks resolve failures" 'onResolveFailure' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "Live source config class exists" 'class RtSources' raytech-module/src/space/flip/flow/tools/RtSources.java
+has    "Source config is fetched from the repo" 'source-config.json' raytech-module/src/space/flip/flow/tools/RtSources.java
+has    "Source config has host health tracking" 'public static String[] order' raytech-module/src/space/flip/flow/tools/RtSources.java
+has    "App start bootstraps the source config" 'RtSources.bootstrap' raytech-module/src/space/flip/flow/tools/RtGuard.java
+has    "source-config.json exists" '"lookr"' ../source-config.json
+has    "source-config.json lists the lookr host" 'api.lookr.cloud' ../source-config.json
+
+# 4.7.0: Lookr-only playback, robust title search, duration fallback, H.264 first
+has    "RtStreams resolves through Lookr first" 'RtLookr.playByTitle(c, subjectId, detailPath, se, ep)' raytech-module/src/space/flip/flow/tools/RtStreams.java
+hasnot "RtStreams no longer calls the MovieBox play-info in the resolve path" 'JSONObject pi = mobilePlayInfo(c, subjectId, detailPath, se, ep);' raytech-module/src/space/flip/flow/tools/RtStreams.java
+hasnot "RtStreams no longer calls the UGC fallback" 'first-by-subject?subjectId=' raytech-module/src/space/flip/flow/tools/RtStreams.java
+hasnot "RtStreams no longer calls the resource fallback" 'JSONArray rstreams = resourceStreams(c, subjectId, se, ep);' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "RtLookr uses the catalogue suggestions" 'subject/search-suggest' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "RtLookr builds keyword variants" 'public static String[] queryVariants' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "RtLookr tries the hindi-tagged query" '" hindi"' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "RtLookr tries progressive MP4 first" 'onlyRes = pass == 0' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "RtLookr tries movie and series episode coordinates" 'streamsFor(c, sid, 0, 0, onlyRes)' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "RtStreams exposes the duration fallback" 'public static long playerDuration(long reported)' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "Player uses the duration fallback" 'RtStreams;->playerDuration(J)J' apktool-project/smali/space/flip/flow/ui/player/W.smali
+has    "RtStreams prefers H.264 streams" 'public static int codecRank(String codec)' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "source-config disables moviebox" '"moviebox": false' ../source-config.json
 
 echo
 echo "== Results: $PASS passed, $FAIL failed"

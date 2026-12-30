@@ -100,31 +100,45 @@
     :goto_2a
     invoke-static {p0}, Lspace/flip/flow/tools/RtIdle;->watch(Landroid/content/Context;)V
     :try_end_2d
-    .catchall {:try_start_0 .. :try_end_2d} :catchall_2e
+    .catchall {:try_start_0 .. :try_end_2d} :catchall_33
 
     .line 41
-    goto :goto_2f
+    :try_start_2d
+    invoke-static {p0}, Lspace/flip/flow/tools/RtSources;->bootstrap(Landroid/content/Context;)V
+    :try_end_30
+    .catchall {:try_start_2d .. :try_end_30} :catchall_31
 
-    .line 40
-    :catchall_2e
-    move-exception p0
+    .line 43
+    goto :goto_32
 
     .line 42
-    :goto_2f
+    :catchall_31
+    move-exception p0
+
+    .line 45
+    :goto_32
+    goto :goto_34
+
+    .line 44
+    :catchall_33
+    move-exception p0
+
+    .line 46
+    :goto_34
     return-void
 .end method
 
 .method public static noop(Landroid/content/Intent;)V
     .registers 1
 
-    .line 70
+    .line 74
     return-void
 .end method
 
 .method public static pauseOnMobile(Landroid/content/Context;)Z
     .registers 3
 
-    .line 50
+    .line 54
     const/4 v0, 0x1
 
     :try_start_1
@@ -142,18 +156,18 @@
 
     return p0
 
-    .line 51
+    .line 55
     :catchall_c
     move-exception p0
 
-    .line 52
+    .line 56
     return v0
 .end method
 
 .method public static prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
     .registers 3
 
-    .line 45
+    .line 49
     const-string v0, "raytech_tools"
 
     const/4 v1, 0x0
@@ -168,7 +182,7 @@
 .method public static resumeOnWifi(Landroid/content/Context;)Z
     .registers 3
 
-    .line 58
+    .line 62
     const/4 v0, 0x0
 
     :try_start_1
@@ -186,17 +200,17 @@
 
     return p0
 
-    .line 59
+    .line 63
     :catchall_c
     move-exception p0
 
-    .line 60
+    .line 64
     return v0
 .end method
 
 .method public static set(ZZ)V
     .registers 2
 
-    .line 66
+    .line 70
     return-void
 .end method

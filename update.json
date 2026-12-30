@@ -1,10 +1,10 @@
 {
-  "latestVersionCode": 57,
-  "latestVersionName": "4.5.20",
+  "latestVersionCode": 59,
+  "latestVersionName": "4.7.0",
   "minVersionCode": 55,
   "graceDays": 7,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.5.20",
-  "announcement": "All movies and shows now stream reliably, including every DASH title. Update to v4.5.20.",
-  "announcementId": "v4.5.20",
-  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.5.20/RTMovies-4.5.20.apk"
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.7.0",
+  "announcement": "Playback rebuilt on the Lookr source for every title. Total time now shows, skip-forward works, and links heal themselves. Update to v4.7.0.",
+  "announcementId": "v4.7.0",
+  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.7.0/RTMovies-4.7.0.apk"
 }

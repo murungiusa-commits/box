@@ -335,6 +335,10 @@
 
     move-result-wide v5
 
+    invoke-static {v5, v6}, Lspace/flip/flow/tools/RtStreams;->playerDuration(J)J
+
+    move-result-wide v5
+
     new-instance p1, Ljava/lang/Long;
 
     invoke-direct {p1, v5, v6}, Ljava/lang/Long;-><init>(J)V

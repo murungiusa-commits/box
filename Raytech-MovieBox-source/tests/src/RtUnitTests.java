@@ -4,7 +4,9 @@ import space.flip.flow.tools.RtBridge;
 import space.flip.flow.tools.RtDownloads;
 import space.flip.flow.tools.RtFeatures;
 import space.flip.flow.tools.RtIntegrity;
+import space.flip.flow.tools.RtLookr;
 import space.flip.flow.tools.RtSettings;
+import space.flip.flow.tools.RtSources;
 import space.flip.flow.tools.RtStreams;
 import space.flip.flow.tools.RtTransfer;
 import space.flip.flow.tools.RtUpdate;
@@ -233,6 +235,39 @@ public final class RtUnitTests {
                 RtStreams.buildTagForTest(1700000000000L));
         check("build tag starts with the timestamp",
                 RtStreams.buildTagForTest(1700000000123L).startsWith("1700000000123."));
+        // ---- 4.6.0: Lookr provider title matching + source config helpers
+        eq("norm drops [Hindi] tags", "avatar", RtLookr.norm("Avatar [Hindi]"));
+        eq("norm drops (year) and punctuation", "the dark knight", RtLookr.norm("The Dark Knight (2008)!"));
+        eq("score exact after normalisation", 100, RtLookr.score("Avatar", "Avatar [Hindi]"));
+        eq("score unrelated title is 0", 0, RtLookr.score("Lucifer", "King [Hindi][CAM]"));
+        check("score prefix match is high", RtLookr.score("Breaking Bad", "Breaking Bad [Hindi]") >= 85);
+        eq("slugTitle lifts the movie name", "lucifer", RtLookr.slugTitle("lucifer-UQASHYbVPB2"));
+        eq("slugTitle keeps multi word titles", "avatar the way of water", RtLookr.slugTitle("/movies/avatar-the-way-of-water-AbC123"));
+        eq("cleanTitle removes the season range", "Lucifer", RtLookr.cleanTitle("Lucifer S1-S6"));
+        eq("cleanTitle is a no-op otherwise", "Avatar", RtLookr.cleanTitle("Avatar"));
+        eq("refresh minutes clamped to 15", 15L * 60L * 1000L, RtSources.refreshMsForTest(5));
+        eq("refresh minutes default on 0", 360L * 60L * 1000L, RtSources.refreshMsForTest(0));
+        String[] cleanedHosts = RtSources.cleanHostsForTest(" https://A.test/ ", "https://a.test", "HTTPS://B.test");
+        eq("host list is trimmed/deduped", 2, cleanedHosts.length);
+        eq("host list is lowercased", "https://a.test", cleanedHosts[0]);
+        // ---- 4.7.0: keyword variants, H.264 ranking, duration fallback
+        eq("plainTitle drops [Hindi]", "Avatar", RtLookr.plainTitle("Avatar [Hindi]"));
+        eq("plainTitle drops (year)", "The Dark Knight", RtLookr.plainTitle("The Dark Knight (2008)"));
+        String[] qv = RtLookr.queryVariants("Avatar [Hindi]");
+        check("queryVariants starts with the title", qv.length > 0 && qv[0].equals("Avatar [Hindi]"));
+        boolean hasPlainHindi = false;
+        for (int i = 0; i < qv.length; i++) if (qv[i].equals("Avatar hindi")) hasPlainHindi = true;
+        check("queryVariants adds the hindi-tagged plain title", hasPlainHindi);
+        eq("codecRank h264", 0, RtStreams.codecRank("h264"));
+        eq("codecRank avc", 0, RtStreams.codecRank("avc1"));
+        eq("codecRank hevc", 1, RtStreams.codecRank("hevc"));
+        eq("codecRank h265", 1, RtStreams.codecRank("h265"));
+        eq("codecRank unknown", 2, RtStreams.codecRank("vp9"));
+        RtStreams.lastDurationMs = 5400000L;
+        eq("playerDuration keeps a known duration", 60000L, RtStreams.playerDuration(60000L));
+        eq("playerDuration falls back on unset", 5400000L, RtStreams.playerDuration(-9223372036854775807L));
+        eq("playerDuration falls back on zero", 5400000L, RtStreams.playerDuration(0L));
+        RtStreams.lastDurationMs = 0L;
         System.out.println("RtUnitTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

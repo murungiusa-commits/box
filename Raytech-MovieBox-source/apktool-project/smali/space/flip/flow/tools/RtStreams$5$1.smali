@@ -1,4 +1,4 @@
-.class Lspace/flip/flow/tools/RtStreams$4$1;
+.class Lspace/flip/flow/tools/RtStreams$5$1;
 .super Ljava/lang/Object;
 .source "RtStreams.java"
 
@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RtStreams$4;->run()V
+    value = Lspace/flip/flow/tools/RtStreams$5;->run()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,13 +18,13 @@
 
 
 # instance fields
-.field final synthetic this$0:Lspace/flip/flow/tools/RtStreams$4;
+.field final synthetic this$0:Lspace/flip/flow/tools/RtStreams$5;
 
 .field final synthetic val$s:Ljava/net/Socket;
 
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RtStreams$4;Ljava/net/Socket;)V
+.method constructor <init>(Lspace/flip/flow/tools/RtStreams$5;Ljava/net/Socket;)V
     .registers 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,10 +32,10 @@
         }
     .end annotation
 
-    .line 1303
-    iput-object p1, p0, Lspace/flip/flow/tools/RtStreams$4$1;->this$0:Lspace/flip/flow/tools/RtStreams$4;
+    .line 1393
+    iput-object p1, p0, Lspace/flip/flow/tools/RtStreams$5$1;->this$0:Lspace/flip/flow/tools/RtStreams$5;
 
-    iput-object p2, p0, Lspace/flip/flow/tools/RtStreams$4$1;->val$s:Ljava/net/Socket;
+    iput-object p2, p0, Lspace/flip/flow/tools/RtStreams$5$1;->val$s:Ljava/net/Socket;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -47,11 +47,11 @@
 .method public run()V
     .registers 2
 
-    .line 1306
-    iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$4$1;->val$s:Ljava/net/Socket;
+    .line 1396
+    iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$5$1;->val$s:Ljava/net/Socket;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtStreams;->-$$Nest$smhandleProxy(Ljava/net/Socket;)V
 
-    .line 1307
+    .line 1397
     return-void
 .end method

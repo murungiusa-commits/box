@@ -1,3 +1,47 @@
+# RT Movies 4.7.0 - Lookr-only playback, robust titles, real duration/seek
+
+- Stream resolver order (RtStreams.playJson): **Lookr provider (RtLookr) only**.
+  The MovieBox mobile play-info/v2 and UGC resolvers are no longer called.
+  `source-config.json` sets `enabled.moviebox=false`; `RtSources` ignores
+  MovieBox and keeps Lookr enabled.
+- RtLookr: visitor-login (`/wefeed-gogo-bff/user/visitor-login`) -> h5 detail
+  title -> multi-variant search (exact title, plain title, title/plain + "hindi",
+  search-suggest words) -> score-ranked best match (`findBest`, threshold 60)
+  -> `subject/play-info` (`onlyRes=true` progressive MP4 first, DASH via relay
+  as fallback). Coordinates: (se, ep) -> (0, 0) -> (1, 1), season clamp, then
+  `onlyRes=false` retry when the MP4 pass is empty.
+- `playByTitle(subjectId, detailPath, se, ep)`: h5 detail with the numeric id,
+  else `detailTitle()` (title text or slug), and a slug fallback
+  (`avatar-UQASHYbVPB2` -> "avatar") when both fail.
+- Stream order: H.264 before HEVC (`RtStreams.codecRank`), then resolution
+  descending. MP4 durations are reported in milliseconds.
+- Player duration fallback: `W.smali` calls `RtStreams.playerDuration(posMs)`
+  when the player's own duration is unknown; it returns the last resolved
+  stream's duration (`RtStreams.lastDurationMs`).
+- DASH fallback relay: streams segments into memory as it plays; Range/seek
+  requests are served from the already fetched chunks (or fetch forward from
+  the next chunk) instead of re-downloading the whole file. `moov` mvhd still
+  carries the manifest duration.
+- Version 4.7.0 / versionCode 59.
+
+# RT Movies 4.6.0 - Lookr provider + self-healing playback + live source config
+
+- Stream resolver order (RtStreams.playJson): MovieBox mobile play-info/v2 ->
+  UGC download path -> **Lookr provider (RtLookr)** -> resource list / UGC.
+- RtLookr: visitor-login (`/wefeed-gogo-bff/user/visitor-login`) -> h5 detail
+  title -> `subject/search/v3` -> `subject/play-info` (onlyRes MP4 list first,
+  DASH via relay as fallback). Title matching is `RtLookr.score()` (>= 60).
+- Relay: ProxyEntry now carries `manifest` (index_web.mpd for Lookr), the
+  resolve context (subjectId/detailPath/se/ep) and heals itself on 403/404/410
+  or network error by re-resolving and retrying.
+- RtSources: `source-config.json` (repo root) is fetched on app start from
+  raw.githubusercontent.com/murungiusa-commits/box/main/source-config.json;
+  hosts / Lookr client profile / playback switches are editable there without
+  shipping a new APK. Host health is stored in SharedPreferences.
+- Prefetch: after a successful resolve, ep+1 is resolved in the background and
+  cached (guard: RtStreams.PREFETCHING).
+- Version 4.6.0 / versionCode 58.
+
 # RT Movies - Streaming Fix Guide (for AI agents)
 
 ## Latest (4.5.20)

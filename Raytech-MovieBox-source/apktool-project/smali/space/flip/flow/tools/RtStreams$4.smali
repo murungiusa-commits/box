@@ -3,12 +3,12 @@
 .source "RtStreams.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Ljava/util/Comparator;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RtStreams;->ensureProxy()I
+    value = Lspace/flip/flow/tools/RtStreams;->buildStreamsFromPlayInfo(Lorg/json/JSONArray;Z)Lorg/json/JSONArray;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -16,23 +16,22 @@
     name = null
 .end annotation
 
-
-# instance fields
-.field final synthetic val$ss:Ljava/net/ServerSocket;
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Ljava/util/Comparator<",
+        "[",
+        "Ljava/lang/Object;",
+        ">;"
+    }
+.end annotation
 
 
 # direct methods
-.method constructor <init>(Ljava/net/ServerSocket;)V
-    .registers 2
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
+.method constructor <init>()V
+    .registers 1
 
-    .line 1297
-    iput-object p1, p0, Lspace/flip/flow/tools/RtStreams$4;->val$ss:Ljava/net/ServerSocket;
-
+    .line 1284
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -40,72 +39,76 @@
 
 
 # virtual methods
-.method public run()V
-    .registers 4
+.method public bridge synthetic compare(Ljava/lang/Object;Ljava/lang/Object;)I
+    .registers 3
 
-    .line 1300
-    nop
+    .line 1284
+    check-cast p1, [Ljava/lang/Object;
 
-    :goto_1
-    iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$4;->val$ss:Ljava/net/ServerSocket;
+    check-cast p2, [Ljava/lang/Object;
 
-    invoke-virtual {v0}, Ljava/net/ServerSocket;->isClosed()Z
+    invoke-virtual {p0, p1, p2}, Lspace/flip/flow/tools/RtStreams$4;->compare([Ljava/lang/Object;[Ljava/lang/Object;)I
 
-    move-result v0
+    move-result p1
 
-    if-nez v0, :cond_2c
+    return p1
+.end method
 
-    .line 1302
-    :try_start_9
-    iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$4;->val$ss:Ljava/net/ServerSocket;
+.method public compare([Ljava/lang/Object;[Ljava/lang/Object;)I
+    .registers 5
 
-    invoke-virtual {v0}, Ljava/net/ServerSocket;->accept()Ljava/net/Socket;
+    .line 1288
+    const/4 v0, 0x2
 
-    move-result-object v0
+    aget-object v1, p1, v0
 
-    .line 1303
-    new-instance v1, Ljava/lang/Thread;
+    check-cast v1, Ljava/lang/Integer;
 
-    new-instance v2, Lspace/flip/flow/tools/RtStreams$4$1;
+    invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
 
-    invoke-direct {v2, p0, v0}, Lspace/flip/flow/tools/RtStreams$4$1;-><init>(Lspace/flip/flow/tools/RtStreams$4;Ljava/net/Socket;)V
+    move-result v1
 
-    invoke-direct {v1, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+    .line 1289
+    aget-object v0, p2, v0
 
-    .line 1309
-    const/4 v0, 0x1
+    check-cast v0, Ljava/lang/Integer;
 
-    invoke-virtual {v1, v0}, Ljava/lang/Thread;->setDaemon(Z)V
-
-    .line 1310
-    invoke-virtual {v1}, Ljava/lang/Thread;->start()V
-    :try_end_20
-    .catchall {:try_start_9 .. :try_end_20} :catchall_21
-
-    goto :goto_2b
-
-    .line 1311
-    :catchall_21
-    move-exception v0
-
-    .line 1312
-    iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$4;->val$ss:Ljava/net/ServerSocket;
-
-    invoke-virtual {v0}, Ljava/net/ServerSocket;->isClosed()Z
+    invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
 
     move-result v0
 
-    if-eqz v0, :cond_2b
+    .line 1290
+    if-eq v1, v0, :cond_18
 
-    goto :goto_2c
+    invoke-static {v1, v0}, Ljava/lang/Integer;->compare(II)I
 
-    .line 1313
-    :cond_2b
-    :goto_2b
-    goto :goto_1
+    move-result p1
 
-    .line 1315
-    :cond_2c
-    :goto_2c
-    return-void
+    return p1
+
+    .line 1291
+    :cond_18
+    const/4 v0, 0x0
+
+    aget-object p2, p2, v0
+
+    check-cast p2, Ljava/lang/Integer;
+
+    invoke-virtual {p2}, Ljava/lang/Integer;->intValue()I
+
+    move-result p2
+
+    aget-object p1, p1, v0
+
+    check-cast p1, Ljava/lang/Integer;
+
+    invoke-virtual {p1}, Ljava/lang/Integer;->intValue()I
+
+    move-result p1
+
+    invoke-static {p2, p1}, Ljava/lang/Integer;->compare(II)I
+
+    move-result p1
+
+    return p1
 .end method

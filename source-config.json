@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "refreshMinutes": 360,
+  "enabled": {
+    "moviebox": false,
+    "lookr": true
+  },
+  "lookr": {
+    "hosts": [
+      "https://api.lookr.cloud"
+    ],
+    "package_name": "com.wecloud.lookr",
+    "version_name": "3.0.12.0414.03",
+    "version_code": 312,
+    "os_version": "14",
+    "brand": "Google",
+    "model": "Pixel 7",
+    "region": "US",
+    "timezone": "Asia/Kolkata",
+    "sp_code": "40401"
+  },
+  "moviebox": {
+    "hosts": [
+      "https://api.inmoviebox.com",
+      "https://api.aoneroom.com",
+      "https://api6.aoneroom.com",
+      "https://api5.aoneroom.com",
+      "https://api4.aoneroom.com"
+    ]
+  },
+  "h5": {
+    "host": "https://h5-api.aoneroom.com",
+    "app": "moviebox"
+  },
+  "playback": {
+    "autoHeal": true,
+    "prefetchNext": true,
+    "cacheTtlMinutes": 10,
+    "minTitleScore": 60
+  }
+}

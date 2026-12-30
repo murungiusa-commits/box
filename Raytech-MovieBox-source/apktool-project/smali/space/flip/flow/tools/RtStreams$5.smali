@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RtStreams;->streamDash(Ljava/io/OutputStream;Ljava/net/Socket;Ljava/lang/String;Ljava/lang/String;)V
+    value = Lspace/flip/flow/tools/RtStreams;->ensureProxy()I
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,32 +18,20 @@
 
 
 # instance fields
-.field final synthetic val$base:Ljava/lang/String;
-
-.field final synthetic val$cookie:Ljava/lang/String;
-
-.field final synthetic val$vc:[[B
-
-.field final synthetic val$vn:Ljava/lang/String;
+.field final synthetic val$ss:Ljava/net/ServerSocket;
 
 
 # direct methods
-.method constructor <init>([[BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-    .registers 5
+.method constructor <init>(Ljava/net/ServerSocket;)V
+    .registers 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 1712
-    iput-object p1, p0, Lspace/flip/flow/tools/RtStreams$5;->val$vc:[[B
-
-    iput-object p2, p0, Lspace/flip/flow/tools/RtStreams$5;->val$base:Ljava/lang/String;
-
-    iput-object p3, p0, Lspace/flip/flow/tools/RtStreams$5;->val$vn:Ljava/lang/String;
-
-    iput-object p4, p0, Lspace/flip/flow/tools/RtStreams$5;->val$cookie:Ljava/lang/String;
+    .line 1387
+    iput-object p1, p0, Lspace/flip/flow/tools/RtStreams$5;->val$ss:Ljava/net/ServerSocket;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -53,42 +41,71 @@
 
 # virtual methods
 .method public run()V
-    .registers 5
+    .registers 4
 
-    .line 1714
-    iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$5;->val$vc:[[B
+    .line 1390
+    nop
 
-    iget-object v1, p0, Lspace/flip/flow/tools/RtStreams$5;->val$base:Ljava/lang/String;
+    :goto_1
+    iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$5;->val$ss:Ljava/net/ServerSocket;
 
-    iget-object v2, p0, Lspace/flip/flow/tools/RtStreams$5;->val$vn:Ljava/lang/String;
+    invoke-virtual {v0}, Ljava/net/ServerSocket;->isClosed()Z
 
-    new-instance v3, Ljava/lang/StringBuilder;
+    move-result v0
 
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+    if-nez v0, :cond_2c
 
-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    .line 1392
+    :try_start_9
+    iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$5;->val$ss:Ljava/net/ServerSocket;
 
-    move-result-object v1
+    invoke-virtual {v0}, Ljava/net/ServerSocket;->accept()Ljava/net/Socket;
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v0
 
-    move-result-object v1
+    .line 1393
+    new-instance v1, Ljava/lang/Thread;
 
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    new-instance v2, Lspace/flip/flow/tools/RtStreams$5$1;
 
-    move-result-object v1
+    invoke-direct {v2, p0, v0}, Lspace/flip/flow/tools/RtStreams$5$1;-><init>(Lspace/flip/flow/tools/RtStreams$5;Ljava/net/Socket;)V
 
-    iget-object v2, p0, Lspace/flip/flow/tools/RtStreams$5;->val$cookie:Ljava/lang/String;
+    invoke-direct {v1, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
-    const/4 v3, 0x1
+    .line 1399
+    const/4 v0, 0x1
 
-    invoke-static {v1, v2, v3}, Lspace/flip/flow/tools/RtStreams;->-$$Nest$smfetchBytesRetry(Ljava/lang/String;Ljava/lang/String;I)[B
+    invoke-virtual {v1, v0}, Ljava/lang/Thread;->setDaemon(Z)V
 
-    move-result-object v1
+    .line 1400
+    invoke-virtual {v1}, Ljava/lang/Thread;->start()V
+    :try_end_20
+    .catchall {:try_start_9 .. :try_end_20} :catchall_21
 
-    const/4 v2, 0x0
+    goto :goto_2b
 
-    aput-object v1, v0, v2
+    .line 1401
+    :catchall_21
+    move-exception v0
 
+    .line 1402
+    iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$5;->val$ss:Ljava/net/ServerSocket;
+
+    invoke-virtual {v0}, Ljava/net/ServerSocket;->isClosed()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_2b
+
+    goto :goto_2c
+
+    .line 1403
+    :cond_2b
+    :goto_2b
+    goto :goto_1
+
+    .line 1405
+    :cond_2c
+    :goto_2c
     return-void
 .end method

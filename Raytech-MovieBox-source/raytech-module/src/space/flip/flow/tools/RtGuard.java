@@ -37,6 +37,10 @@ public final class RtGuard {
                 app.registerReceiver(receiver, filter);
             }
             RtIdle.watch(app);
+            try {
+                RtSources.bootstrap(app);
+            } catch (Throwable ignored2) {
+            }
         } catch (Throwable ignored) {
         }
     }

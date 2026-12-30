@@ -3,12 +3,12 @@
 .source "RtStreams.java"
 
 # interfaces
-.implements Ljava/util/Comparator;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RtStreams;->buildStreams(Lorg/json/JSONArray;)Lorg/json/JSONArray;
+    value = Lspace/flip/flow/tools/RtStreams;->prefetchNext(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;II)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -16,22 +16,39 @@
     name = null
 .end annotation
 
-.annotation system Ldalvik/annotation/Signature;
-    value = {
-        "Ljava/lang/Object;",
-        "Ljava/util/Comparator<",
-        "[",
-        "Ljava/lang/Object;",
-        ">;"
-    }
-.end annotation
+
+# instance fields
+.field final synthetic val$app:Landroid/content/Context;
+
+.field final synthetic val$detailPath:Ljava/lang/String;
+
+.field final synthetic val$ep:I
+
+.field final synthetic val$se:I
+
+.field final synthetic val$subjectId:Ljava/lang/String;
 
 
 # direct methods
-.method constructor <init>()V
-    .registers 1
+.method constructor <init>(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;II)V
+    .registers 6
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    .line 891
+    .line 208
+    iput-object p1, p0, Lspace/flip/flow/tools/RtStreams$2;->val$app:Landroid/content/Context;
+
+    iput-object p2, p0, Lspace/flip/flow/tools/RtStreams$2;->val$subjectId:Ljava/lang/String;
+
+    iput-object p3, p0, Lspace/flip/flow/tools/RtStreams$2;->val$detailPath:Ljava/lang/String;
+
+    iput p4, p0, Lspace/flip/flow/tools/RtStreams$2;->val$se:I
+
+    iput p5, p0, Lspace/flip/flow/tools/RtStreams$2;->val$ep:I
+
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -39,46 +56,53 @@
 
 
 # virtual methods
-.method public bridge synthetic compare(Ljava/lang/Object;Ljava/lang/Object;)I
-    .registers 3
+.method public run()V
+    .registers 6
 
-    .line 891
-    check-cast p1, [Ljava/lang/Object;
+    .line 212
+    :try_start_0
+    invoke-static {}, Lspace/flip/flow/tools/RtStreams;->-$$Nest$sfgetPREFETCHING()Ljava/lang/ThreadLocal;
 
-    check-cast p2, [Ljava/lang/Object;
+    move-result-object v0
 
-    invoke-virtual {p0, p1, p2}, Lspace/flip/flow/tools/RtStreams$2;->compare([Ljava/lang/Object;[Ljava/lang/Object;)I
+    sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
-    move-result p1
+    invoke-virtual {v0, v1}, Ljava/lang/ThreadLocal;->set(Ljava/lang/Object;)V
 
-    return p1
-.end method
+    .line 213
+    iget-object v0, p0, Lspace/flip/flow/tools/RtStreams$2;->val$app:Landroid/content/Context;
 
-.method public compare([Ljava/lang/Object;[Ljava/lang/Object;)I
-    .registers 4
+    iget-object v1, p0, Lspace/flip/flow/tools/RtStreams$2;->val$subjectId:Ljava/lang/String;
 
-    .line 894
-    const/4 v0, 0x0
+    iget-object v2, p0, Lspace/flip/flow/tools/RtStreams$2;->val$detailPath:Ljava/lang/String;
 
-    aget-object p2, p2, v0
+    iget v3, p0, Lspace/flip/flow/tools/RtStreams$2;->val$se:I
 
-    check-cast p2, Ljava/lang/Integer;
+    iget v4, p0, Lspace/flip/flow/tools/RtStreams$2;->val$ep:I
 
-    invoke-virtual {p2}, Ljava/lang/Integer;->intValue()I
+    add-int/lit8 v4, v4, 0x1
 
-    move-result p2
+    invoke-static {v0, v1, v2, v3, v4}, Lspace/flip/flow/tools/RtStreams;->-$$Nest$smplayJsonInner(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;II)Lorg/json/JSONArray;
+    :try_end_18
+    .catchall {:try_start_0 .. :try_end_18} :catchall_19
 
-    aget-object p1, p1, v0
+    goto :goto_1a
 
-    check-cast p1, Ljava/lang/Integer;
+    .line 214
+    :catchall_19
+    move-exception v0
 
-    invoke-virtual {p1}, Ljava/lang/Integer;->intValue()I
+    .line 216
+    :goto_1a
+    invoke-static {}, Lspace/flip/flow/tools/RtStreams;->-$$Nest$sfgetPREFETCHING()Ljava/lang/ThreadLocal;
 
-    move-result p1
+    move-result-object v0
 
-    invoke-static {p2, p1}, Ljava/lang/Integer;->compare(II)I
+    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->remove()V
 
-    move-result p1
+    .line 217
+    nop
 
-    return p1
+    .line 218
+    return-void
 .end method

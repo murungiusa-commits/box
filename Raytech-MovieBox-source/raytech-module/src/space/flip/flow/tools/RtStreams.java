@@ -118,6 +118,13 @@ public final class RtStreams {
     private static String sClientInfo;
     private static String sUserAgent;
 
+    /** Application context for background re-resolve (relay auto-heal). */
+    private static volatile Context sAppCtx;
+    /** {subjectId, detailPath, se, ep} of the playJson call on this thread. */
+    private static final ThreadLocal<String[]> RESOLVE_CTX = new ThreadLocal<String[]>();
+    /** Guards the next-episode prefetch against recursing into itself. */
+    private static final ThreadLocal<Boolean> PREFETCHING = new ThreadLocal<Boolean>();
+
     private RtStreams() {
     }
 
@@ -144,10 +151,79 @@ public final class RtStreams {
     // ------------------------------------------------------------------ public
 
     /**
+     * Duration of the most recently built stream (ms). Used by the player as a
+     * fallback when ExoPlayer reports an unknown duration (0 / TIME_UNSET), so
+     * the progress bar and total time still show. 4.7.0.
+     */
+    public static volatile long lastDurationMs;
+
+    /** Keep ExoPlayer's duration when known, else fall back to the stream's. */
+    public static long playerDuration(long reported) {
+        if (reported > 0 && reported != Long.MAX_VALUE) return reported;
+        long d = lastDurationMs;
+        return d > 0 ? d : 0L;
+    }
+
+    private static void rememberDuration(long ms) {
+        if (ms > 0) lastDurationMs = ms;
+    }
+
+    /**
      * Resolve playable streams for a subject/episode. Returns null when the
      * signed gateway could not give us any real source.
      */
     public static JSONArray playJson(Context c, String subjectId, String detailPath, int se, int ep) {
+        try {
+            if (subjectId == null || subjectId.trim().length() == 0) return null;
+            if (c != null) {
+                Context app = c.getApplicationContext();
+                sAppCtx = app == null ? c : app;
+            }
+            RESOLVE_CTX.set(new String[]{subjectId.trim(), detailPath == null ? "" : detailPath,
+                    String.valueOf(se), String.valueOf(ep)});
+            JSONArray out = playJsonInner(c, subjectId, detailPath, se, ep);
+            if (out != null && out.length() > 0) {
+                RtSources.onResolveSuccess(c);
+                prefetchNext(c, subjectId, detailPath, se, ep);
+            } else {
+                RtSources.onResolveFailure(c);
+            }
+            return out;
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            RESOLVE_CTX.remove();
+        }
+    }
+
+    /** Background warm-up of the next episode: the signed links expire fast. */
+    private static void prefetchNext(final Context c, final String subjectId, final String detailPath,
+                                     final int se, final int ep) {
+        try {
+            if (c == null || subjectId == null) return;
+            if (se <= 0 && ep <= 0) return; // movie: nothing to warm up
+            if (Boolean.TRUE.equals(PREFETCHING.get())) return;
+            if (!RtSources.prefetchNext(c)) return;
+            final Context app = c.getApplicationContext() == null ? c : c.getApplicationContext();
+            Thread t = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        PREFETCHING.set(Boolean.TRUE);
+                        playJsonInner(app, subjectId, detailPath, se, ep + 1);
+                    } catch (Throwable ignored) {
+                    } finally {
+                        PREFETCHING.remove();
+                    }
+                }
+            }, "rt-prepare-next");
+            t.setDaemon(true);
+            t.start();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static JSONArray playJsonInner(Context c, String subjectId, String detailPath, int se, int ep) {
         try {
             if (subjectId == null || subjectId.trim().length() == 0) return null;
             subjectId = subjectId.trim();
@@ -158,70 +234,13 @@ public final class RtStreams {
                 return cached.json;
             }
 
-            // Primary: signed mobile play-info/v2 with the current build tag and
-            // viewer address. The server returns the real CDN stream (DASH
-            // index.mpd + signCookie); the 23s update notice clip is filtered out.
-            JSONObject pi = mobilePlayInfo(c, subjectId, detailPath, se, ep);
-            JSONObject pid = pi == null ? null : pi.optJSONObject("data");
-            if (pid == null && pi != null && pi.has("streams")) pid = pi;
-            if (pid != null) {
-                JSONArray pstreams = pid.optJSONArray("streams");
-                if (pstreams == null) pstreams = pid.optJSONArray("streamList");
-                if (pstreams == null) pstreams = pid.optJSONArray("list");
-                if (pstreams != null && pstreams.length() > 0) {
-                    JSONArray filtered = buildStreamsFromPlayInfo(pstreams);
-                    if (filtered != null && filtered.length() > 0) {
-                        CACHE.put(cacheKey, new CacheEntry(filtered));
-                        return filtered;
-                    }
-                }
-            }
-
-            // Fallback: the UGC download path (direct mp4 URLs).
-            JSONObject first = api(c, "GET",
-                    BFF + "/ugc/video/first-by-subject?subjectId=" + enc(subjectId), null);
-            JSONObject data = first == null ? null : first.optJSONObject("data");
-            if (data != null) {
-                String ugcId = data.optString("ugcVideoId", "");
-                String cid = "";
-                JSONObject col = data.optJSONObject("belongToCollection");
-                if (col != null) cid = col.optString("collectionId", "");
-
-                JSONArray items = null;
-
-                if (se > 0 && ep > 0 && cid.length() > 0 && !"0".equals(cid)) {
-                    items = findEpisode(c, cid, se, ep);
-                }
-
-                if ((items == null || items.length() == 0) && ugcId.length() > 0 && !"0".equals(ugcId)) {
-                    JSONObject dl = api(c, "GET", BFF + "/ugc/video/download?ugcVideoId=" + enc(ugcId), null);
-                    JSONObject dd = dl == null ? null : dl.optJSONObject("data");
-                    if (dd != null) items = dd.optJSONArray("items");
-                }
-
-                if ((items == null || items.length() == 0) && cid.length() > 0 && !"0".equals(cid)) {
-                    JSONObject listed = api(c, "GET",
-                            BFF + "/ugc/collection/download-list?collectionId=" + enc(cid)
-                                    + "&page=1&perPage=1", null);
-                    JSONObject ld = listed == null ? null : listed.optJSONObject("data");
-                    if (ld != null && ld.optJSONArray("items") != null && ld.optJSONArray("items").length() > 0) {
-                        items = new JSONArray();
-                        items.put(ld.optJSONArray("items").opt(0));
-                    }
-                }
-
-                JSONArray out = buildStreams(items);
-                if (out != null && out.length() > 0) {
-                    CACHE.put(cacheKey, new CacheEntry(out));
-                    return out;
-                }
-            }
-
-            // Last fallback: resource list / UGC direct files.
-            JSONArray rstreams = resourceStreams(c, subjectId, se, ep);
-            if (rstreams != null && rstreams.length() > 0) {
-                CACHE.put(cacheKey, new CacheEntry(rstreams));
-                return rstreams;
+            // Lookr is the stream source for every title (4.7.0). The MovieBox
+            // gateway and UGC paths are no longer called: they answered first
+            // with streams that did not play and blocked Lookr.
+            JSONArray lookrStreams = RtLookr.playByTitle(c, subjectId, detailPath, se, ep);
+            if (lookrStreams != null && lookrStreams.length() > 0) {
+                CACHE.put(cacheKey, new CacheEntry(lookrStreams));
+                return lookrStreams;
             }
             return null;
         } catch (Throwable t) {
@@ -1013,6 +1032,13 @@ public final class RtStreams {
             if (saved != null && saved.length() > 0) bases.add(saved);
             for (String b : BASES) if (!bases.contains(b)) bases.add(b);
             if (bases.isEmpty()) bases.add(DEFAULT_BASE);
+            try {
+                String[] ordered = RtSources.order(c, "moviebox", bases.toArray(new String[0]));
+                bases = new ArrayList<String>();
+                for (String x : ordered) bases.add(x);
+                for (String x : RtSources.movieboxHosts(c)) if (!bases.contains(x)) bases.add(x);
+            } catch (Throwable ignored) {
+            }
 
             String dp = detailPath == null ? "" : detailPath.trim();
             String playerBase = "https://moviebox.ph";
@@ -1061,14 +1087,21 @@ public final class RtStreams {
                 captureTokenFromConn(conn, fullUrl, c);
                 String body = readBody(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
                 conn.disconnect();
-                if (code != 200 || body == null || body.length() == 0) continue;
+                if (code != 200 || body == null || body.length() == 0) {
+                    RtSources.note(c, "moviebox", base, false);
+                    continue;
+                }
                 JSONObject root;
                 try {
                     root = new JSONObject(body);
                 } catch (Throwable e) {
+                    RtSources.note(c, "moviebox", base, false);
                     continue;
                 }
-                if (root.optInt("code", 0) != 0) continue;
+                if (root.optInt("code", 0) != 0) {
+                    RtSources.note(c, "moviebox", base, false);
+                    continue;
+                }
 
                 JSONObject data = root.optJSONObject("data");
                 if (data == null) data = root;
@@ -1079,6 +1112,7 @@ public final class RtStreams {
 
                 JSONArray built = buildStreamsFromPlayInfo(pstreams);
                 if (built != null && built.length() > 0) {
+                    RtSources.note(c, "moviebox", base, true);
                     return root;
                 }
                 if (firstRoot == null) firstRoot = root;
@@ -1165,9 +1199,23 @@ public final class RtStreams {
     }
 
     private static JSONArray buildStreamsFromPlayInfo(JSONArray streams) {
+        return buildStreamsFromPlayInfo(streams, false);
+    }
+
+    /**
+     * Lookr streams arrive with the final manifest URL (index_web.mpd) and a
+     * signCookie header - no urlprefix decoding needed. Public so RtLookr can
+     * hand its play-info list straight to the same stream builder.
+     */
+    public static JSONArray buildLookrStreams(JSONArray streams) {
+        return buildStreamsFromPlayInfo(streams, true);
+    }
+
+    private static JSONArray buildStreamsFromPlayInfo(JSONArray streams, boolean trustUrl) {
         if (streams == null) return null;
         final List<Object[]> rows = new ArrayList<>();
         final Map<String, Boolean> seen = new HashMap<>();
+        long maxDur = 0L;
         for (int i = 0; i < streams.length(); i++) {
             JSONObject r = streams.optJSONObject(i);
             if (r == null) continue;
@@ -1178,8 +1226,10 @@ public final class RtStreams {
             if (signCookie.length() == 0) signCookie = r.optString("sign_cookie", "");
             String originUrl = url;
             if (signCookie.length() > 0) {
-                String extracted = extractRealStreamUrl(url, signCookie);
-                if (extracted != null && extracted.length() > 0) originUrl = extracted;
+                if (!(trustUrl && url.toLowerCase(Locale.US).endsWith(".mpd"))) {
+                    String extracted = extractRealStreamUrl(url, signCookie);
+                    if (extracted != null && extracted.length() > 0) originUrl = extracted;
+                }
                 url = originUrl;
                 // The CDN needs the signCookie as a Cookie header. Route the
                 // manifest and segments through the loopback relay below.
@@ -1187,6 +1237,8 @@ public final class RtStreams {
                 if (proxied != null && proxied.length() > 0) url = proxied;
             }
             long duration = r.optLong("duration", 0L);
+            // Lookr reports duration in seconds, MovieBox in ms.
+            if (trustUrl && duration > 0 && duration < 50000L) duration = duration * 1000L;
             if (isDecoy(url, duration)) continue;
 
             String res = r.optString("resolutions", "");
@@ -1222,20 +1274,34 @@ public final class RtStreams {
                     s.put("signCookie", signCookie);
                     s.put("originalUrl", originUrl);
                 }
-                rows.add(new Object[]{num, s});
+                rows.add(new Object[]{num, s, codecRank(codec)});
+                if (duration > maxDur) maxDur = duration;
             } catch (Throwable ignored) {
             }
         }
         if (rows.isEmpty()) return null;
+        rememberDuration(maxDur);
         Collections.sort(rows, new Comparator<Object[]>() {
             @Override
             public int compare(Object[] a, Object[] b) {
+                // H.264 first (plays on every phone), then HEVC / other.
+                int ca = (Integer) a[2];
+                int cb = (Integer) b[2];
+                if (ca != cb) return Integer.compare(ca, cb);
                 return Integer.compare((Integer) b[0], (Integer) a[0]);
             }
         });
         JSONArray out = new JSONArray();
         for (Object[] row : rows) out.put(row[1]);
         return out;
+    }
+
+    /** 0 = H.264/AVC, 1 = HEVC/H.265, 2 = anything else. Pure. */
+    public static int codecRank(String codec) {
+        String c = codec == null ? "" : codec.toLowerCase(Locale.US);
+        if (c.contains("h264") || c.contains("avc") || c.contains("x264")) return 0;
+        if (c.contains("hevc") || c.contains("h265") || c.contains("h.265") || c.contains("x265")) return 1;
+        return 2;
     }
 
     // ------------------------------------------------------------- loopback
@@ -1245,12 +1311,23 @@ public final class RtStreams {
     // (including Range requests).
 
     private static final class ProxyEntry {
-        final String base;
-        final String cookie;
+        volatile String base;
+        volatile String cookie;
+        volatile String manifest;
+        volatile DashState dash;
+        final String subjectId;
+        final String detailPath;
+        final int se;
+        final int ep;
 
-        ProxyEntry(String base, String cookie) {
+        ProxyEntry(String base, String cookie, String manifest, String subjectId, String detailPath, int se, int ep) {
             this.base = base;
             this.cookie = cookie;
+            this.manifest = manifest == null || manifest.length() == 0 ? "index.mpd" : manifest;
+            this.subjectId = subjectId;
+            this.detailPath = detailPath;
+            this.se = se;
+            this.ep = ep;
         }
     }
 
@@ -1275,13 +1352,26 @@ public final class RtStreams {
             if (slash < 0) return null;
             String base = noQuery.substring(0, slash + 1);
             String file = noQuery.substring(slash + 1);
-            if (file.length() == 0) file = "index.mpd";
+            String manifest = file;
+            if (manifest.length() == 0 || !manifest.toLowerCase(Locale.US).endsWith(".mpd")) {
+                manifest = "index.mpd";
+            }
             // DASH manifests are synthesised into a progressive MP4 by the proxy.
-            if (file.toLowerCase().endsWith(".mpd")) file = "stream.mp4";
+            if (file.toLowerCase(Locale.US).endsWith(".mpd")) file = "stream.mp4";
             int port = ensureProxy();
             if (port <= 0) return null;
             String id = Integer.toString(PROXY_IDS.incrementAndGet());
-            PROXY_ENTRIES.put(id, new ProxyEntry(base, cookie.trim()));
+            String[] ctx = RESOLVE_CTX.get();
+            String sid = ctx != null && ctx.length > 0 ? ctx[0] : "";
+            String dp = ctx != null && ctx.length > 1 ? ctx[1] : "";
+            int se = 0;
+            int ep = 0;
+            try {
+                if (ctx != null && ctx.length > 2) se = Integer.parseInt(ctx[2]);
+                if (ctx != null && ctx.length > 3) ep = Integer.parseInt(ctx[3]);
+            } catch (Throwable ignored) {
+            }
+            PROXY_ENTRIES.put(id, new ProxyEntry(base, cookie.trim(), manifest, sid, dp, se, ep));
             return "http://127.0.0.1:" + port + "/d/" + id + "/" + file;
         } catch (Throwable t) {
             return null;
@@ -1397,17 +1487,38 @@ public final class RtStreams {
             }
 
             String origin = e.base + rest + query;
-            conn = (HttpURLConnection) new URL(origin).openConnection();
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(30000);
-            conn.setInstanceFollowRedirects(true);
-            conn.setRequestMethod("HEAD".equalsIgnoreCase(method) ? "HEAD" : "GET");
-            conn.setRequestProperty("Cookie", e.cookie);
-            conn.setRequestProperty("User-Agent", sUserAgent != null ? sUserAgent : oldUserAgent());
-            if (range != null) conn.setRequestProperty("Range", range);
-
-            int code = conn.getResponseCode();
-            InputStream body = code >= 200 && code < 400 ? conn.getInputStream() : conn.getErrorStream();
+            int code = 0;
+            InputStream body = null;
+            for (int attempt = 0; attempt < 2; attempt++) {
+                HttpURLConnection cur = (HttpURLConnection) new URL(origin).openConnection();
+                cur.setConnectTimeout(15000);
+                cur.setReadTimeout(30000);
+                cur.setInstanceFollowRedirects(true);
+                cur.setRequestMethod("HEAD".equalsIgnoreCase(method) ? "HEAD" : "GET");
+                cur.setRequestProperty("Cookie", e.cookie);
+                cur.setRequestProperty("User-Agent", sUserAgent != null ? sUserAgent : oldUserAgent());
+                if (range != null) cur.setRequestProperty("Range", range);
+                try {
+                    code = cur.getResponseCode();
+                    body = code >= 200 && code < 400 ? cur.getInputStream() : cur.getErrorStream();
+                } catch (Throwable ex) {
+                    code = 0;
+                    body = null;
+                }
+                conn = cur;
+                if (attempt == 0 && (code == 0 || code == 403 || code == 404 || code == 405
+                        || code == 410 || code >= 500)) {
+                    boolean healed = healEntry(e);
+                    if (healed || code == 0 || code >= 500) {
+                        try { cur.disconnect(); } catch (Throwable ignored2) { }
+                        conn = null;
+                        origin = e.base + rest + query;
+                        continue;
+                    }
+                }
+                break;
+            }
+            if (code == 0 || body == null) throw new java.io.IOException("upstream " + code);
             String reason = code == 206 ? "Partial Content" : (code == 200 ? "OK" : (code == 404 ? "Not Found" : "Error"));
             StringBuilder head = new StringBuilder();
             head.append("HTTP/1.1 ").append(code).append(' ').append(reason).append("\r\n");
@@ -1443,46 +1554,317 @@ public final class RtStreams {
     }
 
     // ------------------------------------------------------------------ dash
-    private static void serveDash(OutputStream out, java.net.Socket sock, ProxyEntry e, String method, String range) {
-        String base = e.base;
-        if (!base.endsWith("/")) base = base + "/";
+    private static String dashKey(ProxyEntry e) {
+        return e.base + "|" + e.manifest;
+    }
 
-        // parse range start if present
-        int rangeStart = 0;
-        boolean hasRange = false;
-        if (range != null && range.startsWith("bytes=")) {
-            hasRange = true;
-            try {
-                String r = range.substring(6).trim();
-                String[] parts = r.split("-", 2);
-                if (parts.length > 0 && parts[0].length() > 0) {
-                    rangeStart = Integer.parseInt(parts[0].trim());
-                }
-            } catch (Throwable ignored) {
-                rangeStart = 0;
+    /**
+     * Growing progressive fMP4 for one DASH entry (4.7.0). Chunks are kept in
+     * memory as they are fetched, so a seek (Range request) serves the already
+     * fetched bytes and continues from the next segment instead of re-fetching
+     * the whole movie. This keeps skip-forward working on DASH fallback titles.
+     */
+    private static final class DashState {
+        volatile byte[] init;
+        final java.util.ArrayList<byte[]> chunks = new java.util.ArrayList<>();
+        final java.util.ArrayList<long[]> starts = new java.util.ArrayList<>();
+        long total;
+        int nextIndex;
+        boolean eof;
+        String tplBase;
+        DashTpl tpl;
+        int healed;
+    }
+
+    private static void writeDashError(OutputStream out, String status) {
+        try {
+            writeText(out, "HTTP/1.1 " + status + "\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Fetch the manifest + init for a DASH entry, filling st.init. */
+    private static boolean dashInit(DashState st, ProxyEntry e) {
+        if (st.init != null) return true;
+        String base = e.base.endsWith("/") ? e.base : e.base + "/";
+        String mpd = fetchText(base + e.manifest, e.cookie);
+        DashTpl tpl = mpd == null ? null : parseDashTpl(mpd);
+        if (tpl == null && st.healed == 0 && healEntry(e)) {
+            st.healed = 1;
+            base = e.base.endsWith("/") ? e.base : e.base + "/";
+            mpd = fetchText(base + e.manifest, e.cookie);
+            tpl = mpd == null ? null : parseDashTpl(mpd);
+        }
+        if (tpl == null) return false;
+        String vInitName = tpl.vInitT.replace("$RepresentationID$", tpl.vRid);
+        String aInitName = tpl.aInitT.replace("$RepresentationID$", tpl.aRid);
+        byte[] vInit = fetchBytesRetry(base + vInitName, e.cookie, 2);
+        byte[] aInit = fetchBytesRetry(base + aInitName, e.cookie, 2);
+        if (vInit == null || aInit == null) {
+            if (st.healed == 0 && healEntry(e)) {
+                st.healed = 1;
+                base = e.base.endsWith("/") ? e.base : e.base + "/";
+                mpd = fetchText(base + e.manifest, e.cookie);
+                tpl = mpd == null ? null : parseDashTpl(mpd);
+                if (tpl == null) return false;
+                vInitName = tpl.vInitT.replace("$RepresentationID$", tpl.vRid);
+                aInitName = tpl.aInitT.replace("$RepresentationID$", tpl.aRid);
+                vInit = fetchBytesRetry(base + vInitName, e.cookie, 2);
+                aInit = fetchBytesRetry(base + aInitName, e.cookie, 2);
             }
         }
+        if (vInit == null || aInit == null) return false;
+        aInit = patchAudioInit(aInit);
+        long durMs = parseDurationMs(match(mpd, "mediaPresentationDuration=\"([^\"]+)\""));
+        byte[] mergedInit = mergeInit(vInit, aInit, durMs);
+        if (mergedInit == null) return false;
+        st.tpl = tpl;
+        st.tplBase = base;
+        st.init = mergedInit;
+        st.total = mergedInit.length;
+        return true;
+    }
 
-        // serve from cache when available (supports range requests / seeking)
-        byte[] cached = DASH_CACHE.get(base);
-        if (cached != null) {
-            serveBytes(out, sock, cached, method, range);
-            return;
+    /** Fetch the next video+audio segment pair into st. False when the stream ended. */
+    private static boolean dashAppendNext(DashState st, ProxyEntry e) {
+        if (st.eof || st.init == null) return false;
+        for (int tries = 0; tries < 2; tries++) {
+            String base = e.base.endsWith("/") ? e.base : e.base + "/";
+            DashTpl tpl = st.tpl;
+            if (tpl == null) { st.eof = true; return false; }
+            int vNum = tpl.vStart + st.nextIndex;
+            int aNum = tpl.aStart + st.nextIndex;
+            String vn = buildMediaName(tpl.vMediaT, tpl.vRid, vNum);
+            String an = buildMediaName(tpl.aMediaT, tpl.aRid, aNum);
+            byte[] vc = fetchBytesRetry(base + vn, e.cookie, 1);
+            byte[] ac = fetchBytesRetry(base + an, e.cookie, 1);
+            if (vc == null || ac == null) {
+                if (tries == 0 && st.healed == 0 && healEntry(e)) {
+                    st.healed = 1;
+                    String m2 = fetchText(base + e.manifest, e.cookie);
+                    DashTpl t2 = m2 == null ? null : parseDashTpl(m2);
+                    if (t2 != null) { st.tpl = t2; continue; }
+                }
+                st.eof = true;
+                return false;
+            }
+            byte[] vChunk = patchChunk(vc, 1, 1 + st.nextIndex * 2);
+            byte[] aChunk = patchChunk(ac, 2, 2 + st.nextIndex * 2);
+            if (vChunk == null || aChunk == null) { st.eof = true; return false; }
+            byte[] pair = new byte[vChunk.length + aChunk.length];
+            System.arraycopy(vChunk, 0, pair, 0, vChunk.length);
+            System.arraycopy(aChunk, 0, pair, vChunk.length, aChunk.length);
+            st.starts.add(new long[]{st.total});
+            st.chunks.add(pair);
+            st.total += pair.length;
+            st.nextIndex++;
+            return true;
         }
+        st.eof = true;
+        return false;
+    }
 
-        // range request on an incomplete stream: build the full file first
-        if (hasRange && rangeStart > 0) {
-            byte[] data = synthesizeDashBytes(base, e.cookie);
-            if (data == null) {
-                try { writeText(out, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); } catch (Throwable ignored) { }
+    /** Write buffered bytes [from..to] (inclusive). */
+    private static void dashWriteRange(OutputStream out, DashState st, long from, long to) throws java.io.IOException {
+        long initLen = st.init != null ? st.init.length : 0;
+        if (from < initLen) {
+            int off = (int) from;
+            int end = (int) Math.min(to + 1L, initLen);
+            if (end > off) out.write(st.init, off, end - off);
+        }
+        if (to >= initLen) {
+            for (int i = 0; i < st.chunks.size(); i++) {
+                long cStart = st.starts.get(i)[0];
+                byte[] c = st.chunks.get(i);
+                long cEnd = cStart + c.length;
+                if (cEnd <= from) continue;
+                if (cStart > to) break;
+                int off = (int) Math.max(0L, from - cStart);
+                int end = (int) Math.min(c.length, to - cStart + 1L);
+                if (end > off) out.write(c, off, end - off);
+                if (cEnd > to) break;
+            }
+        }
+        out.flush();
+    }
+
+    private static void serveDash(OutputStream out, java.net.Socket sock, ProxyEntry e, String method, String range) {
+        DashState st = e.dash;
+        if (st == null) {
+            st = new DashState();
+            e.dash = st;
+        }
+        synchronized (st) {
+            long rangeStart = 0;
+            long rangeEnd = -1;
+            boolean hasRange = false;
+            if (range != null && range.startsWith("bytes=")) {
+                hasRange = true;
+                try {
+                    String r = range.substring(6).trim();
+                    String[] parts = r.split("-", 2);
+                    if (parts.length > 0 && parts[0].length() > 0) rangeStart = Long.parseLong(parts[0].trim());
+                    if (parts.length > 1 && parts[1].length() > 0) rangeEnd = Long.parseLong(parts[1].trim());
+                } catch (Throwable ignored) {
+                    rangeStart = 0;
+                    rangeEnd = -1;
+                }
+            }
+            if (!dashInit(st, e)) {
+                writeDashError(out, "502 Bad Gateway");
                 return;
             }
-            serveBytes(out, sock, data, method, range);
-            return;
+            try {
+                if ("HEAD".equalsIgnoreCase(method)) {
+                    StringBuilder h = new StringBuilder();
+                    h.append("HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nAccept-Ranges: bytes\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
+                    writeText(out, h.toString());
+                    return;
+                }
+                if (!hasRange || rangeStart <= 0) {
+                    // Fresh play from byte 0: stream init + chunks as they arrive.
+                    StringBuilder h = new StringBuilder();
+                    h.append("HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nAccept-Ranges: bytes\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
+                    writeText(out, h.toString());
+                    out.write(st.init);
+                    out.flush();
+                    int i = 0;
+                    while (true) {
+                        if (i >= st.chunks.size()) {
+                            if (!dashAppendNext(st, e)) break;
+                        }
+                        byte[] c = st.chunks.get(i);
+                        out.write(c);
+                        out.flush();
+                        i++;
+                    }
+                    return;
+                }
+                // Seek (Range): make sure the bytes up to rangeStart exist.
+                while (st.total <= rangeStart && !st.eof) {
+                    if (!dashAppendNext(st, e)) break;
+                }
+                if (rangeStart >= st.total) {
+                    if (st.eof) {
+                        writeText(out, "HTTP/1.1 416 Range Not Satisfiable\r\nContent-Range: bytes */" + st.total + "\r\nConnection: close\r\n\r\n");
+                        return;
+                    }
+                }
+                long to = rangeEnd >= 0 ? rangeEnd : Long.MAX_VALUE;
+                if (rangeEnd >= 0) {
+                    while (st.total <= rangeEnd && !st.eof) {
+                        if (!dashAppendNext(st, e)) break;
+                    }
+                    if (st.total - 1 < to) to = st.total - 1;
+                    long len = to - rangeStart + 1;
+                    StringBuilder h = new StringBuilder();
+                    h.append("HTTP/1.1 206 Partial Content\r\n");
+                    h.append("Content-Type: video/mp4\r\n");
+                    h.append("Content-Length: ").append(len).append("\r\n");
+                    h.append("Content-Range: bytes ").append(rangeStart).append("-").append(to).append("/");
+                    h.append(st.eof ? String.valueOf(st.total) : "*").append("\r\n");
+                    h.append("Accept-Ranges: bytes\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
+                    writeText(out, h.toString());
+                    dashWriteRange(out, st, rangeStart, to);
+                    return;
+                }
+                // Open ended seek: reply 206 and stream to the end of the movie.
+                StringBuilder h = new StringBuilder();
+                h.append("HTTP/1.1 206 Partial Content\r\n");
+                h.append("Content-Type: video/mp4\r\n");
+                h.append("Content-Range: bytes ").append(rangeStart).append("-/").append(st.eof ? String.valueOf(st.total) : "*").append("\r\n");
+                h.append("Accept-Ranges: bytes\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
+                writeText(out, h.toString());
+                dashWriteRange(out, st, rangeStart, st.total - 1);
+                int i = st.chunks.size();
+                while (true) {
+                    if (i >= st.chunks.size()) {
+                        if (!dashAppendNext(st, e)) break;
+                    }
+                    byte[] c = st.chunks.get(i);
+                    out.write(c);
+                    out.flush();
+                    i++;
+                }
+            } catch (Throwable ignored) {
+            }
         }
+    }
 
-        // otherwise stream segments as they are fetched (no full-download wait)
-        streamDash(out, sock, base, e.cookie);
+    /**
+     * A stream link stopped working (expired signature, 403, host down).
+     * Resolve the subject again, update this proxy entry in place and let the
+     * caller retry the same request - the player never sees the error.
+     */
+    private static boolean healEntry(ProxyEntry e) {
+        try {
+            if (e == null) return false;
+            if (e.subjectId == null || e.subjectId.length() == 0) return false;
+            final Context ctx = sAppCtx;
+            if (ctx == null) return false;
+            if (!RtSources.autoHeal(ctx)) return false;
+            if (Boolean.TRUE.equals(PREFETCHING.get())) return false;
+
+            String oldKey = e.subjectId + "|" + e.se + "|" + e.ep;
+            CACHE.remove(oldKey);
+
+            JSONArray fresh;
+            PREFETCHING.set(Boolean.TRUE);
+            try {
+                fresh = playJsonInner(ctx, e.subjectId, e.detailPath, e.se, e.ep);
+            } finally {
+                PREFETCHING.remove();
+            }
+            if (fresh == null || fresh.length() == 0) return false;
+
+            String oldBase = e.base;
+            String oldManifest = e.manifest;
+            JSONObject first = null;
+            JSONObject pick = null;
+            for (int i = 0; i < fresh.length(); i++) {
+                JSONObject s = fresh.optJSONObject(i);
+                if (s == null) continue;
+                String ou = s.optString("originalUrl", "");
+                if (ou.length() == 0) continue;
+                String oq = ou;
+                int q = oq.indexOf('?');
+                if (q >= 0) oq = oq.substring(0, q);
+                int slash = oq.lastIndexOf('/');
+                if (slash < 0) continue;
+                String base = oq.substring(0, slash + 1);
+                if (first == null) first = s;
+                if (base.equals(oldBase)) {
+                    pick = s;
+                    break;
+                }
+            }
+            if (pick == null) pick = first;
+            if (pick == null) return false;
+
+            String ou = pick.optString("originalUrl", "");
+            int q = ou.indexOf('?');
+            String nq = q >= 0 ? ou.substring(0, q) : ou;
+            int slash = nq.lastIndexOf('/');
+            if (slash < 0) return false;
+            String newBase = nq.substring(0, slash + 1);
+            String newFile = nq.substring(slash + 1);
+            String newCookie = pick.optString("signCookie", "");
+
+            boolean changed = false;
+            if (!newBase.equals(e.base)) { e.base = newBase; changed = true; }
+            if (newFile.toLowerCase(Locale.US).endsWith(".mpd") && !newFile.equals(e.manifest)) {
+                e.manifest = newFile;
+                changed = true;
+            }
+            if (newCookie.length() > 0 && !newCookie.equals(e.cookie)) { e.cookie = newCookie; changed = true; }
+            if (changed) {
+                DASH_CACHE.remove(oldBase + "|" + oldManifest);
+                e.dash = null;
+            }
+            return changed;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private static void serveBytes(OutputStream out, java.net.Socket sock, byte[] data, String method, String range) {
@@ -1597,22 +1979,25 @@ public final class RtStreams {
     }
 
     // Blocking full synthesis: fetches every segment until the first missing one.
-    private static byte[] synthesizeDashBytes(String base, String cookie) {
-        byte[] cached = DASH_CACHE.get(base);
+    private static byte[] synthesizeDashBytes(ProxyEntry e) {
+        String key = dashKey(e);
+        byte[] cached = DASH_CACHE.get(key);
         if (cached != null) return cached;
-        Object lock = DASH_LOCKS.computeIfAbsent(base, k -> new Object());
+        Object lock = DASH_LOCKS.computeIfAbsent(key, k -> new Object());
         synchronized (lock) {
-            cached = DASH_CACHE.get(base);
+            cached = DASH_CACHE.get(key);
             if (cached != null) return cached;
-            byte[] data = synthesizeDashBytesLocked(base, cookie);
-            if (data != null) DASH_CACHE.put(base, data);
+            byte[] data = synthesizeDashBytesLocked(e);
+            if (data != null) DASH_CACHE.put(key, data);
             return data;
         }
     }
 
-    private static byte[] synthesizeDashBytesLocked(String base, String cookie) {
+    private static byte[] synthesizeDashBytesLocked(ProxyEntry e) {
         try {
-            String mpd = fetchText(base + "index.mpd", cookie);
+            String base = e.base;
+            if (!base.endsWith("/")) base = base + "/";
+            String mpd = fetchText(base + e.manifest, e.cookie);
             if (mpd == null || mpd.length() == 0) return null;
             DashTpl tpl = parseDashTpl(mpd);
             if (tpl == null) return null;
@@ -1620,8 +2005,8 @@ public final class RtStreams {
             String vInitName = tpl.vInitT.replace("$RepresentationID$", tpl.vRid);
             String aInitName = tpl.aInitT.replace("$RepresentationID$", tpl.aRid);
 
-            byte[] vInit = fetchBytesRetry(base + vInitName, cookie, 2);
-            byte[] aInit = fetchBytesRetry(base + aInitName, cookie, 2);
+            byte[] vInit = fetchBytesRetry(base + vInitName, e.cookie, 2);
+            byte[] aInit = fetchBytesRetry(base + aInitName, e.cookie, 2);
             if (vInit == null || aInit == null) return null;
 
             aInit = patchAudioInit(aInit);
@@ -1634,14 +2019,27 @@ public final class RtStreams {
 
             int seq = 1;
             int i = 0;
+            int healed = 0;
             while (true) {
                 int vNum = tpl.vStart + i;
                 int aNum = tpl.aStart + i;
                 String vn = buildMediaName(tpl.vMediaT, tpl.vRid, vNum);
                 String an = buildMediaName(tpl.aMediaT, tpl.aRid, aNum);
-                byte[] vc = fetchBytesRetry(base + vn, cookie, 1);
-                byte[] ac = fetchBytesRetry(base + an, cookie, 1);
-                if (vc == null || ac == null) break;
+                byte[] vc = fetchBytesRetry(base + vn, e.cookie, 1);
+                byte[] ac = fetchBytesRetry(base + an, e.cookie, 1);
+                if (vc == null || ac == null) {
+                    if (healed == 0 && healEntry(e)) {
+                        healed = 1;
+                        base = e.base.endsWith("/") ? e.base : e.base + "/";
+                        String m2 = fetchText(base + e.manifest, e.cookie);
+                        if (m2 == null) break;
+                        DashTpl t2 = parseDashTpl(m2);
+                        if (t2 == null) break;
+                        tpl = t2;
+                        continue;
+                    }
+                    break;
+                }
                 byte[] vChunk = patchChunk(vc, 1, seq++);
                 byte[] aChunk = patchChunk(ac, 2, seq++);
                 if (vChunk == null || aChunk == null) break;
@@ -1658,8 +2056,29 @@ public final class RtStreams {
     }
 
     // Streaming synthesis: writes merged init then each segment as it is fetched.
-    private static void streamDash(OutputStream out, java.net.Socket sock, String base, String cookie) {
+    // Returns false (before the header is sent) when the manifest could not be
+    // fetched, so the caller can heal and retry on a refreshed link.
+    private static boolean streamDash(OutputStream out, java.net.Socket sock, ProxyEntry e) {
         try {
+            String base = e.base;
+            if (!base.endsWith("/")) base = base + "/";
+            String mpd = fetchText(base + e.manifest, e.cookie);
+            if (mpd == null || mpd.length() == 0) return false;
+            DashTpl tpl = parseDashTpl(mpd);
+            if (tpl == null) return false;
+
+            String vInitName = tpl.vInitT.replace("$RepresentationID$", tpl.vRid);
+            String aInitName = tpl.aInitT.replace("$RepresentationID$", tpl.aRid);
+
+            byte[] vInit = fetchBytesRetry(base + vInitName, e.cookie, 2);
+            byte[] aInit = fetchBytesRetry(base + aInitName, e.cookie, 2);
+            if (vInit == null || aInit == null) return false;
+
+            aInit = patchAudioInit(aInit);
+            long durMs = parseDurationMs(match(mpd, "mediaPresentationDuration=\"([^\"]+)\""));
+            byte[] mergedInit = mergeInit(vInit, aInit, durMs);
+            if (mergedInit == null) return false;
+
             StringBuilder h = new StringBuilder();
             h.append("HTTP/1.1 200 OK\r\n");
             h.append("Content-Type: video/mp4\r\n");
@@ -1668,59 +2087,54 @@ public final class RtStreams {
             h.append("Connection: close\r\n\r\n");
             writeText(out, h.toString());
             out.flush();
-        } catch (Throwable t) {
-            return;
-        }
-
-        try {
-            String mpd = fetchText(base + "index.mpd", cookie);
-            if (mpd == null || mpd.length() == 0) return;
-            DashTpl tpl = parseDashTpl(mpd);
-            if (tpl == null) return;
-
-            String vInitName = tpl.vInitT.replace("$RepresentationID$", tpl.vRid);
-            String aInitName = tpl.aInitT.replace("$RepresentationID$", tpl.aRid);
-
-            byte[] vInit = fetchBytesRetry(base + vInitName, cookie, 2);
-            byte[] aInit = fetchBytesRetry(base + aInitName, cookie, 2);
-            if (vInit == null || aInit == null) return;
-
-            aInit = patchAudioInit(aInit);
-            long durMs = parseDurationMs(match(mpd, "mediaPresentationDuration=\"([^\"]+)\""));
-            byte[] mergedInit = mergeInit(vInit, aInit, durMs);
-            if (mergedInit == null) return;
 
             java.io.ByteArrayOutputStream cache = new java.io.ByteArrayOutputStream();
             try {
                 out.write(mergedInit); out.flush();
                 cache.write(mergedInit);
             } catch (Throwable t) {
-                return;
+                return true;
             }
 
             int seq = 1;
             int i = 0;
+            int healed = 0;
             while (true) {
                 int vNum = tpl.vStart + i;
                 int aNum = tpl.aStart + i;
                 String vn = buildMediaName(tpl.vMediaT, tpl.vRid, vNum);
                 String an = buildMediaName(tpl.aMediaT, tpl.aRid, aNum);
 
-                byte[][] vc = new byte[1][];
-                byte[][] ac = new byte[1][];
+                final String fBase = base;
+                final String fCookie = e.cookie;
+                final String fVn = vn;
+                final String fAn = an;
+                final byte[][] vc = new byte[1][];
+                final byte[][] ac = new byte[1][];
                 java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
                 java.util.concurrent.Future<?> fv = pool.submit(new Runnable() {
                     @Override
-                    public void run() { vc[0] = fetchBytesRetry(base + vn, cookie, 1); }
+                    public void run() { vc[0] = fetchBytesRetry(fBase + fVn, fCookie, 1); }
                 });
                 java.util.concurrent.Future<?> fa = pool.submit(new Runnable() {
                     @Override
-                    public void run() { ac[0] = fetchBytesRetry(base + an, cookie, 1); }
+                    public void run() { ac[0] = fetchBytesRetry(fBase + fAn, fCookie, 1); }
                 });
                 try { fv.get(); fa.get(); } catch (Throwable t) { pool.shutdownNow(); break; }
                 pool.shutdown();
 
-                if (vc[0] == null || ac[0] == null) break;
+                if (vc[0] == null || ac[0] == null) {
+                    if (healed == 0 && healEntry(e)) {
+                        healed = 1;
+                        base = e.base.endsWith("/") ? e.base : e.base + "/";
+                        String m2 = fetchText(base + e.manifest, e.cookie);
+                        DashTpl t2 = m2 == null ? null : parseDashTpl(m2);
+                        if (t2 == null) break;
+                        tpl = t2;
+                        continue;
+                    }
+                    break;
+                }
                 byte[] vChunk = patchChunk(vc[0], 1, seq++);
                 byte[] aChunk = patchChunk(ac[0], 2, seq++);
                 if (vChunk == null || aChunk == null) break;
@@ -1728,7 +2142,7 @@ public final class RtStreams {
                     out.write(vChunk); out.write(aChunk); out.flush();
                     cache.write(vChunk); cache.write(aChunk);
                 } catch (Throwable t) {
-                    return;
+                    return true;
                 }
                 i++;
                 if (i > 100000) break;
@@ -1736,9 +2150,11 @@ public final class RtStreams {
 
             if (i > 0) {
                 byte[] full = cache.toByteArray();
-                DASH_CACHE.put(base, full);
+                DASH_CACHE.put(dashKey(e), full);
             }
+            return true;
         } catch (Throwable t) {
+            return false;
         }
     }
 
