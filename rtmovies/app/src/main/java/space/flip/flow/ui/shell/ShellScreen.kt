@@ -52,12 +52,13 @@ enum class ShellTab(val label: String) {
 fun ShellScreen(
     onSearchClick: () -> Unit = {},
     onMovieClick: (String) -> Unit = {},
+    onPlayClick: (String) -> Unit = {},
     catalogue: space.flip.flow.data.Catalogue = space.flip.flow.data.SampleCatalogue()
 ) {
     var selected by remember { mutableStateOf(ShellTab.Home) }
     Box(modifier = Modifier.fillMaxSize().background(RtColors.DarkBackground)) {
         when (selected) {
-            ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, catalogue = catalogue)
+            ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = onPlayClick, catalogue = catalogue)
             else -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(text = selected.label, color = RtColors.PaleGold, fontSize = 20.sp)
             }
@@ -84,9 +85,9 @@ fun ShellScreen(
 @Composable
 private fun PillDock(selected: ShellTab, onSelect: (ShellTab) -> Unit) {
     val tabs = ShellTab.entries
-    val itemWidth = 76.dp
+    val itemWidth = 84.dp
     val index = tabs.indexOf(selected)
-    val indicatorOffset by animateDpAsState(targetValue = (index * itemWidth.value).dp, label = "indicator")
+    val indicatorOffset by animateDpAsState(targetValue = (index * itemWidth.value + 4f).dp, label = "indicator")
     Box(
         modifier = Modifier
             .height(56.dp)
@@ -96,8 +97,8 @@ private fun PillDock(selected: ShellTab, onSelect: (ShellTab) -> Unit) {
         // sliding gold highlight
         Box(
             modifier = Modifier
-                .offset(x = indicatorOffset + RtSpacing.Sm)
-                .size(width = itemWidth, height = 44.dp)
+                .offset(x = indicatorOffset)
+                .size(width = itemWidth - 8.dp, height = 44.dp)
                 .background(RtColors.WarmGold, RoundedCornerShape(RtRadii.Pill))
                 .align(Alignment.CenterStart)
         )

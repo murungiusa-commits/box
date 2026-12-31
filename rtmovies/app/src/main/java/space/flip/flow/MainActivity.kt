@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import space.flip.flow.data.SampleCatalogue
 import space.flip.flow.ui.detail.DetailScreen
+import space.flip.flow.ui.player.PlayerScreen
 import space.flip.flow.ui.search.SearchScreen
 import space.flip.flow.ui.shell.ShellScreen
 import space.flip.flow.ui.splash.SplashScreen
@@ -23,6 +24,7 @@ sealed class AppScreen {
     object Shell : AppScreen()
     object Search : AppScreen()
     data class Detail(val movieId: String) : AppScreen()
+    data class Player(val movieId: String) : AppScreen()
 }
 
 class MainActivity : ComponentActivity() {
@@ -48,6 +50,7 @@ class MainActivity : ComponentActivity() {
                             AppScreen.Shell -> ShellScreen(
                                 onSearchClick = { screen = AppScreen.Search },
                                 onMovieClick = { screen = AppScreen.Detail(it) },
+                                onPlayClick = { screen = AppScreen.Player(it) },
                                 catalogue = catalogue
                             )
                             AppScreen.Search -> SearchScreen(
@@ -57,6 +60,11 @@ class MainActivity : ComponentActivity() {
                             )
                             is AppScreen.Detail -> DetailScreen(
                                 movie = catalogue.byId(s.movieId),
+                                onBack = { screen = AppScreen.Shell },
+                                onPlay = { screen = AppScreen.Player(s.movieId) }
+                            )
+                            is AppScreen.Player -> PlayerScreen(
+                                title = catalogue.byId(s.movieId)?.title ?: "Now Playing",
                                 onBack = { screen = AppScreen.Shell }
                             )
                         }

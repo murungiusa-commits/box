@@ -47,6 +47,7 @@ import space.flip.flow.ui.theme.RtType
 fun HomeScreen(
     onSearchClick: () -> Unit,
     onMovieClick: (String) -> Unit,
+    onPlayClick: (String) -> Unit = {},
     catalogue: Catalogue = remember { SampleCatalogue() }
 ) {
     val movies = remember(catalogue) { catalogue.all() }
@@ -170,9 +171,19 @@ fun HomeScreen(
                     .background(posterColor(m.posterSeed))
                     .clickable { onMovieClick(m.id) }
                     .testTag("poster_card"),
-                contentAlignment = Alignment.BottomStart
+                contentAlignment = Alignment.Center
             ) {
-                Column(modifier = Modifier.padding(RtSpacing.Lg)) {
+                Text(
+                    text = m.title.take(1).uppercase(),
+                    color = RtColors.PaleGold.copy(alpha = 0.35f),
+                    fontSize = 96.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(RtSpacing.Lg)
+                ) {
                     Text(
                         text = m.title,
                         color = RtColors.PaleGold,
@@ -296,9 +307,41 @@ fun HomeScreen(
                             .height(160.dp)
                             .clip(RoundedCornerShape(RtRadii.Md))
                             .background(posterColor(m.posterSeed))
-                            .clickable { onMovieClick(m.id) }
-                            .testTag("poster_card")
-                    )
+                            .clickable { onPlayClick(m.id) }
+                            .testTag("poster_card"),
+                        contentAlignment = Alignment.BottomStart
+                    ) {
+                        Column(modifier = Modifier.padding(RtSpacing.Sm)) {
+                            Text(
+                                text = m.title,
+                                color = RtColors.PaleGold,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = m.year.toString(),
+                                color = RtColors.MutedGold,
+                                fontSize = 9.sp
+                            )
+                        }
+                        // progress bar
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(3.dp)
+                                .background(RtColors.PillDark)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(m.progress.coerceIn(0f, 1f))
+                                    .height(3.dp)
+                                    .background(RtColors.WarmGold)
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(RtSpacing.Xs))
                     Text(
                         text = m.title,
