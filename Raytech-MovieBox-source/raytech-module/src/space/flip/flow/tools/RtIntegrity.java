@@ -192,6 +192,11 @@ public final class RtIntegrity {
         }
     }
 
+    /** Test hook: human-readable size string. */
+    public static String prettyForTest(long bytes) {
+        return pretty(bytes);
+    }
+
     public static String pretty(long bytes) {
         if (bytes < 0) return "--";
         if (bytes < 1024L) return bytes + " B";

@@ -1,5 +1,6 @@
 import java.util.Locale;
 
+import space.flip.flow.tools.RtBackup;
 import space.flip.flow.tools.RtBridge;
 import space.flip.flow.tools.RtDownloads;
 import space.flip.flow.tools.RtFeatures;
@@ -10,6 +11,7 @@ import space.flip.flow.tools.RtLookr;
 import space.flip.flow.tools.RtMusic;
 import space.flip.flow.tools.RtSettings;
 import space.flip.flow.tools.RtSources;
+import space.flip.flow.tools.RtStats;
 import space.flip.flow.tools.RtStreams;
 import space.flip.flow.tools.RtTransfer;
 import space.flip.flow.tools.RtUpdate;
@@ -355,6 +357,25 @@ public final class RtUnitTests {
         check("idle active status queued", RtIdle.isActiveStatus("queued"));
         check("idle inactive paused", !RtIdle.isActiveStatus("paused"));
         check("idle inactive done", !RtIdle.isActiveStatus("done"));
+
+        // ---- Phase 7: backup, transfer, stats, integrity
+        check("transfer isSettingKey policy", RtTransfer.isSettingKey("policy_schedule"));
+        check("transfer skips policy_auto_keys", !RtTransfer.isSettingKey("policy_auto_keys"));
+        check("transfer skips items", !RtTransfer.isSettingKey("items"));
+        check("transfer skips empty", !RtTransfer.isSettingKey(""));
+        eq("integrity pretty bytes", "512 B", RtIntegrity.pretty(512L));
+        eq("integrity pretty kb", "1 KB", RtIntegrity.pretty(1024L));
+        eq("integrity pretty negative", "--", RtIntegrity.pretty(-1L));
+        eq("stats day key format", 8, RtStats.dayKeyForTest(0L).length());
+        java.io.File dir = new java.io.File(System.getProperty("java.io.tmpdir"), "rtbackup-test");
+        dir.mkdirs();
+        try { new java.io.File(dir, "a.xml").createNewFile(); new java.io.File(dir, "raytech_tools.xml").createNewFile(); } catch (Exception ignored) { }
+        java.util.List<String> names = RtBackup.listPrefsNames(dir);
+        check("backup skips raytech_tools", !names.contains("raytech_tools"));
+        check("backup includes a", names.contains("a"));
+        java.io.File empty = new java.io.File(System.getProperty("java.io.tmpdir"), "rtbackup-empty");
+        empty.mkdirs();
+        check("backup fallback non-empty", !RtBackup.listPrefsNames(empty).isEmpty());
 
         System.out.println("RtUnitTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);

@@ -185,10 +185,19 @@ public final class RtBackup {
     }
 
     public static List<String> prefsNames(Context ctx) {
-        ArrayList<String> names = new ArrayList<String>();
         try {
             File dir = new File(ctx.getApplicationInfo().dataDir, "shared_prefs");
-            File[] files = dir.listFiles();
+            return listPrefsNames(dir);
+        } catch (Throwable ignored) {
+            return listPrefsNames(null);
+        }
+    }
+
+    /** Test hook: list prefs file names (without .xml) from a directory. */
+    public static List<String> listPrefsNames(File dir) {
+        ArrayList<String> names = new ArrayList<String>();
+        try {
+            File[] files = dir == null ? null : dir.listFiles();
             if (files != null) {
                 for (File f : files) {
                     String n = f.getName();

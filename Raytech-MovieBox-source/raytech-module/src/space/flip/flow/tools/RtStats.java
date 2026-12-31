@@ -60,6 +60,11 @@ public final class RtStats {
         return new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date(at));
     }
 
+    /** Test hook: format a timestamp into the internal day key (yyyyMMdd). */
+    public static String dayKeyForTest(long at) {
+        return dayKey(at);
+    }
+
     private static String today() {
         return dayKey(System.currentTimeMillis());
     }

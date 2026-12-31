@@ -331,6 +331,24 @@ has    "Settings net receiver" 'class RtNetReceiver' raytech-module/src/space/fl
 has    "Settings retry key" 'K_AUTO_RETRY' raytech-module/src/space/flip/flow/tools/RtSettings.java
 has    "Settings max retry key" 'K_MAX_RETRY' raytech-module/src/space/flip/flow/tools/RtControlService.java
 
+# Phase 7: backup, transfer, stats, integrity
+has    "Transfer page" 'class RtTransferActivity' raytech-module/src/space/flip/flow/tools/RtTransferActivity.java
+has    "Transfer export settings file" 'rtmovies-settings-' raytech-module/src/space/flip/flow/tools/RtTransfer.java
+has    "Transfer isSettingKey" 'public static boolean isSettingKey' raytech-module/src/space/flip/flow/tools/RtTransfer.java
+has    "Transfer settings reset" 'resetSettings' raytech-module/src/space/flip/flow/tools/RtTransfer.java
+has    "Transfer copy summary" 'copySummary' raytech-module/src/space/flip/flow/tools/RtTransfer.java
+has    "Stats 7-day history" 'HIST' raytech-module/src/space/flip/flow/tools/RtStats.java
+has    "Stats bump completed" 'bumpCompleted' raytech-module/src/space/flip/flow/tools/RtStats.java
+has    "Integrity pretty formatter" 'public static String pretty' raytech-module/src/space/flip/flow/tools/RtIntegrity.java
+has    "Integrity verify finished" 'verifyFinished' raytech-module/src/space/flip/flow/tools/RtIntegrity.java
+has    "Backup export" 'public static String export' raytech-module/src/space/flip/flow/tools/RtBackup.java
+has    "Backup restore" 'public static Result restore' raytech-module/src/space/flip/flow/tools/RtBackup.java
+has    "Media export exists" 'class RtMediaExport' raytech-module/src/space/flip/flow/tools/RtMediaExport.java
+has    "Hub bar chart view" 'class BarChart extends View' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Watch stats title" 'Watch stats' apktool-project/smali/space/flip/flow/ui/library/a.smali
+has    "Watch stats when you watch" 'When you watch' apktool-project/smali/space/flip/flow/ui/library/a.smali
+has    "Watch stats last 30 days" 'Last 30 days' apktool-project/smali/space/flip/flow/ui/library/a.smali
+
 echo
 echo "== Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ] || exit 1
