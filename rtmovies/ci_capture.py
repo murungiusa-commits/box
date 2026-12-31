@@ -107,7 +107,7 @@ def main():
     shot("07-search.png")
 
     # back to shell from search
-    tap_text("<")
+    tap_desc("Back")
     time.sleep(1)
 
     # downloads
