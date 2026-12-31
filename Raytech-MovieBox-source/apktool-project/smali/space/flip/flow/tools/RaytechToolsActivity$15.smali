@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 592
+    .line 606
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$15;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,26 +38,26 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 595
+    .line 609
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$15;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 596
+    .line 610
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$15;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RtIntegrity;->repairAll(Landroid/content/Context;)I
 
     move-result p1
 
-    .line 597
+    .line 611
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$15;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtIntegrity;->verifyFinished(Landroid/content/Context;)I
 
     move-result v0
 
-    .line 599
+    .line 613
     if-lez v0, :cond_27
 
     new-instance p1, Ljava/lang/StringBuilder;
@@ -80,7 +80,7 @@
 
     goto :goto_3f
 
-    .line 600
+    .line 614
     :cond_27
     if-lez p1, :cond_3d
 
@@ -104,28 +104,28 @@
 
     goto :goto_3f
 
-    .line 601
+    .line 615
     :cond_3d
     const-string p1, "All downloads look healthy"
 
-    .line 602
+    .line 616
     :goto_3f
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$15;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 603
+    .line 617
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$15;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     const-string v0, ""
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 604
+    .line 618
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$15;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 605
+    .line 619
     return-void
 .end method

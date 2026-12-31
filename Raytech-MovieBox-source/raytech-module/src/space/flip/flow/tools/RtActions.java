@@ -20,17 +20,22 @@ public final class RtActions {
             if (ctx == null || key == null || key.length() == 0) return;
             final Context app = ctx.getApplicationContext() == null
                     ? ctx : ctx.getApplicationContext();
+            RtBridge.remember(app);
             RtDownloads.Item it = RtDownloads.find(app, key);
             if (it == null) {
                 toast(app, "That download is no longer in the list");
                 return;
             }
-            if (it.isPaused()) {
-                RtDownloads.resume(app, it);
-                toast(app, "Resumed \u2014 continues from " + pct(it));
-            } else {
+            if (it.isDone()) {
+                RtDownloads.open(app, it);
+            } else if (it.isRunning()) {
                 RtDownloads.pause(app, it, false);
                 toast(app, "Paused at " + pct(it) + " \u2014 bytes kept");
+            } else {
+                // Paused, failed or idle: the button brings the download back.
+                RtDownloads.clearRetries(app, it.key);
+                RtDownloads.resume(app, it, it.isFailed());
+                toast(app, "Resumed \u2014 continues from " + pct(it));
             }
         } catch (Throwable ignored) {
         }
@@ -39,6 +44,11 @@ public final class RtActions {
     /** Opens the themed download screen (row long-press / settings row). */
     public static void openDownloads(Context ctx) {
         RtBridge.open(ctx, RtBridge.TAB_DOWNLOADS);
+    }
+
+    /** Opens the same hub on its Settings page (Downloads > Settings). */
+    public static void openDownloadSettings(Context ctx) {
+        RtBridge.open(ctx, RtBridge.TAB_SETTINGS);
     }
 
     /** Opens the settings tab of the same screen. */

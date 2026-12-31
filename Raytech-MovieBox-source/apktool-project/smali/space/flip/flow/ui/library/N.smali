@@ -46,11 +46,23 @@
     return-object p0
 
     :pswitch_0
+    # RT 4.8: one Downloads hub (queue + stats + backup + settings)
+    invoke-static {}, Lspace/flip/flow/tools/RtBridge;->openDownloadsHub()Z
+
+    move-result v0
+
+    if-nez v0, :cond_rt_hub
+
     sget-object v0, Lspace/flip/flow/ui/library/b;->DOWNLOADS:Lspace/flip/flow/ui/library/b;
 
     invoke-interface {p0, v0}, Li4/c;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 
     goto :goto_0
+
+    :cond_rt_hub
+    sget-object v0, LX3/w;->a:LX3/w;
+
+    return-object v0
 
     :pswitch_1
     sget-object v0, Lspace/flip/flow/ui/library/b;->HISTORY:Lspace/flip/flow/ui/library/b;

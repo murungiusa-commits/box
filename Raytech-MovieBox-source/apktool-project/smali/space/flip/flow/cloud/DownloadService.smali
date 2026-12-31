@@ -686,7 +686,7 @@
 
     const-string v4, "User-Agent"
 
-    const-string v7, "Mozilla/5.0 (Linux; Android 11; vivo 1951 Build/RP1A.200720.012) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/154.0.8037.107 Mobile Safari/537.36"
+    const-string v7, "okhttp/4.12.0"
 
     invoke-direct {v3, v4, v7}, LX3/l;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
 
@@ -714,7 +714,9 @@
 
     invoke-direct {v8, v9, v15}, LX3/l;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
 
-    filled-new-array {v3, v4, v7, v8}, [LX3/l;
+    # RT 4.8: only User-Agent + Accept; the MovieBox Referer/Origin make the CDN answer 429
+
+    filled-new-array {v3, v8}, [LX3/l;
 
     move-result-object v3
 

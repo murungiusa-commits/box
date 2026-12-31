@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 610
+    .line 624
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,19 +38,19 @@
 .method public onClick(Landroid/view/View;)V
     .registers 5
 
-    .line 613
+    .line 627
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 614
+    .line 628
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RtDownloads;->deleteFinished(Landroid/content/Context;)I
 
     move-result p1
 
-    .line 615
+    .line 629
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     if-nez p1, :cond_12
@@ -81,18 +81,18 @@
     :goto_25
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 616
+    .line 630
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     const-string v0, ""
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 617
+    .line 631
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 618
+    .line 632
     return-void
 .end method

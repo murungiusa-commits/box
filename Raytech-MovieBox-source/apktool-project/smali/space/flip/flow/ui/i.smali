@@ -1622,6 +1622,31 @@
     goto :goto_17
 
     :cond_28
+    # RT 4.8: if the pause/resume button will be drawn, skip the built-in Play
+    move-object/from16 v3, p0
+
+    iget-object v3, v3, Lspace/flip/flow/ui/i;->n:Ljava/lang/Object;
+
+    check-cast v3, Lspace/flip/flow/data/f;
+
+    iget-object v3, v3, Lspace/flip/flow/data/f;->a:Lspace/flip/flow/data/e;
+
+    iget-object v3, v3, Lspace/flip/flow/data/e;->a:Ljava/lang/String;
+
+    sget-object v4, Landroidx/compose/ui/platform/AndroidCompositionLocals_androidKt;->b:Landroidx/compose/runtime/u1;
+
+    invoke-virtual {v14, v4}, Landroidx/compose/runtime/u;->k(Landroidx/compose/runtime/J0;)Ljava/lang/Object;
+
+    move-result-object v4
+
+    check-cast v4, Landroid/content/Context;
+
+    invoke-static {v4, v3}, Lspace/flip/flow/tools/RtRowState;->showControl(Landroid/content/Context;Ljava/lang/String;)Z
+
+    move-result v3
+
+    if-eqz v3, :rt_row_control
+
     move-object v11, v14
 
     const/4 v8, 0x0
@@ -1673,6 +1698,9 @@
     invoke-virtual {v14, v3}, Landroidx/compose/runtime/u;->p(Z)V
 
     :goto_17
+
+    :rt_row_control
+    const/16 v1, 0x30
 
     # --- RT: pause / resume right on the download card -------------------
     move-object/from16 v4, p0

@@ -216,7 +216,9 @@ public final class RtUnitTests {
         eq("TAB_DOWNLOADS", 0, RtBridge.TAB_DOWNLOADS);
         eq("TAB_BACKUP", 1, RtBridge.TAB_BACKUP);
         eq("TAB_STATS", 3, RtBridge.TAB_STATS);
-        eq("pageFor legacy extras", 0, RtBridge.pageFor(RtBridge.TAB_EXTRAS));
+        eq("pageFor legacy extras opens settings", 2, RtBridge.pageFor(RtBridge.TAB_EXTRAS));
+        eq("pageFor settings", 2, RtBridge.pageFor(RtBridge.TAB_SETTINGS));
+        eq("pageFor downloads", 0, RtBridge.pageFor(RtBridge.TAB_DOWNLOADS));
         eq("pageFor stats", 3, RtBridge.pageFor(RtBridge.TAB_STATS));
         eq("pageFor backup", 1, RtBridge.pageFor(RtBridge.TAB_BACKUP));
 
@@ -268,6 +270,35 @@ public final class RtUnitTests {
         eq("playerDuration falls back on unset", 5400000L, RtStreams.playerDuration(-9223372036854775807L));
         eq("playerDuration falls back on zero", 5400000L, RtStreams.playerDuration(0L));
         RtStreams.lastDurationMs = 0L;
+
+        // ---- 4.8.0: audio-language aware Lookr lookup
+        eq("lang word from original audio", "", RtLookr.languageWord("Original Audio"));
+        eq("lang word hindi dub", "hindi", RtLookr.languageWord("Hindi dub"));
+        eq("lang word english dub", "english", RtLookr.languageWord("English dub"));
+        eq("lang word code de", "german", RtLookr.languageWord("de"));
+        eq("lang word code en", "english", RtLookr.languageWord("en"));
+        eq("lang word code hi", "hindi", RtLookr.languageWord("hi"));
+        eq("lang word german", "german", RtLookr.languageWord("german"));
+        eq("tag language english", "english", RtLookr.tagLanguage("The Empress [English]"));
+        eq("tag language hindi", "hindi", RtLookr.tagLanguage("The Empress [Hindi]"));
+        eq("tag language missing", "", RtLookr.tagLanguage("The Empress"));
+        eq("language bonus prefers match", 30, RtLookr.languageBonus("The Empress [English]", "English dub"));
+        eq("language bonus punishes mismatch", -15, RtLookr.languageBonus("The Empress [Hindi]", "English dub"));
+        eq("language bonus neutral when untagged", 0, RtLookr.languageBonus("The Empress", "english"));
+        eq("language bonus neutral when unknown", 0, RtLookr.languageBonus("The Empress [Hindi]", ""));
+        String[] enQ = RtLookr.queryVariants("The Empress", "English dub");
+        check("english query comes first", enQ.length > 0 && enQ[0].equals("The Empress english"));
+        String[] hiQ = RtLookr.queryVariants("The Empress [English]", "Hindi dub");
+        check("hindi query comes first", hiQ.length > 0 && hiQ[0].equals("The Empress hindi"));
+        eq("languageFor unknown title is empty", "", RtLookr.languageFor(null, null, null));
+
+        // ---- 4.8.0: unified hub settings rows
+        eq("rowTitle toggle", "Pause on mobile data", RtSettings.rowTitle(RtSettings.K_PAUSE_MOBILE));
+        eq("rowTitle choice", "Quiet hours start", RtSettings.rowTitle(RtSettings.K_SCHED_START));
+        eq("rowTitle action", "Import & Export", RtSettings.rowTitle(RtSettings.K_IMPORT_EXPORT));
+        eq("rowTitle download options", "Download settings", RtSettings.rowTitle(RtSettings.K_OPTIONS));
+        eq("rowTitle null", "", RtSettings.rowTitle(null));
+
         System.out.println("RtUnitTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

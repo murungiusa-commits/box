@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 962
+    .line 976
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
@@ -47,7 +47,7 @@
 .method public run()V
     .registers 12
 
-    .line 965
+    .line 979
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iget-object v1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
@@ -56,14 +56,14 @@
 
     move-result-object v0
 
-    .line 966
+    .line 980
     if-eqz v0, :cond_f
 
     const-wide/16 v1, 0x0
 
     invoke-static {v0, v1, v2}, Lspace/flip/flow/tools/RtIntegrity;->truncate(Ljava/io/File;J)V
 
-    .line 967
+    .line 981
     :cond_f
     iget-object v3, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
@@ -83,7 +83,7 @@
 
     invoke-static/range {v3 .. v10}, Lspace/flip/flow/tools/RtDownloads;->setStatus(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJ)V
 
-    .line 969
+    .line 983
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iget-object v1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
@@ -92,7 +92,7 @@
 
     invoke-static {v0, v1}, Lspace/flip/flow/tools/RtPause;->clear(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 970
+    .line 984
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iget-object v1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
@@ -101,7 +101,7 @@
 
     invoke-static {v0, v1}, Lspace/flip/flow/tools/RtDownloads;->clearRetries(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 971
+    .line 985
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iget-object v1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
@@ -112,14 +112,14 @@
 
     move-result-object v0
 
-    .line 972
+    .line 986
     if-eqz v0, :cond_45
 
     iget-object v1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v1, v0}, Lspace/flip/flow/tools/RtDownloads;->resume(Landroid/content/Context;Lspace/flip/flow/tools/RtDownloads$Item;)V
 
-    .line 973
+    .line 987
     :cond_45
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
@@ -127,11 +127,11 @@
 
     invoke-static {v0, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 974
+    .line 988
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$23;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtControlService;->nudge(Landroid/content/Context;)V
 
-    .line 975
+    .line 989
     return-void
 .end method

@@ -82,7 +82,7 @@
           </a>
           <a class="btn btn-quiet" href="#screens">See the screens</a>
         </div>
-        <p class="file-line"><span id="hero-file">RTMovies-4.7.2.apk</span>, <span id="stat-size">8.3 MB</span>, Android 10 or newer</p>
+        <p class="file-line"><span id="hero-file">RTMovies-4.8.0.apk</span>, <span id="stat-size">8.3 MB</span>, Android 10 or newer</p>
         <p class="live"><span class="dot" aria-hidden="true"></span><strong id="live-downloads" aria-live="polite">—</strong> downloads counted from GitHub releases</p>
       </div>
 
@@ -167,25 +167,35 @@
   <section class="section" id="release">
     <div class="wrap split">
       <div class="split-head">
-        <h2>What's new in 4.7.2</h2>
-        <p>Playback now starts, the player stays full screen, and the episode picker crash is fixed.</p>
+        <h2>What's new in 4.8.0</h2>
+        <p>Audio language now matches your pick, downloads and pause work, the Downloads hub has settings, and playback resumes where you left off.</p>
         <a class="text-link" href="https://github.com/murungiusa-commits/box/releases" target="_blank" rel="noopener">Read every release note<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg></a>
       </div>
       <ol class="notes">
         <li>
           <span class="tag fix">Fix</span>
-          <h3>Movies and shows start playing</h3>
-          <p>The player's requests no longer carry old source headers that the video server refused, so every title loads and starts instead of staying on a black screen.</p>
+          <h3>Audio language matches your pick</h3>
+          <p>The stream lookup reads the audio choice of the selected title and asks the catalogue for that language, so a title no longer plays a different dub than the one you picked.</p>
         </li>
         <li>
           <span class="tag fix">Fix</span>
-          <h3>Full screen stays full screen</h3>
-          <p>The player now hides the notification bar and gesture bar again after the screen regains focus, so they no longer stay over the video.</p>
+          <h3>Downloads and pause work again</h3>
+          <p>Download requests no longer carry headers the file server refuses, and pausing a download no longer crashes the app.</p>
         </li>
         <li>
           <span class="tag fix">Fix</span>
-          <h3>Episode picker crash fixed</h3>
-          <p>Opening the season and episode picker on a series no longer crashes the app, and the Update centre shows the right notes for this release.</p>
+          <h3>One Downloads hub</h3>
+          <p>Queue, Stats, Backup and all download settings are now in one place, with a correct pause/resume button on every card.</p>
+        </li>
+        <li>
+          <span class="tag new">New</span>
+          <h3>Resume playback</h3>
+          <p>The player remembers where you stopped and continues from there. A Continue watching shelf in the hub shows your progress.</p>
+        </li>
+        <li>
+          <span class="tag new">New</span>
+          <h3>UI and animation polish</h3>
+          <p>The hub gets a Settings tab with switches and cards, animated page changes, and cleaner action rows across the app.</p>
         </li>
       </ol>
     </div>
@@ -196,7 +206,7 @@
     <div class="wrap">
       <div class="dl-card">
         <div class="dl-copy">
-          <h2>Get RT Movies <span id="dl-version">4.7.2</span></h2>
+          <h2>Get RT Movies <span id="dl-version">4.8.0</span></h2>
           <p>A direct APK from the official release page. No store, no tracking, no account.</p>
           <div class="actions">
             <a class="btn btn-lemon" id="dl-link" href="https://github.com/murungiusa-commits/box/releases/latest" target="_blank" rel="noopener">
@@ -206,8 +216,8 @@
             <a class="btn btn-outline" id="dl-releases" href="https://github.com/murungiusa-commits/box/releases" target="_blank" rel="noopener">All releases</a>
           </div>
           <dl class="facts">
-            <div><dt>Version</dt><dd id="dl-fact-version">4.7.2</dd></div>
-            <div><dt>File</dt><dd id="dl-fact-file">RTMovies-4.7.2.apk</dd></div>
+            <div><dt>Version</dt><dd id="dl-fact-version">4.8.0</dd></div>
+            <div><dt>File</dt><dd id="dl-fact-file">RTMovies-4.8.0.apk</dd></div>
             <div><dt>Size</dt><dd id="dl-fact-size">8.3 MB</dd></div>
             <div><dt>Needs</dt><dd>Android 10 or newer</dd></div>
           </dl>

@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 378
+    .line 392
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +38,7 @@
 .method public afterTextChanged(Landroid/text/Editable;)V
     .registers 4
 
-    .line 389
+    .line 403
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     const-string v1, ""
@@ -57,7 +57,7 @@
     :goto_c
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputquery(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 390
+    .line 404
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
@@ -68,30 +68,30 @@
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RtFeatures;->setQuery(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 391
+    .line 405
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 392
+    .line 406
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 393
+    .line 407
     return-void
 .end method
 
 .method public beforeTextChanged(Ljava/lang/CharSequence;III)V
     .registers 5
 
-    .line 381
+    .line 395
     return-void
 .end method
 
 .method public onTextChanged(Ljava/lang/CharSequence;III)V
     .registers 5
 
-    .line 385
+    .line 399
     return-void
 .end method

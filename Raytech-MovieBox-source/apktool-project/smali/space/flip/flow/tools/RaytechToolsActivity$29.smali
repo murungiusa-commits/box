@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 1142
+    .line 1156
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$29;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,23 +38,23 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 1145
+    .line 1159
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$29;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 1146
+    .line 1160
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$29;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RtTransfer;->copySummary(Landroid/content/Context;)V
 
-    .line 1147
+    .line 1161
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$29;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     const-string v0, "Summary copied to the clipboard"
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 1148
+    .line 1162
     return-void
 .end method

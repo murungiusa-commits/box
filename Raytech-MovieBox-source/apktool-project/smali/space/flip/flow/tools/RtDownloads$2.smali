@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 349
+    .line 350
     iput-object p1, p0, Lspace/flip/flow/tools/RtDownloads$2;->val$app:Landroid/content/Context;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RtDownloads$2;->val$key:Ljava/lang/String;
@@ -47,7 +47,7 @@
 .method public run()V
     .registers 10
 
-    .line 352
+    .line 353
     const-string v0, "_status"
 
     const/4 v1, 0x2
@@ -56,7 +56,7 @@
 
     fill-array-data v2, :array_a8
 
-    .line 353
+    .line 354
     const/4 v3, 0x0
 
     move v4, v3
@@ -66,20 +66,20 @@
 
     aget-wide v5, v2, v4
 
-    .line 355
+    .line 356
     :try_start_e
     invoke-static {v5, v6}, Ljava/lang/Thread;->sleep(J)V
     :try_end_11
     .catch Ljava/lang/InterruptedException; {:try_start_e .. :try_end_11} :catch_12
 
-    .line 357
+    .line 358
     goto :goto_13
 
-    .line 356
+    .line 357
     :catch_12
     move-exception v5
 
-    .line 359
+    .line 360
     :goto_13
     :try_start_13
     iget-object v5, p0, Lspace/flip/flow/tools/RtDownloads$2;->val$app:Landroid/content/Context;
@@ -90,7 +90,7 @@
 
     move-result-object v5
 
-    .line 360
+    .line 361
     iget-object v6, p0, Lspace/flip/flow/tools/RtDownloads$2;->val$key:Ljava/lang/String;
 
     new-instance v7, Ljava/lang/StringBuilder;
@@ -115,7 +115,7 @@
 
     move-result-object v6
 
-    .line 361
+    .line 362
     const-string v7, "failed"
 
     invoke-virtual {v7, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -139,7 +139,7 @@
 
     goto :goto_4e
 
-    .line 367
+    .line 368
     :cond_47
     invoke-virtual {v8, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -147,10 +147,10 @@
 
     if-eqz v5, :cond_a1
 
-    .line 368
+    .line 369
     return-void
 
-    .line 362
+    .line 363
     :cond_4e
     :goto_4e
     invoke-interface {v5}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
@@ -175,7 +175,7 @@
 
     move-result-object v6
 
-    .line 363
+    .line 364
     invoke-interface {v5, v6, v8}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v5
@@ -202,7 +202,7 @@
 
     const-string v7, "Paused"
 
-    .line 364
+    .line 365
     invoke-interface {v5, v6, v7}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v5
@@ -227,33 +227,33 @@
 
     move-result-object v6
 
-    .line 365
+    .line 366
     const/4 v7, 0x1
 
     invoke-interface {v5, v6, v7}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
 
     move-result-object v5
 
-    .line 366
+    .line 367
     invoke-interface {v5}, Landroid/content/SharedPreferences$Editor;->commit()Z
     :try_end_a1
     .catchall {:try_start_3e .. :try_end_a1} :catchall_a2
 
-    .line 371
+    .line 372
     :cond_a1
     goto :goto_a3
 
-    .line 370
+    .line 371
     :catchall_a2
     move-exception v5
 
-    .line 353
+    .line 354
     :goto_a3
     add-int/lit8 v4, v4, 0x1
 
     goto/16 :goto_a
 
-    .line 373
+    .line 374
     :cond_a7
     return-void
 

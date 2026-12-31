@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 508
+    .line 522
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$10;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,19 +38,19 @@
 .method public onClick(Landroid/view/View;)V
     .registers 5
 
-    .line 511
+    .line 525
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$10;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 512
+    .line 526
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$10;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mbulkDelete(Lspace/flip/flow/tools/RaytechToolsActivity;)I
 
     move-result p1
 
-    .line 513
+    .line 527
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$10;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     if-nez p1, :cond_12
@@ -59,7 +59,7 @@
 
     goto :goto_2b
 
-    .line 514
+    .line 528
     :cond_12
     new-instance v1, Ljava/lang/StringBuilder;
 
@@ -85,10 +85,10 @@
 
     move-result-object p1
 
-    .line 513
+    .line 527
     :goto_2b
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 515
+    .line 529
     return-void
 .end method

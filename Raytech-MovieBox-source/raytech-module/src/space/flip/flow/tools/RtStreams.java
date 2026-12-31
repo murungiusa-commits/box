@@ -268,6 +268,8 @@ public final class RtStreams {
 
             JSONArray streams = playJson(c, subjectId, detailPath, se, ep);
             if (streams == null || streams.length() == 0) return null;
+            RtBridge.remember(c);
+            RtPlayer.begin(c, subjectId, detailPath, se, ep);
 
             JSONObject data = new JSONObject();
             data.put("streams", streams);

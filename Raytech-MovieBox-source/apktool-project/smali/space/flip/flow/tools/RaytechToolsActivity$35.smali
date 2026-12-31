@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 1408
+    .line 1505
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$35;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -36,56 +36,55 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 5
+    .registers 4
 
-    .line 1411
+    .line 1508
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$35;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 1412
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$35;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    .line 1510
+    :try_start_5
+    new-instance p1, Landroid/content/Intent;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RtDownloads;->deleteFinished(Landroid/content/Context;)I
+    const-string v0, "android.intent.action.OPEN_DOCUMENT"
 
-    move-result p1
+    invoke-direct {p1, v0}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    .line 1413
+    .line 1511
+    const-string v0, "android.intent.category.OPENABLE"
+
+    invoke-virtual {p1, v0}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
+
+    .line 1512
+    const-string v0, "*/*"
+
+    invoke-virtual {p1, v0}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
+
+    .line 1513
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$35;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    if-nez p1, :cond_12
+    const/16 v1, 0x1e20
 
-    const-string p1, "Nothing to delete"
+    invoke-virtual {v0, p1, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->startActivityForResult(Landroid/content/Intent;I)V
+    :try_end_1d
+    .catchall {:try_start_5 .. :try_end_1d} :catchall_1e
 
-    goto :goto_25
+    .line 1516
+    goto :goto_26
 
-    :cond_12
-    new-instance v1, Ljava/lang/StringBuilder;
+    .line 1514
+    :catchall_1e
+    move-exception p1
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v2, "Deleted "
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    :goto_25
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 1414
+    .line 1515
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$35;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+    const-string v0, "No file picker available"
 
-    .line 1415
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+
+    .line 1517
+    :goto_26
     return-void
 .end method

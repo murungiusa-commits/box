@@ -319,6 +319,9 @@
 
     move-result-wide v5
 
+    # RT 4.8: remember the playback position (throttled inside RtPlayer)
+    invoke-static {v5, v6}, Lspace/flip/flow/tools/RtPlayer;->onPosition(J)V
+
     invoke-static {p1, v5, v6}, Lspace/flip/flow/ui/player/h0;->g(Landroidx/compose/runtime/q0;J)V
 
     iget-object p1, p0, Lspace/flip/flow/ui/player/W;->$player$delegate:Landroidx/compose/runtime/r0;

@@ -82,7 +82,7 @@ for key in pause_on_mobile auto_resume_wifi show_overlay auto_retry resume_on_st
   has "Download options row key $key" "RtSettings.K_" "$OPTIONS"
 done
 has    "Download options page exists" 'class RtOptionsActivity' "$OPTIONS"
-has    "Download options row opens the options page" 'RtOptionsActivity.class' raytech-module/src/space/flip/flow/tools/RtSettings.java
+has    "Download options row opens the hub settings page" 'RtBridge.open(c, RtBridge.TAB_SETTINGS)' raytech-module/src/space/flip/flow/tools/RtSettings.java
 has    "Manifest declares RtOptionsActivity" 'RtOptionsActivity' apktool-project/AndroidManifest.xml
 hasnot "About screen no longer says Raytech Tools" 'Raytech Tools' "$ABOUT"
 hasnot "About card subtitle cleaned up" 'Downloads · Backup · Extras' "$ABOUT"
@@ -96,8 +96,8 @@ has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
 has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
 has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
 has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
-has    "version bumped to 4.7.2" 'versionName: 4.7.2' apktool-project/apktool.yml
-has    "versionCode bumped to 61" 'versionCode: 61' apktool-project/apktool.yml
+has    "version bumped to 4.8.0" 'versionName: 4.8.0' apktool-project/apktool.yml
+has    "versionCode bumped to 62" 'versionCode: 62' apktool-project/apktool.yml
 has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
 hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
 hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
@@ -152,7 +152,7 @@ hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/
 hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
 hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
 has    "update.json exists" '"minVersionCode"' ../update.json
-has    "update.json is for 4.7.2 / 61" '"latestVersionCode": 61' ../update.json
+has    "update.json is for 4.8.0 / 62" '"latestVersionCode": 62' ../update.json
 has    "update.json has a grace window" '"graceDays": 7' ../update.json
 has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
@@ -234,7 +234,22 @@ has    "Player re-applies immersive mode on focus" 'onWindowFocusChanged(Z)V' ap
 has    "Player re-applies immersive mode on resume" 'applyImmersive' apktool-project/smali/space/flip/flow/ui/player/PlayerActivity.smali
 has    "Episode picker clamps the selected page" 'cond_rt_lo' apktool-project/smali/space/flip/flow/ui/components/P.smali
 has    "Stream relay uses the okhttp user agent" 'PROXY_UA = "okhttp/4.12.0"' raytech-module/src/space/flip/flow/tools/RtStreams.java
-has    "Update page fallback notes describe 4.7.1" 'Playback now starts on the Lookr source' apktool-project/smali/space/flip/flow/tools/RtUpdateActivity.smali
+has    "Update page fallback notes describe 4.8.0" 'Audio language now matches your choice' apktool-project/smali/space/flip/flow/tools/RtUpdateActivity.smali
+# 4.8.0: audio language lookup, download fixes, unified hub, resume playback
+has    "Lookr reads the selected audio language" 'languageFor' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "Lookr ranks candidates by language tag" 'languageBonus' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "DownloadService sends okhttp UA" 'okhttp/4.12.0' apktool-project/smali/space/flip/flow/cloud/DownloadService.smali
+hasnot "DownloadService no longer sends the MovieBox UA" 'Chrome/154.0.8037.107' apktool-project/smali/space/flip/flow/cloud/DownloadService.smali
+has    "Download cancel uses startService" 'ctx.startService(i)' raytech-module/src/space/flip/flow/tools/RtDownloads.java
+has    "Hub has a Settings tab" 'addTab(wrap, "Settings"' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub renders every download setting" 'renderSettings' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Library Downloads tab opens the hub" 'openDownloadsHub' apktool-project/smali/space/flip/flow/ui/library/N.smali
+has    "Row skips built-in Play when pause/resume is shown" ':rt_row_control' apktool-project/smali/space/flip/flow/ui/i.smali
+has    "Player saves position on pause" 'RtPlayer;->onActivityPause' apktool-project/smali/space/flip/flow/ui/player/PlayerActivity.smali
+has    "Player resumes position on resume" 'RtPlayer;->onActivityResume' apktool-project/smali/space/flip/flow/ui/player/PlayerActivity.smali
+has    "Player progress loop saves position" 'RtPlayer;->onPosition' apktool-project/smali/space/flip/flow/ui/player/W.smali
+has    "Resume playback helper exists" 'class RtPlayer' raytech-module/src/space/flip/flow/tools/RtPlayer.java
+has    "Continue watching shelf" 'addContinueWatching' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
 
 echo
 echo "== Results: $PASS passed, $FAIL failed"

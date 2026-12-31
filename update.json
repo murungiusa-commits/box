@@ -1,14 +1,14 @@
 {
-  "latestVersionCode": 61,
-  "latestVersionName": "4.7.2",
+  "latestVersionCode": 62,
+  "latestVersionName": "4.8.0",
   "minVersionCode": 55,
   "graceDays": 7,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.7.2",
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.8.0",
   "message": "Please update RT Movies to continue using it.",
   "updateTitle": "Update available",
-  "updateNotes": "Playback now starts on every title: stream requests no longer carry the old MovieBox headers that made the video CDN refuse them.\nThe player hides the notification bar and gesture bar again after focus changes.\nFixed the crash in the season and episode picker.\nSubtitles are now available for titles that ship them.\nThe update page now shows the right notes for this release.",
+  "updateNotes": "Audio language now matches your choice: titles play in the audio you picked instead of a different dub.\nDownloads work again: files no longer hit the CDN rate limit, and pausing a download no longer crashes.\nOne Downloads hub: Queue, Stats, Backup and Settings in one place, with a working pause/resume button on each card.\nResume playback: the player remembers where you stopped and continues from there, with a Continue watching shelf.\nUI and animation polish across the hub and the download cards.",
   "announcementTitle": "",
-  "announcement": "Playback now starts on every title. The player stays full screen, the episode picker crash is fixed, subtitles work, and this page shows the right notes. Update to v4.7.2.",
-  "announcementId": "v4.7.2",
-  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.7.2/RTMovies-4.7.2.apk"
+  "announcement": "RT Movies 4.8.0 fixes audio language, downloads and pause, merges every download screen into one hub with settings, and adds resume playback.",
+  "announcementId": "v4.8.0",
+  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.8.0/RTMovies-4.8.0.apk"
 }

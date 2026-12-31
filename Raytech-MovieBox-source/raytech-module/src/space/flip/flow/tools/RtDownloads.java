@@ -238,6 +238,7 @@ public final class RtDownloads {
     public static void pause(Context ctx, Item it, boolean auto) {
         try {
             if (ctx == null || it == null || it.key == null) return;
+            if (it.isDone()) return;
             RtIntegrity.repair(ctx, it);
             Item fresh = find(ctx, it.key);
             long realGot = fresh == null ? it.got : fresh.got;
@@ -526,10 +527,15 @@ public final class RtDownloads {
             i.setClassName(ctx.getPackageName(), SERVICE);
             i.setAction(ACTION_CANCEL);
             i.putExtra("key", key);
-            if (Build.VERSION.SDK_INT >= 26) {
-                ctx.startForegroundService(i);
-            } else {
+            // 4.8: a cancel is not a foreground start. Sending it with
+            // startForegroundService() when the worker is not running made
+            // Android kill the app after 5 s (no startForeground() call),
+            // which looked like "pause crashes the app".
+            try {
                 ctx.startService(i);
+            } catch (Throwable fg) {
+                if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i);
+                else throw fg;
             }
         } catch (Throwable ignored) {
         }

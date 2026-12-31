@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->renderBackup()V
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->settingRow(Ljava/lang/String;Z)Landroid/widget/LinearLayout;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,13 +20,22 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
+.field final synthetic val$key:Ljava/lang/String;
+
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-    .registers 2
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    .line 1320
+    .line 1397
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->val$key:Ljava/lang/String;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -38,67 +47,43 @@
 .method public onClick(Landroid/view/View;)V
     .registers 5
 
-    .line 1323
+    .line 1400
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 1325
-    :try_start_5
+    .line 1401
+    invoke-static {p1}, Lspace/flip/flow/tools/RtAnim;->pulse(Landroid/view/View;)V
+
+    .line 1402
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RtBackup;->export(Landroid/content/Context;)Ljava/lang/String;
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->val$key:Ljava/lang/String;
 
-    move-result-object p1
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtSettings;->tap(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 1326
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    if-nez p1, :cond_12
-
-    const-string p1, "Export failed"
-
-    goto :goto_25
-
-    :cond_12
-    new-instance v1, Ljava/lang/StringBuilder;
-
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v2, "Backup saved: "
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v1
-
-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    :goto_25
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-    :try_end_28
-    .catchall {:try_start_5 .. :try_end_28} :catchall_29
-
-    .line 1329
-    goto :goto_31
-
-    .line 1327
-    :catchall_29
-    move-exception p1
-
-    .line 1328
+    .line 1403
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    const-string v0, "Export failed - no writable storage"
+    const-string v0, ""
 
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 1330
-    :goto_31
+    .line 1404
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetbody(Lspace/flip/flow/tools/RaytechToolsActivity;)Landroid/widget/LinearLayout;
+
+    move-result-object p1
+
+    new-instance v0, Lspace/flip/flow/tools/RaytechToolsActivity$31$1;
+
+    invoke-direct {v0, p0}, Lspace/flip/flow/tools/RaytechToolsActivity$31$1;-><init>(Lspace/flip/flow/tools/RaytechToolsActivity$31;)V
+
+    const-wide/16 v1, 0xb4
+
+    invoke-virtual {p1, v0, v1, v2}, Landroid/widget/LinearLayout;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    .line 1410
     return-void
 .end method

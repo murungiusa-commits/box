@@ -310,7 +310,8 @@ public final class RtSettings {
                 openPage(c, RtUpdateActivity.class);
                 break;
             case K_OPTIONS:
-                openPage(c, RtOptionsActivity.class);
+                // 4.8: one hub for downloads and their settings.
+                RtBridge.open(c, RtBridge.TAB_SETTINGS);
                 break;
             default:
                 break;
@@ -531,12 +532,48 @@ public final class RtSettings {
                 case K_UPDATES:
                     return RtUpdate.counterLine(c);
                 case K_OPTIONS:
-                    return "Mobile data, quiet hours, battery, storage and more";
+                    return "In Downloads \u203a Settings \u00b7 Wi-Fi, quiet hours, battery, storage and more";
                 default:
                     return "";
             }
         } catch (Throwable t) {
             return "";
+        }
+    }
+
+    /** Title shown on a row in the Downloads > Settings page. */
+    public static String rowTitle(String key) {
+        if (key == null) return "";
+        switch (key) {
+            case K_SCHED_START:
+            case K_SCHED_END:
+            case K_BATTERY_MIN:
+            case K_STORAGE_MIN:
+                return titleOf(key);
+            case K_OPEN:
+                return "Open downloads";
+            case K_EXPORT_MOVIES:
+                return "Send finished files to Movies";
+            case K_SHARE_LATEST:
+                return "Share latest download";
+            case K_DASHBOARD:
+                return "Stats dashboard";
+            case K_RESET_STATS:
+                return "Reset counters";
+            case K_SAVE_QUEUE:
+                return "Save queue file";
+            case K_LOAD_QUEUE:
+                return "Load queue file";
+            case K_INTEGRITY:
+                return "Check downloads";
+            case K_IMPORT_EXPORT:
+                return "Import & Export";
+            case K_UPDATES:
+                return "Updates";
+            case K_OPTIONS:
+                return "Download settings";
+            default:
+                return labelOfToggle(key);
         }
     }
 

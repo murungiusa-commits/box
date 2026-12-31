@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 858
+    .line 872
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$20;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$20;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
@@ -47,18 +47,18 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 861
+    .line 875
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$20;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 862
+    .line 876
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$20;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$20;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mitemMenu(Lspace/flip/flow/tools/RaytechToolsActivity;Lspace/flip/flow/tools/RtDownloads$Item;)V
 
-    .line 863
+    .line 877
     return-void
 .end method

@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->renderBackup()V
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->addContinueWatching()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,13 +20,22 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
+.field final synthetic val$e:Lspace/flip/flow/tools/RtPlayer$Entry;
+
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-    .registers 2
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Lspace/flip/flow/tools/RtPlayer$Entry;)V
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    .line 1362
+    .line 1461
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->val$e:Lspace/flip/flow/tools/RtPlayer$Entry;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -36,50 +45,34 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 4
+    .registers 3
 
-    .line 1365
+    .line 1464
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 1367
-    :try_start_5
+    .line 1465
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RtQueue;->export(Landroid/content/Context;)Landroid/net/Uri;
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->val$e:Lspace/flip/flow/tools/RtPlayer$Entry;
 
-    move-result-object p1
+    iget-object v0, v0, Lspace/flip/flow/tools/RtPlayer$Entry;->key:Ljava/lang/String;
 
-    .line 1368
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtPlayer;->clear(Landroid/content/Context;Ljava/lang/String;)V
 
-    const-string v1, "Saved to Downloads/RT Movies"
-
-    invoke-static {v0, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 1369
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtQueue;->share(Landroid/content/Context;Landroid/net/Uri;)V
-    :try_end_17
-    .catchall {:try_start_5 .. :try_end_17} :catchall_18
-
-    .line 1372
-    goto :goto_20
-
-    .line 1370
-    :catchall_18
-    move-exception p1
-
-    .line 1371
+    .line 1466
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    const-string v0, "Could not save the queue file"
+    const-string v0, ""
 
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 1373
-    :goto_20
+    .line 1467
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+
+    .line 1468
     return-void
 .end method

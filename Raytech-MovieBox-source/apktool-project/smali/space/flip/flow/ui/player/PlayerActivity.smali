@@ -1246,6 +1246,8 @@
 .method public final onPause()V
     .locals 2
 
+    invoke-static {p0}, Lspace/flip/flow/tools/RtPlayer;->onActivityPause(Landroid/app/Activity;)V
+
     invoke-super {p0}, Landroid/app/Activity;->onPause()V
 
     const/4 v0, 0x0
@@ -1323,6 +1325,8 @@
 
 .method public final onResume()V
     .locals 2
+
+    invoke-static {p0}, Lspace/flip/flow/tools/RtPlayer;->onActivityResume(Landroid/app/Activity;)V
 
     iget-object v0, p0, Lspace/flip/flow/ui/player/PlayerActivity;->F:Li0/o;
 

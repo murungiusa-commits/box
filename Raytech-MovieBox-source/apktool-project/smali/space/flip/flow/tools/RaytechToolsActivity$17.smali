@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 801
+    .line 815
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
@@ -47,12 +47,12 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 804
+    .line 818
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 805
+    .line 819
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetselected(Lspace/flip/flow/tools/RaytechToolsActivity;)Ljava/util/Set;
@@ -83,7 +83,7 @@
 
     goto :goto_30
 
-    .line 806
+    .line 820
     :cond_23
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
@@ -97,7 +97,7 @@
 
     invoke-interface {p1, v0}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
 
-    .line 807
+    .line 821
     :goto_30
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
@@ -105,11 +105,11 @@
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 808
+    .line 822
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 809
+    .line 823
     return-void
 .end method

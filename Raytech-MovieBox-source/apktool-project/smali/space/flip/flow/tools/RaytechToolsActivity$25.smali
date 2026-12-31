@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 987
+    .line 1001
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$25;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$25;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
@@ -47,7 +47,7 @@
 .method public run()V
     .registers 4
 
-    .line 990
+    .line 1004
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$25;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iget-object v1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$25;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
@@ -56,18 +56,18 @@
 
     invoke-static {v0, v1, v2}, Lspace/flip/flow/tools/RtDownloads;->remove(Landroid/content/Context;Lspace/flip/flow/tools/RtDownloads$Item;Z)V
 
-    .line 991
+    .line 1005
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$25;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     const-string v1, "Deleted"
 
     invoke-static {v0, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 992
+    .line 1006
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$25;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtControlService;->nudge(Landroid/content/Context;)V
 
-    .line 993
+    .line 1007
     return-void
 .end method

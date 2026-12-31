@@ -1,3 +1,41 @@
+# RT Movies 4.8.0 (versionCode 62)
+
+## Audio language fix
+- Lookr keeps one entry per audio language (`Title [English]`,
+  `Title [Hindi]`, ...). A plain search always returned the Hindi dub, even
+  when the user selected another audio.
+- `RtLookr.languageFor` reads `subject.dubs[]` from the MovieBox h5 detail for
+  the selected subject id and maps it to a language word.
+- `RtLookr.queryVariants(title, lang)` asks Lookr for `"<title> <language>"`
+  first; `languageBonus` adds +30 for a matching `[Language]` tag and -15 for
+  a contradicting one, so the right dub wins.
+
+## Downloads fixed
+- `DownloadService.smali` no longer sends the vivo Chrome User-Agent and
+  MovieBox `Referer`/`Origin` to the CDN (HTTP 429 -> no download). It now
+  sends `User-Agent: okhttp/4.12.0` and `Accept: */*` only.
+- Pausing crashed because cancelling used `startForegroundService()` without a
+  later `startForeground()`; the cancel is now sent with `startService()`.
+- The row toggle uses the real state: running -> pause, paused/failed -> resume
+  (with retry reset), done -> open.
+
+## One Downloads hub with settings
+- The library Downloads tab opens the RT hub instead of the built-in page.
+- Hub tabs: Queue | Stats | Backup | Settings. The Settings tab shows every
+  download switch, choice and action (Wi-Fi, retries, quiet hours, battery,
+  storage, alerts, export, updates...).
+- The Download settings row in the app Settings now opens that tab.
+- The duplicate Play/Resume arrow on paused cards is gone: the built-in Play
+  is skipped when the pause/resume control is drawn.
+
+## Player
+- Resume playback: position saved every 2 s and on pause, restored on resume,
+  cleared at the end. Continue watching shelf in the hub Queue page.
+
+## UI
+- Animated page transitions on the hub tabs, animated setting cards, switch
+  rows with ripple, and continue watching cards.
+
 # RT Movies 4.7.1 (versionCode 60)
 
 ## Why playback still stalled on 4.7.0

@@ -94,6 +94,7 @@ public final class RaytechToolsActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        RtBridge.remember(this);
         filter = RtFeatures.filter(this);
         sort = RtFeatures.sort(this);
         query = RtFeatures.query(this);
@@ -182,7 +183,7 @@ public final class RaytechToolsActivity extends Activity {
             TextView title = label("Downloads", 25f, RtTheme.text(this), true);
             title.setLetterSpacing(0.01f);
             titles.addView(title);
-            TextView sub = label("Queue \u00b7 stats \u00b7 backup", 12f, RtTheme.dim(this), false);
+            TextView sub = label("Queue \u00b7 stats \u00b7 backup \u00b7 settings", 12f, RtTheme.dim(this), false);
             titles.addView(sub, top(3));
             head.addView(titles, new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -233,6 +234,7 @@ public final class RaytechToolsActivity extends Activity {
         addTab(wrap, "Queue", RtBridge.TAB_DOWNLOADS);
         addTab(wrap, "Stats", RtBridge.TAB_STATS);
         addTab(wrap, "Backup", RtBridge.TAB_BACKUP);
+        addTab(wrap, "Settings", RtBridge.TAB_SETTINGS);
         return wrap;
     }
 
@@ -257,6 +259,7 @@ public final class RaytechToolsActivity extends Activity {
                 RtFeatures.tap(RaytechToolsActivity.this, v);
                 if (which == tab) return;
                 tab = which;
+                listSignature = "";
                 selectMode = false;
                 selected.clear();
                 dismissDialog();
@@ -286,6 +289,14 @@ public final class RaytechToolsActivity extends Activity {
 
     private void refresh() {
         if (body == null) return;
+        if (tab == RtBridge.TAB_SETTINGS) {
+            // Re-render only when a row changed; the 900 ms tick must not reset scroll.
+            if (!"settings".equals(listSignature)) {
+                listSignature = "settings";
+                renderSettings();
+            }
+            return;
+        }
         if (tab == RtBridge.TAB_BACKUP) renderBackup();
         else if (tab == RtBridge.TAB_STATS) renderStats();
         else refreshQueue();
@@ -363,6 +374,9 @@ public final class RaytechToolsActivity extends Activity {
     }
 
     private void buildQueueChrome(List<RtDownloads.Item> all, List<RtDownloads.Item> visible) {
+        // ---- continue watching shelf (4.8)
+        addContinueWatching();
+
         // ---- search box
         searchBox = new EditText(this);
         searchBox.setSingleLine(true);
@@ -1300,6 +1314,163 @@ public final class RaytechToolsActivity extends Activity {
         private float dp(float v) {
             return v * getResources().getDisplayMetrics().density;
         }
+    }
+
+    // --------------------------------------------------------------- settings
+
+    private static final String[] SET_A = {
+            RtSettings.K_PAUSE_MOBILE, RtSettings.K_RESUME_WIFI, RtSettings.K_AUTO_RETRY,
+            RtSettings.K_RESUME_ON_START, RtSettings.K_NOTIFY, RtSettings.K_DEDUPE,
+            RtSettings.K_COMPLETE_ALERT, RtSettings.K_HAPTIC, RtSettings.K_OVERLAY
+    };
+    private static final String[] SET_B = {
+            RtSettings.K_SCHEDULE, RtSettings.K_SCHED_START, RtSettings.K_SCHED_END,
+            RtSettings.K_BATTERY, RtSettings.K_BATTERY_MIN, RtSettings.K_STORAGE,
+            RtSettings.K_STORAGE_MIN, RtSettings.K_BOOT
+    };
+    private static final String[] SET_C = {
+            RtSettings.K_DASHBOARD, RtSettings.K_INTEGRITY, RtSettings.K_EXPORT_MOVIES,
+            RtSettings.K_SHARE_LATEST, RtSettings.K_SAVE_QUEUE, RtSettings.K_LOAD_QUEUE,
+            RtSettings.K_IMPORT_EXPORT, RtSettings.K_UPDATES, RtSettings.K_RESET_STATS
+    };
+
+    /** Downloads \u203a Settings: every download switch, choice and action in one page. */
+    private void renderSettings() {
+        body.removeAllViews();
+        LinearLayout a = settingsCard("Connections & alerts",
+                "Wi-Fi, retries, notification controls and feedback", SET_A);
+        body.addView(a);
+        RtAnim.reveal(a, 0);
+        LinearLayout b = settingsCard("Limits & quiet hours",
+                "Schedule, battery, storage and reboot rules", SET_B);
+        body.addView(b);
+        RtAnim.reveal(b, 60);
+        LinearLayout c = settingsCard("Tools & data",
+                "Backups, queue files, media export and updates", SET_C);
+        body.addView(c);
+        RtAnim.reveal(c, 120);
+    }
+
+    private LinearLayout settingsCard(String title, String sub, String[] keys) {
+        LinearLayout card = card();
+        card.addView(label(title, 16f, RtTheme.text(this), true));
+        card.addView(label(sub, 12f, RtTheme.dim(this), false), top(4));
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(0, dp(10), 0, 0);
+        for (int i = 0; i < keys.length; i++) {
+            list.addView(settingRow(keys[i], i == 0));
+        }
+        card.addView(list);
+        return card;
+    }
+
+    private LinearLayout settingRow(final String key, boolean first) {
+        final int kind = RtSettings.kindOf(key);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(11), 0, dp(11));
+        row.setBackground(RtTheme.btn(this, 0x00000000, RtTheme.accentSoft(this), 10f));
+        if (!first) row.setTag("divider");
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.addView(label(RtSettings.rowTitle(key), 14f, RtTheme.text(this), true));
+        TextView sub = label(RtSettings.label(this, key), 11.5f, RtTheme.dim(this), false);
+        sub.setPadding(0, dp(2), 0, 0);
+        texts.addView(sub);
+        row.addView(texts, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (kind == 1) {
+            android.widget.Switch sw = new android.widget.Switch(this);
+            sw.setChecked(RtSettings.value(this, key));
+            sw.setClickable(false);
+            sw.setFocusable(false);
+            row.addView(sw);
+        } else {
+            TextView arrow = label("\u203a", 20f, RtTheme.accent(this), false);
+            arrow.setPadding(dp(10), 0, dp(2), 0);
+            row.addView(arrow);
+        }
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                RtAnim.pulse(v);
+                RtSettings.tap(RaytechToolsActivity.this, key);
+                listSignature = "";
+                body.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isFinishing()) refresh();
+                    }
+                }, 180L);
+            }
+        });
+        return row;
+    }
+
+    // ------------------------------------------------------- continue watching
+
+    /** Continue watching shelf: titles with a saved player position. */
+    private void addContinueWatching() {
+        List<RtPlayer.Entry> entries = RtPlayer.entries(this);
+        if (entries.isEmpty()) return;
+        LinearLayout card = cardAlt();
+        LinearLayout headRow = new LinearLayout(this);
+        headRow.setOrientation(LinearLayout.HORIZONTAL);
+        headRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout titles = new LinearLayout(this);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        titles.addView(label("Continue watching", 15f, RtTheme.text(this), true));
+        titles.addView(label("Playback resumes where you stopped", 11.5f, RtTheme.dim(this), false), top(2));
+        headRow.addView(titles, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView clear = label("Clear", 12f, RtTheme.accent(this), true);
+        clear.setPadding(dp(10), dp(6), dp(10), dp(6));
+        clear.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                RtPlayer.clearAll(RaytechToolsActivity.this);
+                listSignature = "";
+                refresh();
+            }
+        });
+        headRow.addView(clear);
+        card.addView(headRow);
+
+        int shown = Math.min(3, entries.size());
+        for (int i = 0; i < shown; i++) {
+            final RtPlayer.Entry e = entries.get(i);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(10), 0, 0);
+            LinearLayout texts = new LinearLayout(this);
+            texts.setOrientation(LinearLayout.VERTICAL);
+            texts.addView(label(e.name, 13.5f, RtTheme.text(this), true));
+            String info = e.percent() + "% watched" + (e.dur > 0 ? " \u00b7 " + (e.dur - e.pos) / 60000L + " min left" : "");
+            texts.addView(label(info, 11.5f, RtTheme.dim(this), false), top(2));
+            row.addView(texts, new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView x = label("\u00d7", 18f, RtTheme.dim(this), false);
+            x.setPadding(dp(12), dp(2), dp(4), dp(2));
+            x.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    RtPlayer.clear(RaytechToolsActivity.this, e.key);
+                    listSignature = "";
+                    refresh();
+                }
+            });
+            row.addView(x);
+            card.addView(row);
+        }
+        body.addView(card);
     }
 
     // ----------------------------------------------------------------- backup

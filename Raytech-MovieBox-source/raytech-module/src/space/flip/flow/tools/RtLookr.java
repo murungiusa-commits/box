@@ -77,15 +77,21 @@ public final class RtLookr {
         try {
             if (c == null) return null;
             if (!RtSources.enabled(c, "lookr")) return null;
+            RtBridge.remember(c);
 
             String title = titleFor(c, detailPath, mbSubjectId);
             if (title == null || title.length() == 0) title = slugTitle(detailPath);
             if (title == null || title.length() == 0) return null;
 
-            JSONObject best = findBest(c, title);
+            // 4.8: the app switches to another subject for each audio choice
+            // (Original / English dub / Hindi dub ...). Read which audio the
+            // selected subject belongs to and ask Lookr for that language.
+            String lang = languageFor(c, detailPath, mbSubjectId);
+
+            JSONObject best = findBest(c, title, lang);
             if (best == null) {
                 String slug = slugTitle(detailPath);
-                if (slug.length() > 0 && !slug.equalsIgnoreCase(title)) best = findBest(c, slug);
+                if (slug.length() > 0 && !slug.equalsIgnoreCase(title)) best = findBest(c, slug, lang);
             }
             if (best == null) return null;
 
@@ -119,12 +125,12 @@ public final class RtLookr {
      * with " hindi" returns the real catalogue entry. Try several keyword forms
      * and the catalogue suggestions, then keep the highest scoring subject.
      */
-    private static JSONObject findBest(Context c, String title) {
+    private static JSONObject findBest(Context c, String title, String lang) {
         int minScore = RtSources.minTitleScore(c);
         JSONObject best = null;
         int bestScore = 0;
         java.util.HashSet<String> seen = new java.util.HashSet<String>();
-        String[] variants = queryVariants(title);
+        String[] variants = queryVariants(title, lang);
         for (int v = 0; v < variants.length; v++) {
             JSONArray cands = search(c, variants[v]);
             if (cands == null) continue;
@@ -133,13 +139,14 @@ public final class RtLookr {
                 if (cand == null) continue;
                 String sid = cand.optString("subjectId", "");
                 if (sid.length() == 0 || !seen.add(sid)) continue;
-                int sc = score(title, cand.optString("title", ""));
+                int sc = score(title, candidateTitle(cand));
+                if (sc >= 100) sc += languageBonus(cand.optString("title", ""), lang);
                 if (sc > bestScore) {
                     bestScore = sc;
                     best = cand;
                 }
             }
-            if (bestScore >= 100) break;
+            if (bestScore >= 125) break;
         }
         if (bestScore < 100) {
             String plain = plainTitle(title);
@@ -156,31 +163,98 @@ public final class RtLookr {
                         if (cand == null) continue;
                         String sid = cand.optString("subjectId", "");
                         if (sid.length() == 0 || !seen.add(sid)) continue;
-                        int sc = score(title, cand.optString("title", ""));
+                        int sc = score(title, candidateTitle(cand));
+                        if (sc >= 100) sc += languageBonus(cand.optString("title", ""), lang);
                         if (sc > bestScore) {
                             bestScore = sc;
                             best = cand;
                         }
                     }
-                    if (bestScore >= 100) break;
+                    if (bestScore >= 125) break;
                 }
             }
         }
         return (best != null && bestScore >= minScore) ? best : null;
     }
 
-    /** Keyword forms to try in order. Pure - unit tested. */
+    /**
+     * Keyword forms to try in order. Pure - unit tested.
+     *
+     * Lookr keeps a separate catalogue entry per audio language with the
+     * language in square brackets ("The Empress [English]", "The Empress
+     * [Hindi]"). Searching the bare title only finds the Hindi dub, so the
+     * requested audio language is tried first, then the plain title.
+     */
     public static String[] queryVariants(String title) {
+        return queryVariants(title, "");
+    }
+
+    public static String[] queryVariants(String title, String lang) {
         java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<String>();
         if (title == null) return new String[0];
         String t = title.trim();
         if (t.length() == 0) return new String[0];
         String plain = plainTitle(t);
+        String lw = languageWord(lang);
+        if (lw.length() > 0 && plain.length() > 0) out.add(plain + " " + lw);
         out.add(t);
         if (plain.length() > 0 && !plain.equalsIgnoreCase(t)) out.add(plain);
-        if (plain.length() > 0) out.add(plain + " hindi");
+        if (lw.length() > 0 && plain.length() > 0) out.add(plain + " hindi");
+        else if (plain.length() > 0) out.add(plain + " hindi");
         if (!plain.equalsIgnoreCase(t)) out.add(t + " hindi");
         return out.toArray(new String[0]);
+    }
+
+    /** Candidate title without the Lookr "[Language]" tag, for scoring. */
+    public static String candidateTitle(JSONObject cand) {
+        String t = cand == null ? "" : cand.optString("title", "");
+        return plainTitle(t);
+    }
+
+    /** +30 when the candidate's "[Language]" tag matches the requested audio, -15 otherwise. */
+    public static int languageBonus(String candidateTitle, String lang) {
+        String want = languageWord(lang);
+        if (want.length() == 0) return 0;
+        String have = tagLanguage(candidateTitle);
+        if (have.length() == 0) return 0;
+        return have.equals(want) ? 30 : -15;
+    }
+
+    /** Language inside "Title [English]" -> "english" (empty when untagged). */
+    public static String tagLanguage(String title) {
+        if (title == null) return "";
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\[([^\\]]+)\\]").matcher(title);
+            if (m.find()) return languageWord(m.group(1));
+        } catch (Throwable ignored) {
+        }
+        return "";
+    }
+
+    /** Normalises a MovieBox audio name/code to the Lookr tag word. */
+    public static String languageWord(String raw) {
+        if (raw == null) return "";
+        String s = raw.toLowerCase(Locale.US).trim();
+        if (s.length() == 0) return "";
+        s = s.replace("dub", "").replace("sub", "").replace("audio", "").replace("original", "").trim();
+        if (s.length() == 0) return "";
+        if (s.equals("hi") || s.equals("hin") || s.startsWith("hindi")) return "hindi";
+        if (s.equals("en") || s.equals("eng") || s.startsWith("english")) return "english";
+        if (s.equals("de") || s.equals("ger") || s.startsWith("german")) return "german";
+        if (s.equals("fr") || s.startsWith("french")) return "french";
+        if (s.equals("es") || s.startsWith("spanish")) return "spanish";
+        if (s.equals("ar") || s.startsWith("arabic")) return "arabic";
+        if (s.equals("id") || s.startsWith("indonesian")) return "indonesian";
+        if (s.equals("pt") || s.startsWith("portuguese")) return "portuguese";
+        if (s.equals("ru") || s.startsWith("russian")) return "russian";
+        if (s.equals("ta") || s.startsWith("tamil")) return "tamil";
+        if (s.equals("te") || s.startsWith("telugu")) return "telugu";
+        if (s.equals("ko") || s.startsWith("korean")) return "korean";
+        if (s.equals("ja") || s.startsWith("japanese")) return "japanese";
+        if (s.equals("zh") || s.startsWith("chinese")) return "chinese";
+        if (s.equals("tr") || s.startsWith("turkish")) return "turkish";
+        // already a word ("hindi", "english", ...)
+        return s.replaceAll("[^a-z]", "");
     }
 
     /** Title without [tags] / (years), used for search keywords. */
@@ -472,6 +546,76 @@ public final class RtLookr {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /**
+     * Audio language of the selected MovieBox subject. The detail payload has
+     * a dubs list: one entry per audio choice (Original Audio, English dub,
+     * Hindi dub ...) with its own subjectId. Returns the language word for the
+     * Lookr tag ("english", "hindi", "german" ...), or "" when unknown.
+     */
+    public static String languageFor(Context c, String detailPath, String subjectId) {
+        try {
+            JSONObject data = detailData(c, detailPath, subjectId);
+            if (data == null) return "";
+            JSONObject subj = data.optJSONObject("subject");
+            JSONArray dubs = subj == null ? null : subj.optJSONArray("dubs");
+            String want = subjectId == null ? "" : subjectId.trim();
+            if (dubs != null && dubs.length() > 0) {
+                String originalCode = "";
+                JSONObject mine = null;
+                for (int i = 0; i < dubs.length(); i++) {
+                    JSONObject d = dubs.optJSONObject(i);
+                    if (d == null) continue;
+                    if (d.optBoolean("original", false)) originalCode = d.optString("lanCode", "");
+                    if (want.length() > 0 && want.equals(d.optString("subjectId", ""))) mine = d;
+                }
+                if (mine != null) {
+                    if (mine.optBoolean("original", false)) {
+                        String w = languageWord(originalCode);
+                        return w.length() > 0 ? w : "original";
+                    }
+                    String name = mine.optString("lanName", "");
+                    String w = languageWord(name);
+                    if (w.length() > 0) return w;
+                    return languageWord(mine.optString("lanCode", ""));
+                }
+            }
+            // Single-language title: use the original language when known.
+            String lang = subj == null ? "" : subj.optString("language", "");
+            if (lang.length() > 0) {
+                String first = lang.split(",")[0];
+                String w = languageWord(first);
+                if (w.length() > 0) return w;
+            }
+        } catch (Throwable ignored) {
+        }
+        return "";
+    }
+
+    private static JSONObject detailData(Context c, String detailPath, String subjectId) {
+        try {
+            String h5 = RtSources.h5Host(c);
+            String dp = detailPath == null ? "" : detailPath;
+            String sid = subjectId == null ? "" : subjectId;
+            if (dp.length() == 0 && sid.length() == 0) return null;
+            String url = h5 + "/wefeed-h5api-bff/detail?detailPath=" + enc(dp) + "&subjectId=" + enc(sid);
+            for (int attempt = 0; attempt < 2; attempt++) {
+                String tok = h5Token(c, attempt > 0);
+                Resp r = h5Get(url, tok);
+                if (r == null) return null;
+                if (r.code == 401 && attempt == 0) continue;
+                if (r.code != 200) return null;
+                try {
+                    JSONObject root = new JSONObject(r.body);
+                    return root.optJSONObject("data");
+                } catch (Throwable e) {
+                    return null;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     /** MovieBox h5 detail -> metadata.title. Null when it cannot be read. */

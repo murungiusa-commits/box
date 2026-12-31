@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 1032
+    .line 1046
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$28;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$28;->val$run:Ljava/lang/Runnable;
@@ -47,22 +47,22 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 1035
+    .line 1049
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$28;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 1036
+    .line 1050
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$28;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mdismissDialog(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 1037
+    .line 1051
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$28;->val$run:Ljava/lang/Runnable;
 
     if-eqz p1, :cond_15
 
-    .line 1039
+    .line 1053
     :try_start_e
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$28;->val$run:Ljava/lang/Runnable;
 
@@ -70,14 +70,14 @@
     :try_end_13
     .catchall {:try_start_e .. :try_end_13} :catchall_14
 
-    .line 1041
+    .line 1055
     goto :goto_15
 
-    .line 1040
+    .line 1054
     :catchall_14
     move-exception p1
 
-    .line 1043
+    .line 1057
     :cond_15
     :goto_15
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$28;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
@@ -86,11 +86,11 @@
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 1044
+    .line 1058
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$28;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 1045
+    .line 1059
     return-void
 .end method

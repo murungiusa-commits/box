@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 1001
+    .line 1015
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$26;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$26;->val$d:Landroid/app/AlertDialog;
@@ -47,11 +47,11 @@
 .method public onClick(Landroid/view/View;)V
     .registers 2
 
-    .line 1004
+    .line 1018
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$26;->val$d:Landroid/app/AlertDialog;
 
     invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
 
-    .line 1005
+    .line 1019
     return-void
 .end method
