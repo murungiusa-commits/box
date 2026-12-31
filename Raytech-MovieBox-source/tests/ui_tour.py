@@ -174,11 +174,19 @@ def open_settings():
 def main():
     log(f"screen {W}x{H}")
     adb("logcat", "-c")
+    # Use the dark theme so the screenshots match the old app.
+    sh("cmd", "uimode", "night", "yes")
+    wait(1.0)
     sh("am", "force-stop", PKG)
 
     # 1. Cold start through the splash (update check runs here)
     start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
     wait(9)
+    # Dismiss the "Message from the RT Movies team" update popup (OK button).
+    for _ in range(6):
+        if tap_label([r"^ok$"], "update popup OK"):
+            break
+        wait(1.0)
     shot("01-home.png")
     log("home: " + visible_texts())
 
@@ -263,6 +271,10 @@ def main():
     # 6. Settings rows that are deep in the list: quiet hours picker + Import & Export
     start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
     wait(8)
+    for _ in range(6):
+        if tap_label([r"^ok$"], "update popup OK"):
+            break
+        wait(1.0)
     targets = [
         ("quiet", [r"quiet hours start", r"quiet start"], "quiet hours row"),
         ("transfer", [r"import\s*&\s*export", r"import and export"], "Import & Export row"),
@@ -313,6 +325,10 @@ def main():
     wait(1.0)
     start(["-W", "-n", f"{PKG}/.tools.RtSplashActivity"])
     wait(8)
+    for _ in range(6):
+        if tap_label([r"^ok$"], "update popup OK"):
+            break
+        wait(1.0)
     if open_settings():
         wait(1.8)
         n = None
