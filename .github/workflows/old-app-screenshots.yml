@@ -36,6 +36,38 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up build SDK (platform 36 + build-tools 36.0.0)
+        run: |
+          set -euo pipefail
+          SDK="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$SDK/platforms" "$SDK/build-tools"
+          curl -fsSL -o "$RUNNER_TEMP/build-tools.zip" https://dl.google.com/android/repository/build-tools_r36_linux.zip
+          curl -fsSL -o "$RUNNER_TEMP/platform-36.zip" https://dl.google.com/android/repository/platform-36_r02.zip
+          unzip -q "$RUNNER_TEMP/build-tools.zip" -d "$SDK/build-tools"
+          unzip -q "$RUNNER_TEMP/platform-36.zip" -d "$SDK/platforms"
+          mv "$SDK/build-tools/android-16" "$SDK/build-tools/36.0.0"
+          test -f "$SDK/platforms/android-36/android.jar"
+          test -x "$SDK/build-tools/36.0.0/d8"
+          echo "LOCAL_SDK=$SDK" >> "$GITHUB_ENV"
+
+      - name: Install baksmali
+        run: |
+          mkdir -p "$RUNNER_TEMP/smali-tools/bin"
+          curl -fsSL -o "$RUNNER_TEMP/smali-tools/baksmali.jar" \
+            https://github.com/baksmali/smali/releases/download/3.0.10/baksmali-3.0.10-fat-release.jar
+          printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$RUNNER_TEMP/smali-tools/baksmali.jar" > "$RUNNER_TEMP/smali-tools/bin/baksmali"
+          chmod +x "$RUNNER_TEMP/smali-tools/bin/baksmali"
+          echo "$RUNNER_TEMP/smali-tools/bin" >> "$GITHUB_PATH"
+
+      - name: Build the signed APK
+        working-directory: Raytech-MovieBox-source
+        run: |
+          chmod +x build.sh
+          export ANDROID_HOME="$LOCAL_SDK"
+          export ANDROID_SDK_ROOT="$LOCAL_SDK"
+          export PATH="$LOCAL_SDK/build-tools/36.0.0:$RUNNER_TEMP/smali-tools/bin:$PATH"
+          ./build.sh
+
       - name: Prepare screenshot folder
         run: |
           mkdir -p screenshots
@@ -87,7 +119,7 @@ jobs:
           set -eu
           SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
           export PATH="$SDK/platform-tools:$PATH"
-          APK="Raytech-MovieBox-source/RTMovies-4.9.1.apk"
+          APK="$(ls Raytech-MovieBox-source/RTMovies-*.apk | grep -v -- '-update' | head -1)"
           echo "Installing $APK"
           adb install -r "$APK" > screenshots/install.txt 2>&1
           adb shell pm grant space.flip.flow android.permission.POST_NOTIFICATIONS || true
