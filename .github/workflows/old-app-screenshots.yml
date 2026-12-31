@@ -1,0 +1,149 @@
+name: Old app screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Raytech-MovieBox-source/RTMovies-4.9.1.apk'
+      - 'Raytech-MovieBox-source/tests/ui_tour.py'
+      - '.github/workflows/old-app-screenshots.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    name: Emulator tour (old APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      IMG: system-images;android-34;google_apis;x86_64
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare screenshot folder
+        run: |
+          mkdir -p screenshots
+          echo "tour did not start" > screenshots/ui-report.txt
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Install emulator and Android 14 system image
+        run: |
+          set -eu
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+          CT="$(ls -d "$SDK"/cmdline-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$CT" ]; then echo "no cmdline-tools"; exit 1; fi
+          export PATH="$CT/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          (yes || true) | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "emulator" "$IMG" > /tmp/sdk.log 2>&1
+          echo "installed"
+
+      - name: Boot emulator
+        run: |
+          set -eu
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+          CT="$(ls -d "$SDK"/cmdline-tools/* 2>/dev/null | sort -V | tail -1 || true)"
+          export PATH="$CT/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n rt -k "$IMG" -d pixel_6 -p "$ANDROID_AVD_HOME/rt.avd" --force > /tmp/avd.log 2>&1 || echo no | avdmanager create avd -n rt -k "$IMG" -p "$ANDROID_AVD_HOME/rt.avd" --force >> /tmp/avd.log 2>&1
+          nohup emulator -avd rt -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 2048 -cores 2 > /tmp/emulator.log 2>&1 &
+          adb start-server >/dev/null 2>&1 || true
+          boot=""
+          for i in $(seq 1 120); do
+            boot="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+            [ "$boot" = "1" ] && break
+            sleep 3
+          done
+          if [ "$boot" != "1" ]; then echo "emulator did not boot"; exit 1; fi
+          sleep 6
+          adb shell wm dismiss-keyguard || true
+
+      - name: Install old APK and capture screenshots
+        run: |
+          set -eu
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export PATH="$SDK/platform-tools:$PATH"
+          APK="Raytech-MovieBox-source/RTMovies-4.9.1.apk"
+          echo "Installing $APK"
+          adb install -r "$APK" > screenshots/install.txt 2>&1
+          adb shell pm grant space.flip.flow android.permission.POST_NOTIFICATIONS || true
+          adb shell settings put global window_animation_scale 1.0 || true
+          adb shell settings put global transition_animation_scale 1.0 || true
+          adb shell settings put global animator_duration_scale 1.0 || true
+          adb logcat -c || true
+          python3 Raytech-MovieBox-source/tests/ui_tour.py screenshots || true
+          adb logcat -d > screenshots/logcat.txt || true
+
+      - name: Stop emulator
+        if: always()
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          "$SDK/platform-tools/adb" emu kill || true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: old-app-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish screenshots to old-app-screenshots/
+        if: success() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import base64, glob, json, os, subprocess
+          repo = os.environ["GITHUB_REPOSITORY"]
+          def put(path, data, message):
+              url = f"repos/{repo}/contents/{path}"
+              sha = subprocess.run(["gh", "api", f"{url}?ref=main", "--jq", ".sha"],
+                                   capture_output=True, text=True).stdout.strip()
+              body = {"message": message, "content": base64.b64encode(data).decode(), "branch": "main"}
+              if sha:
+                  body["sha"] = sha
+              r = subprocess.run(["gh", "api", "-X", "PUT", url, "--input", "-"],
+                                 input=json.dumps(body), capture_output=True, text=True)
+              print(path, "ok" if r.returncode == 0 else r.stderr[:200])
+              return r.returncode == 0
+          shots = sorted(glob.glob("screenshots/*.png"))
+          ok = True
+          for p in shots:
+              name = os.path.basename(p)
+              with open(p, "rb") as f:
+                  ok = put(f"old-app-screenshots/{name}", f.read(), f"Old app screenshots: {name}") and ok
+          if os.path.exists("screenshots/manifest.json") is False:
+              with open("screenshots/manifest.json", "w") as f:
+                  json.dump({"screenshots": [os.path.basename(p) for p in shots]}, f, indent=2)
+          with open("screenshots/manifest.json", "rb") as f:
+              ok = put("old-app-screenshots/manifest.json", f.read(), "Old app screenshots: manifest") and ok
+          if not ok:
+              raise SystemExit(1)
+          PY

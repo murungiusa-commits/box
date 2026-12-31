@@ -10,3 +10,9 @@ Raytech-MovieBox-source/raytech-module/build/
 
 # apktool intermediate output
 Raytech-MovieBox-source/apktool-project/build/
+
+# new Compose app (Phase 0+)
+rtmovies/local.properties
+rtmovies/.gradle/
+rtmovies/app/build/
+rtmovies/build/

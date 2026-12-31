@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.RTMovies" parent="android:Theme.Material.NoActionBar" />
+</resources>
