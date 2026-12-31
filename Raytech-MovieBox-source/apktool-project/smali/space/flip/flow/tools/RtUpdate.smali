@@ -90,14 +90,14 @@
 .method private static announcementKey(Lspace/flip/flow/tools/RtUpdate$Info;)Ljava/lang/String;
     .registers 3
 
-    .line 418
+    .line 422
     const-string v0, "default"
 
     if-nez p0, :cond_5
 
     return-object v0
 
-    .line 419
+    .line 423
     :cond_5
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdate$Info;->announcementId:Ljava/lang/String;
 
@@ -114,7 +114,7 @@
 
     move-result-object p0
 
-    .line 420
+    .line 424
     :goto_12
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
@@ -134,7 +134,7 @@
 .method public static announcementPending(Landroid/content/Context;Lspace/flip/flow/tools/RtUpdate$Info;)Z
     .registers 5
 
-    .line 425
+    .line 429
     const/4 v0, 0x0
 
     if-eqz p0, :cond_30
@@ -147,7 +147,7 @@
 
     goto :goto_30
 
-    .line 426
+    .line 430
     :cond_a
     iget-object v1, p1, Lspace/flip/flow/tools/RtUpdate$Info;->announcement:Ljava/lang/String;
 
@@ -163,7 +163,7 @@
 
     return v0
 
-    .line 428
+    .line 432
     :cond_17
     :try_start_17
     invoke-static {p1}, Lspace/flip/flow/tools/RtUpdate;->announcementKey(Lspace/flip/flow/tools/RtUpdate$Info;)Ljava/lang/String;
@@ -192,14 +192,14 @@
 
     return p0
 
-    .line 429
+    .line 433
     :catchall_2e
     move-exception p0
 
-    .line 430
+    .line 434
     return v0
 
-    .line 425
+    .line 429
     :cond_30
     :goto_30
     return v0
@@ -208,21 +208,21 @@
 .method public static apkUrl(Landroid/content/Context;)Ljava/lang/String;
     .registers 4
 
-    .line 508
+    .line 512
     const-string v0, ""
 
     if-nez p0, :cond_5
 
     return-object v0
 
-    .line 510
+    .line 514
     :cond_5
     :try_start_5
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->cached(Landroid/content/Context;)Lspace/flip/flow/tools/RtUpdate$Info;
 
     move-result-object p0
 
-    .line 511
+    .line 515
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdate$Info;->apkUrl:Ljava/lang/String;
 
     if-eqz v1, :cond_18
@@ -239,7 +239,7 @@
 
     return-object p0
 
-    .line 512
+    .line 516
     :cond_18
     iget-object v1, p0, Lspace/flip/flow/tools/RtUpdate$Info;->latestName:Ljava/lang/String;
 
@@ -256,7 +256,7 @@
 
     move-result-object p0
 
-    .line 513
+    .line 517
     :goto_24
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
@@ -266,7 +266,7 @@
 
     const-string p0, "4.5.10"
 
-    .line 514
+    .line 518
     :cond_2c
     new-instance v1, Ljava/lang/StringBuilder;
 
@@ -306,11 +306,11 @@
 
     return-object p0
 
-    .line 516
+    .line 520
     :catchall_50
     move-exception p0
 
-    .line 517
+    .line 521
     return-object v0
 .end method
 
@@ -586,12 +586,12 @@
 .method public static clearDownloadState(Landroid/content/Context;)V
     .registers 3
 
-    .line 563
+    .line 567
     if-nez p0, :cond_3
 
     return-void
 
-    .line 565
+    .line 569
     :cond_3
     :try_start_3
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
@@ -618,14 +618,14 @@
     :try_end_19
     .catchall {:try_start_3 .. :try_end_19} :catchall_1a
 
-    .line 567
+    .line 571
     goto :goto_1b
 
-    .line 566
+    .line 570
     :catchall_1a
     move-exception p0
 
-    .line 568
+    .line 572
     :goto_1b
     return-void
 .end method
@@ -633,12 +633,12 @@
 .method public static clearUpdateSeen(Landroid/content/Context;)V
     .registers 2
 
-    .line 410
+    .line 414
     if-nez p0, :cond_3
 
     return-void
 
-    .line 412
+    .line 416
     :cond_3
     :try_start_3
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
@@ -665,14 +665,14 @@
     :try_end_1a
     .catchall {:try_start_3 .. :try_end_1a} :catchall_1b
 
-    .line 414
+    .line 418
     goto :goto_1c
 
-    .line 413
+    .line 417
     :catchall_1b
     move-exception p0
 
-    .line 415
+    .line 419
     :goto_1c
     return-void
 .end method
@@ -680,21 +680,21 @@
 .method public static counterLine(Landroid/content/Context;)Ljava/lang/String;
     .registers 6
 
-    .line 462
+    .line 466
     if-nez p0, :cond_5
 
     const-string p0, ""
 
     return-object p0
 
-    .line 464
+    .line 468
     :cond_5
     :try_start_5
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->cached(Landroid/content/Context;)Lspace/flip/flow/tools/RtUpdate$Info;
 
     move-result-object v0
 
-    .line 465
+    .line 469
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v1
@@ -716,7 +716,7 @@
     :cond_19
     const/4 v1, 0x0
 
-    .line 466
+    .line 470
     :goto_1a
     if-eqz v1, :cond_20
 
@@ -724,7 +724,7 @@
 
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtUpdate;->refreshAsync(Landroid/content/Context;Ljava/lang/Runnable;)V
 
-    .line 467
+    .line 471
     :cond_20
     iget-wide v1, v0, Lspace/flip/flow/tools/RtUpdate$Info;->downloads:J
 
@@ -746,7 +746,7 @@
 
     if-lez p0, :cond_5a
 
-    .line 468
+    .line 472
     iget-wide v1, v0, Lspace/flip/flow/tools/RtUpdate$Info;->downloads:J
 
     invoke-static {v1, v2}, Lspace/flip/flow/tools/RtUpdate;->formatCount(J)Ljava/lang/String;
@@ -785,7 +785,7 @@
 
     return-object p0
 
-    .line 471
+    .line 475
     :cond_5a
     iget-wide v1, v0, Lspace/flip/flow/tools/RtUpdate$Info;->downloads:J
 
@@ -793,7 +793,7 @@
 
     if-lez p0, :cond_7a
 
-    .line 472
+    .line 476
     iget-wide v0, v0, Lspace/flip/flow/tools/RtUpdate$Info;->downloads:J
 
     invoke-static {v0, v1}, Lspace/flip/flow/tools/RtUpdate;->formatCount(J)Ljava/lang/String;
@@ -820,7 +820,7 @@
 
     return-object p0
 
-    .line 474
+    .line 478
     :cond_7a
     iget-object p0, v0, Lspace/flip/flow/tools/RtUpdate$Info;->latestName:Ljava/lang/String;
 
@@ -834,7 +834,7 @@
 
     if-lez p0, :cond_a2
 
-    .line 475
+    .line 479
     iget-object p0, v0, Lspace/flip/flow/tools/RtUpdate$Info;->latestName:Ljava/lang/String;
 
     new-instance v0, Ljava/lang/StringBuilder;
@@ -863,7 +863,7 @@
 
     return-object p0
 
-    .line 477
+    .line 481
     :cond_a2
     const-string p0, "Live download count and version check \u00b7 tap to open"
     :try_end_a4
@@ -871,11 +871,11 @@
 
     return-object p0
 
-    .line 478
+    .line 482
     :catchall_a5
     move-exception p0
 
-    .line 479
+    .line 483
     const-string p0, "Live download count and version check"
 
     return-object p0
@@ -884,20 +884,20 @@
 .method public static daysLeft(Lspace/flip/flow/tools/RtUpdate$Info;JJ)I
     .registers 11
 
-    .line 366
+    .line 370
     const/4 v0, 0x0
 
     if-nez p0, :cond_4
 
     return v0
 
-    .line 367
+    .line 371
     :cond_4
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->graceMs(Lspace/flip/flow/tools/RtUpdate$Info;)J
 
     move-result-wide v1
 
-    .line 368
+    .line 372
     const-wide/16 v3, 0x0
 
     cmp-long v5, v1, v3
@@ -906,7 +906,7 @@
 
     return v0
 
-    .line 369
+    .line 373
     :cond_f
     cmp-long v5, p1, v3
 
@@ -918,20 +918,20 @@
 
     return p0
 
-    .line 370
+    .line 374
     :cond_18
     sub-long/2addr p3, p1
 
     sub-long/2addr v1, p3
 
-    .line 371
+    .line 375
     cmp-long p0, v1, v3
 
     if-gtz p0, :cond_1f
 
     return v0
 
-    .line 372
+    .line 376
     :cond_1f
     const-wide/32 p0, 0x5265c00
 
@@ -951,14 +951,14 @@
 .method public static downloadGot(Landroid/content/Context;)J
     .registers 5
 
-    .line 543
+    .line 547
     const-wide/16 v0, 0x0
 
     if-nez p0, :cond_5
 
     return-wide v0
 
-    .line 545
+    .line 549
     :cond_5
     :try_start_5
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
@@ -975,35 +975,35 @@
 
     const-string v2, "got"
 
-    .line 546
+    .line 550
     invoke-interface {p0, v2, v0, v1}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
 
     move-result-wide v0
     :try_end_16
     .catchall {:try_start_5 .. :try_end_16} :catchall_17
 
-    .line 545
+    .line 549
     return-wide v0
 
-    .line 547
+    .line 551
     :catchall_17
     move-exception p0
 
-    .line 548
+    .line 552
     return-wide v0
 .end method
 
 .method public static downloadState(Landroid/content/Context;)Ljava/lang/String;
     .registers 4
 
-    .line 522
+    .line 526
     const-string v0, "idle"
 
     if-nez p0, :cond_5
 
     return-object v0
 
-    .line 524
+    .line 528
     :cond_5
     :try_start_5
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
@@ -1020,35 +1020,35 @@
 
     const-string v1, "state"
 
-    .line 525
+    .line 529
     invoke-interface {p0, v1, v0}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
     :try_end_16
     .catchall {:try_start_5 .. :try_end_16} :catchall_17
 
-    .line 524
+    .line 528
     return-object p0
 
-    .line 526
+    .line 530
     :catchall_17
     move-exception p0
 
-    .line 527
+    .line 531
     return-object v0
 .end method
 
 .method public static downloadTotal(Landroid/content/Context;)J
     .registers 5
 
-    .line 553
+    .line 557
     const-wide/16 v0, 0x0
 
     if-nez p0, :cond_5
 
     return-wide v0
 
-    .line 555
+    .line 559
     :cond_5
     :try_start_5
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
@@ -1065,35 +1065,35 @@
 
     const-string v2, "total"
 
-    .line 556
+    .line 560
     invoke-interface {p0, v2, v0, v1}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
 
     move-result-wide v0
     :try_end_16
     .catchall {:try_start_5 .. :try_end_16} :catchall_17
 
-    .line 555
+    .line 559
     return-wide v0
 
-    .line 557
+    .line 561
     :catchall_17
     move-exception p0
 
-    .line 558
+    .line 562
     return-wide v0
 .end method
 
 .method public static downloadVersion(Landroid/content/Context;)Ljava/lang/String;
     .registers 4
 
-    .line 532
+    .line 536
     const-string v0, ""
 
     if-nez p0, :cond_5
 
     return-object v0
 
-    .line 534
+    .line 538
     :cond_5
     :try_start_5
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
@@ -1110,14 +1110,14 @@
 
     const-string v1, "version"
 
-    .line 535
+    .line 539
     invoke-interface {p0, v1, v0}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
     :try_end_16
     .catchall {:try_start_5 .. :try_end_16} :catchall_1b
 
-    .line 536
+    .line 540
     if-nez p0, :cond_19
 
     goto :goto_1a
@@ -1128,11 +1128,11 @@
     :goto_1a
     return-object v0
 
-    .line 537
+    .line 541
     :catchall_1b
     move-exception p0
 
-    .line 538
+    .line 542
     return-object v0
 .end method
 
@@ -1723,7 +1723,7 @@
 
     .line 272
     :goto_1b8
-    if-eqz v5, :cond_1c5
+    if-eqz v5, :cond_1ca
 
     .line 273
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
@@ -1738,14 +1738,28 @@
     invoke-static {v1, v2}, Lspace/flip/flow/tools/RtUpdate;->save(Landroid/content/Context;Lspace/flip/flow/tools/RtUpdate$Info;)V
 
     .line 276
-    :cond_1c5
+    :try_start_1c5
+    invoke-static {v1}, Lspace/flip/flow/tools/RtNotifyCenter;->checkUpdate(Landroid/content/Context;)V
+    :try_end_1c8
+    .catchall {:try_start_1c5 .. :try_end_1c8} :catchall_1c9
+
+    .line 278
+    goto :goto_1ca
+
+    .line 277
+    :catchall_1c9
+    move-exception v0
+
+    .line 280
+    :cond_1ca
+    :goto_1ca
     return-object v2
 .end method
 
 .method public static formatCount(J)Ljava/lang/String;
     .registers 5
 
-    .line 454
+    .line 458
     :try_start_0
     sget-object v0, Ljava/util/Locale;->US:Ljava/util/Locale;
 
@@ -1767,11 +1781,11 @@
 
     return-object p0
 
-    .line 455
+    .line 459
     :catchall_11
     move-exception v0
 
-    .line 456
+    .line 460
     invoke-static {p0, p1}, Ljava/lang/String;->valueOf(J)Ljava/lang/String;
 
     move-result-object p0
@@ -1782,17 +1796,17 @@
 .method public static gateRequired(Landroid/content/Context;)Z
     .registers 7
 
-    .line 444
+    .line 448
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->fetch(Landroid/content/Context;)Lspace/flip/flow/tools/RtUpdate$Info;
 
     move-result-object v0
 
-    .line 445
+    .line 449
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->versionCode(Landroid/content/Context;)I
 
     move-result v1
 
-    .line 446
+    .line 450
     if-nez v0, :cond_d
 
     const-wide/16 v2, 0x0
@@ -1806,7 +1820,7 @@
 
     move-result-wide v2
 
-    .line 447
+    .line 451
     :goto_13
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
@@ -1822,7 +1836,7 @@
 .method public static gateRequired(Lspace/flip/flow/tools/RtUpdate$Info;I)Z
     .registers 2
 
-    .line 328
+    .line 332
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtUpdate;->hardGate(Lspace/flip/flow/tools/RtUpdate$Info;I)Z
 
     move-result p0
@@ -1833,7 +1847,7 @@
 .method public static graceDays(Lspace/flip/flow/tools/RtUpdate$Info;)I
     .registers 2
 
-    .line 332
+    .line 336
     if-nez p0, :cond_4
 
     const/4 p0, 0x7
@@ -1856,7 +1870,7 @@
 .method public static graceMs(Lspace/flip/flow/tools/RtUpdate$Info;)J
     .registers 5
 
-    .line 336
+    .line 340
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->graceDays(Lspace/flip/flow/tools/RtUpdate$Info;)I
 
     move-result p0
@@ -1873,7 +1887,7 @@
 .method public static hardGate(Lspace/flip/flow/tools/RtUpdate$Info;I)Z
     .registers 4
 
-    .line 322
+    .line 326
     const/4 v0, 0x0
 
     if-eqz p0, :cond_10
@@ -1882,7 +1896,7 @@
 
     goto :goto_10
 
-    .line 323
+    .line 327
     :cond_6
     iget v1, p0, Lspace/flip/flow/tools/RtUpdate$Info;->minCode:I
 
@@ -1897,7 +1911,7 @@
     :cond_f
     return v0
 
-    .line 322
+    .line 326
     :cond_10
     :goto_10
     return v0
@@ -1906,7 +1920,7 @@
 .method public static hardRequired(Lspace/flip/flow/tools/RtUpdate$Info;IJJ)Z
     .registers 6
 
-    .line 361
+    .line 365
     invoke-static/range {p0 .. p5}, Lspace/flip/flow/tools/RtUpdate;->updateState(Lspace/flip/flow/tools/RtUpdate$Info;IJJ)I
 
     move-result p0
@@ -1929,12 +1943,12 @@
 .method public static installUpdate(Landroid/content/Context;)V
     .registers 5
 
-    .line 603
+    .line 607
     if-nez p0, :cond_3
 
     return-void
 
-    .line 605
+    .line 609
     :cond_3
     :try_start_3
     new-instance v0, Ljava/io/File;
@@ -1947,7 +1961,7 @@
 
     invoke-direct {v0, v1, v2}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
-    .line 606
+    .line 610
     invoke-virtual {v0}, Ljava/io/File;->exists()Z
 
     move-result v0
@@ -1956,11 +1970,11 @@
 
     return-void
 
-    .line 607
+    .line 611
     :cond_15
     nop
 
-    .line 608
+    .line 612
     invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
 
     move-result-object v0
@@ -1971,14 +1985,14 @@
 
     if-nez v0, :cond_4e
 
-    .line 609
+    .line 613
     new-instance v0, Landroid/content/Intent;
 
     const-string v1, "android.settings.MANAGE_UNKNOWN_APP_SOURCES"
 
     invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    .line 610
+    .line 614
     invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
 
     move-result-object v1
@@ -2007,18 +2021,18 @@
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
 
-    .line 611
+    .line 615
     const/high16 v1, 0x10000000
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 612
+    .line 616
     invoke-virtual {p0, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
 
-    .line 613
+    .line 617
     return-void
 
-    .line 615
+    .line 619
     :cond_4e
     const-string v0, "content://space.flip.flow.rtupdate/RTMovies-update.apk"
 
@@ -2026,36 +2040,36 @@
 
     move-result-object v0
 
-    .line 617
+    .line 621
     new-instance v1, Landroid/content/Intent;
 
     const-string v2, "android.intent.action.VIEW"
 
     invoke-direct {v1, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    .line 618
+    .line 622
     const-string v2, "application/vnd.android.package-archive"
 
     invoke-virtual {v1, v0, v2}, Landroid/content/Intent;->setDataAndType(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 619
+    .line 623
     const v0, 0x10000001
 
     invoke-virtual {v1, v0}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 620
+    .line 624
     invoke-virtual {p0, v1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
     :try_end_69
     .catchall {:try_start_3 .. :try_end_69} :catchall_6a
 
-    .line 622
+    .line 626
     goto :goto_6b
 
-    .line 621
+    .line 625
     :catchall_6a
     move-exception p0
 
-    .line 623
+    .line 627
     :goto_6b
     return-void
 .end method
@@ -2063,14 +2077,14 @@
 .method public static markAnnouncementSeen(Landroid/content/Context;Lspace/flip/flow/tools/RtUpdate$Info;)V
     .registers 3
 
-    .line 435
+    .line 439
     if-eqz p0, :cond_1d
 
     if-nez p1, :cond_5
 
     goto :goto_1d
 
-    .line 437
+    .line 441
     :cond_5
     :try_start_5
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
@@ -2095,18 +2109,18 @@
     :try_end_1a
     .catchall {:try_start_5 .. :try_end_1a} :catchall_1b
 
-    .line 439
+    .line 443
     goto :goto_1c
 
-    .line 438
+    .line 442
     :catchall_1b
     move-exception p0
 
-    .line 440
+    .line 444
     :goto_1c
     return-void
 
-    .line 435
+    .line 439
     :cond_1d
     :goto_1d
     return-void
@@ -2115,7 +2129,7 @@
 .method public static noteUpdateSeen(Landroid/content/Context;Lspace/flip/flow/tools/RtUpdate$Info;J)J
     .registers 10
 
-    .line 383
+    .line 387
     const-string v0, "seenCode"
 
     const-wide/16 v1, 0x0
@@ -2130,14 +2144,14 @@
 
     goto :goto_3d
 
-    .line 385
+    .line 389
     :cond_d
     :try_start_d
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
 
-    .line 386
+    .line 390
     const/4 v3, 0x0
 
     invoke-interface {p0, v0, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
@@ -2161,14 +2175,14 @@
 
     if-lez v3, :cond_29
 
-    .line 387
+    .line 391
     invoke-interface {p0, v5, v1, v2}, Landroid/content/SharedPreferences;->getLong(Ljava/lang/String;J)J
 
     move-result-wide p0
 
     return-wide p0
 
-    .line 389
+    .line 393
     :cond_29
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
@@ -2188,17 +2202,17 @@
     :try_end_3a
     .catchall {:try_start_1c .. :try_end_3a} :catchall_3b
 
-    .line 390
+    .line 394
     return-wide p2
 
-    .line 391
+    .line 395
     :catchall_3b
     move-exception p0
 
-    .line 392
+    .line 396
     return-wide v1
 
-    .line 383
+    .line 387
     :cond_3d
     :goto_3d
     return-wide v1
@@ -2207,7 +2221,7 @@
 .method public static openRelease(Landroid/content/Context;)V
     .registers 4
 
-    .line 491
+    .line 495
     :try_start_0
     new-instance v0, Landroid/content/Intent;
 
@@ -2223,24 +2237,24 @@
 
     invoke-direct {v0, v1, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
 
-    .line 492
+    .line 496
     const/high16 v1, 0x10000000
 
     invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 493
+    .line 497
     invoke-virtual {p0, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
     :try_end_17
     .catchall {:try_start_0 .. :try_end_17} :catchall_18
 
-    .line 495
+    .line 499
     goto :goto_19
 
-    .line 494
+    .line 498
     :catchall_18
     move-exception p0
 
-    .line 496
+    .line 500
     :goto_19
     return-void
 .end method
@@ -2248,7 +2262,7 @@
 .method private static post(Ljava/lang/Runnable;)V
     .registers 3
 
-    .line 304
+    .line 308
     :try_start_0
     new-instance v0, Landroid/os/Handler;
 
@@ -2262,27 +2276,27 @@
     :try_end_c
     .catchall {:try_start_0 .. :try_end_c} :catchall_d
 
-    .line 310
+    .line 314
     goto :goto_13
 
-    .line 305
+    .line 309
     :catchall_d
     move-exception v0
 
-    .line 307
+    .line 311
     :try_start_e
     invoke-interface {p0}, Ljava/lang/Runnable;->run()V
     :try_end_11
     .catchall {:try_start_e .. :try_end_11} :catchall_12
 
-    .line 309
+    .line 313
     goto :goto_13
 
-    .line 308
+    .line 312
     :catchall_12
     move-exception p0
 
-    .line 311
+    .line 315
     :goto_13
     return-void
 .end method
@@ -2653,7 +2667,7 @@
 .method public static refreshAsync(Landroid/content/Context;Ljava/lang/Runnable;)V
     .registers 5
 
-    .line 281
+    .line 285
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object v0
@@ -2667,7 +2681,7 @@
 
     move-result-object p0
 
-    .line 282
+    .line 286
     :goto_b
     sget-object v0, Lspace/flip/flow/tools/RtUpdate;->FETCHING:Ljava/util/concurrent/atomic/AtomicBoolean;
 
@@ -2681,16 +2695,16 @@
 
     if-nez v0, :cond_1b
 
-    .line 283
+    .line 287
     if-eqz p1, :cond_1a
 
     invoke-static {p1}, Lspace/flip/flow/tools/RtUpdate;->post(Ljava/lang/Runnable;)V
 
-    .line 284
+    .line 288
     :cond_1a
     return-void
 
-    .line 286
+    .line 290
     :cond_1b
     new-instance v0, Ljava/lang/Thread;
 
@@ -2700,13 +2714,13 @@
 
     invoke-direct {v0, v1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
-    .line 298
+    .line 302
     invoke-virtual {v0, v2}, Ljava/lang/Thread;->setDaemon(Z)V
 
-    .line 299
+    .line 303
     invoke-virtual {v0}, Ljava/lang/Thread;->start()V
 
-    .line 300
+    .line 304
     return-void
 .end method
 
@@ -2977,12 +2991,12 @@
 .method public static setDownloadState(Landroid/content/Context;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;)V
     .registers 10
 
-    .line 571
+    .line 575
     if-nez p0, :cond_3
 
     return-void
 
-    .line 573
+    .line 577
     :cond_3
     :try_start_3
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
@@ -3003,7 +3017,7 @@
 
     const-string v0, "state"
 
-    .line 574
+    .line 578
     if-nez p1, :cond_18
 
     const-string p1, "idle"
@@ -3015,7 +3029,7 @@
 
     const-string p1, "got"
 
-    .line 575
+    .line 579
     const-wide/16 v0, 0x0
 
     invoke-static {v0, v1, p2, p3}, Ljava/lang/Math;->max(JJ)J
@@ -3028,7 +3042,7 @@
 
     const-string p1, "total"
 
-    .line 576
+    .line 580
     invoke-interface {p0, p1, p4, p5}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
@@ -3037,7 +3051,7 @@
     :try_end_30
     .catchall {:try_start_3 .. :try_end_30} :catchall_46
 
-    .line 577
+    .line 581
     const-string p2, ""
 
     if-nez p6, :cond_35
@@ -3052,7 +3066,7 @@
 
     const-string p1, "version"
 
-    .line 578
+    .line 582
     if-nez p7, :cond_3e
 
     move-object p7, p2
@@ -3062,19 +3076,19 @@
 
     move-result-object p0
 
-    .line 579
+    .line 583
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
     :try_end_45
     .catchall {:try_start_35 .. :try_end_45} :catchall_46
 
-    .line 581
+    .line 585
     goto :goto_47
 
-    .line 580
+    .line 584
     :catchall_46
     move-exception p0
 
-    .line 582
+    .line 586
     :goto_47
     return-void
 .end method
@@ -3082,7 +3096,7 @@
 .method public static softUpdate(Lspace/flip/flow/tools/RtUpdate$Info;IJJ)Z
     .registers 6
 
-    .line 356
+    .line 360
     invoke-static/range {p0 .. p5}, Lspace/flip/flow/tools/RtUpdate;->updateState(Lspace/flip/flow/tools/RtUpdate$Info;IJJ)I
 
     move-result p0
@@ -3103,12 +3117,12 @@
 .method public static startDownload(Landroid/content/Context;Lspace/flip/flow/tools/RtUpdate$Info;)V
     .registers 12
 
-    .line 585
+    .line 589
     if-nez p0, :cond_3
 
     return-void
 
-    .line 587
+    .line 591
     :cond_3
     if-nez p1, :cond_a
 
@@ -3143,7 +3157,7 @@
     :try_end_1d
     .catchall {:try_start_5 .. :try_end_1d} :catchall_4d
 
-    .line 588
+    .line 592
     :goto_1d
     const-string v1, ""
 
@@ -3167,7 +3181,7 @@
 
     goto :goto_21
 
-    .line 589
+    .line 593
     :goto_2b
     new-instance p1, Landroid/content/Intent;
 
@@ -3175,23 +3189,23 @@
 
     invoke-direct {p1, p0, v1}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
 
-    .line 590
+    .line 594
     const-string v1, "url"
 
     invoke-virtual {p1, v1, v0}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 591
+    .line 595
     const-string v0, "version"
 
     invoke-virtual {p1, v0, v9}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 592
+    .line 596
     nop
 
-    .line 593
+    .line 597
     invoke-virtual {p0, p1}, Landroid/content/Context;->startForegroundService(Landroid/content/Intent;)Landroid/content/ComponentName;
 
-    .line 597
+    .line 601
     const-string v3, "downloading"
 
     const-string v8, ""
@@ -3206,14 +3220,14 @@
     :try_end_4c
     .catchall {:try_start_23 .. :try_end_4c} :catchall_4d
 
-    .line 599
+    .line 603
     goto :goto_4e
 
-    .line 598
+    .line 602
     :catchall_4d
     move-exception v0
 
-    .line 600
+    .line 604
     :goto_4e
     return-void
 .end method
@@ -3221,12 +3235,12 @@
 .method public static targetUrl(Landroid/content/Context;)Ljava/lang/String;
     .registers 2
 
-    .line 484
+    .line 488
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->cached(Landroid/content/Context;)Lspace/flip/flow/tools/RtUpdate$Info;
 
     move-result-object p0
 
-    .line 485
+    .line 489
     iget-object v0, p0, Lspace/flip/flow/tools/RtUpdate$Info;->url:Ljava/lang/String;
 
     if-eqz v0, :cond_13
@@ -3243,7 +3257,7 @@
 
     return-object p0
 
-    .line 486
+    .line 490
     :cond_13
     const-string p0, "https://github.com/murungiusa-commits/box/releases/latest"
 
@@ -3253,7 +3267,7 @@
 .method public static updateAvailable(Lspace/flip/flow/tools/RtUpdate$Info;I)Z
     .registers 3
 
-    .line 317
+    .line 321
     if-eqz p0, :cond_e
 
     iget v0, p0, Lspace/flip/flow/tools/RtUpdate$Info;->latestCode:I
@@ -3280,7 +3294,7 @@
 .method public static updateFirstSeen(Landroid/content/Context;I)J
     .registers 6
 
-    .line 398
+    .line 402
     const-wide/16 v0, 0x0
 
     if-eqz p0, :cond_1e
@@ -3289,14 +3303,14 @@
 
     goto :goto_1e
 
-    .line 400
+    .line 404
     :cond_7
     :try_start_7
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
     move-result-object p0
 
-    .line 401
+    .line 405
     const-string v2, "seenCode"
 
     const/4 v3, 0x0
@@ -3309,7 +3323,7 @@
 
     return-wide v0
 
-    .line 402
+    .line 406
     :cond_15
     const-string p1, "seenAt"
 
@@ -3321,14 +3335,14 @@
 
     return-wide p0
 
-    .line 403
+    .line 407
     :catchall_1c
     move-exception p0
 
-    .line 404
+    .line 408
     return-wide v0
 
-    .line 398
+    .line 402
     :cond_1e
     :goto_1e
     return-wide v0
@@ -3337,7 +3351,7 @@
 .method public static updateState(Lspace/flip/flow/tools/RtUpdate$Info;IJJ)I
     .registers 10
 
-    .line 346
+    .line 350
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtUpdate;->updateAvailable(Lspace/flip/flow/tools/RtUpdate$Info;I)Z
 
     move-result v0
@@ -3348,7 +3362,7 @@
 
     return p0
 
-    .line 347
+    .line 351
     :cond_8
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtUpdate;->hardGate(Lspace/flip/flow/tools/RtUpdate$Info;I)Z
 
@@ -3360,13 +3374,13 @@
 
     return v0
 
-    .line 348
+    .line 352
     :cond_10
     invoke-static {p0}, Lspace/flip/flow/tools/RtUpdate;->graceMs(Lspace/flip/flow/tools/RtUpdate$Info;)J
 
     move-result-wide p0
 
-    .line 349
+    .line 353
     const-wide/16 v1, 0x0
 
     cmp-long v3, p0, v1
@@ -3375,7 +3389,7 @@
 
     return v0
 
-    .line 350
+    .line 354
     :cond_1b
     cmp-long v1, p2, v1
 
@@ -3389,7 +3403,7 @@
 
     return v0
 
-    .line 351
+    .line 355
     :cond_25
     const/4 p0, 0x1
 

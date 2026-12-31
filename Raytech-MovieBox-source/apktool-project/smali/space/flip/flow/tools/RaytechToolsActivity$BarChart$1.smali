@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;)V
     .registers 2
 
-    .line 1247
+    .line 1323
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart$1;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +38,7 @@
 .method public onAnimationUpdate(Landroid/animation/ValueAnimator;)V
     .registers 3
 
-    .line 1250
+    .line 1326
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart$1;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;
 
     invoke-virtual {p1}, Landroid/animation/ValueAnimator;->getAnimatedValue()Ljava/lang/Object;
@@ -53,11 +53,11 @@
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->-$$Nest$fputanim(Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;F)V
 
-    .line 1251
+    .line 1327
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart$1;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;
 
     invoke-virtual {p1}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->invalidate()V
 
-    .line 1252
+    .line 1328
     return-void
 .end method

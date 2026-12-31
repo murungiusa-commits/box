@@ -3,26 +3,17 @@
 .source "RaytechToolsActivity.java"
 
 # interfaces
-.implements Ljava/util/Comparator;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->visibleItems(Ljava/util/List;)Ljava/util/List;
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->buildQuickRow()Landroid/view/View;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
     accessFlags = 0x0
     name = null
-.end annotation
-
-.annotation system Ldalvik/annotation/Signature;
-    value = {
-        "Ljava/lang/Object;",
-        "Ljava/util/Comparator<",
-        "Lspace/flip/flow/tools/RtDownloads$Item;",
-        ">;"
-    }
 .end annotation
 
 
@@ -34,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 322
+    .line 265
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$4;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -44,34 +35,41 @@
 
 
 # virtual methods
-.method public bridge synthetic compare(Ljava/lang/Object;Ljava/lang/Object;)I
+.method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 322
-    check-cast p1, Lspace/flip/flow/tools/RtDownloads$Item;
-
-    check-cast p2, Lspace/flip/flow/tools/RtDownloads$Item;
-
-    invoke-virtual {p0, p1, p2}, Lspace/flip/flow/tools/RaytechToolsActivity$4;->compare(Lspace/flip/flow/tools/RtDownloads$Item;Lspace/flip/flow/tools/RtDownloads$Item;)I
-
-    move-result p1
-
-    return p1
-.end method
-
-.method public compare(Lspace/flip/flow/tools/RtDownloads$Item;Lspace/flip/flow/tools/RtDownloads$Item;)I
-    .registers 4
-
-    .line 325
+    .line 268
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$4;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetsort(Lspace/flip/flow/tools/RaytechToolsActivity;)Ljava/lang/String;
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    move-result-object v0
+    .line 269
+    invoke-static {p1}, Lspace/flip/flow/tools/RtAnim;->pulse(Landroid/view/View;)V
 
-    invoke-static {p1, p2, v0}, Lspace/flip/flow/tools/RtFeatures;->compare(Lspace/flip/flow/tools/RtDownloads$Item;Lspace/flip/flow/tools/RtDownloads$Item;Ljava/lang/String;)I
+    .line 270
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$4;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    move-result p1
+    const/4 v0, 0x5
 
-    return p1
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputtab(Lspace/flip/flow/tools/RaytechToolsActivity;I)V
+
+    .line 271
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$4;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    const-string v0, ""
+
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+
+    .line 272
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$4;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mdrawShell(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+
+    .line 273
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$4;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+
+    .line 274
+    return-void
 .end method

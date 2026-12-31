@@ -22,6 +22,8 @@
 
 .field private static final SAVE_EVERY_MS:J = 0x7d0L
 
+.field private static volatile sErrSeq:I
+
 .field private static volatile sKey:Ljava/lang/String;
 
 .field private static volatile sLastPos:J
@@ -34,6 +36,14 @@
 
 
 # direct methods
+.method static bridge synthetic -$$Nest$sfgetsErrSeq()I
+    .registers 1
+
+    sget v0, Lspace/flip/flow/tools/RtPlayer;->sErrSeq:I
+
+    return v0
+.end method
+
 .method static bridge synthetic -$$Nest$sfgetsResumed()Z
     .registers 1
 
@@ -517,6 +527,56 @@
     return-void
 .end method
 
+.method public static clearErrorLater(Ljava/lang/Object;)V
+    .registers 5
+
+    .line 229
+    if-nez p0, :cond_3
+
+    return-void
+
+    .line 230
+    :cond_3
+    :try_start_3
+    sget v0, Lspace/flip/flow/tools/RtPlayer;->sErrSeq:I
+
+    const/4 v1, 0x1
+
+    add-int/2addr v0, v1
+
+    sput v0, Lspace/flip/flow/tools/RtPlayer;->sErrSeq:I
+
+    .line 231
+    new-instance v2, Ljava/lang/Thread;
+
+    new-instance v3, Lspace/flip/flow/tools/RtPlayer$3;
+
+    invoke-direct {v3, v0, p0}, Lspace/flip/flow/tools/RtPlayer$3;-><init>(ILjava/lang/Object;)V
+
+    const-string p0, "rt-clear-error"
+
+    invoke-direct {v2, v3, p0}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
+
+    .line 244
+    invoke-virtual {v2, v1}, Ljava/lang/Thread;->setDaemon(Z)V
+
+    .line 245
+    invoke-virtual {v2}, Ljava/lang/Thread;->start()V
+    :try_end_1b
+    .catchall {:try_start_3 .. :try_end_1b} :catchall_1c
+
+    .line 247
+    goto :goto_1d
+
+    .line 246
+    :catchall_1c
+    move-exception p0
+
+    .line 248
+    :goto_1d
+    return-void
+.end method
+
 .method public static entries(Landroid/content/Context;)Ljava/util/List;
     .registers 15
     .annotation system Ldalvik/annotation/Signature;
@@ -775,7 +835,7 @@
 .method private static firstPlayer(Landroid/app/Activity;)Ljava/lang/Object;
     .registers 3
 
-    .line 254
+    .line 288
     :try_start_0
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
@@ -787,25 +847,25 @@
 
     move-result-object v0
 
-    .line 255
+    .line 289
     const/4 v1, 0x1
 
     invoke-virtual {v0, v1}, Ljava/lang/reflect/Field;->setAccessible(Z)V
 
-    .line 256
+    .line 290
     invoke-virtual {v0, p0}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object p0
 
-    .line 257
+    .line 291
     instance-of v0, p0, Ljava/util/List;
 
     if-eqz v0, :cond_24
 
-    .line 258
+    .line 292
     check-cast p0, Ljava/util/List;
 
-    .line 259
+    .line 293
     invoke-interface {p0}, Ljava/util/List;->isEmpty()Z
 
     move-result v0
@@ -822,15 +882,15 @@
 
     return-object p0
 
-    .line 262
+    .line 296
     :cond_24
     goto :goto_26
 
-    .line 261
+    .line 295
     :catchall_25
     move-exception p0
 
-    .line 263
+    .line 297
     :goto_26
     const/4 p0, 0x0
 
@@ -840,7 +900,7 @@
 .method private static longCall(Ljava/lang/Object;Ljava/lang/String;J)J
     .registers 7
 
-    .line 268
+    .line 302
     :try_start_0
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
@@ -854,19 +914,19 @@
 
     move-result-object p1
 
-    .line 269
+    .line 303
     const/4 v0, 0x1
 
     invoke-virtual {p1, v0}, Ljava/lang/reflect/Method;->setAccessible(Z)V
 
-    .line 270
+    .line 304
     new-array v0, v1, [Ljava/lang/Object;
 
     invoke-virtual {p1, p0, v0}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object p0
 
-    .line 271
+    .line 305
     instance-of p1, p0, Ljava/lang/Number;
 
     if-eqz p1, :cond_20
@@ -881,15 +941,15 @@
 
     return-wide p0
 
-    .line 273
+    .line 307
     :cond_20
     goto :goto_22
 
-    .line 272
+    .line 306
     :catchall_21
     move-exception p0
 
-    .line 274
+    .line 308
     :goto_22
     return-wide p2
 .end method
@@ -1166,18 +1226,18 @@
 .method private static persist(Ljava/lang/String;J)V
     .registers 9
 
-    .line 225
+    .line 259
     :try_start_0
     invoke-static {}, Lspace/flip/flow/tools/RtBridge;->appContext()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 226
+    .line 260
     if-nez v0, :cond_7
 
     return-void
 
-    .line 227
+    .line 261
     :cond_7
     const-wide/16 v4, 0x0
 
@@ -1189,14 +1249,14 @@
     :try_end_e
     .catchall {:try_start_0 .. :try_end_e} :catchall_f
 
-    .line 229
+    .line 263
     goto :goto_10
 
-    .line 228
+    .line 262
     :catchall_f
     move-exception v0
 
-    .line 230
+    .line 264
     :goto_10
     return-void
 .end method
@@ -1204,12 +1264,12 @@
 .method private static prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
     .registers 3
 
-    .line 219
+    .line 253
     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 
     move-result-object v0
 
-    .line 220
+    .line 254
     if-nez v0, :cond_7
 
     goto :goto_8
@@ -1232,7 +1292,7 @@
 .method private static save(Landroid/content/Context;Ljava/lang/String;JJ)V
     .registers 13
 
-    .line 234
+    .line 268
     :try_start_0
     invoke-static {p0}, Lspace/flip/flow/tools/RtPlayer;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -1240,7 +1300,7 @@
     :try_end_4
     .catchall {:try_start_0 .. :try_end_4} :catchall_c3
 
-    .line 236
+    .line 270
     const-wide/16 v0, 0x7530
 
     cmp-long v0, p4, v0
@@ -1264,7 +1324,7 @@
 
     if-ltz v0, :cond_4a
 
-    .line 237
+    .line 271
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
     move-result-object p0
@@ -1311,10 +1371,10 @@
 
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 238
+    .line 272
     return-void
 
-    .line 240
+    .line 274
     :cond_4a
     const-wide/16 v3, 0x3a98
 
@@ -1324,7 +1384,7 @@
 
     return-void
 
-    .line 241
+    .line 275
     :cond_51
     invoke-interface {p0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 
@@ -1368,7 +1428,7 @@
 
     move-result-object p2
 
-    .line 242
+    .line 276
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
     move-result-wide v2
@@ -1377,7 +1437,7 @@
 
     move-result-object p0
 
-    .line 243
+    .line 277
     const-wide/16 p2, 0x0
 
     cmp-long p2, p4, p2
@@ -1402,11 +1462,11 @@
 
     invoke-interface {p0, p2, p4, p5}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
 
-    .line 244
+    .line 278
     :cond_9f
     sget-object p2, Lspace/flip/flow/tools/RtPlayer;->sName:Ljava/lang/String;
 
-    .line 245
+    .line 279
     if-eqz p2, :cond_bf
 
     invoke-virtual {p2}, Ljava/lang/String;->length()I
@@ -1435,20 +1495,20 @@
 
     invoke-interface {p0, p1, p2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 
-    .line 246
+    .line 280
     :cond_bf
     invoke-interface {p0}, Landroid/content/SharedPreferences$Editor;->apply()V
     :try_end_c2
     .catchall {:try_start_13 .. :try_end_c2} :catchall_c3
 
-    .line 248
+    .line 282
     goto :goto_c4
 
-    .line 247
+    .line 281
     :catchall_c3
     move-exception p0
 
-    .line 249
+    .line 283
     :goto_c4
     return-void
 .end method
@@ -1456,12 +1516,12 @@
 .method public static toJson(Landroid/content/Context;)Lorg/json/JSONArray;
     .registers 7
 
-    .line 290
+    .line 324
     new-instance v0, Lorg/json/JSONArray;
 
     invoke-direct {v0}, Lorg/json/JSONArray;-><init>()V
 
-    .line 292
+    .line 326
     :try_start_5
     invoke-static {p0}, Lspace/flip/flow/tools/RtPlayer;->entries(Landroid/content/Context;)Ljava/util/List;
 
@@ -1484,63 +1544,63 @@
 
     check-cast v1, Lspace/flip/flow/tools/RtPlayer$Entry;
 
-    .line 293
+    .line 327
     new-instance v2, Lorg/json/JSONObject;
 
     invoke-direct {v2}, Lorg/json/JSONObject;-><init>()V
 
-    .line 294
+    .line 328
     const-string v3, "key"
 
     iget-object v4, v1, Lspace/flip/flow/tools/RtPlayer$Entry;->key:Ljava/lang/String;
 
     invoke-virtual {v2, v3, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 295
+    .line 329
     const-string v3, "name"
 
     iget-object v4, v1, Lspace/flip/flow/tools/RtPlayer$Entry;->name:Ljava/lang/String;
 
     invoke-virtual {v2, v3, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 296
+    .line 330
     const-string v3, "pos"
 
     iget-wide v4, v1, Lspace/flip/flow/tools/RtPlayer$Entry;->pos:J
 
     invoke-virtual {v2, v3, v4, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 297
+    .line 331
     const-string v3, "dur"
 
     iget-wide v4, v1, Lspace/flip/flow/tools/RtPlayer$Entry;->dur:J
 
     invoke-virtual {v2, v3, v4, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 298
+    .line 332
     const-string v3, "at"
 
     iget-wide v4, v1, Lspace/flip/flow/tools/RtPlayer$Entry;->at:J
 
     invoke-virtual {v2, v3, v4, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;J)Lorg/json/JSONObject;
 
-    .line 299
+    .line 333
     invoke-virtual {v0, v2}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
     :try_end_44
     .catchall {:try_start_5 .. :try_end_44} :catchall_46
 
-    .line 300
+    .line 334
     goto :goto_d
 
-    .line 302
+    .line 336
     :cond_45
     goto :goto_47
 
-    .line 301
+    .line 335
     :catchall_46
     move-exception p0
 
-    .line 303
+    .line 337
     :goto_47
     return-object v0
 .end method
@@ -1548,7 +1608,7 @@
 .method private static voidCall(Ljava/lang/Object;Ljava/lang/String;J)Z
     .registers 6
 
-    .line 279
+    .line 313
     :try_start_0
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
@@ -1564,12 +1624,12 @@
 
     move-result-object p1
 
-    .line 280
+    .line 314
     const/4 v0, 0x1
 
     invoke-virtual {p1, v0}, Ljava/lang/reflect/Method;->setAccessible(Z)V
 
-    .line 281
+    .line 315
     invoke-static {p2, p3}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
 
     move-result-object p2
@@ -1582,14 +1642,14 @@
     :try_end_1d
     .catchall {:try_start_0 .. :try_end_1d} :catchall_1e
 
-    .line 282
+    .line 316
     return v0
 
-    .line 283
+    .line 317
     :catchall_1e
     move-exception p0
 
-    .line 284
+    .line 318
     const/4 p0, 0x0
 
     return p0

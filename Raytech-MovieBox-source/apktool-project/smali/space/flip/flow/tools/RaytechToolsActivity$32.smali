@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->addContinueWatching()V
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->renderStats()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 1433
+    .line 1232
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$32;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,28 +38,23 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 1436
+    .line 1235
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$32;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 1437
+    .line 1236
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$32;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RtPlayer;->clearAll(Landroid/content/Context;)V
+    invoke-static {p1}, Lspace/flip/flow/tools/RtTransfer;->copySummary(Landroid/content/Context;)V
 
-    .line 1438
+    .line 1237
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$32;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    const-string v0, ""
+    const-string v0, "Summary copied to the clipboard"
 
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 1439
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$32;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-
-    .line 1440
+    .line 1238
     return-void
 .end method

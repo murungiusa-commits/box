@@ -1,3 +1,50 @@
+# RT Movies 4.9.0 (versionCode 63)
+
+## Music mode (sources from the Sora player)
+- New Music screen (`RtMusicActivity`) in the app's own theme and font:
+  Search | Queue | Lyrics, with a mini player bar (prev, play/pause, next, repeat).
+- Music catalogue: JioSaavn (`search.getResults`, `song.getDetails`, DES
+  stream decryption, 320 rewrite only when the catalogue says it exists) and
+  scored title matching. Lyrics: LRCLIB synced LRC with a live highlighted line.
+- Background playback: `RtMusicService` is a `mediaPlayback` foreground service
+  with a media notification, audio focus handling, wake lock and a saved queue.
+- Mode switch: "Music" in the Downloads hub quick row and "Music mode" in the
+  app Settings. Inside Music, "Movies" returns to the app. Searching a song in
+  movie mode and tapping it falls back to the music source so the player can
+  play the song when the movie source has no stream.
+
+## Download resume fixed
+- Resume sent `Range: bytes=<len>-`; when the CDN ignored the range and
+  answered `200` with the whole file, the engine appended it after the old
+  bytes, so progress climbed past 100% and never stopped. Both single-stream
+  (`s.smali`) and chunked (`o$a.smali`) paths now reset the write offset and
+  byte counter to 0 on a `200` answer to a ranged request.
+
+## Audio and metadata fixes
+- `RtLookr.languageFor` now resolves the original language from the subject
+  language when the original dub code is missing.
+- `RtLookr.yearBonus` / `yearOf` prefer the Lookr entry whose year matches the
+  MovieBox title and try a "Title YEAR" search when the first pass is unsure.
+  This separates a film from a same-name series or talk show.
+
+## Player error clears itself
+- `O.g` stores the "Couldn't play" text in a Compose state. It now calls
+  `RtPlayer.clearErrorLater`, which clears that state 6 seconds later, so an
+  old error does not stay after the quality switch starts playback.
+
+## Hub UI, notifications, quick update
+- The hub uses the app's bundled Google Sans and the dark gold palette from
+  the Watch stats screens.
+- Header quick row: Music, Alerts (with unread count), and an Update chip when
+  a newer build exists.
+- New Alerts tab and `RtNotifyCenter` inbox: update available, announcements,
+  finished downloads and music news. Opening the page marks all as read.
+- Update popup stays on open with Later; the update chip and alert stay until
+  the update is installed.
+
+## App name
+- Launcher label and in-app title are now `RT MOVIES`.
+
 # RT Movies 4.8.0 (versionCode 62)
 
 ## Audio language fix

@@ -19,6 +19,7 @@ public final class RtBridge {
     public static final int TAB_SETTINGS = 2;
     public static final int TAB_STATS = 3;
     public static final int TAB_NEW = 4;
+    public static final int TAB_ALERTS = 5;
 
     private static volatile Context sApp;
 
@@ -43,7 +44,25 @@ public final class RtBridge {
         if (tab == TAB_BACKUP) return TAB_BACKUP;
         if (tab == TAB_STATS) return TAB_STATS;
         if (tab == TAB_SETTINGS) return TAB_SETTINGS;
+        if (tab == TAB_ALERTS) return TAB_ALERTS;
         return TAB_DOWNLOADS;
+    }
+
+    /** Opens Music mode (songs, queue, lyrics, background play). */
+    public static void openMusic(Context ctx) {
+        try {
+            if (ctx == null) return;
+            remember(ctx);
+            Intent i = new Intent(ctx, RtMusicActivity.class);
+            if (!(ctx instanceof Activity)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(i);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Opens the in-app alert list on the hub. */
+    public static void openAlerts(Context ctx) {
+        open(ctx, TAB_ALERTS);
     }
 
     public static void open(Context ctx, int tab) {

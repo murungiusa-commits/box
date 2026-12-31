@@ -96,8 +96,8 @@ has    "Tools screen keeps Queue tab" 'addTab(wrap, "Queue"' "$TOOLS"
 has    "Tools screen has Stats tab" 'addTab(wrap, "Stats"' "$TOOLS"
 has    "Tools screen has Backup tab" 'addTab(wrap, "Backup"' "$TOOLS"
 has    "Manifest still labels the screen Downloads" 'android:label="Downloads"' apktool-project/AndroidManifest.xml
-has    "version bumped to 4.8.0" 'versionName: 4.8.0' apktool-project/apktool.yml
-has    "versionCode bumped to 62" 'versionCode: 62' apktool-project/apktool.yml
+has    "version bumped to 4.9.0" 'versionName: 4.9.0' apktool-project/apktool.yml
+has    "versionCode bumped to 63" 'versionCode: 63' apktool-project/apktool.yml
 has    "build.sh signs with rtmovies key" 'rtmovies-release.keystore' build.sh
 hasnot "build.sh no longer builds the update APK" 'RTMovies-${VERSION_NAME}-update.apk' build.sh
 hasnot "build.sh no longer uses the raytech key" 'raytech-release.keystore' build.sh
@@ -152,7 +152,7 @@ hasnot "No 'RT Movies Inception' in home" 'RT Movies Inception' apktool-project/
 hasnot "No 'RT Movies Inception' in settings" 'RT Movies Inception' "$SETTINGS"
 hasnot "No 'RT Movies Inception' in crash screen" 'RT Movies Inception' apktool-project/smali/space/flip/flow/ui/crash/e.smali
 has    "update.json exists" '"minVersionCode"' ../update.json
-has    "update.json is for 4.8.0 / 62" '"latestVersionCode": 62' ../update.json
+has    "update.json is for 4.9.0 / 63" '"latestVersionCode": 63' ../update.json
 has    "update.json has a grace window" '"graceDays": 7' ../update.json
 has    "update prompt can be postponed" 'MODE_SOFT' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
 has    "update prompt has a Later button" '"Later"' raytech-module/src/space/flip/flow/tools/RtUpdateActivity.java
@@ -235,6 +235,40 @@ has    "Player re-applies immersive mode on resume" 'applyImmersive' apktool-pro
 has    "Episode picker clamps the selected page" 'cond_rt_lo' apktool-project/smali/space/flip/flow/ui/components/P.smali
 has    "Stream relay uses the okhttp user agent" 'PROXY_UA = "okhttp/4.12.0"' raytech-module/src/space/flip/flow/tools/RtStreams.java
 has    "Update page fallback notes describe 4.8.0" 'Audio language now matches your choice' apktool-project/smali/space/flip/flow/tools/RtUpdateActivity.smali
+# 4.9.0: music mode, resume fix, error clear, alerts, quick update, restyle
+has    "Music catalogue reads the Sora music source (JioSaavn)" 'search.getResults' raytech-module/src/space/flip/flow/tools/RtMusic.java
+has    "Music source decrypts the stream URL" 'DES_KEY = "38346591"' raytech-module/src/space/flip/flow/tools/RtMusic.java
+has    "Music source rewrites only real 320 renditions" 'bestStream' raytech-module/src/space/flip/flow/tools/RtMusic.java
+has    "Lyrics come from LRCLIB" 'lrclib.net/api' raytech-module/src/space/flip/flow/tools/RtMusic.java
+has    "Music has synced lyric parsing" 'parseLrc' raytech-module/src/space/flip/flow/tools/RtMusic.java
+has    "Music background service exists" 'class RtMusicService' raytech-module/src/space/flip/flow/tools/RtMusicService.java
+has    "Music service is a media playback foreground service" 'FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK' raytech-module/src/space/flip/flow/tools/RtMusicService.java
+has    "Music service handles audio focus" 'AudioFocusRequest' raytech-module/src/space/flip/flow/tools/RtMusicService.java
+has    "Music service has a media notification" 'Notification.MediaStyle' raytech-module/src/space/flip/flow/tools/RtMusicService.java
+has    "Music screen has queue and lyrics tabs" 'TAB_LYRICS' raytech-module/src/space/flip/flow/tools/RtMusicActivity.java
+has    "Music screen has a Movies switch back" '"Movies"' raytech-module/src/space/flip/flow/tools/RtMusicActivity.java
+has    "Music screen asks for notification permission" 'POST_NOTIFICATIONS' raytech-module/src/space/flip/flow/tools/RtMusicActivity.java
+has    "Manifest registers the music screen" 'RtMusicActivity' apktool-project/AndroidManifest.xml
+has    "Manifest registers the music service as mediaPlayback" 'foregroundServiceType="mediaPlayback" android:name="space.flip.flow.tools.RtMusicService"' apktool-project/AndroidManifest.xml
+has    "Manifest asks for media playback foreground permission" 'FOREGROUND_SERVICE_MEDIA_PLAYBACK' apktool-project/AndroidManifest.xml
+has    "App name is RT MOVIES" '<string name="app_name">RT MOVIES</string>' apktool-project/res/values/strings.xml
+has    "App settings adds a Music mode row" 'open_music' apktool-project/smali/space/flip/flow/rtx/RtDownloadsSection.smali
+has    "App settings adds a Notifications row" 'open_alerts' apktool-project/smali/space/flip/flow/rtx/RtDownloadsSection.smali
+has    "Settings opens Music mode" 'RtBridge.openMusic(c)' raytech-module/src/space/flip/flow/tools/RtSettings.java
+has    "Settings opens the alerts page" 'RtBridge.openAlerts(c)' raytech-module/src/space/flip/flow/tools/RtSettings.java
+has    "Music falls back for song titles in the movie player" 'RtMusic.appStreams' raytech-module/src/space/flip/flow/tools/RtStreams.java
+has    "Resume 200 response restarts offset in single stream" 'cond_rt_after200' apktool-project/smali/space/flip/flow/cloud/s.smali
+has    "Resume 200 response restarts offset in chunk stream" 'cond_rt_after200' apktool-project/smali/space/flip/flow/cloud/o\$a.smali
+has    "Player error clears itself" 'clearErrorLater' raytech-module/src/space/flip/flow/tools/RtPlayer.java
+has    "Player error hook is wired in the error dialog state" 'RtPlayer;->clearErrorLater' apktool-project/smali/space/flip/flow/ui/player/O.smali
+has    "Lookr ranks candidates by release year" 'yearBonus' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "Alerts inbox exists" 'class RtNotifyCenter' raytech-module/src/space/flip/flow/tools/RtNotifyCenter.java
+has    "Hub has quick access row" 'buildQuickRow' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub has an Alerts tab" 'addTab(wrap, "Alerts"' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub renders notifications" 'renderAlerts' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub font follows the app typeface" 'RtTheme.type(this, bold)' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Update check writes an inbox alert" 'RtNotifyCenter.checkUpdate' raytech-module/src/space/flip/flow/tools/RtUpdate.java
+has    "Splash records announcements in the inbox" 'RtNotifyCenter.announcement' raytech-module/src/space/flip/flow/tools/RtSplashActivity.java
 # 4.8.0: audio language lookup, download fixes, unified hub, resume playback
 has    "Lookr reads the selected audio language" 'languageFor' raytech-module/src/space/flip/flow/tools/RtLookr.java
 has    "Lookr ranks candidates by language tag" 'languageBonus' raytech-module/src/space/flip/flow/tools/RtLookr.java

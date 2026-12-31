@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.Drawable;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.util.TypedValue;
 
 /**
@@ -57,8 +58,9 @@ public final class RtTheme {
     /** Accent, lifted for dark mode so it stays readable. */
     public static int accent(Context c) {
         int raw = DEFAULT_ACCENT;
+        int idx = 0;
         try {
-            int idx = p(c).getInt("accent", 0);
+            idx = p(c).getInt("accent", 0);
             int[] palette = {
                     0xFF6C5E0F, 0xFFB3261E, 0xFF1F6F4A, 0xFF1B5E9E,
                     0xFF6A3E9E, 0xFF9E3E6A, 0xFF8A5A00, 0xFF33566B
@@ -66,6 +68,8 @@ public final class RtTheme {
             if (idx >= 0 && idx < palette.length) raw = palette[idx];
         } catch (Throwable ignored) {
         }
+        // 4.9: the app's own dark gold, straight from its Watch stats screens.
+        if (dark(c) && idx == 0) return 0xFFE3CE54;
         return dark(c) ? lift(raw) : raw;
     }
 
@@ -78,28 +82,54 @@ public final class RtTheme {
     }
 
     public static int bg(Context c) {
-        if (dark(c)) return amoled(c) ? 0xFF000000 : 0xFF101010;
+        if (dark(c)) return amoled(c) ? 0xFF000000 : 0xFF12110D;
         return 0xFFFFF9ED; // md_theme_background
     }
 
     public static int card(Context c) {
-        return dark(c) ? 0xFF1B1B1B : 0xFFFFFFFF;
+        return dark(c) ? 0xFF201E16 : 0xFFFFFFFF;
     }
 
     public static int cardAlt(Context c) {
-        return dark(c) ? 0xFF232323 : 0xFFF6EFE2;
+        return dark(c) ? 0xFF2C2819 : 0xFFF6EFE2;
     }
 
     public static int text(Context c) {
-        return dark(c) ? 0xFFF3EEE4 : 0xFF1A1A18;
+        return dark(c) ? 0xFFF4EFE1 : 0xFF1A1A18;
     }
 
     public static int dim(Context c) {
-        return dark(c) ? 0xFFA9A29A : 0xFF6E675E;
+        return dark(c) ? 0xFFA9A392 : 0xFF6E675E;
     }
 
     public static int divider(Context c) {
-        return dark(c) ? 0xFF2B2B2B : 0xFFE6DECE;
+        return dark(c) ? 0xFF37321F : 0xFFE6DECE;
+    }
+
+    private static volatile Typeface sFont;
+    private static volatile Typeface sFontMedium;
+
+    /** App typeface (the bundled Google Sans), so hub screens match the app. */
+    public static Typeface type(Context c, boolean bold) {
+        try {
+            if (bold && sFontMedium != null) return sFontMedium;
+            if (!bold && sFont != null) return sFont;
+            if (c != null && android.os.Build.VERSION.SDK_INT >= 26) {
+                int id = c.getResources().getIdentifier("font_google_sans", "font", c.getPackageName());
+                if (id != 0) {
+                    Typeface base = c.getResources().getFont(id);
+                    if (base != null) {
+                        int style = bold ? Typeface.BOLD : Typeface.NORMAL;
+                        Typeface t = Typeface.create(base, style);
+                        if (bold) sFontMedium = t;
+                        else sFont = t;
+                        return t;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return Typeface.create(bold ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL);
     }
 
     public static int onAccent(Context c) {

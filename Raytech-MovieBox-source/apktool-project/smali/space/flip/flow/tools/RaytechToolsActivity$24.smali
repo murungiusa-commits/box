@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 992
+    .line 1039
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$24;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$24;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
@@ -45,29 +45,15 @@
 
 # virtual methods
 .method public run()V
-    .registers 4
+    .registers 3
 
-    .line 995
+    .line 1042
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$24;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     iget-object v1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$24;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
 
-    const/4 v2, 0x0
+    invoke-static {v0, v1}, Lspace/flip/flow/tools/RtDownloads;->open(Landroid/content/Context;Lspace/flip/flow/tools/RtDownloads$Item;)V
 
-    invoke-static {v0, v1, v2}, Lspace/flip/flow/tools/RtDownloads;->remove(Landroid/content/Context;Lspace/flip/flow/tools/RtDownloads$Item;Z)V
-
-    .line 996
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$24;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    const-string v1, "Removed (file kept)"
-
-    invoke-static {v0, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 997
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$24;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {v0}, Lspace/flip/flow/tools/RtControlService;->nudge(Landroid/content/Context;)V
-
-    .line 998
+    .line 1043
     return-void
 .end method

@@ -2002,13 +2002,13 @@
     :cond_249
     const-string v1, "Audio language now matches your choice: titles play in the audio you picked instead of a different dub."
 
-    const-string v7, "Downloads work again: files no longer hit the CDN rate limit, and pausing a download no longer crashes."
+    const-string v7, "Downloads: resume no longer jumps past 100%, and pause keeps the exact bytes on disk."
 
-    const-string v8, "One Downloads hub: Queue, Stats, Backup and Settings in one place, with a working pause/resume button."
+    const-string v8, "Music mode: search songs from a music source, queue them, read synced lyrics and keep music playing in the background."
 
-    const-string v9, "Resume playback remembers where you stopped and continues from there, with a Continue watching shelf."
+    const-string v9, "One Downloads hub with the app\'s own look, plus Notifications and quick access to Music and updates."
 
-    const-string v10, "UI and animation polish across the hub and the download cards."
+    const-string v10, "A stuck player error now clears itself after you switch quality and playback comes back."
 
     filled-new-array {v1, v7, v8, v9, v10}, [Ljava/lang/String;
 
@@ -3475,20 +3475,13 @@
     invoke-virtual {v0, p3}, Landroid/widget/TextView;->setTextColor(I)V
 
     .line 792
-    if-eqz p4, :cond_1e
-
-    const-string p1, "sans-serif-medium"
-
-    const/4 p2, 0x0
-
-    invoke-static {p1, p2}, Landroid/graphics/Typeface;->create(Ljava/lang/String;I)Landroid/graphics/Typeface;
+    invoke-static {p0, p4}, Lspace/flip/flow/tools/RtTheme;->type(Landroid/content/Context;Z)Landroid/graphics/Typeface;
 
     move-result-object p1
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
     .line 793
-    :cond_1e
     const/4 p1, 0x0
 
     const p2, 0x3f91eb85    # 1.14f

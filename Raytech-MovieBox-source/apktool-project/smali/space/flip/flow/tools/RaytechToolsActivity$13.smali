@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 574
+    .line 598
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$13;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,33 +38,34 @@
 .method public onClick(Landroid/view/View;)V
     .registers 5
 
-    .line 577
+    .line 601
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$13;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 578
+    .line 602
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$13;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RtDownloads;->resumeAll(Landroid/content/Context;)I
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mbulkDelete(Lspace/flip/flow/tools/RaytechToolsActivity;)I
 
     move-result p1
 
-    .line 579
+    .line 603
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$13;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     if-nez p1, :cond_12
 
-    const-string p1, "Nothing to resume"
+    const-string p1, "Nothing to delete in the selection"
 
-    goto :goto_25
+    goto :goto_2b
 
+    .line 604
     :cond_12
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v2, "Resuming "
+    const-string v2, "Deleted "
 
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -74,30 +75,20 @@
 
     move-result-object p1
 
+    const-string v1, " download(s)"
+
+    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
     invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object p1
 
-    :goto_25
+    .line 603
+    :goto_2b
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 580
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$13;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RtControlService;->nudge(Landroid/content/Context;)V
-
-    .line 581
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$13;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    const-string v0, ""
-
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 582
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$13;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-
-    .line 583
+    .line 605
     return-void
 .end method

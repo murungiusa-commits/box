@@ -99,6 +99,8 @@ public final class RaytechToolsActivity extends Activity {
         sort = RtFeatures.sort(this);
         query = RtFeatures.query(this);
         readTab(getIntent());
+        RtNotifyCenter.checkUpdate(this);
+        RtNotifyCenter.musicReady(this);
         drawShell();
         RtControlService.start(this);
     }
@@ -183,7 +185,7 @@ public final class RaytechToolsActivity extends Activity {
             TextView title = label("Downloads", 25f, RtTheme.text(this), true);
             title.setLetterSpacing(0.01f);
             titles.addView(title);
-            TextView sub = label("Queue \u00b7 stats \u00b7 backup \u00b7 settings", 12f, RtTheme.dim(this), false);
+            TextView sub = label("RT MOVIES \u00b7 queue \u00b7 stats \u00b7 backup \u00b7 alerts \u00b7 settings", 12f, RtTheme.dim(this), false);
             titles.addView(sub, top(3));
             head.addView(titles, new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -201,6 +203,8 @@ public final class RaytechToolsActivity extends Activity {
             head.addView(close);
             root.addView(head);
 
+            // 4.9 quick access: Music mode, alerts and the next update, one tap away.
+            root.addView(buildQuickRow());
             root.addView(buildTabs());
 
             ScrollView sc = new ScrollView(this);
@@ -234,16 +238,84 @@ public final class RaytechToolsActivity extends Activity {
         addTab(wrap, "Queue", RtBridge.TAB_DOWNLOADS);
         addTab(wrap, "Stats", RtBridge.TAB_STATS);
         addTab(wrap, "Backup", RtBridge.TAB_BACKUP);
+        addTab(wrap, "Alerts", RtBridge.TAB_ALERTS);
         addTab(wrap, "Settings", RtBridge.TAB_SETTINGS);
         return wrap;
     }
 
+    /** One row of quick actions: Music, Alerts with an unread badge, and Update. */
+    private View buildQuickRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(dp(20), 0, dp(20), dp(10));
+
+        TextView music = pill("\u266a  Music", true);
+        music.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                RtAnim.pulse(v);
+                RtBridge.openMusic(RaytechToolsActivity.this);
+            }
+        });
+        row.addView(music, flex());
+
+        final int unread = RtNotifyCenter.unread(this);
+        TextView alerts = pill(unread > 0 ? "Alerts \u00b7 " + unread : "Alerts", false);
+        alerts.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                RtFeatures.tap(RaytechToolsActivity.this, v);
+                RtAnim.pulse(v);
+                tab = RtBridge.TAB_ALERTS;
+                listSignature = "";
+                drawShell();
+                refresh();
+            }
+        });
+        row.addView(alerts, left(flex(), 10));
+
+        try {
+            RtUpdate.Info info = RtUpdate.cached(this);
+            if (RtUpdate.updateAvailable(info, RtUpdate.versionCode(this))) {
+                String name = info.latestName == null || info.latestName.length() == 0
+                        ? "now" : info.latestName;
+                TextView upd = pill("Update " + name, false);
+                upd.setTextColor(RtTheme.accent(this));
+                upd.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        RtFeatures.tap(RaytechToolsActivity.this, v);
+                        RtAnim.pulse(v);
+                        openUpdateQuick();
+                    }
+                });
+                row.addView(upd, left(flex(), 10));
+            }
+        } catch (Throwable ignored) {
+        }
+        return row;
+    }
+
+    private void openUpdateQuick() {
+        try {
+            Intent i = new Intent(this, RtUpdateActivity.class);
+            RtUpdate.Info info = RtUpdate.cached(this);
+            long seen = RtUpdate.updateFirstSeen(this, info.latestCode);
+            if (RtUpdate.softUpdate(info, RtUpdate.versionCode(this), seen, System.currentTimeMillis())) {
+                i.putExtra(RtUpdateActivity.EXTRA_MODE, RtUpdateActivity.MODE_SOFT);
+            }
+            startActivity(i);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private void addTab(LinearLayout bar, String name, final int which) {
         final boolean sel = tab == which;
-        final TextView t = label(name, 13f,
+        final TextView t = label(name, 12.5f,
                 sel ? RtTheme.onAccent(this) : RtTheme.dim(this), sel);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(dp(10), dp(10), dp(10), dp(10));
+        t.setPadding(dp(6), dp(10), dp(6), dp(10));
         t.setBackground(sel
                 ? RtTheme.btn(this, RtTheme.accent(this), RtTheme.alpha(0xFFFFFFFF, 50), 20f)
                 : RtTheme.btn(this, 0x00000000, RtTheme.accentSoft(this), 20f));
@@ -297,7 +369,8 @@ public final class RaytechToolsActivity extends Activity {
             }
             return;
         }
-        if (tab == RtBridge.TAB_BACKUP) renderBackup();
+        if (tab == RtBridge.TAB_ALERTS) renderAlerts();
+        else if (tab == RtBridge.TAB_BACKUP) renderBackup();
         else if (tab == RtBridge.TAB_STATS) renderStats();
         else refreshQueue();
     }
@@ -331,6 +404,9 @@ public final class RaytechToolsActivity extends Activity {
 
     private void refreshQueue() {
         List<RtDownloads.Item> all = RtDownloads.list(this);
+        for (RtDownloads.Item it : all) {
+            if (it.isDone()) RtNotifyCenter.downloadDone(this, it);
+        }
         List<RtDownloads.Item> items = visibleItems(all);
 
         if (dialog != null && dialog.isShowing()) {
@@ -1691,9 +1767,104 @@ public final class RaytechToolsActivity extends Activity {
         t.setText(text == null ? "" : text);
         t.setTextSize(size);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(RtTheme.type(this, bold));
         t.setLineSpacing(0f, 1.12f);
         return t;
+    }
+
+    // ----------------------------------------------------------- alerts page
+
+    /** Notifications: updates, announcements, finished downloads and news. */
+    private void renderAlerts() {
+        List<RtNotifyCenter.Note> notes = RtNotifyCenter.list(this);
+        int unread = RtNotifyCenter.unread(this);
+        String sig = "alerts:" + notes.size() + ":" + unread + ":" + listSignature.length();
+        if (sig.equals(listSignature) && body.getChildCount() > 0) return;
+        listSignature = sig;
+        body.removeAllViews();
+
+        LinearLayout head = card();
+        LinearLayout hr = new LinearLayout(this);
+        hr.setOrientation(LinearLayout.HORIZONTAL);
+        hr.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout tt = new LinearLayout(this);
+        tt.setOrientation(LinearLayout.VERTICAL);
+        tt.addView(label("Notifications", 16f, RtTheme.text(this), true));
+        tt.addView(label(notes.isEmpty() ? "You are all caught up"
+                : (unread > 0 ? unread + " unread \u00b7 " : "") + notes.size() + " notice"
+                + (notes.size() == 1 ? "" : "s"), 12f, RtTheme.dim(this), false), top(3));
+        hr.addView(tt, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (!notes.isEmpty()) {
+            TextView clear = label("Clear all", 12f, RtTheme.accent(this), true);
+            clear.setPadding(dp(10), dp(6), dp(10), dp(6));
+            clear.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    RtNotifyCenter.clear(RaytechToolsActivity.this);
+                    listSignature = "";
+                    drawShell();
+                    refresh();
+                }
+            });
+            hr.addView(clear);
+        }
+        head.addView(hr);
+        body.addView(head);
+        RtAnim.reveal(head, 0);
+
+        RtNotifyCenter.checkUpdate(this);
+        if (notes.isEmpty()) {
+            LinearLayout empty = cardAlt();
+            empty.addView(label("Nothing new right now", 15f, RtTheme.text(this), true));
+            empty.addView(label("Updates, announcements, finished downloads and music news "
+                    + "will land here.", 12f, RtTheme.dim(this), false), top(4));
+            body.addView(empty);
+            RtAnim.reveal(empty, 60);
+            return;
+        }
+        int i = 0;
+        for (final RtNotifyCenter.Note n : notes) {
+            LinearLayout row = card();
+            row.setPadding(dp(16), dp(14), dp(16), dp(14));
+            LinearLayout topRow = new LinearLayout(this);
+            topRow.setOrientation(LinearLayout.HORIZONTAL);
+            topRow.setGravity(Gravity.CENTER_VERTICAL);
+            TextView title = label((n.read ? "" : "\u2022  ") + n.title, 14.5f,
+                    n.read ? RtTheme.text(this) : RtTheme.accent(this), true);
+            topRow.addView(title, new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            topRow.addView(label(RtNotifyCenter.when(n.ts), 11f, RtTheme.dim(this), false));
+            row.addView(topRow);
+            if (n.body != null && n.body.length() > 0) {
+                TextView b = label(n.body, 12.5f, RtTheme.dim(this), false);
+                b.setPadding(0, dp(5), 0, 0);
+                b.setLineSpacing(0f, 1.18f);
+                row.addView(b);
+            }
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    RtAnim.pulse(v);
+                    if (RtNotifyCenter.ACTION_MUSIC.equals(n.action)) {
+                        RtBridge.openMusic(RaytechToolsActivity.this);
+                    } else if (RtNotifyCenter.ACTION_DOWNLOADS.equals(n.action)) {
+                        tab = RtBridge.TAB_DOWNLOADS;
+                        listSignature = "";
+                        drawShell();
+                        refresh();
+                    } else {
+                        openUpdateQuick();
+                    }
+                }
+            });
+            body.addView(row);
+            RtAnim.reveal(row, Math.min(240, i * 34));
+            i++;
+        }
+        RtNotifyCenter.markAllRead(this);
     }
 
     private LinearLayout.LayoutParams flex() {

@@ -1,14 +1,14 @@
 {
-  "latestVersionCode": 62,
-  "latestVersionName": "4.8.0",
+  "latestVersionCode": 63,
+  "latestVersionName": "4.9.0",
   "minVersionCode": 55,
   "graceDays": 7,
-  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.8.0",
+  "url": "https://github.com/murungiusa-commits/box/releases/tag/v4.9.0",
   "message": "Please update RT Movies to continue using it.",
   "updateTitle": "Update available",
-  "updateNotes": "Audio language now matches your choice: titles play in the audio you picked instead of a different dub.\nDownloads work again: files no longer hit the CDN rate limit, and pausing a download no longer crashes.\nOne Downloads hub: Queue, Stats, Backup and Settings in one place, with a working pause/resume button on each card.\nResume playback: the player remembers where you stopped and continues from there, with a Continue watching shelf.\nUI and animation polish across the hub and the download cards.",
-  "announcementTitle": "",
-  "announcement": "RT Movies 4.8.0 fixes audio language, downloads and pause, merges every download screen into one hub with settings, and adds resume playback.",
-  "announcementId": "v4.8.0",
-  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.8.0/RTMovies-4.8.0.apk"
+  "updateNotes": "Audio language lookup now also matches original-audio titles and the right release year, so fewer movies play the wrong track.\nDownloads: resuming no longer appends a whole file after the old bytes, so progress stops at a true 100%.\nMusic mode: search songs from a music source, queue them, read synced lyrics and keep music playing in the background.\nDownloads hub now uses the app font and gold theme, with Notifications and quick access to Music and updates.\nAn update popup shows on open and can be dismissed; a sticky update chip and an alert stay in the app until you update.\nThe player error message clears itself after you switch quality and playback comes back.",
+  "announcementTitle": "RT MOVIES 4.9.0",
+  "announcement": "RT MOVIES 4.9.0 adds Music mode with queue and lyrics, fixes download resume going past 100%, fixes stuck player errors, restyles the Downloads hub, and adds Notifications with quick update access.",
+  "announcementId": "v4.9.0",
+  "apkUrl": "https://github.com/murungiusa-commits/box/releases/download/v4.9.0/RTMovies-4.9.0.apk"
 }

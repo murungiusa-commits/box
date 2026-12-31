@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->itemCard(Lspace/flip/flow/tools/RtDownloads$Item;)Landroid/view/View;
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->buildQueueChrome(Ljava/util/List;Ljava/util/List;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,22 +20,13 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-.field final synthetic val$it:Lspace/flip/flow/tools/RtDownloads$Item;
-
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Lspace/flip/flow/tools/RtDownloads$Item;)V
-    .registers 3
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+    .registers 2
 
-    .line 815
+    .line 664
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -47,69 +38,45 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 818
+    .line 667
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 819
+    .line 668
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetselectMode(Lspace/flip/flow/tools/RaytechToolsActivity;)Z
+
+    move-result v0
+
+    xor-int/lit8 v0, v0, 0x1
+
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputselectMode(Lspace/flip/flow/tools/RaytechToolsActivity;Z)V
+
+    .line 669
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetselected(Lspace/flip/flow/tools/RaytechToolsActivity;)Ljava/util/Set;
 
     move-result-object p1
 
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
+    invoke-interface {p1}, Ljava/util/Set;->clear()V
 
-    iget-object v0, v0, Lspace/flip/flow/tools/RtDownloads$Item;->key:Ljava/lang/String;
-
-    invoke-interface {p1, v0}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
-
-    move-result p1
-
-    if-eqz p1, :cond_23
-
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetselected(Lspace/flip/flow/tools/RaytechToolsActivity;)Ljava/util/Set;
-
-    move-result-object p1
-
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
-
-    iget-object v0, v0, Lspace/flip/flow/tools/RtDownloads$Item;->key:Ljava/lang/String;
-
-    invoke-interface {p1, v0}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
-
-    goto :goto_30
-
-    .line 820
-    :cond_23
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetselected(Lspace/flip/flow/tools/RaytechToolsActivity;)Ljava/util/Set;
-
-    move-result-object p1
-
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->val$it:Lspace/flip/flow/tools/RtDownloads$Item;
-
-    iget-object v0, v0, Lspace/flip/flow/tools/RtDownloads$Item;->key:Ljava/lang/String;
-
-    invoke-interface {p1, v0}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
-
-    .line 821
-    :goto_30
+    .line 670
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     const-string v0, ""
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 822
+    .line 671
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$17;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 823
+    .line 672
     return-void
 .end method

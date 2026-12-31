@@ -8,82 +8,101 @@
 
 .field public static final PREFS:Ljava/lang/String; = "filmyflow_settings"
 
+.field private static volatile sFont:Landroid/graphics/Typeface;
+
+.field private static volatile sFontMedium:Landroid/graphics/Typeface;
+
 
 # direct methods
 .method private constructor <init>()V
     .registers 1
 
-    .line 27
+    .line 28
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 28
+    .line 29
     return-void
 .end method
 
 .method public static accent(Landroid/content/Context;)I
     .registers 5
 
-    .line 59
+    .line 60
     nop
 
     .line 61
+    nop
+
+    .line 63
     const v0, -0x93a1f1
 
-    :try_start_4
+    const/4 v1, 0x0
+
+    :try_start_6
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->p(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
-    move-result-object v1
+    move-result-object v2
 
-    const-string v2, "accent"
+    const-string v3, "accent"
 
-    const/4 v3, 0x0
-
-    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+    invoke-interface {v2, v3, v1}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
 
     move-result v1
 
-    .line 62
+    .line 64
     const/16 v2, 0x8
 
     new-array v3, v2, [I
 
-    fill-array-data v3, :array_2a
-
-    .line 66
-    if-ltz v1, :cond_1c
-
-    if-ge v1, v2, :cond_1c
-
-    aget v0, v3, v1
-    :try_end_1c
-    .catchall {:try_start_4 .. :try_end_1c} :catchall_1d
+    fill-array-data v3, :array_36
 
     .line 68
-    :cond_1c
-    goto :goto_1e
+    if-ltz v1, :cond_1d
 
-    .line 67
-    :catchall_1d
-    move-exception v1
+    if-ge v1, v2, :cond_1d
+
+    aget v0, v3, v1
+    :try_end_1d
+    .catchall {:try_start_6 .. :try_end_1d} :catchall_1e
+
+    .line 70
+    :cond_1d
+    goto :goto_1f
 
     .line 69
-    :goto_1e
+    :catchall_1e
+    move-exception v2
+
+    .line 72
+    :goto_1f
+    invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_2b
+
+    if-nez v1, :cond_2b
+
+    const p0, -0x1c31ac
+
+    return p0
+
+    .line 73
+    :cond_2b
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
     move-result p0
 
-    if-eqz p0, :cond_28
+    if-eqz p0, :cond_35
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->lift(I)I
 
     move-result v0
 
-    :cond_28
+    :cond_35
     return v0
 
-    nop
-
-    :array_2a
+    :array_36
     .array-data 4
         -0x93a1f1
         -0x4cd9e2
@@ -99,12 +118,12 @@
 .method public static accentSoft(Landroid/content/Context;)I
     .registers 4
 
-    .line 110
+    .line 140
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
     move-result p0
 
-    .line 111
+    .line 141
     invoke-static {p0}, Landroid/graphics/Color;->red(I)I
 
     move-result v0
@@ -129,7 +148,7 @@
 .method public static alpha(II)I
     .registers 4
 
-    .line 169
+    .line 199
     invoke-static {p0}, Landroid/graphics/Color;->red(I)I
 
     move-result v0
@@ -152,7 +171,7 @@
 .method private static amoled(Landroid/content/Context;)Z
     .registers 3
 
-    .line 51
+    .line 52
     const/4 v0, 0x0
 
     :try_start_1
@@ -170,18 +189,18 @@
 
     return p0
 
-    .line 52
+    .line 53
     :catchall_c
     move-exception p0
 
-    .line 53
+    .line 54
     return v0
 .end method
 
 .method public static bg(Landroid/content/Context;)I
     .registers 2
 
-    .line 81
+    .line 85
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
     move-result v0
@@ -199,12 +218,12 @@
     goto :goto_12
 
     :cond_f
-    const p0, -0xefeff0
+    const p0, -0xedeef3
 
     :goto_12
     return p0
 
-    .line 82
+    .line 86
     :cond_13
     const/16 p0, -0x613
 
@@ -214,12 +233,12 @@
 .method public static btn(Landroid/content/Context;IIF)Landroid/graphics/drawable/Drawable;
     .registers 4
 
-    .line 150
+    .line 180
     invoke-static {p1, p3, p0}, Lspace/flip/flow/tools/RtTheme;->round(IFLandroid/content/Context;)Landroid/graphics/drawable/GradientDrawable;
 
     move-result-object p0
 
-    .line 152
+    .line 182
     :try_start_4
     new-instance p1, Landroid/graphics/drawable/RippleDrawable;
 
@@ -235,18 +254,18 @@
 
     return-object p1
 
-    .line 153
+    .line 183
     :catchall_f
     move-exception p1
 
-    .line 154
+    .line 184
     return-object p0
 .end method
 
 .method public static btnGhost(Landroid/content/Context;F)Landroid/graphics/drawable/Drawable;
     .registers 5
 
-    .line 160
+    .line 190
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->divider(Landroid/content/Context;)I
 
     move-result v0
@@ -259,7 +278,7 @@
 
     move-result-object p1
 
-    .line 162
+    .line 192
     :try_start_a
     new-instance v0, Landroid/graphics/drawable/RippleDrawable;
 
@@ -279,25 +298,25 @@
 
     return-object v0
 
-    .line 163
+    .line 193
     :catchall_19
     move-exception p0
 
-    .line 164
+    .line 194
     return-object p1
 .end method
 
 .method public static card(Landroid/content/Context;)I
     .registers 1
 
-    .line 86
+    .line 90
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
     move-result p0
 
     if-eqz p0, :cond_a
 
-    const p0, -0xe4e4e5
+    const p0, -0xdfe1ea
 
     goto :goto_b
 
@@ -311,14 +330,14 @@
 .method public static cardAlt(Landroid/content/Context;)I
     .registers 1
 
-    .line 90
+    .line 94
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
     move-result p0
 
     if-eqz p0, :cond_a
 
-    const p0, -0xdcdcdd
+    const p0, -0xd3d7e7
 
     goto :goto_d
 
@@ -332,7 +351,7 @@
 .method public static dark(Landroid/content/Context;)Z
     .registers 5
 
-    .line 36
+    .line 37
     const/4 v0, 0x0
 
     :try_start_1
@@ -352,7 +371,7 @@
 
     return v2
 
-    .line 37
+    .line 38
     :cond_f
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->p(Landroid/content/Context;)Landroid/content/SharedPreferences;
 
@@ -364,20 +383,20 @@
 
     move-result v1
 
-    .line 39
+    .line 40
     const/4 v3, 0x2
 
     if-ne v1, v3, :cond_1d
 
     return v2
 
-    .line 40
+    .line 41
     :cond_1d
     if-ne v1, v2, :cond_20
 
     return v0
 
-    .line 41
+    .line 42
     :cond_20
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
@@ -393,7 +412,7 @@
 
     and-int/lit8 p0, p0, 0x30
 
-    .line 43
+    .line 44
     const/16 v1, 0x20
 
     if-ne p0, v1, :cond_31
@@ -403,25 +422,25 @@
     :cond_31
     return v0
 
-    .line 44
+    .line 45
     :catchall_32
     move-exception p0
 
-    .line 45
+    .line 46
     return v0
 .end method
 
 .method public static dim(Landroid/content/Context;)I
     .registers 1
 
-    .line 98
+    .line 102
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
     move-result p0
 
     if-eqz p0, :cond_a
 
-    const p0, -0x565d66
+    const p0, -0x565c6e
 
     goto :goto_d
 
@@ -435,14 +454,14 @@
 .method public static divider(Landroid/content/Context;)I
     .registers 1
 
-    .line 102
+    .line 106
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
     move-result p0
 
     if-eqz p0, :cond_a
 
-    const p0, -0xd4d4d5
+    const p0, -0xc8cde1
 
     goto :goto_d
 
@@ -456,10 +475,10 @@
 .method public static dp(Landroid/content/Context;F)I
     .registers 3
 
-    .line 130
+    .line 160
     nop
 
-    .line 131
+    .line 161
     invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 
     move-result-object p0
@@ -468,7 +487,7 @@
 
     move-result-object p0
 
-    .line 130
+    .line 160
     const/4 v0, 0x1
 
     invoke-static {v0, p1, p0}, Landroid/util/TypedValue;->applyDimension(IFLandroid/util/DisplayMetrics;)F
@@ -487,15 +506,15 @@
 .method private static lift(I)I
     .registers 4
 
-    .line 73
+    .line 77
     const/4 v0, 0x3
 
     new-array v0, v0, [F
 
-    .line 74
+    .line 78
     invoke-static {p0, v0}, Landroid/graphics/Color;->colorToHSV(I[F)V
 
-    .line 75
+    .line 79
     const/4 p0, 0x2
 
     aget v1, v0, p0
@@ -512,7 +531,7 @@
 
     aput v1, v0, p0
 
-    .line 76
+    .line 80
     const/4 p0, 0x1
 
     aget v1, v0, p0
@@ -529,7 +548,7 @@
 
     aput v1, v0, p0
 
-    .line 77
+    .line 81
     invoke-static {v0}, Landroid/graphics/Color;->HSVToColor([F)I
 
     move-result p0
@@ -540,7 +559,7 @@
 .method public static onAccent(Landroid/content/Context;)I
     .registers 1
 
-    .line 106
+    .line 136
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
     move-result p0
@@ -561,7 +580,7 @@
 .method private static p(Landroid/content/Context;)Landroid/content/SharedPreferences;
     .registers 3
 
-    .line 31
+    .line 32
     const-string v0, "filmyflow_settings"
 
     const/4 v1, 0x0
@@ -576,20 +595,20 @@
 .method public static round(IFLandroid/content/Context;)Landroid/graphics/drawable/GradientDrawable;
     .registers 5
 
-    .line 135
+    .line 165
     new-instance v0, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v0}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    .line 136
+    .line 166
     const/4 v1, 0x0
 
     invoke-virtual {v0, v1}, Landroid/graphics/drawable/GradientDrawable;->setShape(I)V
 
-    .line 137
+    .line 167
     invoke-virtual {v0, p0}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
-    .line 138
+    .line 168
     invoke-static {p2, p1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result p0
@@ -598,19 +617,19 @@
 
     invoke-virtual {v0, p0}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
 
-    .line 139
+    .line 169
     return-object v0
 .end method
 
 .method public static roundStroke(IIFILandroid/content/Context;)Landroid/graphics/drawable/GradientDrawable;
     .registers 5
 
-    .line 143
+    .line 173
     invoke-static {p0, p2, p4}, Lspace/flip/flow/tools/RtTheme;->round(IFLandroid/content/Context;)Landroid/graphics/drawable/GradientDrawable;
 
     move-result-object p0
 
-    .line 144
+    .line 174
     int-to-float p2, p3
 
     invoke-static {p4, p2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -619,24 +638,24 @@
 
     invoke-virtual {p0, p2, p1}, Landroid/graphics/drawable/GradientDrawable;->setStroke(II)V
 
-    .line 145
+    .line 175
     return-object p0
 .end method
 
 .method public static statusColor(Landroid/content/Context;I)I
     .registers 2
 
-    .line 115
+    .line 145
     packed-switch p1, :pswitch_data_36
 
-    .line 125
+    .line 155
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result p0
 
     return p0
 
-    .line 123
+    .line 153
     :pswitch_8
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
@@ -654,7 +673,7 @@
     :goto_14
     return p0
 
-    .line 121
+    .line 151
     :pswitch_15
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
@@ -672,7 +691,7 @@
     :goto_22
     return p0
 
-    .line 119
+    .line 149
     :pswitch_23
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
@@ -690,7 +709,7 @@
     :goto_30
     return p0
 
-    .line 117
+    .line 147
     :pswitch_31
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
@@ -710,14 +729,14 @@
 .method public static text(Landroid/content/Context;)I
     .registers 1
 
-    .line 94
+    .line 98
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dark(Landroid/content/Context;)Z
 
     move-result p0
 
     if-eqz p0, :cond_a
 
-    const p0, -0xc111c
+    const p0, -0xb101f
 
     goto :goto_d
 
@@ -726,4 +745,131 @@
 
     :goto_d
     return p0
+.end method
+
+.method public static type(Landroid/content/Context;Z)Landroid/graphics/Typeface;
+    .registers 7
+
+    .line 115
+    const/4 v0, 0x0
+
+    if-eqz p1, :cond_c
+
+    :try_start_3
+    sget-object v1, Lspace/flip/flow/tools/RtTheme;->sFontMedium:Landroid/graphics/Typeface;
+
+    if-eqz v1, :cond_c
+
+    sget-object p0, Lspace/flip/flow/tools/RtTheme;->sFontMedium:Landroid/graphics/Typeface;
+
+    return-object p0
+
+    .line 130
+    :catchall_a
+    move-exception p0
+
+    goto :goto_45
+
+    .line 116
+    :cond_c
+    if-nez p1, :cond_15
+
+    sget-object v1, Lspace/flip/flow/tools/RtTheme;->sFont:Landroid/graphics/Typeface;
+
+    if-eqz v1, :cond_15
+
+    sget-object p0, Lspace/flip/flow/tools/RtTheme;->sFont:Landroid/graphics/Typeface;
+
+    return-object p0
+
+    .line 117
+    :cond_15
+    if-eqz p0, :cond_44
+
+    .line 118
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v1
+
+    const-string v2, "font_google_sans"
+
+    const-string v3, "font"
+
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v1, v2, v3, v4}, Landroid/content/res/Resources;->getIdentifier(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+
+    move-result v1
+
+    .line 119
+    if-eqz v1, :cond_44
+
+    .line 120
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object p0
+
+    invoke-virtual {p0, v1}, Landroid/content/res/Resources;->getFont(I)Landroid/graphics/Typeface;
+
+    move-result-object p0
+
+    .line 121
+    if-eqz p0, :cond_44
+
+    .line 122
+    if-eqz p1, :cond_37
+
+    const/4 v1, 0x1
+
+    goto :goto_38
+
+    :cond_37
+    move v1, v0
+
+    .line 123
+    :goto_38
+    invoke-static {p0, v1}, Landroid/graphics/Typeface;->create(Landroid/graphics/Typeface;I)Landroid/graphics/Typeface;
+
+    move-result-object p0
+
+    .line 124
+    if-eqz p1, :cond_41
+
+    sput-object p0, Lspace/flip/flow/tools/RtTheme;->sFontMedium:Landroid/graphics/Typeface;
+
+    goto :goto_43
+
+    .line 125
+    :cond_41
+    sput-object p0, Lspace/flip/flow/tools/RtTheme;->sFont:Landroid/graphics/Typeface;
+    :try_end_43
+    .catchall {:try_start_3 .. :try_end_43} :catchall_a
+
+    .line 126
+    :goto_43
+    return-object p0
+
+    .line 131
+    :cond_44
+    nop
+
+    .line 132
+    :goto_45
+    if-eqz p1, :cond_4a
+
+    const-string p0, "sans-serif-medium"
+
+    goto :goto_4c
+
+    :cond_4a
+    const-string p0, "sans-serif"
+
+    :goto_4c
+    invoke-static {p0, v0}, Landroid/graphics/Typeface;->create(Ljava/lang/String;I)Landroid/graphics/Typeface;
+
+    move-result-object p0
+
+    return-object p0
 .end method

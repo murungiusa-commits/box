@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->addContinueWatching()V
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->renderStats()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,22 +20,13 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-.field final synthetic val$e:Lspace/flip/flow/tools/RtPlayer$Entry;
-
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Lspace/flip/flow/tools/RtPlayer$Entry;)V
-    .registers 3
-    .annotation system Ldalvik/annotation/Signature;
-        value = {
-            "()V"
-        }
-    .end annotation
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+    .registers 2
 
-    .line 1461
+    .line 1242
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->val$e:Lspace/flip/flow/tools/RtPlayer$Entry;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -45,34 +36,28 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 3
+    .registers 6
 
-    .line 1464
+    .line 1245
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 1465
+    .line 1246
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->val$e:Lspace/flip/flow/tools/RtPlayer$Entry;
+    new-instance v0, Lspace/flip/flow/tools/RaytechToolsActivity$33$1;
 
-    iget-object v0, v0, Lspace/flip/flow/tools/RtPlayer$Entry;->key:Ljava/lang/String;
+    invoke-direct {v0, p0}, Lspace/flip/flow/tools/RaytechToolsActivity$33$1;-><init>(Lspace/flip/flow/tools/RaytechToolsActivity$33;)V
 
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtPlayer;->clear(Landroid/content/Context;Ljava/lang/String;)V
+    const-string v1, "Reset the dashboard?"
 
-    .line 1466
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    const-string v2, "Today\'s bytes, the 7-day chart, peak speed, sessions, finished counter and duplicate count go back to zero."
 
-    const-string v0, ""
+    const-string v3, "Reset"
 
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+    invoke-static {p1, v1, v2, v3, v0}, Lspace/flip/flow/tools/RtSheets;->confirm(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;)V
 
-    .line 1467
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$33;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-
-    .line 1468
+    .line 1259
     return-void
 .end method

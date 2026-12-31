@@ -3,12 +3,12 @@
 .source "RaytechToolsActivity.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Landroid/content/DialogInterface$OnDismissListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->renderStats()V
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->itemMenu(Lspace/flip/flow/tools/RtDownloads$Item;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,13 +20,22 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
+.field final synthetic val$d:Landroid/app/AlertDialog;
+
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-    .registers 2
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Landroid/app/AlertDialog;)V
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    .line 1166
+    .line 1100
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$30;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$30;->val$d:Landroid/app/AlertDialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -35,29 +44,39 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 6
+.method public onDismiss(Landroid/content/DialogInterface;)V
+    .registers 3
 
-    .line 1169
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$30;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
-
-    .line 1170
+    .line 1103
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$30;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    new-instance v0, Lspace/flip/flow/tools/RaytechToolsActivity$30$1;
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetdialog(Lspace/flip/flow/tools/RaytechToolsActivity;)Landroid/app/AlertDialog;
 
-    invoke-direct {v0, p0}, Lspace/flip/flow/tools/RaytechToolsActivity$30$1;-><init>(Lspace/flip/flow/tools/RaytechToolsActivity$30;)V
+    move-result-object p1
 
-    const-string v1, "Reset the dashboard?"
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$30;->val$d:Landroid/app/AlertDialog;
 
-    const-string v2, "Today\'s bytes, the 7-day chart, peak speed, sessions, finished counter and duplicate count go back to zero."
+    if-ne p1, v0, :cond_10
 
-    const-string v3, "Reset"
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$30;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1, v1, v2, v3, v0}, Lspace/flip/flow/tools/RtSheets;->confirm(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;)V
+    const/4 v0, 0x0
 
-    .line 1183
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputdialog(Lspace/flip/flow/tools/RaytechToolsActivity;Landroid/app/AlertDialog;)V
+
+    .line 1104
+    :cond_10
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$30;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    const-string v0, ""
+
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+
+    .line 1105
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$30;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+
+    .line 1106
     return-void
 .end method

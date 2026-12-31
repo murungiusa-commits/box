@@ -213,6 +213,40 @@ public final class RtPlayer {
         }
     }
 
+    // ---------------------------------------------------------- error toast
+
+    private static volatile int sErrSeq;
+
+    /**
+     * Clears the player's error message state after 6 seconds (4.9). The host
+     * player keeps the "Couldn't play" text in a Compose State; after the user
+     * switches quality and playback resumes, the old text stayed on screen.
+     * This posts a delayed clear via reflection. A newer error bumps the
+     * sequence and cancels the older clear.
+     */
+    public static void clearErrorLater(final Object state) {
+        try {
+            if (state == null) return;
+            final int seq = ++sErrSeq;
+            Thread t = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Thread.sleep(6000L);
+                        if (seq != sErrSeq) return;
+                        Class<?> iface = Class.forName("androidx.compose.runtime.r0");
+                        Method set = iface.getMethod("setValue", Object.class);
+                        set.invoke(state, "");
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }, "rt-clear-error");
+            t.setDaemon(true);
+            t.start();
+        } catch (Throwable ignored) {
+        }
+    }
+
     // -------------------------------------------------------------- internals
 
     private static SharedPreferences prefs(Context c) {

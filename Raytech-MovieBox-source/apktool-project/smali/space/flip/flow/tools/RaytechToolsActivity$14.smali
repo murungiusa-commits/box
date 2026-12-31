@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 588
+    .line 613
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$14;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,25 +38,19 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 591
+    .line 616
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$14;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 592
+    .line 617
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$14;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$14;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetselectMode(Lspace/flip/flow/tools/RaytechToolsActivity;)Z
-
-    move-result v0
-
-    xor-int/lit8 v0, v0, 0x1
+    const/4 v0, 0x0
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputselectMode(Lspace/flip/flow/tools/RaytechToolsActivity;Z)V
 
-    .line 593
+    .line 618
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$14;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetselected(Lspace/flip/flow/tools/RaytechToolsActivity;)Ljava/util/Set;
@@ -65,18 +59,18 @@
 
     invoke-interface {p1}, Ljava/util/Set;->clear()V
 
-    .line 594
+    .line 619
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$14;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     const-string v0, ""
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 595
+    .line 620
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$14;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 596
+    .line 621
     return-void
 .end method

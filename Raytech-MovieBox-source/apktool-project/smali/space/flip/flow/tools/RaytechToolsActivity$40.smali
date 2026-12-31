@@ -3,12 +3,12 @@
 .source "RaytechToolsActivity.java"
 
 # interfaces
-.implements Landroid/view/View$OnTouchListener;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->pill(Ljava/lang/String;Z)Landroid/widget/TextView;
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->renderBackup()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 1665
+    .line 1624
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$40;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -35,39 +35,56 @@
 
 
 # virtual methods
-.method public onTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z
-    .registers 5
+.method public onClick(Landroid/view/View;)V
+    .registers 4
 
-    .line 1668
-    invoke-virtual {p2}, Landroid/view/MotionEvent;->getAction()I
+    .line 1627
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$40;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    move-result p2
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 1669
-    const/4 v0, 0x0
+    .line 1629
+    :try_start_5
+    new-instance p1, Landroid/content/Intent;
 
-    const/4 v1, 0x1
+    const-string v0, "android.intent.action.OPEN_DOCUMENT"
 
-    if-nez p2, :cond_c
+    invoke-direct {p1, v0}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
 
-    invoke-static {p1, v1}, Lspace/flip/flow/tools/RtAnim;->press(Landroid/view/View;Z)V
+    .line 1630
+    const-string v0, "android.intent.category.OPENABLE"
 
-    goto :goto_14
+    invoke-virtual {p1, v0}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 1670
-    :cond_c
-    if-eq p2, v1, :cond_11
+    .line 1631
+    const-string v0, "*/*"
 
-    const/4 v1, 0x3
+    invoke-virtual {p1, v0}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
 
-    if-ne p2, v1, :cond_14
+    .line 1632
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$40;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    .line 1671
-    :cond_11
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtAnim;->press(Landroid/view/View;Z)V
+    const/16 v1, 0x1e21
 
-    .line 1673
-    :cond_14
-    :goto_14
-    return v0
+    invoke-virtual {v0, p1, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->startActivityForResult(Landroid/content/Intent;I)V
+    :try_end_1d
+    .catchall {:try_start_5 .. :try_end_1d} :catchall_1e
+
+    .line 1635
+    goto :goto_26
+
+    .line 1633
+    :catchall_1e
+    move-exception p1
+
+    .line 1634
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$40;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    const-string v0, "No file picker available"
+
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+
+    .line 1636
+    :goto_26
+    return-void
 .end method

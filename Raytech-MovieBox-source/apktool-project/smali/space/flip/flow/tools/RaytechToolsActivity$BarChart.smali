@@ -48,42 +48,42 @@
 .method constructor <init>(Landroid/content/Context;)V
     .registers 3
 
-    .line 1226
+    .line 1302
     invoke-direct {p0, p1}, Landroid/view/View;-><init>(Landroid/content/Context;)V
 
-    .line 1214
+    .line 1290
     const/4 p1, 0x7
 
     new-array v0, p1, [J
 
     iput-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->values:[J
 
-    .line 1215
+    .line 1291
     new-array p1, p1, [Ljava/lang/String;
 
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->labels:[Ljava/lang/String;
 
-    .line 1216
+    .line 1292
     const p1, -0x93a1f1
 
     iput p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->accent:I
 
-    .line 1217
+    .line 1293
     const p1, -0x9198a2
 
     iput p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->dim:I
 
-    .line 1218
+    .line 1294
     const p1, -0x192132
 
     iput p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->divider:I
 
-    .line 1219
+    .line 1295
     const/4 p1, 0x0
 
     iput p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->anim:F
 
-    .line 1220
+    .line 1296
     new-instance p1, Landroid/graphics/Paint;
 
     const/4 v0, 0x1
@@ -92,35 +92,35 @@
 
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->pFill:Landroid/graphics/Paint;
 
-    .line 1221
+    .line 1297
     new-instance p1, Landroid/graphics/Paint;
 
     invoke-direct {p1, v0}, Landroid/graphics/Paint;-><init>(I)V
 
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->pText:Landroid/graphics/Paint;
 
-    .line 1222
+    .line 1298
     new-instance p1, Landroid/graphics/RectF;
 
     invoke-direct {p1}, Landroid/graphics/RectF;-><init>()V
 
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->rect:Landroid/graphics/RectF;
 
-    .line 1227
+    .line 1303
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->pText:Landroid/graphics/Paint;
 
     sget-object v0, Landroid/graphics/Paint$Align;->CENTER:Landroid/graphics/Paint$Align;
 
     invoke-virtual {p1, v0}, Landroid/graphics/Paint;->setTextAlign(Landroid/graphics/Paint$Align;)V
 
-    .line 1228
+    .line 1304
     return-void
 .end method
 
 .method private dp(F)F
     .registers 3
 
-    .line 1315
+    .line 1391
     invoke-virtual {p0}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->getResources()Landroid/content/res/Resources;
 
     move-result-object v0
@@ -139,7 +139,7 @@
 .method private static withAlpha(II)I
     .registers 4
 
-    .line 1311
+    .line 1387
     invoke-static {p0}, Landroid/graphics/Color;->red(I)I
 
     move-result v0
@@ -164,7 +164,7 @@
 .method animateBars()V
     .registers 4
 
-    .line 1243
+    .line 1319
     :try_start_0
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->running:Landroid/animation/ValueAnimator;
 
@@ -174,13 +174,13 @@
 
     invoke-virtual {v0}, Landroid/animation/ValueAnimator;->cancel()V
 
-    .line 1244
+    .line 1320
     :cond_9
     const/4 v0, 0x0
 
     iput v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->anim:F
 
-    .line 1245
+    .line 1321
     const/4 v0, 0x2
 
     new-array v0, v0, [F
@@ -193,14 +193,14 @@
 
     iput-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->running:Landroid/animation/ValueAnimator;
 
-    .line 1246
+    .line 1322
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->running:Landroid/animation/ValueAnimator;
 
     const-wide/16 v1, 0x208
 
     invoke-virtual {v0, v1, v2}, Landroid/animation/ValueAnimator;->setDuration(J)Landroid/animation/ValueAnimator;
 
-    .line 1247
+    .line 1323
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->running:Landroid/animation/ValueAnimator;
 
     new-instance v1, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart$1;
@@ -209,29 +209,29 @@
 
     invoke-virtual {v0, v1}, Landroid/animation/ValueAnimator;->addUpdateListener(Landroid/animation/ValueAnimator$AnimatorUpdateListener;)V
 
-    .line 1254
+    .line 1330
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->running:Landroid/animation/ValueAnimator;
 
     invoke-virtual {v0}, Landroid/animation/ValueAnimator;->start()V
     :try_end_2e
     .catchall {:try_start_0 .. :try_end_2e} :catchall_2f
 
-    .line 1258
+    .line 1334
     goto :goto_37
 
-    .line 1255
+    .line 1331
     :catchall_2f
     move-exception v0
 
-    .line 1256
+    .line 1332
     const/high16 v0, 0x3f800000    # 1.0f
 
     iput v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->anim:F
 
-    .line 1257
+    .line 1333
     invoke-virtual {p0}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->invalidate()V
 
-    .line 1259
+    .line 1335
     :goto_37
     return-void
 
@@ -245,7 +245,7 @@
 .method protected onDetachedFromWindow()V
     .registers 2
 
-    .line 1264
+    .line 1340
     :try_start_0
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->running:Landroid/animation/ValueAnimator;
 
@@ -257,31 +257,31 @@
     :try_end_9
     .catchall {:try_start_0 .. :try_end_9} :catchall_a
 
-    .line 1266
+    .line 1342
     :cond_9
     goto :goto_b
 
-    .line 1265
+    .line 1341
     :catchall_a
     move-exception v0
 
-    .line 1267
+    .line 1343
     :goto_b
     invoke-super {p0}, Landroid/view/View;->onDetachedFromWindow()V
 
-    .line 1268
+    .line 1344
     return-void
 .end method
 
 .method protected onDraw(Landroid/graphics/Canvas;)V
     .registers 24
 
-    .line 1272
+    .line 1348
     move-object/from16 v0, p0
 
     invoke-super/range {p0 .. p1}, Landroid/view/View;->onDraw(Landroid/graphics/Canvas;)V
 
-    .line 1273
+    .line 1349
     iget-object v1, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->values:[J
 
     array-length v1, v1
@@ -292,12 +292,12 @@
 
     move-result v7
 
-    .line 1274
+    .line 1350
     if-gtz v7, :cond_10
 
     return-void
 
-    .line 1275
+    .line 1351
     :cond_10
     invoke-virtual {v0}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->getWidth()I
 
@@ -305,28 +305,28 @@
 
     int-to-float v4, v1
 
-    .line 1276
+    .line 1352
     invoke-virtual {v0}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->getHeight()I
 
     move-result v1
 
     int-to-float v8, v1
 
-    .line 1277
+    .line 1353
     const/high16 v1, 0x41c00000    # 24.0f
 
     invoke-direct {v0, v1}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->dp(F)F
 
     move-result v1
 
-    .line 1278
+    .line 1354
     const/high16 v2, 0x41800000    # 16.0f
 
     invoke-direct {v0, v2}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->dp(F)F
 
     move-result v2
 
-    .line 1279
+    .line 1355
     sub-float v1, v8, v1
 
     sub-float/2addr v1, v2
@@ -337,10 +337,10 @@
 
     move-result v9
 
-    .line 1280
+    .line 1356
     nop
 
-    .line 1281
+    .line 1357
     const/4 v10, 0x0
 
     const-wide/16 v5, 0x1
@@ -371,7 +371,7 @@
 
     goto :goto_35
 
-    .line 1284
+    .line 1360
     :cond_47
     iget-object v1, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->pFill:Landroid/graphics/Paint;
 
@@ -379,10 +379,10 @@
 
     invoke-virtual {v1, v5}, Landroid/graphics/Paint;->setColor(I)V
 
-    .line 1285
+    .line 1361
     add-float v17, v2, v9
 
-    .line 1286
+    .line 1362
     invoke-direct {v0, v3}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->dp(F)F
 
     move-result v1
@@ -399,14 +399,14 @@
 
     invoke-virtual/range {v1 .. v6}, Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V
 
-    .line 1288
+    .line 1364
     const/high16 v2, 0x41200000    # 10.0f
 
     invoke-direct {v0, v2}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->dp(F)F
 
     move-result v2
 
-    .line 1289
+    .line 1365
     add-int/lit8 v5, v7, -0x1
 
     int-to-float v5, v5
@@ -419,7 +419,7 @@
 
     div-float/2addr v4, v5
 
-    .line 1290
+    .line 1366
     const/4 v5, 0x0
 
     cmpg-float v5, v4, v5
@@ -428,14 +428,14 @@
 
     return-void
 
-    .line 1291
+    .line 1367
     :cond_73
     nop
 
     :goto_74
     if-ge v10, v7, :cond_111
 
-    .line 1292
+    .line 1368
     iget-object v5, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->values:[J
 
     aget-wide v5, v5, v10
@@ -446,7 +446,7 @@
 
     div-float/2addr v5, v6
 
-    .line 1293
+    .line 1369
     const/high16 v6, 0x40400000    # 3.0f
 
     invoke-direct {v0, v6}, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->dp(F)F
@@ -463,25 +463,25 @@
 
     move-result v5
 
-    .line 1294
+    .line 1370
     int-to-float v6, v10
 
     add-float v13, v4, v2
 
     mul-float/2addr v6, v13
 
-    .line 1295
+    .line 1371
     add-float v13, v6, v4
 
-    .line 1296
+    .line 1372
     sub-float v15, v3, v5
 
-    .line 1297
+    .line 1373
     iget-object v5, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->rect:Landroid/graphics/RectF;
 
     invoke-virtual {v5, v6, v15, v13, v3}, Landroid/graphics/RectF;->set(FFFF)V
 
-    .line 1298
+    .line 1374
     iget-object v5, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->pFill:Landroid/graphics/Paint;
 
     move v14, v13
@@ -492,7 +492,7 @@
 
     iget v2, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->accent:I
 
-    .line 1299
+    .line 1375
     move/from16 v17, v3
 
     const/16 v3, 0xff
@@ -519,10 +519,10 @@
 
     invoke-direct/range {v13 .. v20}, Landroid/graphics/LinearGradient;-><init>(FFFFIILandroid/graphics/Shader$TileMode;)V
 
-    .line 1298
+    .line 1374
     invoke-virtual {v5, v13}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
 
-    .line 1300
+    .line 1376
     iget-object v3, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->rect:Landroid/graphics/RectF;
 
     const/high16 v5, 0x41000000    # 8.0f
@@ -539,21 +539,21 @@
 
     invoke-virtual {v1, v3, v13, v5, v14}, Landroid/graphics/Canvas;->drawRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V
 
-    .line 1301
+    .line 1377
     iget-object v3, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->pFill:Landroid/graphics/Paint;
 
     const/4 v5, 0x0
 
     invoke-virtual {v3, v5}, Landroid/graphics/Paint;->setShader(Landroid/graphics/Shader;)Landroid/graphics/Shader;
 
-    .line 1303
+    .line 1379
     iget-object v3, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->pText:Landroid/graphics/Paint;
 
     iget v5, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->dim:I
 
     invoke-virtual {v3, v5}, Landroid/graphics/Paint;->setColor(I)V
 
-    .line 1304
+    .line 1380
     iget-object v3, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->pText:Landroid/graphics/Paint;
 
     const/high16 v5, 0x41280000    # 10.5f
@@ -564,7 +564,7 @@
 
     invoke-virtual {v3, v5}, Landroid/graphics/Paint;->setTextSize(F)V
 
-    .line 1305
+    .line 1381
     iget-object v3, v0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->labels:[Ljava/lang/String;
 
     array-length v3, v3
@@ -586,7 +586,7 @@
     :cond_f6
     const-string v3, ""
 
-    .line 1306
+    .line 1382
     :goto_f8
     add-float/2addr v6, v2
 
@@ -606,7 +606,7 @@
 
     invoke-virtual {v1, v3, v6, v2, v5}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
 
-    .line 1291
+    .line 1367
     add-int/lit8 v10, v10, 0x1
 
     move/from16 v3, v17
@@ -615,7 +615,7 @@
 
     goto/16 :goto_74
 
-    .line 1308
+    .line 1384
     :cond_111
     return-void
 .end method
@@ -623,23 +623,23 @@
 .method setAccent(III)V
     .registers 4
 
-    .line 1236
+    .line 1312
     iput p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->accent:I
 
-    .line 1237
+    .line 1313
     iput p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->dim:I
 
-    .line 1238
+    .line 1314
     iput p3, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->divider:I
 
-    .line 1239
+    .line 1315
     return-void
 .end method
 
 .method setData([J[Ljava/lang/String;)V
     .registers 4
 
-    .line 1231
+    .line 1307
     const/4 v0, 0x7
 
     if-nez p1, :cond_5
@@ -649,7 +649,7 @@
     :cond_5
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->values:[J
 
-    .line 1232
+    .line 1308
     if-nez p2, :cond_b
 
     new-array p2, v0, [Ljava/lang/String;
@@ -657,6 +657,6 @@
     :cond_b
     iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$BarChart;->labels:[Ljava/lang/String;
 
-    .line 1233
+    .line 1309
     return-void
 .end method

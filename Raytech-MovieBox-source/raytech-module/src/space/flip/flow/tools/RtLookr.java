@@ -141,12 +141,35 @@ public final class RtLookr {
                 if (sid.length() == 0 || !seen.add(sid)) continue;
                 int sc = score(title, candidateTitle(cand));
                 if (sc >= 100) sc += languageBonus(cand.optString("title", ""), lang);
+                if (sc >= 100) sc += yearBonus(title, cand.optString("title", ""));
                 if (sc > bestScore) {
                     bestScore = sc;
                     best = cand;
                 }
             }
             if (bestScore >= 125) break;
+        }
+        // 4.9: a year in the title separates a film from a same-name series or
+        // talk show. Try "Title 2024" once when the plain search was unsure.
+        String year = yearOf(title);
+        if (bestScore < 125 && year.length() > 0) {
+            String plain = plainTitle(title);
+            JSONArray yc = search(c, (plain + " " + year).trim());
+            if (yc != null) {
+                for (int i = 0; i < yc.length(); i++) {
+                    JSONObject cand = yc.optJSONObject(i);
+                    if (cand == null) continue;
+                    String sid = cand.optString("subjectId", "");
+                    if (sid.length() == 0 || !seen.add(sid)) continue;
+                    int sc = score(title, candidateTitle(cand));
+                    if (sc >= 100) sc += languageBonus(cand.optString("title", ""), lang);
+                    if (sc >= 100) sc += yearBonus(title, cand.optString("title", ""));
+                    if (sc > bestScore) {
+                        bestScore = sc;
+                        best = cand;
+                    }
+                }
+            }
         }
         if (bestScore < 100) {
             String plain = plainTitle(title);
@@ -165,6 +188,7 @@ public final class RtLookr {
                         if (sid.length() == 0 || !seen.add(sid)) continue;
                         int sc = score(title, candidateTitle(cand));
                         if (sc >= 100) sc += languageBonus(cand.optString("title", ""), lang);
+                        if (sc >= 100) sc += yearBonus(title, cand.optString("title", ""));
                         if (sc > bestScore) {
                             bestScore = sc;
                             best = cand;
@@ -209,6 +233,26 @@ public final class RtLookr {
     public static String candidateTitle(JSONObject cand) {
         String t = cand == null ? "" : cand.optString("title", "");
         return plainTitle(t);
+    }
+
+    /** First 4-digit year in a title, or "". Pure. */
+    public static String yearOf(String title) {
+        if (title == null) return "";
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("(?:19|20)\\d{2}").matcher(title);
+            if (m.find()) return m.group();
+        } catch (Throwable ignored) {
+        }
+        return "";
+    }
+
+    /** +12 when both titles name the same year, -12 when both name different years. Pure. */
+    public static int yearBonus(String wantedTitle, String candidateTitle) {
+        String a = yearOf(wantedTitle);
+        String b = yearOf(candidateTitle);
+        if (a.length() == 0 || b.length() == 0) return 0;
+        return a.equals(b) ? 12 : -12;
     }
 
     /** +30 when the candidate's "[Language]" tag matches the requested audio, -15 otherwise. */
@@ -573,6 +617,11 @@ public final class RtLookr {
                 if (mine != null) {
                     if (mine.optBoolean("original", false)) {
                         String w = languageWord(originalCode);
+                        if (w.length() == 0) w = languageWord(mine.optString("lanName", ""));
+                        if (w.length() == 0) {
+                            String subjLang = subj == null ? "" : subj.optString("language", "");
+                            if (subjLang.length() > 0) w = languageWord(subjLang.split(",")[0]);
+                        }
                         return w.length() > 0 ? w : "original";
                     }
                     String name = mine.optString("lanName", "");

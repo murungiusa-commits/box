@@ -86,7 +86,7 @@ public final class RtSplashActivity extends Activity {
         root.addView(name, np);
 
         TextView tag = new TextView(this);
-        tag.setText("Movies, series and anime \u2014 offline ready");
+        tag.setText("Movies, series, anime and music \u2014 offline ready");
         tag.setTextColor(0xFF9AA08F);
         tag.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         tag.setGravity(Gravity.CENTER);
@@ -173,6 +173,11 @@ public final class RtSplashActivity extends Activity {
                 RtUpdate.noteUpdateSeen(this, i, now);
                 openMode(RtUpdateActivity.MODE_SOFT);
                 return;
+            }
+            try {
+                RtNotifyCenter.checkUpdate(this);
+                if (RtUpdate.announcementPending(this, i)) RtNotifyCenter.announcement(this, i);
+            } catch (Throwable ignored) {
             }
             if (RtUpdate.announcementPending(this, i)) {
                 openMode(RtUpdateActivity.MODE_ANNOUNCE);

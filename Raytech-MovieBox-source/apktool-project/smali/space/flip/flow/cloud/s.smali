@@ -361,6 +361,28 @@
 
     if-eqz v11, :cond_6
 
+    # RT 4.9: a Range request answered with 200 carries the whole file from
+    # byte 0. Reset the write offset and byte counter, or the body appends
+    # after the old bytes and progress passes 100% forever.
+    iget v1, v10, Lokhttp3/F;->p:I
+
+    const/16 v11, 0xc8
+
+    if-ne v1, v11, :cond_rt_after200
+
+    iget-wide v13, v8, Lkotlin/jvm/internal/A;->element:J
+
+    const-wide/16 v14, 0x0
+
+    cmp-long v13, v13, v14
+
+    if-lez v13, :cond_rt_after200
+
+    iput-wide v14, v8, Lkotlin/jvm/internal/A;->element:J
+
+    invoke-virtual {v7, v14, v15}, Ljava/util/concurrent/atomic/AtomicLong;->set(J)V
+
+    :cond_rt_after200
     iget-object v1, v10, Lokhttp3/F;->s:Lokhttp3/H;
 
     if-eqz v1, :cond_5

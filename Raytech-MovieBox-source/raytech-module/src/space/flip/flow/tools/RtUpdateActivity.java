@@ -606,10 +606,10 @@ public final class RtUpdateActivity extends Activity {
             } else {
                 notes = new String[]{
                         "Audio language now matches your choice: titles play in the audio you picked instead of a different dub.",
-                        "Downloads work again: files no longer hit the CDN rate limit, and pausing a download no longer crashes.",
-                        "One Downloads hub: Queue, Stats, Backup and Settings in one place, with a working pause/resume button.",
-                        "Resume playback remembers where you stopped and continues from there, with a Continue watching shelf.",
-                        "UI and animation polish across the hub and the download cards."
+                        "Downloads: resume no longer jumps past 100%, and pause keeps the exact bytes on disk.",
+                        "Music mode: search songs from a music source, queue them, read synced lyrics and keep music playing in the background.",
+                        "One Downloads hub with the app's own look, plus Notifications and quick access to Music and updates.",
+                        "A stuck player error now clears itself after you switch quality and playback comes back."
                 };
             }
             for (String n : notes) {
@@ -789,7 +789,7 @@ public final class RtUpdateActivity extends Activity {
         t.setText(text == null ? "" : text);
         t.setTextSize(size);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(RtTheme.type(this, bold));
         t.setLineSpacing(0f, 1.14f);
         return t;
     }

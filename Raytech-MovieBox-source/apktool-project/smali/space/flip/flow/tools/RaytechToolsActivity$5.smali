@@ -3,12 +3,12 @@
 .source "RaytechToolsActivity.java"
 
 # interfaces
-.implements Landroid/text/TextWatcher;
+.implements Landroid/view/View$OnClickListener;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->buildQueueChrome(Ljava/util/List;Ljava/util/List;)V
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->buildQuickRow()Landroid/view/View;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 392
+    .line 285
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -35,63 +35,22 @@
 
 
 # virtual methods
-.method public afterTextChanged(Landroid/text/Editable;)V
-    .registers 4
+.method public onClick(Landroid/view/View;)V
+    .registers 3
 
-    .line 403
+    .line 288
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    const-string v1, ""
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    if-nez p1, :cond_8
+    .line 289
+    invoke-static {p1}, Lspace/flip/flow/tools/RtAnim;->pulse(Landroid/view/View;)V
 
-    move-object p1, v1
-
-    goto :goto_c
-
-    :cond_8
-    invoke-virtual {p1}, Ljava/lang/Object;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    :goto_c
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputquery(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 404
+    .line 290
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mopenUpdateQuick(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetquery(Lspace/flip/flow/tools/RaytechToolsActivity;)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtFeatures;->setQuery(Landroid/content/Context;Ljava/lang/String;)V
-
-    .line 405
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 406
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$5;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-
-    .line 407
-    return-void
-.end method
-
-.method public beforeTextChanged(Ljava/lang/CharSequence;III)V
-    .registers 5
-
-    .line 395
-    return-void
-.end method
-
-.method public onTextChanged(Ljava/lang/CharSequence;III)V
-    .registers 5
-
-    .line 399
+    .line 291
     return-void
 .end method

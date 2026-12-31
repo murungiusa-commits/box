@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->renderStats()V
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->itemMenu(Lspace/flip/flow/tools/RtDownloads$Item;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,13 +20,22 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
+.field final synthetic val$d:Landroid/app/AlertDialog;
+
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-    .registers 2
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Landroid/app/AlertDialog;)V
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    .line 1156
+    .line 1091
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$29;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$29;->val$d:Landroid/app/AlertDialog;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -36,25 +45,13 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 3
+    .registers 2
 
-    .line 1159
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$29;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    .line 1094
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$29;->val$d:Landroid/app/AlertDialog;
 
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
+    invoke-virtual {p1}, Landroid/app/AlertDialog;->dismiss()V
 
-    .line 1160
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$29;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RtTransfer;->copySummary(Landroid/content/Context;)V
-
-    .line 1161
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$29;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    const-string v0, "Summary copied to the clipboard"
-
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 1162
+    .line 1095
     return-void
 .end method

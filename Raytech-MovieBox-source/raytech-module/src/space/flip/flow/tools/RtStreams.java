@@ -242,6 +242,21 @@ public final class RtStreams {
                 CACHE.put(cacheKey, new CacheEntry(lookrStreams));
                 return lookrStreams;
             }
+            // 4.9: titles the movie source cannot play may be songs. Ask the
+            // music source for the same title and hand its stream to the player.
+            try {
+                String mt = null;
+                if (c != null) mt = RtLookr.detailTitle(c, detailPath, subjectId);
+                if (mt == null || mt.length() == 0) mt = RtLookr.slugTitle(detailPath);
+                if (mt != null && mt.length() > 0) {
+                    JSONArray music = RtMusic.appStreams(c, mt);
+                    if (music != null && music.length() > 0) {
+                        CACHE.put(cacheKey, new CacheEntry(music));
+                        return music;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
             return null;
         } catch (Throwable t) {
             return null;

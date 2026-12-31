@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 624
+    .line 650
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,24 +38,24 @@
 .method public onClick(Landroid/view/View;)V
     .registers 5
 
-    .line 627
+    .line 653
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 628
+    .line 654
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RtDownloads;->deleteFinished(Landroid/content/Context;)I
+    invoke-static {p1}, Lspace/flip/flow/tools/RtDownloads;->resumeAll(Landroid/content/Context;)I
 
     move-result p1
 
-    .line 629
+    .line 655
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     if-nez p1, :cond_12
 
-    const-string p1, "Nothing finished yet"
+    const-string p1, "Nothing to resume"
 
     goto :goto_25
 
@@ -64,7 +64,7 @@
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v2, "Removed "
+    const-string v2, "Resuming "
 
     invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -81,18 +81,23 @@
     :goto_25
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 630
+    .line 656
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {p1}, Lspace/flip/flow/tools/RtControlService;->nudge(Landroid/content/Context;)V
+
+    .line 657
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     const-string v0, ""
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 631
+    .line 658
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$16;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 632
+    .line 659
     return-void
 .end method

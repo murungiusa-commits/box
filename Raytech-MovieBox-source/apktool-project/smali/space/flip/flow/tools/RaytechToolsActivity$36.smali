@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->renderBackup()V
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->addContinueWatching()V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,13 +20,22 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
+.field final synthetic val$e:Lspace/flip/flow/tools/RtPlayer$Entry;
+
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-    .registers 2
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Lspace/flip/flow/tools/RtPlayer$Entry;)V
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    .line 1533
+    .line 1537
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$36;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$36;->val$e:Lspace/flip/flow/tools/RtPlayer$Entry;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -36,50 +45,34 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 4
-
-    .line 1536
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$36;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
-
-    .line 1538
-    :try_start_5
-    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$36;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    invoke-static {p1}, Lspace/flip/flow/tools/RtQueue;->export(Landroid/content/Context;)Landroid/net/Uri;
-
-    move-result-object p1
-
-    .line 1539
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$36;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
-
-    const-string v1, "Saved to Downloads/RT Movies"
-
-    invoke-static {v0, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+    .registers 3
 
     .line 1540
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$36;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtQueue;->share(Landroid/content/Context;Landroid/net/Uri;)V
-    :try_end_17
-    .catchall {:try_start_5 .. :try_end_17} :catchall_18
-
-    .line 1543
-    goto :goto_20
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
     .line 1541
-    :catchall_18
-    move-exception p1
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$36;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$36;->val$e:Lspace/flip/flow/tools/RtPlayer$Entry;
+
+    iget-object v0, v0, Lspace/flip/flow/tools/RtPlayer$Entry;->key:Ljava/lang/String;
+
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtPlayer;->clear(Landroid/content/Context;Ljava/lang/String;)V
 
     .line 1542
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$36;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    const-string v0, "Could not save the queue file"
+    const-string v0, ""
 
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+
+    .line 1543
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$36;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
     .line 1544
-    :goto_20
     return-void
 .end method

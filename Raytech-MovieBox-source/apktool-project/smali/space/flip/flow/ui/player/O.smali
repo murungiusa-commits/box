@@ -254,6 +254,10 @@
 
     invoke-interface {p6, p0}, Landroidx/compose/runtime/r0;->setValue(Ljava/lang/Object;)V
 
+    # RT 4.9: the error toast clears itself after a few seconds, so switching
+    # quality and getting playback back does not leave the old error stuck.
+    invoke-static {p6}, Lspace/flip/flow/tools/RtPlayer;->clearErrorLater(Ljava/lang/Object;)V
+
     return-void
 .end method
 

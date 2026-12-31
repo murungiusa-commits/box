@@ -3,7 +3,7 @@
 .source "RaytechToolsActivity.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Landroid/text/TextWatcher;
 
 
 # annotations
@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 501
+    .line 468
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -35,52 +35,63 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 5
+.method public afterTextChanged(Landroid/text/Editable;)V
+    .registers 4
 
-    .line 504
+    .line 479
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
+    const-string v1, ""
 
-    .line 505
+    if-nez p1, :cond_8
+
+    move-object p1, v1
+
+    goto :goto_c
+
+    :cond_8
+    invoke-virtual {p1}, Ljava/lang/Object;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    :goto_c
+    invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputquery(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+
+    .line 480
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mbulkPause(Lspace/flip/flow/tools/RaytechToolsActivity;)I
-
-    move-result p1
-
-    .line 506
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    if-nez p1, :cond_12
+    invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetquery(Lspace/flip/flow/tools/RaytechToolsActivity;)Ljava/lang/String;
 
-    const-string p1, "Nothing running in the selection"
+    move-result-object v0
 
-    goto :goto_25
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtFeatures;->setQuery(Landroid/content/Context;Ljava/lang/String;)V
 
-    :cond_12
-    new-instance v1, Ljava/lang/StringBuilder;
+    .line 481
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-static {p1, v1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    const-string v2, "Paused "
+    .line 482
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$8;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    move-result-object v1
+    .line 483
+    return-void
+.end method
 
-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+.method public beforeTextChanged(Ljava/lang/CharSequence;III)V
+    .registers 5
 
-    move-result-object p1
+    .line 471
+    return-void
+.end method
 
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+.method public onTextChanged(Ljava/lang/CharSequence;III)V
+    .registers 5
 
-    move-result-object p1
-
-    :goto_25
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 507
+    .line 475
     return-void
 .end method

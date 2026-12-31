@@ -1,4 +1,4 @@
-.class Lspace/flip/flow/tools/RaytechToolsActivity$3$1;
+.class Lspace/flip/flow/tools/RaytechToolsActivity$6$1;
 .super Ljava/lang/Object;
 .source "RaytechToolsActivity.java"
 
@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity$3;->onClick(Landroid/view/View;)V
+    value = Lspace/flip/flow/tools/RaytechToolsActivity$6;->onClick(Landroid/view/View;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -18,15 +18,15 @@
 
 
 # instance fields
-.field final synthetic this$1:Lspace/flip/flow/tools/RaytechToolsActivity$3;
+.field final synthetic this$1:Lspace/flip/flow/tools/RaytechToolsActivity$6;
 
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity$3;)V
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity$6;)V
     .registers 2
 
-    .line 270
-    iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$3$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$3;
+    .line 342
+    iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$6$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$6;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -38,24 +38,24 @@
 .method public run()V
     .registers 4
 
-    .line 273
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$3$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$3;
+    .line 345
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$6$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$6;
 
-    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$3;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$6;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mdrawShell(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 274
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$3$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$3;
+    .line 346
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$6$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$6;
 
-    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$3;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$6;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    .line 275
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$3$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$3;
+    .line 347
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$6$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$6;
 
-    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$3;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$6;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetbody(Lspace/flip/flow/tools/RaytechToolsActivity;)Landroid/widget/LinearLayout;
 
@@ -63,10 +63,10 @@
 
     if-eqz v0, :cond_56
 
-    .line 276
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$3$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$3;
+    .line 348
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$6$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$6;
 
-    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$3;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$6;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetbody(Lspace/flip/flow/tools/RaytechToolsActivity;)Landroid/widget/LinearLayout;
 
@@ -76,10 +76,10 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setAlpha(F)V
 
-    .line 277
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$3$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$3;
+    .line 349
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$6$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$6;
 
-    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$3;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$6;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetbody(Lspace/flip/flow/tools/RaytechToolsActivity;)Landroid/widget/LinearLayout;
 
@@ -89,10 +89,10 @@
 
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setTranslationY(F)V
 
-    .line 278
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$3$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$3;
+    .line 350
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$6$1;->this$1:Lspace/flip/flow/tools/RaytechToolsActivity$6;
 
-    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$3;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+    iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity$6;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetbody(Lspace/flip/flow/tools/RaytechToolsActivity;)Landroid/widget/LinearLayout;
 
@@ -112,7 +112,7 @@
 
     move-result-object v0
 
-    .line 279
+    .line 351
     const-wide/16 v1, 0xe6
 
     invoke-virtual {v0, v1, v2}, Landroid/view/ViewPropertyAnimator;->setDuration(J)Landroid/view/ViewPropertyAnimator;
@@ -127,7 +127,7 @@
 
     invoke-virtual {v0}, Landroid/view/ViewPropertyAnimator;->start()V
 
-    .line 281
+    .line 353
     :cond_56
     return-void
 .end method

@@ -20,13 +20,22 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
+.field final synthetic val$key:Ljava/lang/String;
+
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
-    .registers 2
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
 
-    .line 511
+    .line 514
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$9;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
+    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$9;->val$key:Ljava/lang/String;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -36,51 +45,46 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 5
+    .registers 3
 
-    .line 514
+    .line 517
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$9;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 515
+    .line 518
+    invoke-static {p1}, Lspace/flip/flow/tools/RtAnim;->pulse(Landroid/view/View;)V
+
+    .line 519
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$9;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mbulkResume(Lspace/flip/flow/tools/RaytechToolsActivity;)I
+    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$9;->val$key:Ljava/lang/String;
 
-    move-result p1
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputfilter(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 516
+    .line 520
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$9;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
+
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$9;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    if-nez p1, :cond_12
+    invoke-static {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetfilter(Lspace/flip/flow/tools/RaytechToolsActivity;)Ljava/lang/String;
 
-    const-string p1, "Nothing to resume in the selection"
+    move-result-object v0
 
-    goto :goto_25
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtFeatures;->setFilter(Landroid/content/Context;Ljava/lang/String;)V
 
-    :cond_12
-    new-instance v1, Ljava/lang/StringBuilder;
+    .line 521
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$9;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v0, ""
 
-    const-string v2, "Resuming "
+    invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    .line 522
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$9;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    move-result-object v1
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object p1
-
-    :goto_25
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
-
-    .line 517
+    .line 523
     return-void
 .end method

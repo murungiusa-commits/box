@@ -272,6 +272,10 @@ public final class RtUpdate {
         if (got) {
             out.checkedAt = System.currentTimeMillis();
             save(c, out);
+            try {
+                RtNotifyCenter.checkUpdate(c);
+            } catch (Throwable ignored) {
+            }
         }
         return out;
     }

@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RaytechToolsActivity;->settingRow(Ljava/lang/String;Z)Landroid/widget/LinearLayout;
+    value = Lspace/flip/flow/tools/RaytechToolsActivity;->sheetRow(Ljava/lang/String;ZLjava/lang/Runnable;)Landroid/widget/TextView;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,11 +20,11 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-.field final synthetic val$key:Ljava/lang/String;
+.field final synthetic val$run:Ljava/lang/Runnable;
 
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
+.method constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/Runnable;)V
     .registers 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,10 +32,10 @@
         }
     .end annotation
 
-    .line 1397
+    .line 1122
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->val$key:Ljava/lang/String;
+    iput-object p2, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->val$run:Ljava/lang/Runnable;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -45,45 +45,52 @@
 
 # virtual methods
 .method public onClick(Landroid/view/View;)V
-    .registers 5
+    .registers 3
 
-    .line 1400
+    .line 1125
     iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 1401
-    invoke-static {p1}, Lspace/flip/flow/tools/RtAnim;->pulse(Landroid/view/View;)V
-
-    .line 1402
+    .line 1126
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    iget-object v0, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->val$key:Ljava/lang/String;
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mdismissDialog(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtSettings;->tap(Landroid/content/Context;Ljava/lang/String;)V
+    .line 1127
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->val$run:Ljava/lang/Runnable;
 
-    .line 1403
+    if-eqz p1, :cond_15
+
+    .line 1129
+    :try_start_e
+    iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->val$run:Ljava/lang/Runnable;
+
+    invoke-interface {p1}, Ljava/lang/Runnable;->run()V
+    :try_end_13
+    .catchall {:try_start_e .. :try_end_13} :catchall_14
+
+    .line 1131
+    goto :goto_15
+
+    .line 1130
+    :catchall_14
+    move-exception p1
+
+    .line 1133
+    :cond_15
+    :goto_15
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     const-string v0, ""
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fputlistSignature(Lspace/flip/flow/tools/RaytechToolsActivity;Ljava/lang/String;)V
 
-    .line 1404
+    .line 1134
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$31;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$fgetbody(Lspace/flip/flow/tools/RaytechToolsActivity;)Landroid/widget/LinearLayout;
+    invoke-static {p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->-$$Nest$mrefresh(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    move-result-object p1
-
-    new-instance v0, Lspace/flip/flow/tools/RaytechToolsActivity$31$1;
-
-    invoke-direct {v0, p0}, Lspace/flip/flow/tools/RaytechToolsActivity$31$1;-><init>(Lspace/flip/flow/tools/RaytechToolsActivity$31;)V
-
-    const-wide/16 v1, 0xb4
-
-    invoke-virtual {p1, v0, v1, v2}, Landroid/widget/LinearLayout;->postDelayed(Ljava/lang/Runnable;J)Z
-
-    .line 1410
+    .line 1135
     return-void
 .end method

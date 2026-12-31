@@ -515,6 +515,25 @@
 
     :cond_6
     :goto_2
+    # RT 4.9: 200 OK on a ranged request sends the whole file from byte 0.
+    # Restart this chunk from offset 0 so progress can never pass the total.
+    const/16 v14, 0xc8
+
+    if-ne v12, v14, :cond_rt_after200
+
+    const-wide/16 v14, 0x0
+
+    iget-wide v12, v13, Lkotlin/jvm/internal/A;->element:J
+
+    cmp-long v12, v12, v14
+
+    if-lez v12, :cond_rt_after200
+
+    iput-wide v14, v13, Lkotlin/jvm/internal/A;->element:J
+
+    invoke-virtual {v9, v14, v15}, Ljava/util/concurrent/atomic/AtomicLong;->set(J)V
+
+    :cond_rt_after200
     :try_start_5
     iget-object v12, v3, Lokhttp3/F;->s:Lokhttp3/H;
 

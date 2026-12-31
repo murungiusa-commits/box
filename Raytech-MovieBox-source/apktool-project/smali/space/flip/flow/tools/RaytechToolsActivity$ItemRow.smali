@@ -30,7 +30,7 @@
 .method private constructor <init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
     .registers 2
 
-    .line 305
+    .line 378
     iput-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$ItemRow;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V

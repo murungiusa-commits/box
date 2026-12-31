@@ -56,6 +56,8 @@ public final class RtSettings {
     public static final String K_IMPORT_EXPORT = "import_export";
     public static final String K_UPDATES = "updates";
     public static final String K_OPTIONS = "download_options";
+    public static final String K_MUSIC = "open_music";
+    public static final String K_ALERTS = "open_alerts";
 
     /** 1 = toggle switch, 2 = choice value, 3 = action, 0 = unknown. */
     public static int kindOf(String key) {
@@ -91,6 +93,8 @@ public final class RtSettings {
             case K_IMPORT_EXPORT:
             case K_UPDATES:
             case K_OPTIONS:
+            case K_MUSIC:
+            case K_ALERTS:
                 return 3;
             default:
                 return 0;
@@ -313,6 +317,12 @@ public final class RtSettings {
                 // 4.8: one hub for downloads and their settings.
                 RtBridge.open(c, RtBridge.TAB_SETTINGS);
                 break;
+            case K_MUSIC:
+                RtBridge.openMusic(c);
+                break;
+            case K_ALERTS:
+                RtBridge.openAlerts(c);
+                break;
             default:
                 break;
         }
@@ -533,6 +543,10 @@ public final class RtSettings {
                     return RtUpdate.counterLine(c);
                 case K_OPTIONS:
                     return "In Downloads \u203a Settings \u00b7 Wi-Fi, quiet hours, battery, storage and more";
+                case K_MUSIC:
+                    return "Songs, queue, lyrics and background play \u00b7 tap to switch to Music";
+                case K_ALERTS:
+                    return RtNotifyCenter.unread(c) + " unread \u00b7 updates, downloads and news";
                 default:
                     return "";
             }
@@ -572,6 +586,10 @@ public final class RtSettings {
                 return "Updates";
             case K_OPTIONS:
                 return "Download settings";
+            case K_MUSIC:
+                return "Music mode";
+            case K_ALERTS:
+                return "Notifications";
             default:
                 return labelOfToggle(key);
         }
