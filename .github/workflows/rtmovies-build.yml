@@ -57,7 +57,30 @@ jobs:
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
-          ./gradlew assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest --stacktrace
+          set +e
+          ./gradlew assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest --stacktrace > build.log 2>&1
+          rc=$?
+          tail -n 80 build.log
+          echo "gradle exit code: $rc"
+          exit $rc
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtmovies-build-log
+          path: rtmovies/build.log
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish failure tail to summary
+        if: failure()
+        working-directory: rtmovies
+        run: |
+          echo '## Gradle failure tail' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 60 build.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

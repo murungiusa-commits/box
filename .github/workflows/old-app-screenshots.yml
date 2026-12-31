@@ -98,6 +98,14 @@ jobs:
           python3 Raytech-MovieBox-source/tests/ui_tour.py screenshots || true
           adb logcat -d > screenshots/logcat.txt || true
 
+      - name: Publish failure details to summary
+        if: failure()
+        run: |
+          echo '## Install log' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat screenshots/install.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
       - name: Stop emulator
         if: always()
         run: |
