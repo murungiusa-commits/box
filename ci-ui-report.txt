@@ -1,26 +1,3 @@
-starting capture
-captured 01-splash.png (36042 bytes)
-captured 02-shell.png (132404 bytes)
-tapped text The Last Horizon
-captured 05-detail.png (87254 bytes)
-tapped text Play
-captured 06-player.png (58447 bytes)
-tapped desc Back
-tapped desc Search
-captured 07-search.png (72822 bytes)
-tapped desc Back
-tapped text Downloads
-captured 03-downloads.png (79018 bytes)
-tapped text Settings
-captured 04-settings.png (180710 bytes)
-tapped desc Back
-tapped text Downloads
-tapped text Stats
-captured 08-stats.png (145946 bytes)
-tapped text Backup
-captured 09-backup.png (204187 bytes)
-tapped text Close
-tapped text Your space
-captured 10-watch-stats.png (49213 bytes)
-no crash in logcat
-all screenshots distinct
+Installing rtmovies-apk/app-debug.apk
+Performing Streamed Install
+Success
