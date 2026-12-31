@@ -5,6 +5,7 @@ import space.flip.flow.tools.RtDownloads;
 import space.flip.flow.tools.RtFeatures;
 import space.flip.flow.tools.RtIntegrity;
 import space.flip.flow.tools.RtLookr;
+import space.flip.flow.tools.RtMusic;
 import space.flip.flow.tools.RtSettings;
 import space.flip.flow.tools.RtSources;
 import space.flip.flow.tools.RtStreams;
@@ -298,6 +299,33 @@ public final class RtUnitTests {
         eq("rowTitle action", "Import & Export", RtSettings.rowTitle(RtSettings.K_IMPORT_EXPORT));
         eq("rowTitle download options", "Download settings", RtSettings.rowTitle(RtSettings.K_OPTIONS));
         eq("rowTitle null", "", RtSettings.rowTitle(null));
+
+        // ---- Phase 3: search/detail/person/library helpers (pure JVM)
+        eq("Lookr yearBonus exact year", 12, RtLookr.yearBonus("Avatar (2009)", "Avatar 2009"));
+        eq("Lookr yearBonus wrong year", -12, RtLookr.yearBonus("Avatar (2009)", "Avatar 2012"));
+        eq("Lookr yearBonus no year", 0, RtLookr.yearBonus("Avatar", "Avatar"));
+        eq("Lookr yearOf from title", "2009", RtLookr.yearOf("Avatar (2009)"));
+        eq("Lookr yearOf missing", "", RtLookr.yearOf("Avatar"));
+        eq("Lookr plainTitle drops hindi", "Avatar", RtLookr.plainTitle("Avatar [Hindi]"));
+        eq("Lookr cleanTitle strips season", "Lucifer", RtLookr.cleanTitle("Lucifer S1-S6"));
+        eq("Lookr norm lowercases", "avatar", RtLookr.norm("AVATAR"));
+        eq("Lookr score exact", 100, RtLookr.score("Avatar", "Avatar"));
+        eq("Lookr score unrelated", 0, RtLookr.score("Lucifer", "King [Hindi][CAM]"));
+        eq("Lookr languageWord original", "", RtLookr.languageWord("Original Audio"));
+        eq("Lookr languageWord hindi", "hindi", RtLookr.languageWord("Hindi dub"));
+        eq("Lookr tagLanguage english", "english", RtLookr.tagLanguage("The Empress [English]"));
+        eq("Lookr tagLanguage missing", "", RtLookr.tagLanguage("The Empress"));
+        eq("Lookr languageBonus match", 30, RtLookr.languageBonus("The Empress [English]", "English dub"));
+        eq("Lookr languageBonus mismatch", -15, RtLookr.languageBonus("The Empress [Hindi]", "English dub"));
+        eq("Music bestStream rewrites to 320", "http://x/y_320.mp4", RtMusic.bestStream("http://x/y_160.mp4", true));
+        eq("Music bestStream keeps when no 320", "http://x/y_160.mp4", RtMusic.bestStream("http://x/y_160.mp4", false));
+        eq("Music bestStream empty", "", RtMusic.bestStream("", true));
+        java.util.List<Object[]> lrc = RtMusic.parseLrc("[00:01.00]hi\n[00:02.50]bye");
+        eq("Music parseLrc count", 2, lrc.size());
+        eq("Music lyricIndex at 1.5s", 0, RtMusic.lyricIndex(lrc, 1500L));
+        eq("Music lyricIndex at 3s", 1, RtMusic.lyricIndex(lrc, 3000L));
+        eq("Music lyricIndex empty", -1, RtMusic.lyricIndex(new java.util.ArrayList<Object[]>(), 1000L));
+        eq("Music decrypt empty", "", RtMusic.decrypt(""));
 
         System.out.println("RtUnitTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);

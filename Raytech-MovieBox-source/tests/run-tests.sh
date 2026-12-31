@@ -285,6 +285,17 @@ has    "Player progress loop saves position" 'RtPlayer;->onPosition' apktool-pro
 has    "Resume playback helper exists" 'class RtPlayer' raytech-module/src/space/flip/flow/tools/RtPlayer.java
 has    "Continue watching shelf" 'addContinueWatching' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
 
+# Phase 3: home/search/detail/person/library screens
+has    "Home search bar placeholder" 'Search movies, series' apktool-project/smali/space/flip/flow/ui/home/b.smali
+has    "Home clear-all action" 'Clear All' apktool-project/smali/space/flip/flow/ui/home/b.smali
+check  "Detail screen package present" "[ -d apktool-project/smali/space/flip/flow/ui/detail ]"
+has    "Season & episode sheet" 'Season & episode' apktool-project/smali/space/flip/flow/ui/components/P.smali
+has    "Download whole season button" 'Download whole season ' apktool-project/smali/space/flip/flow/ui/components/P.smali
+has    "Library Your space header" 'Your space' apktool-project/smali/space/flip/flow/ui/home/m.smali
+has    "Library Favorites tab" 'Favorites' apktool-project/smali/space/flip/flow/ui/library/b.smali
+has    "Lookr search helper" 'public static JSONArray search' raytech-module/src/space/flip/flow/tools/RtLookr.java
+has    "Music mode routing helper" 'public static JSONArray appStreams' raytech-module/src/space/flip/flow/tools/RtMusic.java
+
 echo
 echo "== Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ] || exit 1
