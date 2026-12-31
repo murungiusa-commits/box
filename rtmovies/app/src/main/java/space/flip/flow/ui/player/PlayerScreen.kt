@@ -142,7 +142,7 @@ fun PlayerScreen(
     var controlsVisible by remember { mutableStateOf(true) }
     LaunchedEffect(controlsVisible, state.playing) {
         if (controlsVisible && state.playing) {
-            delay(3000)
+            delay(12000)
             if (!state.locked) controlsVisible = false
         }
     }
