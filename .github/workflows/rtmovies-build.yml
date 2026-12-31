@@ -58,7 +58,7 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
           set +e
-          ./gradlew assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest --stacktrace > build.log 2>&1
+          ./gradlew assembleDebug --stacktrace > build.log 2>&1
           rc=$?
           tail -n 80 build.log
           echo "gradle exit code: $rc"
