@@ -57,15 +57,17 @@ fun ShellScreen(
     onSearchClick: () -> Unit = {},
     onMovieClick: (String) -> Unit = {},
     onPlayClick: (String) -> Unit = {},
+    onMusicClick: () -> Unit = {},
     catalogue: space.flip.flow.data.Catalogue = space.flip.flow.data.SampleCatalogue(),
     downloadManager: DownloadManager = DownloadManager(androidx.compose.ui.platform.LocalContext.current)
 ) {
     var selected by remember { mutableStateOf(ShellTab.Home) }
     Box(modifier = Modifier.fillMaxSize().background(RtColors.DarkBackground)) {
         when (selected) {
-            ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = onPlayClick, catalogue = catalogue)
+            ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = onPlayClick, onMusicClick = onMusicClick, catalogue = catalogue)
             ShellTab.Downloads -> DownloadsHubScreen(downloadManager = downloadManager, onClose = { selected = ShellTab.Home })
             ShellTab.Settings -> SettingsScreen(downloadManager = downloadManager, onOpenDownloads = { selected = ShellTab.Downloads }, onBack = { selected = ShellTab.Home })
+            ShellTab.YourSpace -> WatchStatsScreen()
             else -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(text = selected.label, color = RtColors.PaleGold, fontSize = 20.sp)
             }

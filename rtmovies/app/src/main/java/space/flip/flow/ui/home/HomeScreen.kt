@@ -51,6 +51,7 @@ fun HomeScreen(
     onSearchClick: () -> Unit,
     onMovieClick: (String) -> Unit,
     onPlayClick: (String) -> Unit = {},
+    onMusicClick: () -> Unit = {},
     catalogue: Catalogue = remember { SampleCatalogue() }
 ) {
     val movies = remember(catalogue) { catalogue.all() }
@@ -85,6 +86,15 @@ fun HomeScreen(
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.weight(1f))
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(RtRadii.Pill))
+                    .background(RtColors.WarmGold)
+                    .clickable { onMusicClick() }
+                    .padding(horizontal = RtSpacing.Md, vertical = 6.dp)
+            ) {
+                Text(text = "Music", color = RtColors.DarkBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
         }
 
         Spacer(Modifier.height(RtSpacing.Md))

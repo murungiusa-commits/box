@@ -18,10 +18,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,6 +43,8 @@ fun BackupTab(downloadManager: DownloadManager) {
     val context = LocalContext.current
     val freeSpace = android.os.Environment.getDataDirectory().freeSpace
     val downloadsSize = downloadManager.finishedJobs().sumOf { it.downloadedBytes }
+    var checked by remember { mutableStateOf(false) }
+    var issues by remember { mutableStateOf(emptyList<space.flip.flow.data.downloads.IntegrityIssue>()) }
 
     Column(
         modifier = Modifier
@@ -102,13 +109,19 @@ fun BackupTab(downloadManager: DownloadManager) {
             }
             Spacer(Modifier.height(RtSpacing.Sm))
             OutlineButton("Check & repair") {
+                val before = downloadManager.checkIntegrity()
                 val count = downloadManager.repairIntegrity()
-                Toast.makeText(context, "Repaired $count item(s)", Toast.LENGTH_SHORT).show()
+                issues = downloadManager.checkIntegrity()
+                checked = true
+                Toast.makeText(context, "Repaired ${before.size} item(s)", Toast.LENGTH_SHORT).show()
             }
-            val issues = downloadManager.checkIntegrity()
-            if (issues.isNotEmpty()) {
+            if (checked) {
                 Spacer(Modifier.height(RtSpacing.Sm))
-                Text(text = "Issues: ${issues.size}", color = androidx.compose.ui.graphics.Color(0xFFF44336), fontSize = 12.sp)
+                if (issues.isEmpty()) {
+                    Text(text = "No issues", color = Color(0xFF4CAF50), fontSize = 12.sp)
+                } else {
+                    Text(text = "Issues: ${issues.size}", color = Color(0xFFF44336), fontSize = 12.sp)
+                }
             }
         }
     }

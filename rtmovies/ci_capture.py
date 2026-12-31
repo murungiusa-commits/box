@@ -98,6 +98,15 @@ def main():
     tap_text("Play")
     shot("06-player.png")
 
+    # landscape player
+    sh("settings", "put", "system", "accelerometer_rotation", "0")
+    sh("settings", "put", "system", "user_rotation", "1")
+    time.sleep(2)
+    shot("06-player-landscape.png")
+    sh("settings", "put", "system", "user_rotation", "0")
+    sh("settings", "put", "system", "accelerometer_rotation", "1")
+    time.sleep(1)
+
     # back to shell from player
     tap_desc("Back")
     time.sleep(1)
@@ -136,6 +145,12 @@ def main():
     # watch stats
     tap_text("Your space")
     shot("10-watch-stats.png")
+
+    # music
+    tap_text("Home")
+    time.sleep(1)
+    tap_text("Music")
+    shot("11-music.png")
 
     lc = adb("logcat", "-d")
     with open(os.path.join(OUT, "logcat.txt"), "w") as f:

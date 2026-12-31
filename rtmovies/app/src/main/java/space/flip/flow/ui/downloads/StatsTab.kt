@@ -55,8 +55,11 @@ fun StatsTab(downloadManager: DownloadManager) {
     ) {
         Card {
             Text(text = "Today", color = RtColors.MutedGold, fontSize = 12.sp)
-            Text(text = formatBytes(stats.todayBytes), color = RtColors.PaleGold, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            Text(text = "of ${formatBytes(stats.allTimeBytes)} all time", color = RtColors.MutedGold, fontSize = 12.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = formatBytes(stats.todayBytes), color = RtColors.PaleGold, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(RtSpacing.Sm))
+                Text(text = "of ${formatBytes(stats.allTimeBytes)} all time", color = RtColors.MutedGold, fontSize = 12.sp)
+            }
             Spacer(Modifier.height(RtSpacing.Sm))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -67,9 +70,9 @@ fun StatsTab(downloadManager: DownloadManager) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth()
+                                .width(4.dp)
                                 .height((8 + ((value / 1_000_000).toInt().coerceAtMost(60))).dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RoundedCornerShape(2.dp))
                                 .background(RtColors.WarmGold)
                         )
                         Spacer(Modifier.height(2.dp))
@@ -80,12 +83,12 @@ fun StatsTab(downloadManager: DownloadManager) {
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
-            SmallCard("Peak speed", formatBytes(stats.peakSpeedBps) + "/s", RtColors.PaleGold, Modifier.weight(1f))
-            SmallCard("Finished", stats.finishedCount.toString(), Color(0xFF4CAF50), Modifier.weight(1f))
+            SmallCard("Peak speed", formatBytes(stats.peakSpeedBps) + "/s", "fastest transfer seen", RtColors.PaleGold, Modifier.weight(1f))
+            SmallCard("Finished", stats.finishedCount.toString(), "downloads completed", Color(0xFF4CAF50), Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
-            SmallCard("Sessions", stats.sessions.toString(), RtColors.PaleGold, Modifier.weight(1f))
-            SmallCard("Duplicates skipped", stats.duplicatesSkipped.toString(), RtColors.WarmGold, Modifier.weight(1f))
+            SmallCard("Sessions", stats.sessions.toString(), "download sessions", RtColors.PaleGold, Modifier.weight(1f))
+            SmallCard("Duplicates skipped", stats.duplicatesSkipped.toString(), "kept the library tidy", RtColors.WarmGold, Modifier.weight(1f))
         }
 
         Card {
@@ -113,17 +116,18 @@ private fun Card(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun SmallCard(label: String, value: String, color: Color, modifier: Modifier) {
+private fun SmallCard(label: String, value: String, caption: String, color: Color, modifier: Modifier) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(RtRadii.Lg))
             .background(RtColors.PillDark)
-            .padding(RtSpacing.Md),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(RtSpacing.Md)
     ) {
         Text(text = label, color = RtColors.MutedGold, fontSize = 11.sp)
         Spacer(Modifier.height(4.dp))
         Text(text = value, color = color, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(2.dp))
+        Text(text = caption, color = RtColors.MutedGold, fontSize = 10.sp)
     }
 }
 

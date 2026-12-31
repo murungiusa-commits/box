@@ -42,6 +42,10 @@ android {
         jvmTarget = "17"
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -66,6 +70,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 
     testImplementation("junit:junit:4.13.2")
+testImplementation("org.json:json:20240303")
     testImplementation(platform("androidx.compose:compose-bom:2025.01.00"))
     testImplementation("androidx.compose.ui:ui")
     androidTestImplementation(platform("androidx.compose:compose-bom:2025.01.00"))
