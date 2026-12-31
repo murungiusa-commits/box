@@ -309,6 +309,16 @@ has    "RtDownloads cancel pauses" 'pause(ctx, it, false)' raytech-module/src/sp
 has    "RtDownloads resume clears retry" 'bumpRetries' raytech-module/src/space/flip/flow/tools/RtDownloads.java
 check  "RtSources test hooks present" "grep -q 'mergeJsonForTest' raytech-module/src/space/flip/flow/tools/RtSources.java"
 
+# Phase 5: downloads hub UI
+has    "Hub queue empty state" 'No downloads yet' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub alerts empty state" 'No alerts' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub mark read button" 'Mark read' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub clear all button" 'Clear all' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub quick row" 'buildQuickRow' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub bar chart view" 'class BarChart extends View' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub alerts tab" 'addTab(wrap, "Alerts"' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+has    "Hub notifications header" 'Notifications' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
+
 echo
 echo "== Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ] || exit 1

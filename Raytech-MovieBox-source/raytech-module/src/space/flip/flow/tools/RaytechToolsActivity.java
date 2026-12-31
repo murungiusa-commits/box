@@ -1830,7 +1830,7 @@ public final class RaytechToolsActivity extends Activity {
         RtNotifyCenter.checkUpdate(this);
         if (notes.isEmpty()) {
             LinearLayout empty = cardAlt();
-            empty.addView(label("Nothing new right now", 15f, RtTheme.text(this), true));
+            empty.addView(label("No alerts", 15f, RtTheme.text(this), true));
             empty.addView(label("Updates, announcements, finished downloads and music news "
                     + "will land here.", 12f, RtTheme.dim(this), false), top(4));
             body.addView(empty);
