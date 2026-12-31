@@ -92,16 +92,17 @@ def main():
     tap_text("Play")
     shot("06-player.png")
 
-    # back to shell
+    # back to shell from player
     tap_desc("Back")
-    time.sleep(1)
-    # if still on detail, tap "<"
-    tap_text("<")
     time.sleep(1)
 
     # search
     tap_desc("Search")
     shot("07-search.png")
+
+    # back to shell from search
+    tap_text("<")
+    time.sleep(1)
 
     # downloads
     tap_text("Downloads")
