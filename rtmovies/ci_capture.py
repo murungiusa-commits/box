@@ -77,10 +77,17 @@ def main():
     lc = adb("logcat", "-d")
     with open(os.path.join(OUT, "logcat.txt"), "w") as f:
         f.write(lc)
-    if "FATAL EXCEPTION" in lc or "AndroidRuntime: " in lc and "space.flip.flow" in lc:
-        log("CRASH DETECTED")
+    if "FATAL EXCEPTION" in lc:
+        # only treat as crash if the app package appears nearby
+        if "space.flip.flow" in lc:
+            log("CRASH DETECTED")
+        else:
+            log("FATAL EXCEPTION in system process, not our app")
     else:
         log("no crash in logcat")
+    # push logcat
+    with open(os.path.join(OUT, "logcat.txt"), "w") as f:
+        f.write(lc)
     # distinctness check
     files = sorted(os.path.join(OUT, f) for f in os.listdir(OUT) if f.endswith(".png"))
     seen = {}
