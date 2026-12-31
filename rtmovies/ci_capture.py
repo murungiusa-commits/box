@@ -80,6 +80,10 @@ def tap_desc(label):
 
 def main():
     log("starting capture")
+    sh("pm", "grant", "space.flip.flow", "android.permission.POST_NOTIFICATIONS")
+    sh("pm", "grant", "space.flip.flow", "android.permission.READ_MEDIA_VIDEO")
+    sh("pm", "grant", "space.flip.flow", "android.permission.READ_EXTERNAL_STORAGE")
+    sh("appops", "set", "space.flip.flow", "REQUEST_INSTALL_PACKAGES", "allow")
     sh("am", "start", "-W", "-n", "space.flip.flow/.MainActivity")
     for _ in range(30):
         if "space.flip.flow" in adb("shell", "dumpsys", "window"):

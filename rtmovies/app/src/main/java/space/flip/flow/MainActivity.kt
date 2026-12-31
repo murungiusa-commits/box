@@ -48,6 +48,11 @@ class MainActivity : ComponentActivity() {
             perms += android.Manifest.permission.READ_EXTERNAL_STORAGE
         }
         if (perms.isNotEmpty()) androidx.core.app.ActivityCompat.requestPermissions(this, perms.toTypedArray(), 0)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            try {
+                startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
+            } catch (_: Exception) { }
+        }
         setContent {
             RTMoviesTheme {
                 var showSplash by remember { mutableStateOf(true) }
