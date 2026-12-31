@@ -1,3 +1,30 @@
-Installing rtmovies-apk/app-debug.apk
-Performing Streamed Install
-Success
+starting capture
+captured 01-splash.png (29829 bytes)
+captured 02-shell.png (130506 bytes)
+NOT FOUND text Music
+captured 11-music.png (130506 bytes)
+NOT FOUND text Movies
+NOT FOUND text The Last Horizon
+captured 05-detail.png (130554 bytes)
+NOT FOUND text Play
+captured 06-player.png (130554 bytes)
+captured 06-player-landscape.png (108966 bytes)
+NOT FOUND desc Back
+NOT FOUND desc Search
+captured 07-search.png (130290 bytes)
+NOT FOUND desc Back
+NOT FOUND text Downloads
+captured 03-downloads.png (130605 bytes)
+NOT FOUND text Settings
+captured 04-settings.png (130605 bytes)
+NOT FOUND desc Back
+NOT FOUND text Downloads
+NOT FOUND text Stats
+captured 08-stats.png (130098 bytes)
+NOT FOUND text Backup
+captured 09-backup.png (130005 bytes)
+NOT FOUND text Close
+NOT FOUND text Your space
+captured 10-watch-stats.png (130017 bytes)
+no crash in logcat
+IDENTICAL: screenshots/04-settings.png == screenshots/03-downloads.png
