@@ -38,13 +38,19 @@ def shot(name):
     else:
         log(f"FAILED {name}")
 
+def xml_escape(label):
+    return (label.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace('"', "&quot;"))
+
 def tap_text(label):
     for _ in range(10):
         sh("uiautomator", "dump", "/sdcard/rt_ui.xml")
         xml = adb("exec-out", "cat", "/sdcard/rt_ui.xml")
-        m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(label), xml, re.I)
+        m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label)), xml, re.I)
         if not m:
-            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="%s"' % re.escape(label), xml, re.I)
+            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="%s"' % re.escape(xml_escape(label)), xml, re.I)
         if m:
             x1, y1, x2, y2 = map(int, m.groups())
             sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
@@ -59,9 +65,9 @@ def tap_desc(label):
     for _ in range(10):
         sh("uiautomator", "dump", "/sdcard/rt_ui.xml")
         xml = adb("exec-out", "cat", "/sdcard/rt_ui.xml")
-        m = re.search(r'content-desc="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(label), xml, re.I)
+        m = re.search(r'content-desc="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label)), xml, re.I)
         if not m:
-            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*content-desc="%s"' % re.escape(label), xml, re.I)
+            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*content-desc="%s"' % re.escape(xml_escape(label)), xml, re.I)
         if m:
             x1, y1, x2, y2 = map(int, m.groups())
             sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
