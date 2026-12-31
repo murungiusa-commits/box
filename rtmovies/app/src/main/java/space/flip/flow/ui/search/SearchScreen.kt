@@ -18,6 +18,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Icon
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -61,14 +64,14 @@ fun SearchScreen(
                 .padding(horizontal = RtSpacing.Lg),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "<",
-                color = RtColors.WarmGold,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
+            Icon(
+                imageVector = Icons.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = RtColors.WarmGold,
                 modifier = Modifier
                     .clickable { onBack() }
                     .padding(end = RtSpacing.Md)
+                    .size(24.dp)
             )
             TextField(
                 value = query,

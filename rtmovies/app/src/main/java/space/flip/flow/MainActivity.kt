@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 val catalogue = remember { SampleCatalogue() }
+                val downloadManager = remember { space.flip.flow.data.downloads.DownloadManager(this@MainActivity) }
                 var screen by remember { mutableStateOf<AppScreen>(AppScreen.Shell) }
 
                 if (needsUpdate) {
@@ -51,7 +52,8 @@ class MainActivity : ComponentActivity() {
                                 onSearchClick = { screen = AppScreen.Search },
                                 onMovieClick = { screen = AppScreen.Detail(it) },
                                 onPlayClick = { screen = AppScreen.Player(it) },
-                                catalogue = catalogue
+                                catalogue = catalogue,
+                                downloadManager = downloadManager
                             )
                             AppScreen.Search -> SearchScreen(
                                 onBack = { screen = AppScreen.Shell },

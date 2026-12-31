@@ -36,7 +36,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import space.flip.flow.ui.downloads.DownloadsHubScreen
 import space.flip.flow.ui.home.HomeScreen
+import space.flip.flow.data.downloads.DownloadManager
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -53,12 +55,14 @@ fun ShellScreen(
     onSearchClick: () -> Unit = {},
     onMovieClick: (String) -> Unit = {},
     onPlayClick: (String) -> Unit = {},
-    catalogue: space.flip.flow.data.Catalogue = space.flip.flow.data.SampleCatalogue()
+    catalogue: space.flip.flow.data.Catalogue = space.flip.flow.data.SampleCatalogue(),
+    downloadManager: DownloadManager = DownloadManager(androidx.compose.ui.platform.LocalContext.current)
 ) {
     var selected by remember { mutableStateOf(ShellTab.Home) }
     Box(modifier = Modifier.fillMaxSize().background(RtColors.DarkBackground)) {
         when (selected) {
             ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = onPlayClick, catalogue = catalogue)
+            ShellTab.Downloads -> DownloadsHubScreen(downloadManager = downloadManager, onClose = { selected = ShellTab.Home })
             else -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(text = selected.label, color = RtColors.PaleGold, fontSize = 20.sp)
             }

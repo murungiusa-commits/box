@@ -4,7 +4,10 @@ import android.view.ViewGroup
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +23,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.PictureInPicture
+import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
@@ -39,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -193,13 +201,13 @@ fun PlayerScreen(
                         modifier = Modifier.weight(1f).padding(start = 8.dp)
                     )
                     IconButton(onClick = { /* cast not ready */ }) {
-                        Text("Cast", color = Color.White, fontSize = 10.sp)
+                        Icon(Icons.Filled.Cast, contentDescription = "Cast", tint = Color.White)
                     }
                     IconButton(onClick = { /* pip not ready */ }) {
-                        Text("PiP", color = Color.White, fontSize = 10.sp)
+                        Icon(Icons.Filled.PictureInPicture, contentDescription = "Picture in picture", tint = Color.White)
                     }
                     IconButton(onClick = { /* subtitles not ready */ }) {
-                        Text("Lang", color = Color.White, fontSize = 10.sp)
+                        Icon(Icons.Filled.Language, contentDescription = "Language", tint = Color.White)
                     }
                 }
 
@@ -216,15 +224,22 @@ fun PlayerScreen(
                     Box(
                         modifier = Modifier
                             .size(72.dp)
-                            .clip(CircleShape)
-                            .background(RtColors.WarmGold)
-                            .clickable {
-                                holder.setPlaying(!state.playing)
-                            },
+                            .clickable { holder.setPlaying(!state.playing) },
                         contentAlignment = Alignment.Center
                     ) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val center = Offset(size.width / 2f, size.height / 2f)
+                            val r = size.minDimension / 2f
+                            for (i in 0 until 12) {
+                                val a = Math.toRadians((i * 30).toDouble())
+                                val bx = center.x + kotlin.math.cos(a).toFloat() * (r * 0.72f)
+                                val by = center.y + kotlin.math.sin(a).toFloat() * (r * 0.72f)
+                                drawCircle(color = RtColors.WarmGold, radius = r * 0.26f, center = Offset(bx, by))
+                            }
+                            drawCircle(color = RtColors.WarmGold, radius = r * 0.55f, center = center)
+                        }
                         Icon(
-                            imageVector = if (state.playing) Icons.Filled.PlayArrow else Icons.Filled.PlayArrow,
+                            imageVector = Icons.Filled.PlayArrow,
                             contentDescription = "Play/Pause",
                             tint = Color.Black,
                             modifier = Modifier.size(40.dp)
@@ -235,12 +250,7 @@ fun PlayerScreen(
                     }
                     // wave sleep timer button
                     IconButton(onClick = { holder.cycleSleepTimer() }, modifier = Modifier.size(48.dp)) {
-                        Text(
-                            text = if (state.sleepTimerMinutes == 0) "Z" else "${state.sleepTimerMinutes}",
-                            color = Color.White,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Icon(Icons.Filled.Waves, contentDescription = "Sleep timer", tint = Color.White)
                     }
                 }
 
@@ -274,7 +284,9 @@ fun PlayerScreen(
                     Spacer(Modifier.height(8.dp))
                     // chips
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Chip(text = state.speedLabel, onClick = { holder.cycleSpeed() })
@@ -282,10 +294,7 @@ fun PlayerScreen(
                         Chip(text = "Subtitles", onClick = { })
                         Chip(text = if (state.fit) "Fit" else "Fill", onClick = { holder.toggleFit() })
                         Chip(text = "Lock", onClick = { holder.lock() })
-                        Spacer(Modifier.weight(1f))
-                        IconButton(onClick = { /* next episode */ }) {
-                            Text("Next", color = Color.White, fontSize = 11.sp)
-                        }
+                        Chip(text = "Next", onClick = { })
                     }
                 }
             }

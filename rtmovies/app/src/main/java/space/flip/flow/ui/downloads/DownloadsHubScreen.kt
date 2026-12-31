@@ -1,0 +1,255 @@
+package space.flip.flow.ui.downloads
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import space.flip.flow.BuildConfig
+import space.flip.flow.data.downloads.DownloadJob
+import space.flip.flow.data.downloads.DownloadManager
+import space.flip.flow.data.downloads.DownloadQueue
+import space.flip.flow.data.downloads.DownloadState
+import space.flip.flow.ui.theme.RtColors
+import space.flip.flow.ui.theme.RtRadii
+import space.flip.flow.ui.theme.RtSpacing
+
+@Composable
+fun DownloadsHubScreen(
+    downloadManager: DownloadManager,
+    onClose: () -> Unit = {}
+) {
+    val queue = downloadManager.queue()
+    val jobs = queue.snapshot()
+
+    LaunchedEffect(Unit) {
+        if (BuildConfig.DEBUG && queue.snapshot().isEmpty()) {
+            val job = queue.enqueue(
+                "https://example.com/sample.mp4",
+                "Sample Movie.mp4",
+                downloadManager.downloadDir().absolutePath
+            )
+            job?.let {
+                queue.pause(it.id)
+                queue.updateProgress(it.id, 45_000_000L, 100_000_000L, 1_200_000L)
+            }
+        }
+    }
+
+    var selectedTab by remember { mutableStateOf(0) }
+    val tabs = listOf("Queue", "Stats", "Backup")
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(RtColors.DarkBackground)
+            .padding(RtSpacing.Lg)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Downloads",
+                    color = RtColors.PaleGold,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Queue · stats · backup",
+                    color = RtColors.MutedGold,
+                    fontSize = 12.sp
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(RtRadii.Pill))
+                    .background(RtColors.PillDark)
+                    .clickable { onClose() }
+                    .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = "Close", color = RtColors.PaleGold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Spacer(Modifier.height(RtSpacing.Md))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(RtRadii.Pill))
+                .background(RtColors.PillDark)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            tabs.forEachIndexed { index, label ->
+                val selected = index == selectedTab
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(RtRadii.Pill))
+                        .background(if (selected) RtColors.WarmGold else Color.Transparent)
+                        .clickable { selectedTab = index }
+                        .padding(vertical = RtSpacing.Sm),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = label,
+                        color = if (selected) RtColors.PaleGold else RtColors.MutedGold,
+                        fontSize = 13.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(RtSpacing.Md))
+
+        when (selectedTab) {
+            0 -> QueueTab(jobs, queue)
+            1 -> PlaceholderTab("Stats")
+            else -> PlaceholderTab("Backup")
+        }
+    }
+}
+
+@Composable
+private fun QueueTab(jobs: List<DownloadJob>, queue: DownloadQueue) {
+    if (jobs.isEmpty()) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(text = "Nothing queued", color = RtColors.MutedGold, fontSize = 16.sp)
+        }
+        return
+    }
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
+        items(jobs, key = { it.id }) { job ->
+            DownloadRow(job = job, queue = queue)
+        }
+    }
+}
+
+@Composable
+private fun DownloadRow(job: DownloadJob, queue: DownloadQueue) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(RtRadii.Md))
+            .background(RtColors.PillDark)
+            .padding(RtSpacing.Md),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(RtRadii.Sm))
+                .background(RtColors.DarkGold),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = job.fileName.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
+                color = RtColors.PaleGold,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Spacer(Modifier.width(RtSpacing.Md))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = job.fileName,
+                color = RtColors.PaleGold,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(4.dp))
+            LinearProgressIndicator(
+                progress = { job.progress },
+                modifier = Modifier.fillMaxWidth(),
+                color = RtColors.WarmGold,
+                trackColor = RtColors.DarkBackground
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = buildString {
+                    append(formatBytes(job.downloadedBytes))
+                    if (job.totalBytes > 0) append(" / ${formatBytes(job.totalBytes)}")
+                    if (job.speedBps > 0) append("  ·  ${formatBytes(job.speedBps)}/s")
+                },
+                color = RtColors.MutedGold,
+                fontSize = 11.sp
+            )
+        }
+        Spacer(Modifier.width(RtSpacing.Sm))
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (job.state == DownloadState.DOWNLOADING) {
+                ActionPill("Pause") { queue.pause(job.id) }
+            } else if (job.state == DownloadState.PAUSED || job.state == DownloadState.FAILED || job.state == DownloadState.QUEUED) {
+                ActionPill("Resume") { queue.resume(job.id) }
+            }
+            if (job.state != DownloadState.COMPLETED && job.state != DownloadState.CANCELLED) {
+                ActionPill("Cancel") { queue.cancel(job.id) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActionPill(label: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(RtRadii.Pill))
+            .background(RtColors.DarkGold)
+            .clickable { onClick() }
+            .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = label, color = RtColors.PaleGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun PlaceholderTab(label: String) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = label, color = RtColors.MutedGold, fontSize = 18.sp)
+    }
+}
+
+private fun formatBytes(bytes: Long): String {
+    if (bytes < 1024) return "$bytes B"
+    val kb = bytes / 1024.0
+    if (kb < 1024) return "%.1f KB".format(kb)
+    val mb = kb / 1024.0
+    if (mb < 1024) return "%.1f MB".format(mb)
+    val gb = mb / 1024.0
+    return "%.2f GB".format(gb)
+}
