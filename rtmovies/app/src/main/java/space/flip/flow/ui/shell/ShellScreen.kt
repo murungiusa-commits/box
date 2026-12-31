@@ -1,0 +1,140 @@
+package space.flip.flow.ui.shell
+
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import space.flip.flow.ui.theme.RtColors
+import space.flip.flow.ui.theme.RtRadii
+import space.flip.flow.ui.theme.RtSpacing
+
+enum class ShellTab(val label: String) {
+    Home("Home"),
+    Downloads("Downloads"),
+    YourSpace("Your space"),
+    Settings("Settings")
+}
+
+@Composable
+fun ShellScreen() {
+    var selected by remember { mutableStateOf(ShellTab.Home) }
+    Box(modifier = Modifier.fillMaxSize().background(RtColors.DarkBackground)) {
+        // placeholder content
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(text = selected.label, color = RtColors.PaleGold, fontSize = 20.sp)
+        }
+        // floating dock
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = RtSpacing.Lg)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)
+            ) {
+                PillDock(selected = selected, onSelect = { selected = it })
+                SearchButton()
+            }
+        }
+    }
+}
+
+@Composable
+private fun PillDock(selected: ShellTab, onSelect: (ShellTab) -> Unit) {
+    val tabs = ShellTab.entries
+    val itemWidth = 76.dp
+    val index = tabs.indexOf(selected)
+    val indicatorOffset by animateDpAsState(targetValue = (index * itemWidth.value).dp, label = "indicator")
+    Box(
+        modifier = Modifier
+            .height(56.dp)
+            .background(RtColors.PillDark, RoundedCornerShape(RtRadii.Pill))
+            .padding(horizontal = RtSpacing.Sm)
+    ) {
+        // sliding gold highlight
+        Box(
+            modifier = Modifier
+                .offset(x = indicatorOffset + RtSpacing.Sm)
+                .size(width = itemWidth, height = 44.dp)
+                .background(RtColors.WarmGold, RoundedCornerShape(RtRadii.Pill))
+                .align(Alignment.CenterStart)
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(0.dp)
+        ) {
+            tabs.forEach { tab ->
+                val isSelected = tab == selected
+                Box(
+                    modifier = Modifier
+                        .size(width = itemWidth, height = 44.dp)
+                        .clip(RoundedCornerShape(RtRadii.Pill))
+                        .clickable { onSelect(tab) }
+                        .semantics {
+                            role = Role.Tab
+                            this.selected = isSelected
+                            contentDescription = tab.label
+                        }
+                        .testTag("dock_${tab.name}"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = tab.label,
+                        color = if (isSelected) RtColors.DarkBackground else RtColors.MutedGold,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchButton() {
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .background(RtColors.PillDark)
+            .testTag("search_button"),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(imageVector = Icons.Filled.Search, contentDescription = "Search", tint = RtColors.PaleGold)
+    }
+}
