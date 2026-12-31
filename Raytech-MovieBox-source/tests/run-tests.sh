@@ -296,6 +296,19 @@ has    "Library Favorites tab" 'Favorites' apktool-project/smali/space/flip/flow
 has    "Lookr search helper" 'public static JSONArray search' raytech-module/src/space/flip/flow/tools/RtLookr.java
 has    "Music mode routing helper" 'public static JSONArray appStreams' raytech-module/src/space/flip/flow/tools/RtMusic.java
 
+# Phase 4: download engine
+has    "Queue export writes to MediaStore Downloads" 'MediaStore.Downloads.EXTERNAL_CONTENT_URI' raytech-module/src/space/flip/flow/tools/RtQueue.java
+has    "Queue export folder is RT Movies" 'Download/" + FOLDER' raytech-module/src/space/flip/flow/tools/RtQueue.java
+has    "Queue import reads items" 'importFrom' raytech-module/src/space/flip/flow/tools/RtQueue.java
+has    "Queue has max retry key" 'K_MAX_RETRY' raytech-module/src/space/flip/flow/tools/RtControlService.java
+has    "RtSources merge helper" 'static JSONObject merge' raytech-module/src/space/flip/flow/tools/RtSources.java
+has    "RtSources host health order" 'public static String[] order' raytech-module/src/space/flip/flow/tools/RtSources.java
+has    "RtSources note host health" 'public static void note' raytech-module/src/space/flip/flow/tools/RtSources.java
+has    "RtSources auto-heal on resolve failure" 'onResolveFailure' raytech-module/src/space/flip/flow/tools/RtSources.java
+has    "RtDownloads cancel pauses" 'pause(ctx, it, false)' raytech-module/src/space/flip/flow/tools/RtDownloads.java
+has    "RtDownloads resume clears retry" 'bumpRetries' raytech-module/src/space/flip/flow/tools/RtDownloads.java
+check  "RtSources test hooks present" "grep -q 'mergeJsonForTest' raytech-module/src/space/flip/flow/tools/RtSources.java"
+
 echo
 echo "== Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ] || exit 1

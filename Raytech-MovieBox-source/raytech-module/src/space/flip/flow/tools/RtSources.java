@@ -477,6 +477,27 @@ public final class RtSources {
         return minutes * 60L * 1000L;
     }
 
+    /** Test hook: shallow merge two config JSON strings; returns JSON string. */
+    public static String mergeJsonForTest(String base, String over) {
+        try {
+            JSONObject b = base == null || base.length() == 0 ? null : new JSONObject(base);
+            JSONObject o = over == null || over.length() == 0 ? null : new JSONObject(over);
+            return merge(b, o).toString();
+        } catch (Throwable t) {
+            return "{}";
+        }
+    }
+
+    /** Test hook: number of consecutive resolve failures so far. */
+    public static int consecutiveFailuresForTest() {
+        return sConsecutiveFailures;
+    }
+
+    /** Test hook: reset the consecutive-failure counter. */
+    public static void resetFailuresForTest() {
+        sConsecutiveFailures = 0;
+    }
+
     /** Test hook: normalise a host config list. */
     public static String[] cleanHostsForTest(String... in) {
         List<String> out = new ArrayList<String>();

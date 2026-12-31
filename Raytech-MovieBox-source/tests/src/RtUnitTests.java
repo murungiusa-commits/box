@@ -327,6 +327,17 @@ public final class RtUnitTests {
         eq("Music lyricIndex empty", -1, RtMusic.lyricIndex(new java.util.ArrayList<Object[]>(), 1000L));
         eq("Music decrypt empty", "", RtMusic.decrypt(""));
 
+        // ---- Phase 4: download engine + source config
+        RtSources.resetFailuresForTest();
+        RtSources.onResolveFailure(null);
+        RtSources.onResolveFailure(null);
+        eq("two failures stay counted", 2, RtSources.consecutiveFailuresForTest());
+        RtSources.onResolveFailure(null);
+        eq("third failure resets counter", 0, RtSources.consecutiveFailuresForTest());
+        String[] h = RtSources.cleanHostsForTest(" https://A.test/ ", "https://a.test", "HTTPS://B.test");
+        eq("host list deduped", 2, h.length);
+        eq("host list lowercased", "https://a.test", h[0]);
+
         System.out.println("RtUnitTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }
