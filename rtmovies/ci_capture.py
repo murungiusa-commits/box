@@ -112,16 +112,18 @@ def main():
     sh("settings", "put", "system", "accelerometer_rotation", "0")
     sh("settings", "put", "system", "user_rotation", "1")
     sh("wm", "user-rotation", "lock", "1")
-    time.sleep(4)
+    time.sleep(3)
+    # controls hide while playing, tap the video area to bring them back
+    sh("input", "tap", "300", "400")
+    time.sleep(1)
     shot("06-player-landscape.png")
+
+    # back to shell from player while controls are visible, then rotate back
+    tap_desc("Back")
     sh("wm", "user-rotation", "free")
     sh("settings", "put", "system", "user_rotation", "0")
     sh("settings", "put", "system", "accelerometer_rotation", "1")
     time.sleep(2)
-
-    # back to shell from player
-    tap_desc("Back")
-    time.sleep(1)
 
     # search
     tap_desc("Search")
