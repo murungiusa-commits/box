@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import space.flip.flow.ui.downloads.DownloadsHubScreen
 import space.flip.flow.ui.home.HomeScreen
+import space.flip.flow.ui.settings.SettingsScreen
 import space.flip.flow.data.downloads.DownloadManager
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
@@ -63,6 +64,7 @@ fun ShellScreen(
         when (selected) {
             ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = onPlayClick, catalogue = catalogue)
             ShellTab.Downloads -> DownloadsHubScreen(downloadManager = downloadManager, onClose = { selected = ShellTab.Home })
+            ShellTab.Settings -> SettingsScreen(downloadManager = downloadManager, onOpenDownloads = { selected = ShellTab.Downloads }, onBack = { selected = ShellTab.Home })
             else -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(text = selected.label, color = RtColors.PaleGold, fontSize = 20.sp)
             }

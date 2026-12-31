@@ -287,7 +287,7 @@ fun PlayerScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Chip(text = state.speedLabel, onClick = { holder.cycleSpeed() })
                         Chip(text = state.qualityLabel, onClick = { })
@@ -320,7 +320,7 @@ private fun Chip(text: String, onClick: () -> Unit) {
             .clip(RoundedCornerShape(20.dp))
             .background(Color.White.copy(alpha = 0.15f))
             .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
     ) {
         Text(text = text, color = Color.White, fontSize = 12.sp)
     }

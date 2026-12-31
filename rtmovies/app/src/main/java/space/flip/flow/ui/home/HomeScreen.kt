@@ -21,6 +21,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -111,7 +114,7 @@ fun HomeScreen(
                     .background(RtColors.WarmGold),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "f", color = RtColors.DarkBackground, fontWeight = FontWeight.Bold)
+                Icon(Icons.Filled.FilterList, contentDescription = "Filter", tint = RtColors.DarkBackground, modifier = Modifier.size(18.dp))
             }
         }
 
