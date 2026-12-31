@@ -1,0 +1,9 @@
+starting capture
+captured 01-splash.png (36306 bytes)
+captured 02-shell.png (120029 bytes)
+tapped Downloads
+captured 03-downloads.png (49937 bytes)
+tapped Settings
+captured 04-settings.png (47429 bytes)
+CRASH DETECTED
+all screenshots distinct
