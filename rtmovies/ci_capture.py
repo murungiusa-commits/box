@@ -115,11 +115,11 @@ def main():
     time.sleep(2)
     shot("06-player-landscape.png")
 
-    # back to shell from player while controls are visible, then rotate back
+    # back to shell from player while controls are visible, then lock portrait
     tap_desc("Back")
-    sh("wm", "user-rotation", "free")
     sh("settings", "put", "system", "user_rotation", "0")
-    sh("settings", "put", "system", "accelerometer_rotation", "1")
+    sh("settings", "put", "system", "accelerometer_rotation", "0")
+    sh("wm", "user-rotation", "lock", "0")
     time.sleep(2)
 
     # search
