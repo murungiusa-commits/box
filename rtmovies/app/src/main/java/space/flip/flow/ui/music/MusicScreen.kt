@@ -21,8 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -77,32 +76,62 @@ fun MusicScreen(onBackToMovies: () -> Unit = {}) {
         }
         Spacer(Modifier.height(RtSpacing.Md))
 
-        TabRow(selectedTabIndex = tab, containerColor = RtColors.PillDark, contentColor = RtColors.WarmGold) {
-            Tab(selected = tab == 0, onClick = { tab = 0 }) { Text("Queue", modifier = Modifier.padding(8.dp)) }
-            Tab(selected = tab == 1, onClick = { tab = 1 }) { Text("Lyrics", modifier = Modifier.padding(8.dp)) }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(RtRadii.Pill))
+                .background(RtColors.PillDark)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            listOf("Queue", "Lyrics").forEachIndexed { index, label ->
+                val selected = index == tab
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(RtRadii.Pill))
+                        .background(if (selected) RtColors.WarmGold else Color.Transparent)
+                        .clickable { tab = index }
+                        .padding(vertical = RtSpacing.Sm),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = label,
+                        color = if (selected) RtColors.PaleGold else RtColors.MutedGold,
+                        fontSize = 13.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(RtSpacing.Md))
 
         if (tab == 0) {
-            LazyColumn(modifier = Modifier.weight(1f)) {
-                items(results) { track ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 6.dp)
-                            .clickable {
-                                MusicPlaybackService.play(context, results, results.indexOf(track))
-                                MusicStateHolder.lyricsText = RtMusic.lyrics(track.title, track.artist, track.durationSec)
-                            },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(RtColors.PillDark), contentAlignment = Alignment.Center) {
-                            Text(text = track.title.take(1).uppercase(), color = RtColors.WarmGold, fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(Modifier.width(RtSpacing.Md))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(text = track.title, color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text(text = track.artist, color = RtColors.MutedGold, fontSize = 12.sp)
+            if (results.isEmpty()) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(text = "No songs yet. Search for a song above.", color = RtColors.MutedGold, fontSize = 14.sp)
+                }
+            } else {
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    items(results) { track ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 6.dp)
+                                .clickable {
+                                    MusicPlaybackService.play(context, results, results.indexOf(track))
+                                    MusicStateHolder.lyricsText = RtMusic.lyrics(track.title, track.artist, track.durationSec)
+                                },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(RtColors.PillDark), contentAlignment = Alignment.Center) {
+                                Text(text = track.title.take(1).uppercase(), color = RtColors.WarmGold, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.width(RtSpacing.Md))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(text = track.title, color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text(text = track.artist, color = RtColors.MutedGold, fontSize = 12.sp)
+                            }
                         }
                     }
                 }
@@ -156,7 +185,12 @@ private fun PlayerCard() {
         Slider(
             value = if (MusicStateHolder.durationMs > 0) MusicStateHolder.positionMs.toFloat() / MusicStateHolder.durationMs.toFloat() else 0f,
             onValueChange = {},
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            colors = SliderDefaults.colors(
+                thumbColor = RtColors.WarmGold,
+                activeTrackColor = RtColors.WarmGold,
+                inactiveTrackColor = RtColors.DarkBackground
+            )
         )
         Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
             Box(

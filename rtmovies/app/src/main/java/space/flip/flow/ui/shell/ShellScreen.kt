@@ -1,5 +1,6 @@
 package space.flip.flow.ui.shell
 
+import android.content.res.Configuration
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -62,6 +64,8 @@ fun ShellScreen(
     downloadManager: DownloadManager = DownloadManager(androidx.compose.ui.platform.LocalContext.current)
 ) {
     var selected by remember { mutableStateOf(ShellTab.Home) }
+    val configuration = LocalConfiguration.current
+    val landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     Box(modifier = Modifier.fillMaxSize().background(RtColors.DarkBackground)) {
         when (selected) {
             ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = onPlayClick, onMusicClick = onMusicClick, catalogue = catalogue)
@@ -72,20 +76,22 @@ fun ShellScreen(
                 Text(text = selected.label, color = RtColors.PaleGold, fontSize = 20.sp)
             }
         }
-        // floating dock
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = RtSpacing.Lg)
-                .fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)
+        // floating dock: hidden in landscape so it never covers card text
+        if (!landscape) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = RtSpacing.Lg)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-                PillDock(selected = selected, onSelect = { selected = it })
-                SearchButton(onClick = onSearchClick)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)
+                ) {
+                    PillDock(selected = selected, onSelect = { selected = it })
+                    SearchButton(onClick = onSearchClick)
+                }
             }
         }
     }

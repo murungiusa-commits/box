@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.activity.result.contract.ActivityResultContracts
 import space.flip.flow.data.SampleCatalogue
+import space.flip.flow.notifications.NewTitleAlerts
 import space.flip.flow.ui.detail.DetailScreen
 import space.flip.flow.ui.music.MusicScreen
 import space.flip.flow.ui.player.PlayerScreen
@@ -63,6 +65,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 val catalogue = remember { SampleCatalogue() }
+                LaunchedEffect(catalogue) { NewTitleAlerts.checkCatalogue(this@MainActivity, catalogue.all()) }
                 val downloadManager = remember { space.flip.flow.data.downloads.DownloadManager(this@MainActivity) }
                 var screen by remember { mutableStateOf<AppScreen>(AppScreen.Shell) }
 

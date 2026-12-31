@@ -1,5 +1,7 @@
 package space.flip.flow.ui.settings
 
+import android.app.Activity
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -38,12 +43,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
 import space.flip.flow.data.downloads.DownloadManager
+import space.flip.flow.notifications.NewTitleAlerts
+import space.flip.flow.notifications.NotificationPrefs
+import space.flip.flow.notifications.Notifications
+import space.flip.flow.notifications.QuietHours
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -62,6 +72,12 @@ fun SettingsScreen(
     var seekSeconds by remember { mutableStateOf(prefs.getInt("double_tap_seek", 10)) }
     var holdSpeed by remember { mutableStateOf(prefs.getFloat("hold_speed", 2.0f)) }
     var volumeBooster by remember { mutableStateOf(prefs.getBoolean("volume_booster", false)) }
+    var newTitleAlerts by remember { mutableStateOf(NotificationPrefs.newTitleAlertsEnabled(context)) }
+    var quietEnabled by remember { mutableStateOf(NotificationPrefs.quietHoursEnabled(context)) }
+    var quietStart by remember { mutableStateOf(NotificationPrefs.quietStart(context)) }
+    var quietEnd by remember { mutableStateOf(NotificationPrefs.quietEnd(context)) }
+    var pickStart by remember { mutableStateOf(false) }
+    var pickEnd by remember { mutableStateOf(false) }
 
     val countries = listOf("United States", "Global")
     val seekOptions = listOf(5, 10, 15)
@@ -72,7 +88,7 @@ fun SettingsScreen(
             .fillMaxSize()
             .background(RtColors.DarkBackground)
             .verticalScroll(rememberScrollState())
-            .padding(RtSpacing.Lg)
+            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 96.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -171,7 +187,235 @@ fun SettingsScreen(
                 onClick = onOpenDownloads
             )
         }
+
+        Spacer(Modifier.height(RtSpacing.Lg))
+
+        SectionHeader("Notifications")
+        SettingsCard {
+            ToggleRow(
+                icon = Icons.Filled.Notifications,
+                title = "New title alerts",
+                subtitle = "Tell me when a new movie or episode lands in my list",
+                checked = newTitleAlerts,
+                onCheckedChange = {
+                    newTitleAlerts = it
+                    NotificationPrefs.setNewTitleAlertsEnabled(context, it)
+                }
+            )
+        }
+        Spacer(Modifier.height(RtSpacing.Sm))
+        SettingsCard {
+            ToggleRow(
+                icon = Icons.Filled.Notifications,
+                title = "Quiet hours",
+                subtitle = "Mute alerts overnight · ${QuietHours.label(quietStart)} - ${QuietHours.label(quietEnd)}",
+                checked = quietEnabled,
+                onCheckedChange = {
+                    quietEnabled = it
+                    NotificationPrefs.setQuietHoursEnabled(context, it)
+                }
+            )
+        }
+        Spacer(Modifier.height(RtSpacing.Sm))
+        SettingsCard {
+            ChevronRow(
+                icon = Icons.Filled.Notifications,
+                title = "Quiet hours start",
+                subtitle = "From ${QuietHours.label(quietStart)} · tap to pick a preset or your own hour",
+                onClick = { pickStart = true }
+            )
+        }
+        Spacer(Modifier.height(RtSpacing.Sm))
+        SettingsCard {
+            ChevronRow(
+                icon = Icons.Filled.Notifications,
+                title = "Quiet hours end",
+                subtitle = "Until ${QuietHours.label(quietEnd)} · tap to pick a preset or your own hour",
+                onClick = { pickEnd = true }
+            )
+        }
+        Spacer(Modifier.height(RtSpacing.Sm))
+        SettingsCard {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(text = "Test notification", color = RtColors.PaleGold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(2.dp))
+                Text(text = "Send one alert now to check that notifications work.", color = RtColors.MutedGold, fontSize = 12.sp)
+                Spacer(Modifier.height(RtSpacing.Md))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(RtRadii.Pill))
+                        .background(RtColors.WarmGold)
+                        .clickable {
+                            val activity = context as? Activity
+                            if (activity != null && !Notifications.ensurePermission(activity)) {
+                                Toast.makeText(context, "Allow notifications to get alerts", Toast.LENGTH_SHORT).show()
+                            } else {
+                                val sent = NewTitleAlerts.sendTest(context)
+                                val message = when {
+                                    sent -> "Test notification sent"
+                                    Notifications.isQuietNow(context) -> "Quiet hours active - alert muted"
+                                    else -> "Notifications are off"
+                                }
+                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "Send test notification", color = RtColors.DarkBackground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
     }
+
+    if (pickStart) {
+        QuietHourDialog(
+            title = "Quiet hours start",
+            initial = quietStart,
+            onDismiss = { pickStart = false },
+            onSet = {
+                quietStart = it
+                NotificationPrefs.setQuietStart(context, it)
+                pickStart = false
+            }
+        )
+    }
+    if (pickEnd) {
+        QuietHourDialog(
+            title = "Quiet hours end",
+            initial = quietEnd,
+            onDismiss = { pickEnd = false },
+            onSet = {
+                quietEnd = it
+                NotificationPrefs.setQuietEnd(context, it)
+                pickEnd = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun QuietHourDialog(
+    title: String,
+    initial: Int,
+    onDismiss: () -> Unit,
+    onSet: (Int) -> Unit
+) {
+    var custom by remember { mutableStateOf(false) }
+    var hour by remember { mutableStateOf(QuietHours.normalizeHour(initial)) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = RtColors.PillDark,
+        titleContentColor = RtColors.PaleGold,
+        textContentColor = RtColors.PaleGold,
+        title = {
+            Text(
+                text = if (custom) "$title · custom" else title,
+                color = RtColors.PaleGold,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            if (!custom) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(text = "Pick a preset, or set your own value.", color = RtColors.MutedGold, fontSize = 12.sp)
+                    Spacer(Modifier.height(RtSpacing.Sm))
+                    QuietHours.presets.forEach { preset ->
+                        val selected = preset.hour == hour
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clip(RoundedCornerShape(RtRadii.Sm))
+                                .background(if (selected) RtColors.WarmGold.copy(alpha = 0.25f) else Color.Transparent)
+                                .clickable { onSet(preset.hour) }
+                                .padding(horizontal = RtSpacing.Md, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (selected) "✓ ${preset.label}" else preset.label,
+                                color = if (selected) RtColors.WarmGold else RtColors.PaleGold,
+                                fontSize = 14.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .clip(RoundedCornerShape(RtRadii.Sm))
+                            .clickable { custom = true }
+                            .padding(horizontal = RtSpacing.Md, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = "Custom...", color = RtColors.PaleGold, fontSize = 14.sp)
+                    }
+                }
+            } else {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(text = "Choose any hour of the day.", color = RtColors.MutedGold, fontSize = 12.sp)
+                    Spacer(Modifier.height(RtSpacing.Md))
+                    Text(text = "Selected hour: ${QuietHours.label(hour)}", color = RtColors.WarmGold, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(RtSpacing.Md))
+                    Slider(
+                        value = hour.toFloat(),
+                        onValueChange = { hour = it.toInt().coerceIn(0, 23) },
+                        valueRange = 0f..23f,
+                        steps = 22,
+                        colors = SliderDefaults.colors(
+                            thumbColor = RtColors.WarmGold,
+                            activeTrackColor = RtColors.WarmGold,
+                            inactiveTrackColor = RtColors.DarkBackground
+                        )
+                    )
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(text = "00:00", color = RtColors.MutedGold, fontSize = 11.sp)
+                        Text(text = "23:00", color = RtColors.MutedGold, fontSize = 11.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (custom) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(RtRadii.Pill))
+                        .background(RtColors.WarmGold)
+                        .clickable { onSet(hour) }
+                        .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "Set hour", color = RtColors.DarkBackground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(RtRadii.Pill))
+                        .clickable { onDismiss() }
+                        .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "Cancel", color = RtColors.MutedGold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        },
+        dismissButton = {
+            if (custom) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(RtRadii.Pill))
+                        .clickable { custom = false }
+                        .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = "Back", color = RtColors.MutedGold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    )
 }
 
 @Composable

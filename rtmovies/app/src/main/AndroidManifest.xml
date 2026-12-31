@@ -24,6 +24,7 @@
         android:theme="@style/Theme.RTMovies">
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="true"
             android:theme="@style/Theme.RTMovies">
             <intent-filter>
@@ -35,5 +36,12 @@
             android:name=".music.MusicPlaybackService"
             android:foregroundServiceType="mediaPlayback"
             android:exported="false" />
+        <receiver
+            android:name=".notifications.DownloadActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="space.flip.flow.action.CANCEL_DOWNLOAD" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

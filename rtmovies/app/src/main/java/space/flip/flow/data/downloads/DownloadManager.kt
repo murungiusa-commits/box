@@ -1,6 +1,7 @@
 package space.flip.flow.data.downloads
 
 import android.content.Context
+import space.flip.flow.notifications.DownloadNotifications
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -10,13 +11,22 @@ class DownloadManager(
     private val store: DownloadStore = InMemoryDownloadStore(),
     private val downloader: ResumableDownloader = ResumableDownloader()
 ) {
+    private val appContext = context.applicationContext
     private val executor = Executors.newSingleThreadExecutor()
     private val dir = File(context.filesDir, "downloads").apply { mkdirs() }
     private val finished = mutableListOf<DownloadJob>()
     var duplicatesSkipped: Int = 0
         private set
 
+    companion object {
+        @Volatile
+        private var active: DownloadManager? = null
+
+        fun cancelActive(id: String): Boolean = active?.cancel(id) ?: false
+    }
+
     init {
+        active = this
         finished.addAll(store.loadFinished())
     }
 
@@ -45,7 +55,11 @@ class DownloadManager(
         return ok
     }
 
-    fun cancel(id: String): Boolean = queue.cancel(id)
+    fun cancel(id: String): Boolean {
+        val ok = queue.cancel(id)
+        if (ok) DownloadNotifications.cancelProgress(appContext, id)
+        return ok
+    }
 
     private fun kick() {
         val next = queue.nextToStart() ?: return
@@ -54,6 +68,8 @@ class DownloadManager(
             val job = queue.find(next.id) ?: return@execute
             var lastTime = System.currentTimeMillis()
             var lastBytes = job.downloadedBytes
+            var lastPercent = -1
+            var lastNotifyAt = 0L
             val result = downloader.download(job, { d, t ->
                 val now = System.currentTimeMillis()
                 val dt = (now - lastTime).coerceAtLeast(1L)
@@ -62,20 +78,41 @@ class DownloadManager(
                     lastTime = now
                     lastBytes = d
                 }
-                queue.updateProgress(next.id, d, t, speed)
+                if (queue.updateProgress(next.id, d, t, speed)) {
+                    val updated = queue.find(next.id)
+                    if (updated != null) {
+                        val percent = (updated.progress * 100f).toInt()
+                        if (percent != lastPercent || now - lastNotifyAt >= 1000L) {
+                            lastPercent = percent
+                            lastNotifyAt = now
+                            DownloadNotifications.progress(appContext, updated)
+                        }
+                    }
+                }
             }, { queue.find(next.id)?.state == DownloadState.CANCELLED })
             val current = queue.find(next.id) ?: return@execute
-            if (current.state == DownloadState.CANCELLED) return@execute
+            if (current.state == DownloadState.CANCELLED) {
+                DownloadNotifications.cancelProgress(appContext, next.id)
+                return@execute
+            }
             if (result.success) {
                 queue.markCompleted(next.id)
-                queue.find(next.id)?.let { finished.add(it) }
+                queue.find(next.id)?.let {
+                    finished.add(it)
+                    DownloadNotifications.finished(appContext, it)
+                }
                 store.saveFinished(finished)
             } else if (result.error == "cancelled") {
-                // already cancelled
+                DownloadNotifications.cancelProgress(appContext, next.id)
             } else {
                 queue.markFailed(next.id, result.error ?: "unknown")
-                // retry if queued again
-                if (queue.find(next.id)?.state == DownloadState.QUEUED) kick()
+                val failed = queue.find(next.id)
+                if (failed?.state == DownloadState.FAILED) {
+                    DownloadNotifications.failed(appContext, failed, result.error ?: "unknown")
+                } else if (failed?.state == DownloadState.QUEUED) {
+                    // retry if queued again
+                    kick()
+                }
             }
             kick()
         }
