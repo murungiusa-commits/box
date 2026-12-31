@@ -1,17 +1,17 @@
 starting capture
-captured 01-splash.png (36586 bytes)
-captured 02-shell.png (131436 bytes)
+captured 01-splash.png (36540 bytes)
+captured 02-shell.png (131390 bytes)
 tapped text The Last Horizon
-captured 05-detail.png (88675 bytes)
+captured 05-detail.png (87672 bytes)
 tapped text Play
-captured 06-player.png (57245 bytes)
+captured 06-player.png (57190 bytes)
 tapped desc Back
 tapped desc Search
-captured 07-search.png (73374 bytes)
-NOT FOUND text <
-NOT FOUND text Downloads
-captured 03-downloads.png (73004 bytes)
-NOT FOUND text Settings
-captured 04-settings.png (73411 bytes)
+captured 07-search.png (73346 bytes)
+tapped desc Back
+tapped text Downloads
+captured 03-downloads.png (79610 bytes)
+tapped text Settings
+captured 04-settings.png (47848 bytes)
 no crash in logcat
 all screenshots distinct
