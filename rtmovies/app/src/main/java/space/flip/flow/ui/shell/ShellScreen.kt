@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import space.flip.flow.ui.home.HomeScreen
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -48,12 +49,18 @@ enum class ShellTab(val label: String) {
 }
 
 @Composable
-fun ShellScreen() {
+fun ShellScreen(
+    onSearchClick: () -> Unit = {},
+    onMovieClick: (String) -> Unit = {},
+    catalogue: space.flip.flow.data.Catalogue = space.flip.flow.data.SampleCatalogue()
+) {
     var selected by remember { mutableStateOf(ShellTab.Home) }
     Box(modifier = Modifier.fillMaxSize().background(RtColors.DarkBackground)) {
-        // placeholder content
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text = selected.label, color = RtColors.PaleGold, fontSize = 20.sp)
+        when (selected) {
+            ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, catalogue = catalogue)
+            else -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(text = selected.label, color = RtColors.PaleGold, fontSize = 20.sp)
+            }
         }
         // floating dock
         Box(
@@ -68,7 +75,7 @@ fun ShellScreen() {
                 horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)
             ) {
                 PillDock(selected = selected, onSelect = { selected = it })
-                SearchButton()
+                SearchButton(onClick = onSearchClick)
             }
         }
     }
@@ -126,12 +133,13 @@ private fun PillDock(selected: ShellTab, onSelect: (ShellTab) -> Unit) {
 }
 
 @Composable
-private fun SearchButton() {
+private fun SearchButton(onClick: () -> Unit = {}) {
     Box(
         modifier = Modifier
             .size(56.dp)
             .clip(CircleShape)
             .background(RtColors.PillDark)
+            .clickable { onClick() }
             .testTag("search_button"),
         contentAlignment = Alignment.Center
     ) {
