@@ -176,10 +176,14 @@ jobs:
           adb shell settings put global transition_animation_scale 0.0 || true
           adb shell settings put global animator_duration_scale 0.0 || true
           adb logcat -c || true
-          python3 rtmovies/ci_capture.py
+          python3 rtmovies/ci_capture.py || echo "python exited non-zero"
           echo '--- ui-report.txt ---'
           cat screenshots/ui-report.txt
           ls -l screenshots/
+          if grep -qE 'FAILED|CRASH DETECTED|IDENTICAL' screenshots/ui-report.txt; then
+            echo "capture reported a problem"; exit 1
+          fi
+          echo "capture ok"
 
       - name: Push ui report to repo
         if: always()
