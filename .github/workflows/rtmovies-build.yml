@@ -60,7 +60,7 @@ jobs:
           ls "$ANDROID_HOME/platforms" || true
           chmod +x gradlew
           set +e
-          ./gradlew assembleDebug --stacktrace > build.log 2>&1
+          ./gradlew assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest --stacktrace > build.log 2>&1
           rc=$?
           tail -n 80 build.log
           echo "gradle exit code: $rc"

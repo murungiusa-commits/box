@@ -106,6 +106,19 @@ jobs:
           cat screenshots/install.txt >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Push failure log to repo
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          cat screenshots/install.txt > ci-old-install.log 2>/dev/null || true
+          git config user.name "ci"
+          git config user.email "ci@local"
+          git add ci-old-install.log
+          git commit -m "ci: old app install failure log" || true
+          git push origin HEAD:main || true
+
       - name: Stop emulator
         if: always()
         run: |
