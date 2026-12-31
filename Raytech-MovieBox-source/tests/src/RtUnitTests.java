@@ -4,6 +4,8 @@ import space.flip.flow.tools.RtBridge;
 import space.flip.flow.tools.RtDownloads;
 import space.flip.flow.tools.RtFeatures;
 import space.flip.flow.tools.RtIntegrity;
+import space.flip.flow.tools.RtIdle;
+import space.flip.flow.tools.RtPolicy;
 import space.flip.flow.tools.RtLookr;
 import space.flip.flow.tools.RtMusic;
 import space.flip.flow.tools.RtSettings;
@@ -337,6 +339,22 @@ public final class RtUnitTests {
         String[] h = RtSources.cleanHostsForTest(" https://A.test/ ", "https://a.test", "HTTPS://B.test");
         eq("host list deduped", 2, h.length);
         eq("host list lowercased", "https://a.test", h[0]);
+
+        // ---- Phase 6: settings and controls
+        eq("policy clamp hour high", 23, RtPolicy.clampHourForTest(30));
+        eq("policy clamp hour low", 0, RtPolicy.clampHourForTest(-5));
+        eq("policy clamp hour mid", 12, RtPolicy.clampHourForTest(12));
+        eq("policy clamp percent low", 5, RtPolicy.clampPercentForTest(0));
+        eq("policy clamp percent high", 60, RtPolicy.clampPercentForTest(100));
+        eq("policy clamp storage low", 100, RtPolicy.clampStorageForTest(50));
+        eq("policy clamp storage high", 20480, RtPolicy.clampStorageForTest(99999));
+        check("quiet hours inside window", RtPolicy.inQuietHoursForTest(22, 6, 23));
+        check("quiet hours outside window", !RtPolicy.inQuietHoursForTest(22, 6, 12));
+        check("quiet hours same start/end is off", !RtPolicy.inQuietHoursForTest(5, 5, 5));
+        check("idle active status running", RtIdle.isActiveStatus("running"));
+        check("idle active status queued", RtIdle.isActiveStatus("queued"));
+        check("idle inactive paused", !RtIdle.isActiveStatus("paused"));
+        check("idle inactive done", !RtIdle.isActiveStatus("done"));
 
         System.out.println("RtUnitTests: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);

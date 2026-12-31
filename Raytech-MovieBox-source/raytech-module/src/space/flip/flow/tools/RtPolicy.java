@@ -446,6 +446,28 @@ public final class RtPolicy {
         return h > 23 ? 23 : h;
     }
 
+    /** Test hook: clamp an hour value to the 0..23 range. */
+    public static int clampHourForTest(int h) {
+        return clampHour(h);
+    }
+
+    /** Test hook: clamp a battery percentage to the 5..60 range. */
+    public static int clampPercentForTest(int v) {
+        return clampPercent(v);
+    }
+
+    /** Test hook: clamp a storage threshold (MB) to the 100..20480 range. */
+    public static int clampStorageForTest(int mb) {
+        return clampStorage(mb);
+    }
+
+    /** Test hook: whether an hour falls inside a (possibly midnight-crossing) quiet window. */
+    public static boolean inQuietHoursForTest(int start, int end, int hour) {
+        if (start == end) return false;
+        if (start < end) return hour >= start && hour < end;
+        return hour >= start || hour < end;
+    }
+
     private static int clampPercent(int v) {
         if (v < 5) return 5;
         return v > 60 ? 60 : v;

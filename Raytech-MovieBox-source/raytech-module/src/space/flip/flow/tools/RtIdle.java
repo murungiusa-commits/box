@@ -63,6 +63,11 @@ public final class RtIdle {
         }
     }
 
+    /** Test hook: whether a status counts as active (queued or running). */
+    public static boolean isActiveStatus(String status) {
+        return "running".equals(status) || "queued".equals(status);
+    }
+
     /** Number of entries that are currently queued or running. */
     public static int active(Context ctx) {
         int n = 0;

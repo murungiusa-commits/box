@@ -319,6 +319,18 @@ has    "Hub bar chart view" 'class BarChart extends View' raytech-module/src/spa
 has    "Hub alerts tab" 'addTab(wrap, "Alerts"' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
 has    "Hub notifications header" 'Notifications' raytech-module/src/space/flip/flow/tools/RaytechToolsActivity.java
 
+# Phase 6: settings and controls
+has    "Settings screen RtPolicy class" 'class RtPolicy' raytech-module/src/space/flip/flow/tools/RtPolicy.java
+has    "Settings idle service stop" 'stopService' raytech-module/src/space/flip/flow/tools/RtIdle.java
+has    "Settings options page" 'class RtOptionsActivity' raytech-module/src/space/flip/flow/tools/RtOptionsActivity.java
+has    "Settings sheets custom picker" 'NumberPicker' raytech-module/src/space/flip/flow/tools/RtSheets.java
+has    "Settings overlay floating pill" 'class RtOverlay' raytech-module/src/space/flip/flow/tools/RtOverlay.java
+has    "Settings control service" 'class RtControlService' raytech-module/src/space/flip/flow/tools/RtControlService.java
+has    "Settings boot receiver" 'class RtBootReceiver' raytech-module/src/space/flip/flow/tools/RtBootReceiver.java
+has    "Settings net receiver" 'class RtNetReceiver' raytech-module/src/space/flip/flow/tools/RtNetReceiver.java
+has    "Settings retry key" 'K_AUTO_RETRY' raytech-module/src/space/flip/flow/tools/RtSettings.java
+has    "Settings max retry key" 'K_MAX_RETRY' raytech-module/src/space/flip/flow/tools/RtControlService.java
+
 echo
 echo "== Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ] || exit 1
