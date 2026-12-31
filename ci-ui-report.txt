@@ -1,30 +1,30 @@
 starting capture
-captured 01-splash.png (46598 bytes)
-captured 02-shell.png (135729 bytes)
+captured 01-splash.png (36370 bytes)
+captured 02-shell.png (135364 bytes)
 tapped text Music
-captured 11-music.png (79496 bytes)
+captured 11-music.png (79094 bytes)
 tapped text Movies
 tapped text The Last Horizon
-captured 05-detail.png (87810 bytes)
+captured 05-detail.png (87490 bytes)
 tapped text Play
-captured 06-player.png (59314 bytes)
-captured 06-player-landscape.png (230119 bytes)
+captured 06-player.png (59029 bytes)
+captured 06-player-landscape.png (173083 bytes)
 tapped desc Back
-NOT FOUND desc Search
-captured 07-search.png (63565 bytes)
-NOT FOUND desc Back
-NOT FOUND text Downloads
-captured 03-downloads.png (60207 bytes)
-NOT FOUND text Settings
-captured 04-settings.png (64971 bytes)
-NOT FOUND desc Back
-NOT FOUND text Downloads
-NOT FOUND text Stats
-captured 08-stats.png (69849 bytes)
-NOT FOUND text Backup
-captured 09-backup.png (71227 bytes)
-NOT FOUND text Close
-NOT FOUND text Your space
-captured 10-watch-stats.png (58033 bytes)
+tapped desc Search
+captured 07-search.png (73092 bytes)
+tapped desc Back
+tapped text Downloads
+captured 03-downloads.png (79256 bytes)
+tapped text Settings
+captured 04-settings.png (187526 bytes)
+tapped desc Back
+tapped text Downloads
+tapped text Stats
+captured 08-stats.png (156784 bytes)
+tapped text Backup
+captured 09-backup.png (201935 bytes)
+tapped text Close
+tapped text Your space
+captured 10-watch-stats.png (153340 bytes)
 no crash in logcat
 all screenshots distinct
