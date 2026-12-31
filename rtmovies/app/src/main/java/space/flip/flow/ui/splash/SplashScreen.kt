@@ -35,7 +35,7 @@ fun SplashScreen(onFinished: () -> Unit) {
     LaunchedEffect(Unit) {
         scale.animateTo(1f, animationSpec = tween(600))
         alpha.animateTo(1f, animationSpec = tween(400))
-        delay(500)
+        if (space.flip.flow.BuildConfig.DEBUG) delay(2000) else delay(500)
         onFinished()
     }
     Box(
