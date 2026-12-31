@@ -103,7 +103,9 @@ fun SettingsScreen(
                     prefs.edit().putBoolean("hide_shorts", it).apply()
                 }
             )
-            Divider()
+        }
+        Spacer(Modifier.height(RtSpacing.Sm))
+        SettingsCard {
             ChevronRow(
                 icon = Icons.Filled.Public,
                 title = "Country",
@@ -130,7 +132,9 @@ fun SettingsScreen(
                     prefs.edit().putInt("double_tap_seek", next).apply()
                 }
             )
-            Divider()
+        }
+        Spacer(Modifier.height(RtSpacing.Sm))
+        SettingsCard {
             ChevronRow(
                 icon = Icons.Filled.FastForward,
                 title = "Hold to fast-forward",
@@ -141,7 +145,9 @@ fun SettingsScreen(
                     prefs.edit().putFloat("hold_speed", next).apply()
                 }
             )
-            Divider()
+        }
+        Spacer(Modifier.height(RtSpacing.Sm))
+        SettingsCard {
             ToggleRow(
                 icon = Icons.Filled.VolumeUp,
                 title = "Volume booster",
@@ -215,10 +221,10 @@ private fun ToggleRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = RtColors.DarkBackground,
-                checkedTrackColor = RtColors.WarmGold,
+                checkedThumbColor = RtColors.PaleGold,
+                checkedTrackColor = RtColors.DarkGold,
                 uncheckedThumbColor = RtColors.PaleGold,
-                uncheckedTrackColor = RtColors.DarkGold
+                uncheckedTrackColor = RtColors.MutedGold
             )
         )
     }

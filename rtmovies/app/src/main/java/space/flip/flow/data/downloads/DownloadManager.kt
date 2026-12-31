@@ -13,6 +13,8 @@ class DownloadManager(
     private val executor = Executors.newSingleThreadExecutor()
     private val dir = File(context.filesDir, "downloads").apply { mkdirs() }
     private val finished = mutableListOf<DownloadJob>()
+    var duplicatesSkipped: Int = 0
+        private set
 
     init {
         finished.addAll(store.loadFinished())
@@ -20,10 +22,17 @@ class DownloadManager(
 
     fun queue(): DownloadQueue = queue
     fun finishedJobs(): List<DownloadJob> = finished.toList()
+    fun restoreFinished(jobs: List<DownloadJob>) { finished.clear(); finished.addAll(jobs) }
+    fun deleteFinished() {
+        finished.forEach { job -> runCatching { java.io.File(job.destinationDir, job.fileName).delete() } }
+        finished.clear()
+        queue.restoreJobs(queue.snapshot().filter { it.state != DownloadState.COMPLETED })
+        store.saveFinished(finished)
+    }
     fun downloadDir(): File = dir
 
     fun enqueue(url: String, fileName: String): DownloadJob? {
-        val job = queue.enqueue(url, fileName, dir.absolutePath) ?: return null
+        val job = queue.enqueue(url, fileName, dir.absolutePath) ?: run { duplicatesSkipped++; return null }
         kick()
         return job
     }
@@ -70,5 +79,20 @@ class DownloadManager(
             }
             kick()
         }
+    }
+
+    fun checkIntegrity(): List<IntegrityIssue> = IntegrityChecker.check(queue.snapshot() + finished, dir)
+
+    fun repairIntegrity(): Int {
+        val issues = checkIntegrity()
+        issues.forEach { issue ->
+            val job = (queue.snapshot() + finished).firstOrNull { it.id == issue.jobId } ?: return@forEach
+            runCatching { java.io.File(job.destinationDir, job.fileName).delete() }
+            finished.removeAll { it.id == job.id }
+            queue.remove(job.id)
+            queue.enqueue(job.url, job.fileName, job.destinationDir)
+        }
+        store.saveFinished(finished)
+        return issues.size
     }
 }

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import space.flip.flow.ui.downloads.DownloadsHubScreen
 import space.flip.flow.ui.home.HomeScreen
 import space.flip.flow.ui.settings.SettingsScreen
+import space.flip.flow.ui.watchstats.WatchStatsScreen
 import space.flip.flow.data.downloads.DownloadManager
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii

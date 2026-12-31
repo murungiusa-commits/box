@@ -52,6 +52,11 @@ class DownloadQueue(
         if (idx >= 0) { jobs.removeAt(idx); true } else false
     }
 
+    fun restoreJobs(newJobs: List<DownloadJob>) = synchronized(lock) {
+        jobs.clear()
+        jobs.addAll(newJobs)
+    }
+
     fun markDownloading(id: String): Boolean = transition(id) { j ->
         if (j.state == DownloadState.QUEUED) j.copy(state = DownloadState.DOWNLOADING, attempts = j.attempts + 1)
         else null

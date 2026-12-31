@@ -118,6 +118,25 @@ def main():
     tap_text("Settings")
     shot("04-settings.png")
 
+    # back to shell from settings
+    tap_desc("Back")
+    time.sleep(1)
+
+    # downloads stats and backup
+    tap_text("Downloads")
+    tap_text("Stats")
+    shot("08-stats.png")
+    tap_text("Backup")
+    shot("09-backup.png")
+
+    # back to shell
+    tap_text("Close")
+    time.sleep(1)
+
+    # watch stats
+    tap_text("Your space")
+    shot("10-watch-stats.png")
+
     lc = adb("logcat", "-d")
     with open(os.path.join(OUT, "logcat.txt"), "w") as f:
         f.write(lc)

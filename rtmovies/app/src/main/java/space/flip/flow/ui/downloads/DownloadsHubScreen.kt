@@ -137,8 +137,8 @@ fun DownloadsHubScreen(
 
         when (selectedTab) {
             0 -> QueueTab(jobs, queue)
-            1 -> PlaceholderTab("Stats")
-            else -> PlaceholderTab("Backup")
+            1 -> StatsTab(downloadManager)
+            else -> BackupTab(downloadManager)
         }
     }
 }
