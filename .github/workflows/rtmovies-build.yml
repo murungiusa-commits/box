@@ -226,19 +226,9 @@ jobs:
             echo "no crash in logcat" >> screenshots/ui-report.txt
           fi
           ls -l screenshots/
-
-      - name: Push ui report to repo
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd "$GITHUB_WORKSPACE"
-          cp rtmovies/screenshots/ui-report.txt ci-ui-report.txt 2>/dev/null || true
-          git config user.name "ci"
-          git config user.email "ci@local"
-          git add ci-ui-report.txt
-          git commit -m "ci: ui report" || true
-          git push origin HEAD:main || true
+          echo '--- ui-report.txt ---'
+          cat screenshots/ui-report.txt
+          if grep -qE 'FAILED|CRASH DETECTED' screenshots/ui-report.txt; then exit 1; fi
 
       - name: Stop emulator
         if: always()
