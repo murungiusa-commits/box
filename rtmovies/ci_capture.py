@@ -48,47 +48,76 @@ def tap_text(label):
         if m:
             x1, y1, x2, y2 = map(int, m.groups())
             sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
-            time.sleep(1.5)
-            log(f"tapped {label}")
+            time.sleep(2.0)
+            log(f"tapped text {label}")
             return True
         time.sleep(0.5)
-    log(f"NOT FOUND {label}")
+    log(f"NOT FOUND text {label}")
+    return False
+
+def tap_desc(label):
+    for _ in range(10):
+        sh("uiautomator", "dump", "/sdcard/rt_ui.xml")
+        xml = adb("exec-out", "cat", "/sdcard/rt_ui.xml")
+        m = re.search(r'content-desc="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(label), xml, re.I)
+        if not m:
+            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*content-desc="%s"' % re.escape(label), xml, re.I)
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+            time.sleep(2.0)
+            log(f"tapped desc {label}")
+            return True
+        time.sleep(0.5)
+    log(f"NOT FOUND desc {label}")
     return False
 
 def main():
     log("starting capture")
-    # launch
     sh("am", "start", "-W", "-n", "space.flip.flow/.MainActivity")
-    # wait for focus
     for _ in range(30):
         if "space.flip.flow" in adb("shell", "dumpsys", "window"):
             break
         time.sleep(1)
     time.sleep(0.5)
     shot("01-splash.png")
-    # wait for handover
     time.sleep(3)
     shot("02-shell.png")
+
+    # detail
+    tap_text("The Last Horizon")
+    shot("05-detail.png")
+
+    # player
+    tap_text("Play")
+    shot("06-player.png")
+
+    # back to shell
+    tap_desc("Back")
+    time.sleep(1)
+    # if still on detail, tap "<"
+    tap_text("<")
+    time.sleep(1)
+
+    # search
+    tap_desc("Search")
+    shot("07-search.png")
+
+    # downloads
     tap_text("Downloads")
     shot("03-downloads.png")
+
+    # settings
     tap_text("Settings")
     shot("04-settings.png")
-    # logcat
+
     lc = adb("logcat", "-d")
     with open(os.path.join(OUT, "logcat.txt"), "w") as f:
         f.write(lc)
-    if "FATAL EXCEPTION" in lc:
-        # only treat as crash if the app package appears nearby
-        if "space.flip.flow" in lc:
-            log("CRASH DETECTED")
-        else:
-            log("FATAL EXCEPTION in system process, not our app")
+    if "FATAL EXCEPTION" in lc and "space.flip.flow" in lc:
+        log("CRASH DETECTED")
     else:
         log("no crash in logcat")
-    # push logcat
-    with open(os.path.join(OUT, "logcat.txt"), "w") as f:
-        f.write(lc)
-    # distinctness check
     files = sorted(os.path.join(OUT, f) for f in os.listdir(OUT) if f.endswith(".png"))
     seen = {}
     for f in files:
