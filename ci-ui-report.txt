@@ -1,9 +1,9 @@
 starting capture
-captured 01-splash.png (36396 bytes)
-captured 02-shell.png (120142 bytes)
+captured 01-splash.png (36776 bytes)
+captured 02-shell.png (131618 bytes)
 tapped Downloads
-captured 03-downloads.png (50291 bytes)
+captured 03-downloads.png (48895 bytes)
 tapped Settings
-captured 04-settings.png (47907 bytes)
+captured 04-settings.png (48309 bytes)
 no crash in logcat
 all screenshots distinct
