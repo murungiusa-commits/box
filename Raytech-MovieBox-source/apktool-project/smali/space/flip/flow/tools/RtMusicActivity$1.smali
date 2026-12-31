@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RtMusicActivity;)V
     .registers 2
 
-    .line 73
+    .line 76
     iput-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$1;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,12 +38,12 @@
 .method public run()V
     .registers 4
 
-    .line 76
+    .line 79
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$1;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$msyncPlayer(Lspace/flip/flow/tools/RtMusicActivity;)V
 
-    .line 77
+    .line 80
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$1;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$fgethandler(Lspace/flip/flow/tools/RtMusicActivity;)Landroid/os/Handler;
@@ -54,6 +54,6 @@
 
     invoke-virtual {v0, p0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 
-    .line 78
+    .line 81
     return-void
 .end method

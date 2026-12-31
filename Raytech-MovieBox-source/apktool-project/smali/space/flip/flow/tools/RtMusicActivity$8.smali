@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RtMusicActivity;)V
     .registers 2
 
-    .line 363
+    .line 366
     iput-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$8;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,21 +38,21 @@
 .method public onClick(Landroid/view/View;)V
     .registers 3
 
-    .line 366
+    .line 369
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$8;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 367
+    .line 370
     invoke-static {p1}, Lspace/flip/flow/tools/RtAnim;->pulse(Landroid/view/View;)V
 
-    .line 368
+    .line 371
     iget-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$8;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     const-string v0, "space.flip.flow.music.NEXT"
 
     invoke-static {p1, v0}, Lspace/flip/flow/tools/RtMusicService;->send(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 369
+    .line 372
     return-void
 .end method

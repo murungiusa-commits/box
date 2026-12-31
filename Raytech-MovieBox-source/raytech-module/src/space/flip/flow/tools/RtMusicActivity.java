@@ -56,6 +56,9 @@ public final class RtMusicActivity extends Activity {
     private String lyricNote = "";
     private ScrollView lyricScroll;
 
+    private final Handler searchHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingSearch;
+
     private LinearLayout root;
     private LinearLayout body;
     private TextView playerTitle;
@@ -501,6 +504,33 @@ public final class RtMusicActivity extends Activity {
             @Override
             public void afterTextChanged(Editable s) {
                 query = s == null ? "" : s.toString();
+                if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
+                final String text = query.trim();
+                if (text.length() < 2) return;
+                pendingSearch = new Runnable() {
+                    @Override
+                    public void run() {
+                        runSearch(text);
+                    }
+                };
+                searchHandler.postDelayed(pendingSearch, 450L);
+            }
+        });
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        input.setOnEditorActionListener(new android.widget.TextView.OnEditorActionListener() {
+            @Override
+            public boolean onEditorAction(android.widget.TextView v, int actionId, android.view.KeyEvent event) {
+                if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                    if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
+                    try {
+                        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                        if (imm != null) imm.hideSoftInputFromWindow(input.getWindowToken(), 0);
+                    } catch (Throwable ignored) {
+                    }
+                    runSearch(query);
+                    return true;
+                }
+                return false;
             }
         });
 

@@ -1,4 +1,9 @@
-# RT Movies 4.9.0 (versionCode 63)
+# RT Movies 4.9.1 (versionCode 64)
+
+Small follow-up to 4.9.0:
+- Music search now runs as you type, with Enter to search immediately.
+- Notifications live as a tab inside the Downloads hub, with Mark read and Clear all.
+- Music and Alerts screens use the app font and gold theme consistently.
 
 ## Music mode (sources from the Sora player)
 - New Music screen (`RtMusicActivity`) in the app's own theme and font:

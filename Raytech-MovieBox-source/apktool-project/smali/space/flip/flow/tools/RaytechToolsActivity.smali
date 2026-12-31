@@ -2811,7 +2811,7 @@
 .method private dp(F)I
     .registers 2
 
-    .line 1888
+    .line 1901
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result p1
@@ -3365,7 +3365,7 @@
 .method private flex()Landroid/widget/LinearLayout$LayoutParams;
     .registers 5
 
-    .line 1871
+    .line 1884
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v1, -0x2
@@ -4347,7 +4347,7 @@
 .method private left(Landroid/widget/LinearLayout$LayoutParams;I)Landroid/widget/LinearLayout$LayoutParams;
     .registers 3
 
-    .line 1876
+    .line 1889
     int-to-float p2, p2
 
     invoke-direct {p0, p2}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
@@ -4356,7 +4356,7 @@
 
     iput p2, p1, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
 
-    .line 1877
+    .line 1890
     return-object p1
 .end method
 
@@ -5520,12 +5520,12 @@
 
     move-result v2
 
-    if-nez v2, :cond_115
+    if-nez v2, :cond_13d
 
     .line 1799
-    const-string v2, "Clear all"
+    const-string v2, "Mark read"
 
-    invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
+    invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v7
 
@@ -5548,52 +5548,92 @@
 
     invoke-direct {v0, v7}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
 
-    move-result v7
+    move-result v13
 
     invoke-direct {v0, v15}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
 
-    move-result v15
+    move-result v6
 
-    invoke-virtual {v2, v14, v9, v7, v15}, Landroid/widget/TextView;->setPadding(IIII)V
+    invoke-virtual {v2, v14, v9, v13, v6}, Landroid/widget/TextView;->setPadding(IIII)V
 
     .line 1801
-    new-instance v7, Lspace/flip/flow/tools/RaytechToolsActivity$44;
+    new-instance v6, Lspace/flip/flow/tools/RaytechToolsActivity$44;
 
-    invoke-direct {v7, v0}, Lspace/flip/flow/tools/RaytechToolsActivity$44;-><init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+    invoke-direct {v6, v0}, Lspace/flip/flow/tools/RaytechToolsActivity$44;-><init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
 
-    invoke-virtual {v2, v7}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    invoke-virtual {v2, v6}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     .line 1811
     invoke-virtual {v4, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
+    .line 1812
+    const-string v2, "Clear all"
+
+    invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
+
+    move-result v6
+
+    invoke-direct {v0, v2, v12, v6, v8}, Lspace/flip/flow/tools/RaytechToolsActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
+
+    move-result-object v2
+
     .line 1813
-    :cond_115
-    invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    invoke-direct {v0, v7}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
+
+    move-result v6
+
+    invoke-direct {v0, v15}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
+
+    move-result v9
+
+    invoke-direct {v0, v7}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
+
+    move-result v7
+
+    invoke-direct {v0, v15}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
+
+    move-result v13
+
+    invoke-virtual {v2, v6, v9, v7, v13}, Landroid/widget/TextView;->setPadding(IIII)V
 
     .line 1814
+    new-instance v6, Lspace/flip/flow/tools/RaytechToolsActivity$45;
+
+    invoke-direct {v6, v0}, Lspace/flip/flow/tools/RaytechToolsActivity$45;-><init>(Lspace/flip/flow/tools/RaytechToolsActivity;)V
+
+    invoke-virtual {v2, v6}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 1824
+    invoke-virtual {v4, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 1826
+    :cond_13d
+    invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 1827
     iget-object v2, v0, Lspace/flip/flow/tools/RaytechToolsActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v2, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 1815
+    .line 1828
     invoke-static {v3, v5}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 1817
+    .line 1830
     invoke-static {v0}, Lspace/flip/flow/tools/RtNotifyCenter;->checkUpdate(Landroid/content/Context;)V
 
-    .line 1818
+    .line 1831
     invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
 
     move-result v2
 
-    if-eqz v2, :cond_15a
+    if-eqz v2, :cond_182
 
-    .line 1819
+    .line 1832
     invoke-direct {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->cardAlt()Landroid/widget/LinearLayout;
 
     move-result-object v1
 
-    .line 1820
+    .line 1833
     const/high16 v2, 0x41700000    # 15.0f
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
@@ -5608,61 +5648,61 @@
 
     invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 1821
+    .line 1834
     nop
 
-    .line 1822
+    .line 1835
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v2
 
-    .line 1821
+    .line 1834
     const-string v3, "Updates, announcements, finished downloads and music news will land here."
 
     invoke-direct {v0, v3, v12, v2, v5}, Lspace/flip/flow/tools/RaytechToolsActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
 
     move-result-object v2
 
-    .line 1822
+    .line 1835
     const/4 v3, 0x4
 
     invoke-direct {v0, v3}, Lspace/flip/flow/tools/RaytechToolsActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
 
     move-result-object v3
 
-    .line 1821
+    .line 1834
     invoke-virtual {v1, v2, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1823
+    .line 1836
     iget-object v0, v0, Lspace/flip/flow/tools/RaytechToolsActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 1824
+    .line 1837
     const/16 v0, 0x3c
 
     invoke-static {v1, v0}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 1825
+    .line 1838
     return-void
 
-    .line 1827
-    :cond_15a
+    .line 1840
+    :cond_182
     nop
 
-    .line 1828
+    .line 1841
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v1
 
     move v2, v5
 
-    :goto_160
+    :goto_188
     invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v3
 
-    if-eqz v3, :cond_225
+    if-eqz v3, :cond_251
 
     invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -5670,63 +5710,65 @@
 
     check-cast v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;
 
-    .line 1829
+    .line 1842
     invoke-direct {v0}, Lspace/flip/flow/tools/RaytechToolsActivity;->card()Landroid/widget/LinearLayout;
 
     move-result-object v4
 
-    .line 1830
+    .line 1843
     invoke-direct {v0, v11}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
 
-    move-result v7
+    move-result v6
 
-    const/high16 v9, 0x41600000    # 14.0f
+    const/high16 v7, 0x41600000    # 14.0f
 
-    invoke-direct {v0, v9}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
-
-    move-result v12
-
-    invoke-direct {v0, v11}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
-
-    move-result v14
-
-    invoke-direct {v0, v9}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
+    invoke-direct {v0, v7}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
 
     move-result v9
 
-    invoke-virtual {v4, v7, v12, v14, v9}, Landroid/widget/LinearLayout;->setPadding(IIII)V
+    invoke-direct {v0, v11}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
 
-    .line 1831
-    new-instance v7, Landroid/widget/LinearLayout;
+    move-result v12
 
-    invoke-direct {v7, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+    invoke-direct {v0, v7}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
 
-    .line 1832
-    invoke-virtual {v7, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
+    move-result v7
 
-    .line 1833
-    invoke-virtual {v7, v6}, Landroid/widget/LinearLayout;->setGravity(I)V
+    invoke-virtual {v4, v6, v9, v12, v7}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 1834
+    .line 1844
+    new-instance v6, Landroid/widget/LinearLayout;
+
+    invoke-direct {v6, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+
+    .line 1845
+    invoke-virtual {v6, v5}, Landroid/widget/LinearLayout;->setOrientation(I)V
+
+    .line 1846
+    const/16 v7, 0x10
+
+    invoke-virtual {v6, v7}, Landroid/widget/LinearLayout;->setGravity(I)V
+
+    .line 1847
     iget-boolean v9, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->read:Z
 
-    if-eqz v9, :cond_196
+    if-eqz v9, :cond_1c0
 
     move-object v9, v10
 
-    goto :goto_198
+    goto :goto_1c2
 
-    :cond_196
+    :cond_1c0
     const-string v9, "\u2022  "
 
-    :goto_198
+    :goto_1c2
     iget-object v12, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->title:Ljava/lang/String;
 
-    new-instance v14, Ljava/lang/StringBuilder;
+    new-instance v13, Ljava/lang/StringBuilder;
 
-    invoke-direct {v14}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-direct {v13}, Ljava/lang/StringBuilder;-><init>()V
 
-    invoke-virtual {v14, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v13, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v9
 
@@ -5738,145 +5780,147 @@
 
     move-result-object v9
 
-    .line 1835
+    .line 1848
     iget-boolean v12, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->read:Z
 
-    if-eqz v12, :cond_1b4
+    if-eqz v12, :cond_1de
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
 
     move-result v12
 
-    goto :goto_1b8
+    goto :goto_1e2
 
-    :cond_1b4
+    :cond_1de
     invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
     move-result v12
 
-    .line 1834
-    :goto_1b8
-    const/high16 v14, 0x41680000    # 14.5f
+    .line 1847
+    :goto_1e2
+    const/high16 v13, 0x41680000    # 14.5f
 
-    invoke-direct {v0, v9, v14, v12, v8}, Lspace/flip/flow/tools/RaytechToolsActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
+    invoke-direct {v0, v9, v13, v12, v8}, Lspace/flip/flow/tools/RaytechToolsActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
 
     move-result-object v9
 
-    .line 1836
+    .line 1849
     new-instance v12, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/high16 v13, 0x3f800000    # 1.0f
 
     const/4 v14, -0x2
 
     invoke-direct {v12, v5, v14, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
-    invoke-virtual {v7, v9, v12}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {v6, v9, v12}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 1838
-    move v12, v8
+    .line 1851
+    move v9, v8
 
-    iget-wide v8, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->ts:J
+    iget-wide v7, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->ts:J
 
-    invoke-static {v8, v9}, Lspace/flip/flow/tools/RtNotifyCenter;->when(J)Ljava/lang/String;
-
-    move-result-object v8
-
-    const/high16 v9, 0x41300000    # 11.0f
-
-    invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
-
-    move-result v15
-
-    invoke-direct {v0, v8, v9, v15, v5}, Lspace/flip/flow/tools/RaytechToolsActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
-
-    move-result-object v8
-
-    invoke-virtual {v7, v8}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
-
-    .line 1839
-    invoke-virtual {v4, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
-
-    .line 1840
-    iget-object v7, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->body:Ljava/lang/String;
-
-    if-eqz v7, :cond_209
-
-    iget-object v7, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->body:Ljava/lang/String;
-
-    invoke-virtual {v7}, Ljava/lang/String;->length()I
-
-    move-result v7
-
-    if-lez v7, :cond_209
-
-    .line 1841
-    iget-object v7, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->body:Ljava/lang/String;
-
-    const/high16 v8, 0x41480000    # 12.5f
-
-    invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
-
-    move-result v9
-
-    invoke-direct {v0, v7, v8, v9, v5}, Lspace/flip/flow/tools/RaytechToolsActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
+    invoke-static {v7, v8}, Lspace/flip/flow/tools/RtNotifyCenter;->when(J)Ljava/lang/String;
 
     move-result-object v7
 
-    .line 1842
-    const/high16 v8, 0x40a00000    # 5.0f
+    const/high16 v8, 0x41300000    # 11.0f
 
-    invoke-direct {v0, v8}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
+    invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
+
+    move-result v12
+
+    invoke-direct {v0, v7, v8, v12, v5}, Lspace/flip/flow/tools/RaytechToolsActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
+
+    move-result-object v7
+
+    invoke-virtual {v6, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 1852
+    invoke-virtual {v4, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 1853
+    iget-object v6, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->body:Ljava/lang/String;
+
+    if-eqz v6, :cond_235
+
+    iget-object v6, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->body:Ljava/lang/String;
+
+    invoke-virtual {v6}, Ljava/lang/String;->length()I
+
+    move-result v6
+
+    if-lez v6, :cond_235
+
+    .line 1854
+    iget-object v6, v3, Lspace/flip/flow/tools/RtNotifyCenter$Note;->body:Ljava/lang/String;
+
+    const/high16 v7, 0x41480000    # 12.5f
+
+    invoke-static {v0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v8
 
-    invoke-virtual {v7, v5, v8, v5, v5}, Landroid/widget/TextView;->setPadding(IIII)V
+    invoke-direct {v0, v6, v7, v8, v5}, Lspace/flip/flow/tools/RaytechToolsActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
 
-    .line 1843
-    const/4 v8, 0x0
+    move-result-object v6
 
-    const v9, 0x3f970a3d    # 1.18f
+    .line 1855
+    const/high16 v7, 0x40a00000    # 5.0f
 
-    invoke-virtual {v7, v8, v9}, Landroid/widget/TextView;->setLineSpacing(FF)V
+    invoke-direct {v0, v7}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
 
-    .line 1844
-    invoke-virtual {v4, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+    move-result v7
 
-    .line 1846
-    :cond_209
-    new-instance v7, Lspace/flip/flow/tools/RaytechToolsActivity$45;
+    invoke-virtual {v6, v5, v7, v5, v5}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    invoke-direct {v7, v0, v3}, Lspace/flip/flow/tools/RaytechToolsActivity$45;-><init>(Lspace/flip/flow/tools/RaytechToolsActivity;Lspace/flip/flow/tools/RtNotifyCenter$Note;)V
+    .line 1856
+    const/4 v7, 0x0
 
-    invoke-virtual {v4, v7}, Landroid/widget/LinearLayout;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    const v8, 0x3f970a3d    # 1.18f
 
-    .line 1863
+    invoke-virtual {v6, v7, v8}, Landroid/widget/TextView;->setLineSpacing(FF)V
+
+    .line 1857
+    invoke-virtual {v4, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 1859
+    :cond_235
+    new-instance v6, Lspace/flip/flow/tools/RaytechToolsActivity$46;
+
+    invoke-direct {v6, v0, v3}, Lspace/flip/flow/tools/RaytechToolsActivity$46;-><init>(Lspace/flip/flow/tools/RaytechToolsActivity;Lspace/flip/flow/tools/RtNotifyCenter$Note;)V
+
+    invoke-virtual {v4, v6}, Landroid/widget/LinearLayout;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 1876
     iget-object v3, v0, Lspace/flip/flow/tools/RaytechToolsActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 1864
+    .line 1877
     mul-int/lit8 v3, v2, 0x22
 
-    const/16 v7, 0xf0
+    const/16 v6, 0xf0
 
-    invoke-static {v7, v3}, Ljava/lang/Math;->min(II)I
+    invoke-static {v6, v3}, Ljava/lang/Math;->min(II)I
 
     move-result v3
 
     invoke-static {v4, v3}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 1865
-    add-int/2addr v2, v12
+    .line 1878
+    add-int/2addr v2, v9
 
-    .line 1866
-    move v8, v12
+    .line 1879
+    move v8, v9
 
-    goto/16 :goto_160
+    goto/16 :goto_188
 
-    .line 1867
-    :cond_225
+    .line 1880
+    :cond_251
     invoke-static {v0}, Lspace/flip/flow/tools/RtNotifyCenter;->markAllRead(Landroid/content/Context;)V
 
-    .line 1868
+    .line 1881
     return-void
 .end method
 
@@ -8477,7 +8521,7 @@
 .method private toast(Ljava/lang/String;)V
     .registers 3
 
-    .line 1893
+    .line 1906
     const/4 v0, 0x0
 
     :try_start_1
@@ -8489,14 +8533,14 @@
     :try_end_8
     .catchall {:try_start_1 .. :try_end_8} :catchall_9
 
-    .line 1895
+    .line 1908
     goto :goto_a
 
-    .line 1894
+    .line 1907
     :catchall_9
     move-exception p1
 
-    .line 1896
+    .line 1909
     :goto_a
     return-void
 .end method
@@ -8504,7 +8548,7 @@
 .method private top(I)Landroid/widget/LinearLayout$LayoutParams;
     .registers 5
 
-    .line 1881
+    .line 1894
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v1, -0x1
@@ -8513,7 +8557,7 @@
 
     invoke-direct {v0, v1, v2}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 1883
+    .line 1896
     int-to-float p1, p1
 
     invoke-direct {p0, p1}, Lspace/flip/flow/tools/RaytechToolsActivity;->dp(F)I
@@ -8522,7 +8566,7 @@
 
     iput p1, v0, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 1884
+    .line 1897
     return-object v0
 .end method
 

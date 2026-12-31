@@ -3,12 +3,12 @@
 .source "RtMusicActivity.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Ljava/lang/Runnable;
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lspace/flip/flow/tools/RtMusicActivity;->trackRow(Lspace/flip/flow/tools/RtMusic$Track;Ljava/lang/String;I)Landroid/view/View;
+    value = Lspace/flip/flow/tools/RtMusicActivity;->runSearch(Ljava/lang/String;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -20,11 +20,11 @@
 # instance fields
 .field final synthetic this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
-.field final synthetic val$t:Lspace/flip/flow/tools/RtMusic$Track;
+.field final synthetic val$text:Ljava/lang/String;
 
 
 # direct methods
-.method constructor <init>(Lspace/flip/flow/tools/RtMusicActivity;Lspace/flip/flow/tools/RtMusic$Track;)V
+.method constructor <init>(Lspace/flip/flow/tools/RtMusicActivity;Ljava/lang/String;)V
     .registers 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -32,10 +32,10 @@
         }
     .end annotation
 
-    .line 663
+    .line 588
     iput-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$14;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
-    iput-object p2, p0, Lspace/flip/flow/tools/RtMusicActivity$14;->val$t:Lspace/flip/flow/tools/RtMusic$Track;
+    iput-object p2, p0, Lspace/flip/flow/tools/RtMusicActivity$14;->val$text:Ljava/lang/String;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -44,21 +44,31 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
-    .registers 3
+.method public run()V
+    .registers 4
 
-    .line 666
+    .line 591
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$14;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
+    iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity$14;->val$text:Ljava/lang/String;
 
-    .line 667
-    iget-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$14;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
+    invoke-static {v0, v1}, Lspace/flip/flow/tools/RtMusic;->search(Landroid/content/Context;Ljava/lang/String;)Ljava/util/List;
 
-    iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$14;->val$t:Lspace/flip/flow/tools/RtMusic$Track;
+    move-result-object v0
 
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$mplayTrack(Lspace/flip/flow/tools/RtMusicActivity;Lspace/flip/flow/tools/RtMusic$Track;)V
+    .line 592
+    iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity$14;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
-    .line 668
+    invoke-static {v1}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$fgethandler(Lspace/flip/flow/tools/RtMusicActivity;)Landroid/os/Handler;
+
+    move-result-object v1
+
+    new-instance v2, Lspace/flip/flow/tools/RtMusicActivity$14$1;
+
+    invoke-direct {v2, p0, v0}, Lspace/flip/flow/tools/RtMusicActivity$14$1;-><init>(Lspace/flip/flow/tools/RtMusicActivity$14;Ljava/util/List;)V
+
+    invoke-virtual {v1, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+
+    .line 607
     return-void
 .end method

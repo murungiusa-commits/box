@@ -46,7 +46,7 @@
     .line 1805
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$44;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;
 
-    invoke-static {p1}, Lspace/flip/flow/tools/RtNotifyCenter;->clear(Landroid/content/Context;)V
+    invoke-static {p1}, Lspace/flip/flow/tools/RtNotifyCenter;->markAllRead(Landroid/content/Context;)V
 
     .line 1806
     iget-object p1, p0, Lspace/flip/flow/tools/RaytechToolsActivity$44;->this$0:Lspace/flip/flow/tools/RaytechToolsActivity;

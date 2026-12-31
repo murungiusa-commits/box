@@ -1796,6 +1796,19 @@ public final class RaytechToolsActivity extends Activity {
         hr.addView(tt, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (!notes.isEmpty()) {
+            TextView mark = label("Mark read", 12f, RtTheme.dim(this), true);
+            mark.setPadding(dp(10), dp(6), dp(10), dp(6));
+            mark.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    RtFeatures.tap(RaytechToolsActivity.this, v);
+                    RtNotifyCenter.markAllRead(RaytechToolsActivity.this);
+                    listSignature = "";
+                    drawShell();
+                    refresh();
+                }
+            });
+            hr.addView(mark);
             TextView clear = label("Clear all", 12f, RtTheme.accent(this), true);
             clear.setPadding(dp(10), dp(6), dp(10), dp(6));
             clear.setOnClickListener(new View.OnClickListener() {

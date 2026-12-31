@@ -25,7 +25,7 @@
 .method constructor <init>(Lspace/flip/flow/tools/RtMusicActivity;)V
     .registers 2
 
-    .line 379
+    .line 382
     iput-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$9;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,31 +38,31 @@
 .method public onClick(Landroid/view/View;)V
     .registers 4
 
-    .line 382
+    .line 385
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$9;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
 
-    .line 383
+    .line 386
     iget-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$9;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     invoke-static {p1}, Lspace/flip/flow/tools/RtMusic;->repeat(Landroid/content/Context;)Z
 
     move-result p1
 
-    .line 384
+    .line 387
     xor-int/lit8 v0, p1, 0x1
 
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity$9;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     invoke-static {v1, v0}, Lspace/flip/flow/tools/RtMusic;->setRepeat(Landroid/content/Context;Z)V
 
-    .line 385
+    .line 388
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$9;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     invoke-static {v0}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$msyncPlayer(Lspace/flip/flow/tools/RtMusicActivity;)V
 
-    .line 386
+    .line 389
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$9;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     if-nez p1, :cond_1e
@@ -77,6 +77,6 @@
     :goto_20
     invoke-static {v0, p1}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$mtoast(Lspace/flip/flow/tools/RtMusicActivity;Ljava/lang/String;)V
 
-    .line 387
+    .line 390
     return-void
 .end method

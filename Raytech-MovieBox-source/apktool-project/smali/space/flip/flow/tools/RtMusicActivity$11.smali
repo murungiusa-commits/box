@@ -3,7 +3,7 @@
 .source "RtMusicActivity.java"
 
 # interfaces
-.implements Landroid/view/View$OnClickListener;
+.implements Landroid/widget/TextView$OnEditorActionListener;
 
 
 # annotations
@@ -32,7 +32,7 @@
         }
     .end annotation
 
-    .line 508
+    .line 520
     iput-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
     iput-object p2, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->val$input:Landroid/widget/EditText;
@@ -44,64 +44,91 @@
 
 
 # virtual methods
-.method public onClick(Landroid/view/View;)V
+.method public onEditorAction(Landroid/widget/TextView;ILandroid/view/KeyEvent;)Z
     .registers 4
 
-    .line 511
-    iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
+    .line 523
+    const/4 p1, 0x3
 
-    invoke-static {v0, p1}, Lspace/flip/flow/tools/RtFeatures;->tap(Landroid/content/Context;Landroid/view/View;)V
+    const/4 p3, 0x0
 
-    .line 512
-    invoke-static {p1}, Lspace/flip/flow/tools/RtAnim;->pulse(Landroid/view/View;)V
+    if-ne p2, p1, :cond_3f
 
-    .line 514
-    :try_start_8
+    .line 524
     iget-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
-    const-string v0, "input_method"
+    invoke-static {p1}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$fgetpendingSearch(Lspace/flip/flow/tools/RtMusicActivity;)Ljava/lang/Runnable;
 
-    invoke-virtual {p1, v0}, Lspace/flip/flow/tools/RtMusicActivity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    move-result-object p1
+
+    if-eqz p1, :cond_1b
+
+    iget-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
+
+    invoke-static {p1}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$fgetsearchHandler(Lspace/flip/flow/tools/RtMusicActivity;)Landroid/os/Handler;
+
+    move-result-object p1
+
+    iget-object p2, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
+
+    invoke-static {p2}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$fgetpendingSearch(Lspace/flip/flow/tools/RtMusicActivity;)Ljava/lang/Runnable;
+
+    move-result-object p2
+
+    invoke-virtual {p1, p2}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
+
+    .line 526
+    :cond_1b
+    :try_start_1b
+    iget-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
+
+    const-string p2, "input_method"
+
+    invoke-virtual {p1, p2}, Lspace/flip/flow/tools/RtMusicActivity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object p1
 
     check-cast p1, Landroid/view/inputmethod/InputMethodManager;
 
-    .line 515
-    if-eqz p1, :cond_1e
+    .line 527
+    if-eqz p1, :cond_30
 
-    iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->val$input:Landroid/widget/EditText;
+    iget-object p2, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->val$input:Landroid/widget/EditText;
 
-    invoke-virtual {v0}, Landroid/widget/EditText;->getWindowToken()Landroid/os/IBinder;
+    invoke-virtual {p2}, Landroid/widget/EditText;->getWindowToken()Landroid/os/IBinder;
 
-    move-result-object v0
+    move-result-object p2
 
-    const/4 v1, 0x0
+    invoke-virtual {p1, p2, p3}, Landroid/view/inputmethod/InputMethodManager;->hideSoftInputFromWindow(Landroid/os/IBinder;I)Z
+    :try_end_30
+    .catchall {:try_start_1b .. :try_end_30} :catchall_31
 
-    invoke-virtual {p1, v0, v1}, Landroid/view/inputmethod/InputMethodManager;->hideSoftInputFromWindow(Landroid/os/IBinder;I)Z
-    :try_end_1e
-    .catchall {:try_start_8 .. :try_end_1e} :catchall_1f
+    .line 529
+    :cond_30
+    goto :goto_32
 
-    .line 517
-    :cond_1e
-    goto :goto_20
-
-    .line 516
-    :catchall_1f
+    .line 528
+    :catchall_31
     move-exception p1
 
-    .line 518
-    :goto_20
+    .line 530
+    :goto_32
     iget-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
-    iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
+    iget-object p2, p0, Lspace/flip/flow/tools/RtMusicActivity$11;->this$0:Lspace/flip/flow/tools/RtMusicActivity;
 
-    invoke-static {v0}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$fgetquery(Lspace/flip/flow/tools/RtMusicActivity;)Ljava/lang/String;
+    invoke-static {p2}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$fgetquery(Lspace/flip/flow/tools/RtMusicActivity;)Ljava/lang/String;
 
-    move-result-object v0
+    move-result-object p2
 
-    invoke-static {p1, v0}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$mrunSearch(Lspace/flip/flow/tools/RtMusicActivity;Ljava/lang/String;)V
+    invoke-static {p1, p2}, Lspace/flip/flow/tools/RtMusicActivity;->-$$Nest$mrunSearch(Lspace/flip/flow/tools/RtMusicActivity;Ljava/lang/String;)V
 
-    .line 519
-    return-void
+    .line 531
+    const/4 p1, 0x1
+
+    return p1
+
+    .line 533
+    :cond_3f
+    return p3
 .end method

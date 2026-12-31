@@ -47,6 +47,8 @@
     .end annotation
 .end field
 
+.field private pendingSearch:Ljava/lang/Runnable;
+
 .field private playerArtist:Landroid/widget/TextView;
 
 .field private playerBar:Landroid/widget/LinearLayout;
@@ -66,6 +68,8 @@
 .end field
 
 .field private root:Landroid/widget/LinearLayout;
+
+.field private final searchHandler:Landroid/os/Handler;
 
 .field private searchNote:Ljava/lang/String;
 
@@ -119,10 +123,26 @@
     return-object p0
 .end method
 
+.method static bridge synthetic -$$Nest$fgetpendingSearch(Lspace/flip/flow/tools/RtMusicActivity;)Ljava/lang/Runnable;
+    .registers 1
+
+    iget-object p0, p0, Lspace/flip/flow/tools/RtMusicActivity;->pendingSearch:Ljava/lang/Runnable;
+
+    return-object p0
+.end method
+
 .method static bridge synthetic -$$Nest$fgetquery(Lspace/flip/flow/tools/RtMusicActivity;)Ljava/lang/String;
     .registers 1
 
     iget-object p0, p0, Lspace/flip/flow/tools/RtMusicActivity;->query:Ljava/lang/String;
+
+    return-object p0
+.end method
+
+.method static bridge synthetic -$$Nest$fgetsearchHandler(Lspace/flip/flow/tools/RtMusicActivity;)Landroid/os/Handler;
+    .registers 1
+
+    iget-object p0, p0, Lspace/flip/flow/tools/RtMusicActivity;->searchHandler:Landroid/os/Handler;
 
     return-object p0
 .end method
@@ -147,6 +167,14 @@
     .registers 2
 
     iput-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricNote:Ljava/lang/String;
+
+    return-void
+.end method
+
+.method static bridge synthetic -$$Nest$fputpendingSearch(Lspace/flip/flow/tools/RtMusicActivity;Ljava/lang/Runnable;)V
+    .registers 2
+
+    iput-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity;->pendingSearch:Ljava/lang/Runnable;
 
     return-void
 .end method
@@ -303,7 +331,18 @@
     .line 56
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricNote:Ljava/lang/String;
 
-    .line 71
+    .line 59
+    new-instance v0, Landroid/os/Handler;
+
+    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+
+    iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->searchHandler:Landroid/os/Handler;
+
+    .line 74
     new-instance v0, Landroid/os/Handler;
 
     invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
@@ -314,7 +353,7 @@
 
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->handler:Landroid/os/Handler;
 
-    .line 73
+    .line 76
     new-instance v0, Lspace/flip/flow/tools/RtMusicActivity$1;
 
     invoke-direct {v0, p0}, Lspace/flip/flow/tools/RtMusicActivity$1;-><init>(Lspace/flip/flow/tools/RtMusicActivity;)V
@@ -327,14 +366,14 @@
 .method private addTab(Landroid/widget/LinearLayout;Ljava/lang/String;Ljava/lang/String;)V
     .registers 9
 
-    .line 226
+    .line 229
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->tab:Ljava/lang/String;
 
     invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 
-    .line 227
+    .line 230
     if-eqz v0, :cond_d
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->onAccent(Landroid/content/Context;)I
@@ -355,12 +394,12 @@
 
     move-result-object p2
 
-    .line 228
+    .line 231
     const/16 v1, 0x11
 
     invoke-virtual {p2, v1}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 229
+    .line 232
     const/high16 v1, 0x41000000    # 8.0f
 
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -373,7 +412,7 @@
 
     move-result v4
 
-    .line 230
+    .line 233
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v1
@@ -382,17 +421,17 @@
 
     move-result v3
 
-    .line 229
+    .line 232
     invoke-virtual {p2, v2, v4, v1, v3}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 231
+    .line 234
     const/high16 v1, 0x41a00000    # 20.0f
 
     const/4 v2, 0x0
 
     if-eqz v0, :cond_48
 
-    .line 232
+    .line 235
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
     move-result v0
@@ -411,7 +450,7 @@
 
     goto :goto_50
 
-    .line 233
+    .line 236
     :cond_48
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accentSoft(Landroid/content/Context;)I
 
@@ -421,11 +460,11 @@
 
     move-result-object v0
 
-    .line 231
+    .line 234
     :goto_50
     invoke-virtual {p2, v0}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 234
+    .line 237
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v1, -0x2
@@ -434,7 +473,7 @@
 
     invoke-direct {v0, v2, v1, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(IIF)V
 
-    .line 236
+    .line 239
     const/high16 v1, 0x40800000    # 4.0f
 
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -443,31 +482,31 @@
 
     iput v2, v0, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
 
-    .line 237
+    .line 240
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v1
 
     iput v1, v0, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
 
-    .line 238
+    .line 241
     new-instance v1, Lspace/flip/flow/tools/RtMusicActivity$4;
 
     invoke-direct {v1, p0, p3, p2}, Lspace/flip/flow/tools/RtMusicActivity$4;-><init>(Lspace/flip/flow/tools/RtMusicActivity;Ljava/lang/String;Landroid/widget/TextView;)V
 
     invoke-virtual {p2, v1}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 250
+    .line 253
     invoke-virtual {p1, p2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 251
+    .line 254
     return-void
 .end method
 
 .method private askNotificationPermission()V
     .registers 4
 
-    .line 136
+    .line 139
     const-string v0, "android.permission.POST_NOTIFICATIONS"
 
     :try_start_2
@@ -477,14 +516,14 @@
 
     if-lt v1, v2, :cond_17
 
-    .line 137
+    .line 140
     invoke-virtual {p0, v0}, Lspace/flip/flow/tools/RtMusicActivity;->checkSelfPermission(Ljava/lang/String;)I
 
     move-result v1
 
     if-eqz v1, :cond_17
 
-    .line 139
+    .line 142
     filled-new-array {v0}, [Ljava/lang/String;
 
     move-result-object v0
@@ -495,15 +534,15 @@
     :try_end_17
     .catchall {:try_start_2 .. :try_end_17} :catchall_18
 
-    .line 142
+    .line 145
     :cond_17
     goto :goto_19
 
-    .line 141
+    .line 144
     :catchall_18
     move-exception v0
 
-    .line 143
+    .line 146
     :goto_19
     return-void
 .end method
@@ -511,21 +550,21 @@
 .method private buildPlayerBar()Landroid/view/View;
     .registers 10
 
-    .line 256
+    .line 259
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
-    .line 257
+    .line 260
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
     const/4 v1, 0x1
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 258
+    .line 261
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
     const/high16 v2, 0x41900000    # 18.0f
@@ -540,7 +579,7 @@
 
     move-result v5
 
-    .line 259
+    .line 262
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v6
@@ -551,10 +590,10 @@
 
     move-result v7
 
-    .line 258
+    .line 261
     invoke-virtual {v0, v3, v5, v6, v7}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 260
+    .line 263
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->card(Landroid/content/Context;)I
@@ -569,7 +608,7 @@
 
     invoke-virtual {v0, v3}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 261
+    .line 264
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v3, -0x1
@@ -578,26 +617,26 @@
 
     invoke-direct {v0, v3, v5}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 263
+    .line 266
     invoke-static {p0, v4}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v3
 
-    .line 264
+    .line 267
     iput v3, v0, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
 
-    .line 265
+    .line 268
     iput v3, v0, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
 
-    .line 266
+    .line 269
     iput v3, v0, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
 
-    .line 267
+    .line 270
     iget-object v3, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
     invoke-virtual {v3, v0}, Landroid/widget/LinearLayout;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 269
+    .line 272
     const/high16 v0, 0x41700000    # 15.0f
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
@@ -612,26 +651,26 @@
 
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerTitle:Landroid/widget/TextView;
 
-    .line 270
+    .line 273
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerTitle:Landroid/widget/TextView;
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setSingleLine(Z)V
 
-    .line 271
+    .line 274
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerTitle:Landroid/widget/TextView;
 
     sget-object v3, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
 
     invoke-virtual {v0, v3}, Landroid/widget/TextView;->setEllipsize(Landroid/text/TextUtils$TruncateAt;)V
 
-    .line 272
+    .line 275
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
     iget-object v3, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerTitle:Landroid/widget/TextView;
 
     invoke-virtual {v0, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 273
+    .line 276
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v0
@@ -646,19 +685,19 @@
 
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerArtist:Landroid/widget/TextView;
 
-    .line 274
+    .line 277
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerArtist:Landroid/widget/TextView;
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setSingleLine(Z)V
 
-    .line 275
+    .line 278
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerArtist:Landroid/widget/TextView;
 
     sget-object v3, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
 
     invoke-virtual {v0, v3}, Landroid/widget/TextView;->setEllipsize(Landroid/text/TextUtils$TruncateAt;)V
 
-    .line 276
+    .line 279
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
     iget-object v3, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerArtist:Landroid/widget/TextView;
@@ -671,21 +710,21 @@
 
     invoke-virtual {v0, v3, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 278
+    .line 281
     new-instance v0, Landroid/widget/SeekBar;
 
     invoke-direct {v0, p0}, Landroid/widget/SeekBar;-><init>(Landroid/content/Context;)V
 
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->seek:Landroid/widget/SeekBar;
 
-    .line 279
+    .line 282
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->seek:Landroid/widget/SeekBar;
 
     const/16 v3, 0x3e8
 
     invoke-virtual {v0, v3}, Landroid/widget/SeekBar;->setMax(I)V
 
-    .line 280
+    .line 283
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->seek:Landroid/widget/SeekBar;
 
     const/high16 v3, 0x41000000    # 8.0f
@@ -696,7 +735,7 @@
 
     invoke-virtual {v0, v6, v4, v6, v6}, Landroid/widget/SeekBar;->setPadding(IIII)V
 
-    .line 281
+    .line 284
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->seek:Landroid/widget/SeekBar;
 
     new-instance v4, Lspace/flip/flow/tools/RtMusicActivity$5;
@@ -705,22 +744,22 @@
 
     invoke-virtual {v0, v4}, Landroid/widget/SeekBar;->setOnSeekBarChangeListener(Landroid/widget/SeekBar$OnSeekBarChangeListener;)V
 
-    .line 306
+    .line 309
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
     iget-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->seek:Landroid/widget/SeekBar;
 
     invoke-virtual {v0, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 308
+    .line 311
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 309
+    .line 312
     invoke-virtual {v0, v6}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 310
+    .line 313
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v4
@@ -735,7 +774,7 @@
 
     iput-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->timeNow:Landroid/widget/TextView;
 
-    .line 311
+    .line 314
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v4
@@ -746,14 +785,14 @@
 
     iput-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->timeAll:Landroid/widget/TextView;
 
-    .line 312
+    .line 315
     iget-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->timeAll:Landroid/widget/TextView;
 
     const v7, 0x800005
 
     invoke-virtual {v4, v7}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 313
+    .line 316
     iget-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->timeNow:Landroid/widget/TextView;
 
     new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
@@ -764,7 +803,7 @@
 
     invoke-virtual {v0, v4, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 315
+    .line 318
     iget-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->timeAll:Landroid/widget/TextView;
 
     new-instance v7, Landroid/widget/LinearLayout$LayoutParams;
@@ -773,54 +812,54 @@
 
     invoke-virtual {v0, v4, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 317
+    .line 320
     iget-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
     invoke-virtual {v4, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 319
+    .line 322
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 320
+    .line 323
     invoke-virtual {v0, v6}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 321
+    .line 324
     const/16 v4, 0x11
 
     invoke-virtual {v0, v4}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 322
+    .line 325
     invoke-static {p0, v3}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v3
 
     invoke-virtual {v0, v6, v3, v6, v6}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 324
+    .line 327
     const-string v3, "\u23ee"
 
     invoke-direct {p0, v3, v6}, Lspace/flip/flow/tools/RtMusicActivity;->roundCtl(Ljava/lang/String;Z)Landroid/widget/TextView;
 
     move-result-object v3
 
-    .line 325
+    .line 328
     const-string v4, "Previous"
 
     invoke-virtual {v3, v4}, Landroid/widget/TextView;->setContentDescription(Ljava/lang/CharSequence;)V
 
-    .line 326
+    .line 329
     new-instance v4, Lspace/flip/flow/tools/RtMusicActivity$6;
 
     invoke-direct {v4, p0}, Lspace/flip/flow/tools/RtMusicActivity$6;-><init>(Lspace/flip/flow/tools/RtMusicActivity;)V
 
     invoke-virtual {v3, v4}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 334
+    .line 337
     invoke-virtual {v0, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 336
+    .line 339
     const-string v3, "\u25b6"
 
     invoke-direct {p0, v3, v1}, Lspace/flip/flow/tools/RtMusicActivity;->roundCtl(Ljava/lang/String;Z)Landroid/widget/TextView;
@@ -829,14 +868,14 @@
 
     iput-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnToggle:Landroid/widget/TextView;
 
-    .line 337
+    .line 340
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnToggle:Landroid/widget/TextView;
 
     const-string v3, "Play or pause"
 
     invoke-virtual {v1, v3}, Landroid/widget/TextView;->setContentDescription(Ljava/lang/CharSequence;)V
 
-    .line 338
+    .line 341
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnToggle:Landroid/widget/TextView;
 
     new-instance v3, Lspace/flip/flow/tools/RtMusicActivity$7;
@@ -845,10 +884,10 @@
 
     invoke-virtual {v1, v3}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 355
+    .line 358
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
-    .line 356
+    .line 359
     const/high16 v3, 0x42680000    # 58.0f
 
     invoke-static {p0, v3}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -861,48 +900,48 @@
 
     invoke-direct {v1, v4, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 357
+    .line 360
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v3
 
     iput v3, v1, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
 
-    .line 358
+    .line 361
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v2
 
     iput v2, v1, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
 
-    .line 359
+    .line 362
     iget-object v2, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnToggle:Landroid/widget/TextView;
 
     invoke-virtual {v0, v2, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 361
+    .line 364
     const-string v1, "\u23ed"
 
     invoke-direct {p0, v1, v6}, Lspace/flip/flow/tools/RtMusicActivity;->roundCtl(Ljava/lang/String;Z)Landroid/widget/TextView;
 
     move-result-object v1
 
-    .line 362
+    .line 365
     const-string v2, "Next"
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setContentDescription(Ljava/lang/CharSequence;)V
 
-    .line 363
+    .line 366
     new-instance v2, Lspace/flip/flow/tools/RtMusicActivity$8;
 
     invoke-direct {v2, p0}, Lspace/flip/flow/tools/RtMusicActivity$8;-><init>(Lspace/flip/flow/tools/RtMusicActivity;)V
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 371
+    .line 374
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 373
+    .line 376
     const-string v1, "\u21bb"
 
     invoke-direct {p0, v1, v6}, Lspace/flip/flow/tools/RtMusicActivity;->roundCtl(Ljava/lang/String;Z)Landroid/widget/TextView;
@@ -911,17 +950,17 @@
 
     iput-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnRepeat:Landroid/widget/TextView;
 
-    .line 374
+    .line 377
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnRepeat:Landroid/widget/TextView;
 
     const-string v2, "Repeat"
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setContentDescription(Ljava/lang/CharSequence;)V
 
-    .line 375
+    .line 378
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
-    .line 376
+    .line 379
     const/high16 v2, 0x42280000    # 42.0f
 
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -934,7 +973,7 @@
 
     invoke-direct {v1, v3, v2}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 377
+    .line 380
     const/high16 v2, 0x41800000    # 16.0f
 
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -943,12 +982,12 @@
 
     iput v2, v1, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
 
-    .line 378
+    .line 381
     iget-object v2, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnRepeat:Landroid/widget/TextView;
 
     invoke-virtual {v2, v1}, Landroid/widget/TextView;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 379
+    .line 382
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnRepeat:Landroid/widget/TextView;
 
     new-instance v2, Lspace/flip/flow/tools/RtMusicActivity$9;
@@ -957,17 +996,17 @@
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 389
+    .line 392
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnRepeat:Landroid/widget/TextView;
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 390
+    .line 393
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 391
+    .line 394
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerBar:Landroid/widget/LinearLayout;
 
     return-object v0
@@ -976,17 +1015,17 @@
 .method private card()Landroid/widget/LinearLayout;
     .registers 6
 
-    .line 776
+    .line 806
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 777
+    .line 807
     const/4 v1, 0x1
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 778
+    .line 808
     const/high16 v1, 0x41800000    # 16.0f
 
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -997,7 +1036,7 @@
 
     move-result v3
 
-    .line 779
+    .line 809
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v4
@@ -1006,10 +1045,10 @@
 
     move-result v1
 
-    .line 778
+    .line 808
     invoke-virtual {v0, v2, v3, v4, v1}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 780
+    .line 810
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->card(Landroid/content/Context;)I
 
     move-result v1
@@ -1022,7 +1061,7 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 781
+    .line 811
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v2, -0x1
@@ -1031,7 +1070,7 @@
 
     invoke-direct {v1, v2, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 783
+    .line 813
     const/high16 v2, 0x41400000    # 12.0f
 
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -1040,10 +1079,10 @@
 
     iput v2, v1, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
 
-    .line 784
+    .line 814
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 785
+    .line 815
     return-object v0
 .end method
 
@@ -1059,7 +1098,7 @@
         }
     .end annotation
 
-    .line 611
+    .line 641
     const-string v0, ""
 
     if-ltz p2, :cond_1f
@@ -1073,20 +1112,20 @@
 
     goto :goto_1f
 
-    .line 612
+    .line 642
     :cond_b
     invoke-static {}, Lspace/flip/flow/tools/RtMusicService;->track()Lspace/flip/flow/tools/RtMusic$Track;
 
     move-result-object v1
 
-    .line 613
+    .line 643
     if-eqz v1, :cond_14
 
     iget-object p1, v1, Lspace/flip/flow/tools/RtMusic$Track;->id:Ljava/lang/String;
 
     return-object p1
 
-    .line 614
+    .line 644
     :cond_14
     invoke-interface {p1, p2}, Ljava/util/List;->get(I)Ljava/lang/Object;
 
@@ -1100,14 +1139,14 @@
 
     return-object p1
 
-    .line 615
+    .line 645
     :catchall_1d
     move-exception p1
 
-    .line 616
+    .line 646
     return-object v0
 
-    .line 611
+    .line 641
     :cond_1f
     :goto_1f
     return-object v0
@@ -1116,7 +1155,7 @@
 .method private drawShell()V
     .registers 14
 
-    .line 149
+    .line 152
     const/4 v0, 0x0
 
     :try_start_1
@@ -1124,38 +1163,38 @@
 
     move-result v1
 
-    .line 150
+    .line 153
     invoke-virtual {p0}, Lspace/flip/flow/tools/RtMusicActivity;->getWindow()Landroid/view/Window;
 
     move-result-object v2
 
-    .line 151
+    .line 154
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->bg(Landroid/content/Context;)I
 
     move-result v3
 
     invoke-virtual {v2, v3}, Landroid/view/Window;->setStatusBarColor(I)V
 
-    .line 152
+    .line 155
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->bg(Landroid/content/Context;)I
 
     move-result v3
 
     invoke-virtual {v2, v3}, Landroid/view/Window;->setNavigationBarColor(I)V
 
-    .line 153
+    .line 156
     sget v3, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v4, 0x1e
 
     if-lt v3, v4, :cond_2b
 
-    .line 154
+    .line 157
     invoke-virtual {v2}, Landroid/view/Window;->getInsetsController()Landroid/view/WindowInsetsController;
 
     move-result-object v2
 
-    .line 155
+    .line 158
     const/16 v3, 0x8
 
     if-eqz v1, :cond_27
@@ -1167,21 +1206,21 @@
     :cond_27
     move v1, v3
 
-    .line 154
+    .line 157
     :goto_28
     invoke-interface {v2, v1, v3}, Landroid/view/WindowInsetsController;->setSystemBarsAppearance(II)V
     :try_end_2b
     .catchall {:try_start_1 .. :try_end_2b} :catchall_2c
 
-    .line 159
+    .line 162
     :cond_2b
     goto :goto_2d
 
-    .line 158
+    .line 161
     :catchall_2c
     move-exception v1
 
-    .line 160
+    .line 163
     :goto_2d
     new-instance v1, Landroid/widget/LinearLayout;
 
@@ -1189,14 +1228,14 @@
 
     iput-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->root:Landroid/widget/LinearLayout;
 
-    .line 161
+    .line 164
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->root:Landroid/widget/LinearLayout;
 
     const/4 v2, 0x1
 
     invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 162
+    .line 165
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->root:Landroid/widget/LinearLayout;
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->bg(Landroid/content/Context;)I
@@ -1205,27 +1244,27 @@
 
     invoke-virtual {v1, v3}, Landroid/widget/LinearLayout;->setBackgroundColor(I)V
 
-    .line 163
+    .line 166
     const/high16 v1, 0x41a00000    # 20.0f
 
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v3
 
-    .line 165
+    .line 168
     new-instance v4, Landroid/widget/LinearLayout;
 
     invoke-direct {v4, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 166
+    .line 169
     invoke-virtual {v4, v0}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 167
+    .line 170
     const/16 v5, 0x10
 
     invoke-virtual {v4, v5}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 168
+    .line 171
     const/high16 v5, 0x41b00000    # 22.0f
 
     invoke-static {p0, v5}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -1246,15 +1285,15 @@
 
     invoke-virtual {v4, v3, v5, v6, v8}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 170
+    .line 173
     new-instance v5, Landroid/widget/LinearLayout;
 
     invoke-direct {v5, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 171
+    .line 174
     invoke-virtual {v5, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 172
+    .line 175
     const/high16 v6, 0x41c80000    # 25.0f
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
@@ -1269,15 +1308,15 @@
 
     invoke-virtual {v5, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 173
+    .line 176
     nop
 
-    .line 174
+    .line 177
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v6
 
-    .line 173
+    .line 176
     const-string v8, "Songs \u00b7 queue \u00b7 lyrics \u00b7 background play"
 
     const/high16 v9, 0x41400000    # 12.0f
@@ -1286,17 +1325,17 @@
 
     move-result-object v6
 
-    .line 174
+    .line 177
     const/4 v8, 0x3
 
     invoke-direct {p0, v8}, Lspace/flip/flow/tools/RtMusicActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
 
     move-result-object v8
 
-    .line 173
+    .line 176
     invoke-virtual {v5, v6, v8}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 175
+    .line 178
     new-instance v6, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v8, -0x2
@@ -1307,7 +1346,7 @@
 
     invoke-virtual {v4, v5, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 177
+    .line 180
     const/high16 v5, 0x41500000    # 13.0f
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
@@ -1320,7 +1359,7 @@
 
     move-result-object v5
 
-    .line 178
+    .line 181
     invoke-static {p0, v9}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v6
@@ -1329,7 +1368,7 @@
 
     move-result v11
 
-    .line 179
+    .line 182
     invoke-static {p0, v9}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v9
@@ -1338,40 +1377,40 @@
 
     move-result v12
 
-    .line 178
+    .line 181
     invoke-virtual {v5, v6, v11, v9, v12}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 180
+    .line 183
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->btnGhost(Landroid/content/Context;F)Landroid/graphics/drawable/Drawable;
 
     move-result-object v1
 
     invoke-virtual {v5, v1}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 181
+    .line 184
     new-instance v1, Lspace/flip/flow/tools/RtMusicActivity$3;
 
     invoke-direct {v1, p0}, Lspace/flip/flow/tools/RtMusicActivity$3;-><init>(Lspace/flip/flow/tools/RtMusicActivity;)V
 
     invoke-virtual {v5, v1}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 190
+    .line 193
     invoke-virtual {v4, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 191
+    .line 194
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->root:Landroid/widget/LinearLayout;
 
     invoke-virtual {v1, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 193
+    .line 196
     new-instance v1, Landroid/widget/LinearLayout;
 
     invoke-direct {v1, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 194
+    .line 197
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 195
+    .line 198
     const/high16 v4, 0x40c00000    # 6.0f
 
     invoke-static {p0, v4}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -1384,7 +1423,7 @@
 
     move-result v9
 
-    .line 196
+    .line 199
     invoke-static {p0, v4}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v11
@@ -1393,10 +1432,10 @@
 
     move-result v6
 
-    .line 195
+    .line 198
     invoke-virtual {v1, v5, v9, v11, v6}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 197
+    .line 200
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->cardAlt(Landroid/content/Context;)I
 
     move-result v5
@@ -1409,84 +1448,84 @@
 
     invoke-virtual {v1, v5}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 198
+    .line 201
     new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v6, -0x1
 
     invoke-direct {v5, v6, v8}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 200
+    .line 203
     iput v3, v5, Landroid/widget/LinearLayout$LayoutParams;->leftMargin:I
 
-    .line 201
+    .line 204
     iput v3, v5, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
 
-    .line 202
+    .line 205
     invoke-static {p0, v7}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v7
 
     iput v7, v5, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
 
-    .line 203
+    .line 206
     invoke-virtual {v1, v5}, Landroid/widget/LinearLayout;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 204
+    .line 207
     const-string v5, "Search"
 
     const-string v7, "search"
 
     invoke-direct {p0, v1, v5, v7}, Lspace/flip/flow/tools/RtMusicActivity;->addTab(Landroid/widget/LinearLayout;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 205
+    .line 208
     const-string v5, "Queue"
 
     const-string v7, "queue"
 
     invoke-direct {p0, v1, v5, v7}, Lspace/flip/flow/tools/RtMusicActivity;->addTab(Landroid/widget/LinearLayout;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 206
+    .line 209
     const-string v5, "Lyrics"
 
     const-string v7, "lyrics"
 
     invoke-direct {p0, v1, v5, v7}, Lspace/flip/flow/tools/RtMusicActivity;->addTab(Landroid/widget/LinearLayout;Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 207
+    .line 210
     iget-object v5, p0, Lspace/flip/flow/tools/RtMusicActivity;->root:Landroid/widget/LinearLayout;
 
     invoke-virtual {v5, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 209
+    .line 212
     new-instance v1, Landroid/widget/ScrollView;
 
     invoke-direct {v1, p0}, Landroid/widget/ScrollView;-><init>(Landroid/content/Context;)V
 
-    .line 210
+    .line 213
     invoke-virtual {v1, v2}, Landroid/widget/ScrollView;->setFillViewport(Z)V
 
-    .line 211
+    .line 214
     invoke-virtual {v1, v0}, Landroid/widget/ScrollView;->setClipToPadding(Z)V
 
-    .line 212
+    .line 215
     const/4 v5, 0x2
 
     invoke-virtual {v1, v5}, Landroid/widget/ScrollView;->setOverScrollMode(I)V
 
-    .line 213
+    .line 216
     new-instance v5, Landroid/widget/LinearLayout;
 
     invoke-direct {v5, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
     iput-object v5, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
-    .line 214
+    .line 217
     iget-object v5, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v5, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 215
+    .line 218
     iget-object v2, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-static {p0, v4}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -1501,12 +1540,12 @@
 
     invoke-virtual {v2, v3, v4, v3, v5}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 216
+    .line 219
     iget-object v2, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v1, v2}, Landroid/widget/ScrollView;->addView(Landroid/view/View;)V
 
-    .line 217
+    .line 220
     iget-object v2, p0, Lspace/flip/flow/tools/RtMusicActivity;->root:Landroid/widget/LinearLayout;
 
     new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
@@ -1515,7 +1554,7 @@
 
     invoke-virtual {v2, v1, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 220
+    .line 223
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->root:Landroid/widget/LinearLayout;
 
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->buildPlayerBar()Landroid/view/View;
@@ -1524,22 +1563,22 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 221
+    .line 224
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->root:Landroid/widget/LinearLayout;
 
     invoke-virtual {p0, v0}, Lspace/flip/flow/tools/RtMusicActivity;->setContentView(Landroid/view/View;)V
 
-    .line 222
+    .line 225
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->syncPlayer()V
 
-    .line 223
+    .line 226
     return-void
 .end method
 
 .method private fmt(J)Ljava/lang/String;
     .registers 7
 
-    .line 458
+    .line 461
     const-wide/16 v0, 0x3e8
 
     div-long/2addr p1, v0
@@ -1550,15 +1589,15 @@
 
     move-result-wide p1
 
-    .line 459
+    .line 462
     const-wide/16 v0, 0x3c
 
     div-long v2, p1, v0
 
-    .line 460
+    .line 463
     rem-long/2addr p1, v0
 
-    .line 461
+    .line 464
     const-wide/16 v0, 0xa
 
     cmp-long v0, p1, v0
@@ -1619,7 +1658,7 @@
 .method private highlightLyrics(J)V
     .registers 7
 
-    .line 763
+    .line 793
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricViews:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
@@ -1638,7 +1677,7 @@
 
     goto :goto_4f
 
-    .line 764
+    .line 794
     :cond_11
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricLines:Ljava/util/List;
 
@@ -1646,7 +1685,7 @@
 
     move-result p1
 
-    .line 765
+    .line 795
     const/4 p2, 0x0
 
     move v0, p2
@@ -1668,7 +1707,7 @@
 
     if-ge v0, v1, :cond_4e
 
-    .line 766
+    .line 796
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricViews:Ljava/util/List;
 
     invoke-interface {v1, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -1677,7 +1716,7 @@
 
     check-cast v1, Landroid/widget/TextView;
 
-    .line 767
+    .line 797
     if-ne v0, p1, :cond_35
 
     const/4 v2, 0x1
@@ -1687,7 +1726,7 @@
     :cond_35
     move v2, p2
 
-    .line 768
+    .line 798
     :goto_36
     if-eqz v2, :cond_3d
 
@@ -1705,23 +1744,23 @@
     :goto_41
     invoke-virtual {v1, v3}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 769
+    .line 799
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->type(Landroid/content/Context;Z)Landroid/graphics/Typeface;
 
     move-result-object v2
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 765
+    .line 795
     add-int/lit8 v0, v0, 0x1
 
     goto :goto_19
 
-    .line 771
+    .line 801
     :cond_4e
     return-void
 
-    .line 763
+    .line 793
     :cond_4f
     :goto_4f
     return-void
@@ -1730,12 +1769,12 @@
 .method private label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
     .registers 6
 
-    .line 803
+    .line 833
     new-instance v0, Landroid/widget/TextView;
 
     invoke-direct {v0, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    .line 804
+    .line 834
     if-nez p1, :cond_9
 
     const-string p1, ""
@@ -1743,63 +1782,63 @@
     :cond_9
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 805
+    .line 835
     invoke-virtual {v0, p2}, Landroid/widget/TextView;->setTextSize(F)V
 
-    .line 806
+    .line 836
     invoke-virtual {v0, p3}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 807
+    .line 837
     invoke-static {p0, p4}, Lspace/flip/flow/tools/RtTheme;->type(Landroid/content/Context;Z)Landroid/graphics/Typeface;
 
     move-result-object p1
 
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    .line 808
+    .line 838
     const/4 p1, 0x0
 
     const p2, 0x3f8f5c29    # 1.12f
 
     invoke-virtual {v0, p1, p2}, Landroid/widget/TextView;->setLineSpacing(FF)V
 
-    .line 809
+    .line 839
     return-object v0
 .end method
 
 .method private loadLyrics(Lspace/flip/flow/tools/RtMusic$Track;)V
     .registers 4
 
-    .line 732
+    .line 762
     new-instance v0, Ljava/lang/Thread;
 
-    new-instance v1, Lspace/flip/flow/tools/RtMusicActivity$15;
+    new-instance v1, Lspace/flip/flow/tools/RtMusicActivity$16;
 
-    invoke-direct {v1, p0, p1}, Lspace/flip/flow/tools/RtMusicActivity$15;-><init>(Lspace/flip/flow/tools/RtMusicActivity;Lspace/flip/flow/tools/RtMusic$Track;)V
+    invoke-direct {v1, p0, p1}, Lspace/flip/flow/tools/RtMusicActivity$16;-><init>(Lspace/flip/flow/tools/RtMusicActivity;Lspace/flip/flow/tools/RtMusic$Track;)V
 
     const-string p1, "rt-music-lyrics"
 
     invoke-direct {v0, v1, p1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
 
-    .line 758
+    .line 788
     const/4 p1, 0x1
 
     invoke-virtual {v0, p1}, Ljava/lang/Thread;->setDaemon(Z)V
 
-    .line 759
+    .line 789
     invoke-virtual {v0}, Ljava/lang/Thread;->start()V
 
-    .line 760
+    .line 790
     return-void
 .end method
 
 .method private pill(Ljava/lang/String;Z)Landroid/widget/TextView;
     .registers 8
 
-    .line 789
+    .line 819
     nop
 
-    .line 790
+    .line 820
     if-eqz p2, :cond_8
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->onAccent(Landroid/content/Context;)I
@@ -1813,7 +1852,7 @@
 
     move-result v0
 
-    .line 789
+    .line 819
     :goto_c
     const/high16 v1, 0x41500000    # 13.0f
 
@@ -1823,12 +1862,12 @@
 
     move-result-object p1
 
-    .line 791
+    .line 821
     const/16 v0, 0x11
 
     invoke-virtual {p1, v0}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 792
+    .line 822
     const/high16 v0, 0x40c00000    # 6.0f
 
     invoke-static {p0, v0}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -1841,7 +1880,7 @@
 
     move-result v4
 
-    .line 793
+    .line 823
     invoke-static {p0, v0}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v0
@@ -1850,15 +1889,15 @@
 
     move-result v3
 
-    .line 792
+    .line 822
     invoke-virtual {p1, v1, v4, v0, v3}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 794
+    .line 824
     const/high16 v0, 0x41600000    # 14.0f
 
     if-eqz p2, :cond_43
 
-    .line 795
+    .line 825
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
     move-result p2
@@ -1877,62 +1916,62 @@
 
     goto :goto_47
 
-    .line 796
+    .line 826
     :cond_43
     invoke-static {p0, v0}, Lspace/flip/flow/tools/RtTheme;->btnGhost(Landroid/content/Context;F)Landroid/graphics/drawable/Drawable;
 
     move-result-object p2
 
-    .line 794
+    .line 824
     :goto_47
     invoke-virtual {p1, p2}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 797
+    .line 827
     invoke-virtual {p1, v2}, Landroid/widget/TextView;->setSingleLine(Z)V
 
-    .line 798
+    .line 828
     sget-object p2, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
 
     invoke-virtual {p1, p2}, Landroid/widget/TextView;->setEllipsize(Landroid/text/TextUtils$TruncateAt;)V
 
-    .line 799
+    .line 829
     return-object p1
 .end method
 
 .method private playTrack(Lspace/flip/flow/tools/RtMusic$Track;)V
     .registers 4
 
-    .line 676
+    .line 706
     const-string v0, ""
 
     :try_start_2
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtMusic;->enqueue(Landroid/content/Context;Lspace/flip/flow/tools/RtMusic$Track;)V
 
-    .line 677
+    .line 707
     invoke-static {p0}, Lspace/flip/flow/tools/RtMusic;->index(Landroid/content/Context;)I
 
     move-result v1
 
-    .line 678
+    .line 708
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtMusicService;->playIndex(Landroid/content/Context;I)V
 
-    .line 679
+    .line 709
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricTrackId:Ljava/lang/String;
 
-    .line 680
+    .line 710
     new-instance v1, Ljava/util/ArrayList;
 
     invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
 
     iput-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricLines:Ljava/util/List;
 
-    .line 681
+    .line 711
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricNote:Ljava/lang/String;
 
-    .line 682
+    .line 712
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->syncPlayer()V
 
-    .line 683
+    .line 713
     iget-object p1, p1, Lspace/flip/flow/tools/RtMusic$Track;->title:Ljava/lang/String;
 
     new-instance v0, Ljava/lang/StringBuilder;
@@ -1957,14 +1996,14 @@
     :try_end_32
     .catchall {:try_start_2 .. :try_end_32} :catchall_33
 
-    .line 685
+    .line 715
     goto :goto_34
 
-    .line 684
+    .line 714
     :catchall_33
     move-exception p1
 
-    .line 686
+    .line 716
     :goto_34
     return-void
 .end method
@@ -1972,7 +2011,7 @@
 .method private player()Landroid/media/MediaPlayer;
     .registers 4
 
-    .line 397
+    .line 400
     const/4 v0, 0x0
 
     :try_start_1
@@ -1984,17 +2023,17 @@
 
     move-result-object v1
 
-    .line 398
+    .line 401
     const/4 v2, 0x1
 
     invoke-virtual {v1, v2}, Ljava/lang/reflect/Field;->setAccessible(Z)V
 
-    .line 399
+    .line 402
     invoke-virtual {v1, v0}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v1
 
-    .line 400
+    .line 403
     instance-of v2, v1, Landroid/media/MediaPlayer;
 
     if-eqz v2, :cond_18
@@ -2008,18 +2047,18 @@
     :cond_18
     return-object v0
 
-    .line 401
+    .line 404
     :catchall_19
     move-exception v1
 
-    .line 402
+    .line 405
     return-object v0
 .end method
 
 .method private roundCtl(Ljava/lang/String;Z)Landroid/widget/TextView;
     .registers 6
 
-    .line 407
+    .line 410
     if-eqz p2, :cond_5
 
     const/high16 v0, 0x41a00000    # 20.0f
@@ -2029,7 +2068,7 @@
     :cond_5
     const/high16 v0, 0x41700000    # 15.0f
 
-    .line 408
+    .line 411
     :goto_7
     if-eqz p2, :cond_e
 
@@ -2044,7 +2083,7 @@
 
     move-result v1
 
-    .line 407
+    .line 410
     :goto_12
     const/4 v2, 0x1
 
@@ -2052,12 +2091,12 @@
 
     move-result-object p1
 
-    .line 409
+    .line 412
     const/16 v0, 0x11
 
     invoke-virtual {p1, v0}, Landroid/widget/TextView;->setGravity(I)V
 
-    .line 410
+    .line 413
     if-eqz p2, :cond_21
 
     const/high16 v0, 0x42680000    # 58.0f
@@ -2072,17 +2111,17 @@
 
     move-result v0
 
-    .line 411
+    .line 414
     new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
 
     invoke-direct {v1, v0, v0}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
     invoke-virtual {p1, v1}, Landroid/widget/TextView;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 412
+    .line 415
     if-eqz p2, :cond_43
 
-    .line 413
+    .line 416
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
     move-result p2
@@ -2103,7 +2142,7 @@
 
     goto :goto_51
 
-    .line 414
+    .line 417
     :cond_43
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->cardAlt(Landroid/content/Context;)I
 
@@ -2119,18 +2158,18 @@
 
     move-result-object p2
 
-    .line 412
+    .line 415
     :goto_51
     invoke-virtual {p1, p2}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 415
+    .line 418
     return-object p1
 .end method
 
 .method private runSearch(Ljava/lang/String;)V
     .registers 5
 
-    .line 549
+    .line 579
     const-string v0, ""
 
     if-nez p1, :cond_6
@@ -2144,7 +2183,7 @@
 
     move-result-object p1
 
-    .line 550
+    .line 580
     :goto_a
     invoke-virtual {p1}, Ljava/lang/String;->length()I
 
@@ -2152,15 +2191,15 @@
 
     if-nez v1, :cond_16
 
-    .line 551
+    .line 581
     const-string p1, "Type a song or artist first"
 
     invoke-direct {p0, p1}, Lspace/flip/flow/tools/RtMusicActivity;->toast(Ljava/lang/String;)V
 
-    .line 552
+    .line 582
     return-void
 
-    .line 554
+    .line 584
     :cond_16
     iget-boolean v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->searching:Z
 
@@ -2168,16 +2207,16 @@
 
     return-void
 
-    .line 555
+    .line 585
     :cond_1b
     const/4 v1, 0x1
 
     iput-boolean v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->searching:Z
 
-    .line 556
+    .line 586
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->searchNote:Ljava/lang/String;
 
-    .line 557
+    .line 587
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->tab:Ljava/lang/String;
 
     const-string v2, "search"
@@ -2190,37 +2229,37 @@
 
     invoke-direct {p0, v2}, Lspace/flip/flow/tools/RtMusicActivity;->showTab(Ljava/lang/String;)V
 
-    .line 558
+    .line 588
     :cond_2d
     new-instance v0, Ljava/lang/Thread;
 
-    new-instance v2, Lspace/flip/flow/tools/RtMusicActivity$13;
+    new-instance v2, Lspace/flip/flow/tools/RtMusicActivity$14;
 
-    invoke-direct {v2, p0, p1}, Lspace/flip/flow/tools/RtMusicActivity$13;-><init>(Lspace/flip/flow/tools/RtMusicActivity;Ljava/lang/String;)V
+    invoke-direct {v2, p0, p1}, Lspace/flip/flow/tools/RtMusicActivity$14;-><init>(Lspace/flip/flow/tools/RtMusicActivity;Ljava/lang/String;)V
 
     const-string p1, "rt-music-search"
 
     invoke-direct {v0, v2, p1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
 
-    .line 579
+    .line 609
     invoke-virtual {v0, v1}, Ljava/lang/Thread;->setDaemon(Z)V
 
-    .line 580
+    .line 610
     invoke-virtual {v0}, Ljava/lang/Thread;->start()V
 
-    .line 581
+    .line 611
     return-void
 .end method
 
 .method private showLyrics()V
     .registers 9
 
-    .line 689
+    .line 719
     invoke-static {}, Lspace/flip/flow/tools/RtMusicService;->track()Lspace/flip/flow/tools/RtMusic$Track;
 
     move-result-object v0
 
-    .line 690
+    .line 720
     const/high16 v1, 0x41400000    # 12.0f
 
     const/4 v2, 0x1
@@ -2229,12 +2268,12 @@
 
     if-nez v0, :cond_39
 
-    .line 691
+    .line 721
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->card()Landroid/widget/LinearLayout;
 
     move-result-object v0
 
-    .line 692
+    .line 722
     const/high16 v4, 0x41800000    # 16.0f
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
@@ -2249,49 +2288,49 @@
 
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 693
+    .line 723
     nop
 
-    .line 694
+    .line 724
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v2
 
-    .line 693
+    .line 723
     const-string v4, "Play a song and its lyrics show here, line by line, as it plays."
 
     invoke-direct {p0, v4, v1, v2, v3}, Lspace/flip/flow/tools/RtMusicActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
 
     move-result-object v1
 
-    .line 694
+    .line 724
     const/4 v2, 0x4
 
     invoke-direct {p0, v2}, Lspace/flip/flow/tools/RtMusicActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
 
     move-result-object v2
 
-    .line 693
+    .line 723
     invoke-virtual {v0, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 695
+    .line 725
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 696
+    .line 726
     invoke-static {v0, v3}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 697
+    .line 727
     return-void
 
-    .line 699
+    .line 729
     :cond_39
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->card()Landroid/widget/LinearLayout;
 
     move-result-object v4
 
-    .line 700
+    .line 730
     iget-object v5, v0, Lspace/flip/flow/tools/RtMusic$Track;->title:Ljava/lang/String;
 
     const/high16 v6, 0x41880000    # 17.0f
@@ -2306,7 +2345,7 @@
 
     invoke-virtual {v4, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 701
+    .line 731
     iget-object v5, v0, Lspace/flip/flow/tools/RtMusic$Track;->artist:Ljava/lang/String;
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
@@ -2325,7 +2364,7 @@
 
     invoke-virtual {v4, v5, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 702
+    .line 732
     new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v6, -0x1
@@ -2334,18 +2373,18 @@
 
     invoke-direct {v5, v6, v7}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 704
+    .line 734
     iget-object v6, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v6, v4, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 705
+    .line 735
     invoke-static {v4, v3}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 707
+    .line 737
     iget-object v4, v0, Lspace/flip/flow/tools/RtMusic$Track;->id:Ljava/lang/String;
 
-    .line 708
+    .line 738
     iget-object v5, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricTrackId:Ljava/lang/String;
 
     invoke-virtual {v4, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -2354,25 +2393,25 @@
 
     if-nez v5, :cond_87
 
-    .line 709
+    .line 739
     iput-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricTrackId:Ljava/lang/String;
 
-    .line 710
+    .line 740
     new-instance v4, Ljava/util/ArrayList;
 
     invoke-direct {v4}, Ljava/util/ArrayList;-><init>()V
 
     iput-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricLines:Ljava/util/List;
 
-    .line 711
+    .line 741
     const-string v4, "Loading lyrics..."
 
     iput-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricNote:Ljava/lang/String;
 
-    .line 712
+    .line 742
     invoke-direct {p0, v0}, Lspace/flip/flow/tools/RtMusicActivity;->loadLyrics(Lspace/flip/flow/tools/RtMusic$Track;)V
 
-    .line 714
+    .line 744
     :cond_87
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricNote:Ljava/lang/String;
 
@@ -2382,7 +2421,7 @@
 
     if-lez v0, :cond_a3
 
-    .line 715
+    .line 745
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     iget-object v4, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricNote:Ljava/lang/String;
@@ -2403,7 +2442,7 @@
 
     invoke-virtual {v0, v1, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 717
+    .line 747
     :cond_a3
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricLines:Ljava/util/List;
 
@@ -2415,13 +2454,13 @@
 
     return-void
 
-    .line 719
+    .line 749
     :cond_ac
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->card()Landroid/widget/LinearLayout;
 
     move-result-object v0
 
-    .line 720
+    .line 750
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricLines:Ljava/util/List;
 
     invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -2441,14 +2480,14 @@
 
     check-cast v4, [Ljava/lang/Object;
 
-    .line 721
+    .line 751
     aget-object v4, v4, v2
 
     invoke-static {v4}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
     move-result-object v4
 
-    .line 722
+    .line 752
     const/high16 v5, 0x41700000    # 15.0f
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
@@ -2459,7 +2498,7 @@
 
     move-result-object v4
 
-    .line 723
+    .line 753
     const/high16 v5, 0x40e00000    # 7.0f
 
     invoke-static {p0, v5}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -2472,53 +2511,53 @@
 
     invoke-virtual {v4, v3, v6, v3, v5}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 724
+    .line 754
     const/4 v5, 0x0
 
     const v6, 0x3f970a3d    # 1.18f
 
     invoke-virtual {v4, v5, v6}, Landroid/widget/TextView;->setLineSpacing(FF)V
 
-    .line 725
+    .line 755
     invoke-virtual {v0, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 726
+    .line 756
     iget-object v5, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricViews:Ljava/util/List;
 
     invoke-interface {v5, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
-    .line 727
+    .line 757
     goto :goto_b6
 
-    .line 728
+    .line 758
     :cond_ef
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 729
+    .line 759
     return-void
 .end method
 
 .method private showQueue()V
     .registers 10
 
-    .line 584
+    .line 614
     invoke-static {p0}, Lspace/flip/flow/tools/RtMusic;->queue(Landroid/content/Context;)Ljava/util/List;
 
     move-result-object v0
 
-    .line 585
+    .line 615
     invoke-static {p0}, Lspace/flip/flow/tools/RtMusic;->index(Landroid/content/Context;)I
 
     move-result v1
 
-    .line 586
+    .line 616
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->card()Landroid/widget/LinearLayout;
 
     move-result-object v2
 
-    .line 587
+    .line 617
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
 
     move-result v3
@@ -2535,7 +2574,7 @@
 
     invoke-virtual {v2, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 588
+    .line 618
     invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
 
     move-result v3
@@ -2548,7 +2587,7 @@
 
     goto :goto_52
 
-    .line 589
+    .line 619
     :cond_27
     invoke-interface {v0}, Ljava/util/List;->size()I
 
@@ -2599,12 +2638,12 @@
     :goto_52
     nop
 
-    .line 590
+    .line 620
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v5
 
-    .line 588
+    .line 618
     const/high16 v7, 0x41400000    # 12.0f
 
     const/4 v8, 0x0
@@ -2613,37 +2652,37 @@
 
     move-result-object v3
 
-    .line 590
+    .line 620
     const/4 v5, 0x3
 
     invoke-direct {p0, v5}, Lspace/flip/flow/tools/RtMusicActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
 
     move-result-object v5
 
-    .line 588
+    .line 618
     invoke-virtual {v2, v3, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 591
+    .line 621
     iget-object v3, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v3, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 592
+    .line 622
     invoke-static {v2, v8}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 593
+    .line 623
     invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
 
     move-result v2
 
     if-eqz v2, :cond_a0
 
-    .line 594
+    .line 624
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->card()Landroid/widget/LinearLayout;
 
     move-result-object v0
 
-    .line 595
+    .line 625
     const/high16 v1, 0x41700000    # 15.0f
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
@@ -2658,44 +2697,44 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 596
+    .line 626
     nop
 
-    .line 597
+    .line 627
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v1
 
-    .line 596
+    .line 626
     const-string v2, "Find a song in Search and tap it. It plays at once and stays in this queue, even when the screen is off."
 
     invoke-direct {p0, v2, v7, v1, v8}, Lspace/flip/flow/tools/RtMusicActivity;->label(Ljava/lang/String;FIZ)Landroid/widget/TextView;
 
     move-result-object v1
 
-    .line 597
+    .line 627
     const/4 v2, 0x4
 
     invoke-direct {p0, v2}, Lspace/flip/flow/tools/RtMusicActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
 
     move-result-object v2
 
-    .line 596
+    .line 626
     invoke-virtual {v0, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 598
+    .line 628
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 599
+    .line 629
     return-void
 
-    .line 601
+    .line 631
     :cond_a0
     nop
 
-    .line 602
+    .line 632
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
     move-result-object v2
@@ -2713,10 +2752,10 @@
 
     check-cast v3, Lspace/flip/flow/tools/RtMusic$Track;
 
-    .line 603
+    .line 633
     nop
 
-    .line 604
+    .line 634
     iget-object v5, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-interface {v0, v8}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -2753,26 +2792,26 @@
 
     invoke-virtual {v5, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 605
+    .line 635
     add-int/lit8 v8, v8, 0x1
 
-    .line 606
+    .line 636
     goto :goto_a5
 
-    .line 607
+    .line 637
     :cond_d6
     return-void
 .end method
 
 .method private showSearch()V
-    .registers 10
+    .registers 11
 
-    .line 476
+    .line 479
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->card()Landroid/widget/LinearLayout;
 
     move-result-object v0
 
-    .line 477
+    .line 480
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
 
     move-result v1
@@ -2789,15 +2828,15 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 478
+    .line 481
     nop
 
-    .line 479
+    .line 482
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
 
     move-result v1
 
-    .line 478
+    .line 481
     const-string v2, "Powered by the music source, separate from movies"
 
     const/high16 v5, 0x41400000    # 12.0f
@@ -2808,139 +2847,149 @@
 
     move-result-object v1
 
-    .line 479
+    .line 482
     const/4 v2, 0x3
 
     invoke-direct {p0, v2}, Lspace/flip/flow/tools/RtMusicActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
 
-    move-result-object v2
+    move-result-object v7
 
-    .line 478
-    invoke-virtual {v0, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    .line 481
+    invoke-virtual {v0, v1, v7}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 480
+    .line 483
     new-instance v1, Landroid/widget/EditText;
 
     invoke-direct {v1, p0}, Landroid/widget/EditText;-><init>(Landroid/content/Context;)V
 
-    .line 481
-    iget-object v2, p0, Lspace/flip/flow/tools/RtMusicActivity;->query:Ljava/lang/String;
-
-    invoke-virtual {v1, v2}, Landroid/widget/EditText;->setText(Ljava/lang/CharSequence;)V
-
-    .line 482
-    const-string v2, "Song, artist or album"
-
-    invoke-virtual {v1, v2}, Landroid/widget/EditText;->setHint(Ljava/lang/CharSequence;)V
-
-    .line 483
-    invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
-
-    move-result v2
-
-    invoke-virtual {v1, v2}, Landroid/widget/EditText;->setHintTextColor(I)V
-
     .line 484
-    invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
+    iget-object v7, p0, Lspace/flip/flow/tools/RtMusicActivity;->query:Ljava/lang/String;
 
-    move-result v2
-
-    invoke-virtual {v1, v2}, Landroid/widget/EditText;->setTextColor(I)V
+    invoke-virtual {v1, v7}, Landroid/widget/EditText;->setText(Ljava/lang/CharSequence;)V
 
     .line 485
-    const/high16 v2, 0x41700000    # 15.0f
+    const-string v7, "Song, artist or album"
 
-    invoke-virtual {v1, v2}, Landroid/widget/EditText;->setTextSize(F)V
+    invoke-virtual {v1, v7}, Landroid/widget/EditText;->setHint(Ljava/lang/CharSequence;)V
 
     .line 486
-    invoke-virtual {v1, v4}, Landroid/widget/EditText;->setSingleLine(Z)V
+    invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
+
+    move-result v7
+
+    invoke-virtual {v1, v7}, Landroid/widget/EditText;->setHintTextColor(I)V
 
     .line 487
-    invoke-static {p0, v6}, Lspace/flip/flow/tools/RtTheme;->type(Landroid/content/Context;Z)Landroid/graphics/Typeface;
+    invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->text(Landroid/content/Context;)I
 
-    move-result-object v2
+    move-result v7
 
-    invoke-virtual {v1, v2}, Landroid/widget/EditText;->setTypeface(Landroid/graphics/Typeface;)V
+    invoke-virtual {v1, v7}, Landroid/widget/EditText;->setTextColor(I)V
 
     .line 488
+    const/high16 v7, 0x41700000    # 15.0f
+
+    invoke-virtual {v1, v7}, Landroid/widget/EditText;->setTextSize(F)V
+
+    .line 489
+    invoke-virtual {v1, v4}, Landroid/widget/EditText;->setSingleLine(Z)V
+
+    .line 490
+    invoke-static {p0, v6}, Lspace/flip/flow/tools/RtTheme;->type(Landroid/content/Context;Z)Landroid/graphics/Typeface;
+
+    move-result-object v7
+
+    invoke-virtual {v1, v7}, Landroid/widget/EditText;->setTypeface(Landroid/graphics/Typeface;)V
+
+    .line 491
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->bg(Landroid/content/Context;)I
 
-    move-result v2
+    move-result v7
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->divider(Landroid/content/Context;)I
 
-    move-result v7
+    move-result v8
 
-    invoke-static {v2, v7, v3, v4, p0}, Lspace/flip/flow/tools/RtTheme;->roundStroke(IIFILandroid/content/Context;)Landroid/graphics/drawable/GradientDrawable;
+    invoke-static {v7, v8, v3, v4, p0}, Lspace/flip/flow/tools/RtTheme;->roundStroke(IIFILandroid/content/Context;)Landroid/graphics/drawable/GradientDrawable;
 
-    move-result-object v2
+    move-result-object v3
 
-    invoke-virtual {v1, v2}, Landroid/widget/EditText;->setBackground(Landroid/graphics/drawable/Drawable;)V
+    invoke-virtual {v1, v3}, Landroid/widget/EditText;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 489
-    const/high16 v2, 0x41600000    # 14.0f
+    .line 492
+    const/high16 v3, 0x41600000    # 14.0f
 
-    invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
-
-    move-result v3
-
-    invoke-static {p0, v5}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
+    invoke-static {p0, v3}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v7
-
-    .line 490
-    invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
-
-    move-result v2
 
     invoke-static {p0, v5}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v8
 
-    .line 489
-    invoke-virtual {v1, v3, v7, v2, v8}, Landroid/widget/EditText;->setPadding(IIII)V
+    .line 493
+    invoke-static {p0, v3}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
-    .line 491
-    const/16 v2, 0xc
+    move-result v3
 
-    invoke-direct {p0, v2}, Lspace/flip/flow/tools/RtMusicActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
+    invoke-static {p0, v5}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
-    move-result-object v2
-
-    invoke-virtual {v0, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    move-result v9
 
     .line 492
-    new-instance v2, Lspace/flip/flow/tools/RtMusicActivity$10;
+    invoke-virtual {v1, v7, v8, v3, v9}, Landroid/widget/EditText;->setPadding(IIII)V
 
-    invoke-direct {v2, p0}, Lspace/flip/flow/tools/RtMusicActivity$10;-><init>(Lspace/flip/flow/tools/RtMusicActivity;)V
+    .line 494
+    const/16 v3, 0xc
 
-    invoke-virtual {v1, v2}, Landroid/widget/EditText;->addTextChangedListener(Landroid/text/TextWatcher;)V
+    invoke-direct {p0, v3}, Lspace/flip/flow/tools/RtMusicActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
 
-    .line 507
+    move-result-object v3
+
+    invoke-virtual {v0, v1, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 495
+    new-instance v3, Lspace/flip/flow/tools/RtMusicActivity$10;
+
+    invoke-direct {v3, p0}, Lspace/flip/flow/tools/RtMusicActivity$10;-><init>(Lspace/flip/flow/tools/RtMusicActivity;)V
+
+    invoke-virtual {v1, v3}, Landroid/widget/EditText;->addTextChangedListener(Landroid/text/TextWatcher;)V
+
+    .line 519
+    invoke-virtual {v1, v2}, Landroid/widget/EditText;->setImeOptions(I)V
+
+    .line 520
+    new-instance v2, Lspace/flip/flow/tools/RtMusicActivity$11;
+
+    invoke-direct {v2, p0, v1}, Lspace/flip/flow/tools/RtMusicActivity$11;-><init>(Lspace/flip/flow/tools/RtMusicActivity;Landroid/widget/EditText;)V
+
+    invoke-virtual {v1, v2}, Landroid/widget/EditText;->setOnEditorActionListener(Landroid/widget/TextView$OnEditorActionListener;)V
+
+    .line 537
     iget-boolean v2, p0, Lspace/flip/flow/tools/RtMusicActivity;->searching:Z
 
-    if-eqz v2, :cond_92
+    if-eqz v2, :cond_9d
 
     const-string v2, "Searching..."
 
-    goto :goto_94
+    goto :goto_9f
 
-    :cond_92
+    :cond_9d
     const-string v2, "Search"
 
-    :goto_94
+    :goto_9f
     invoke-direct {p0, v2, v4}, Lspace/flip/flow/tools/RtMusicActivity;->pill(Ljava/lang/String;Z)Landroid/widget/TextView;
 
     move-result-object v2
 
-    .line 508
-    new-instance v3, Lspace/flip/flow/tools/RtMusicActivity$11;
+    .line 538
+    new-instance v3, Lspace/flip/flow/tools/RtMusicActivity$12;
 
-    invoke-direct {v3, p0, v1}, Lspace/flip/flow/tools/RtMusicActivity$11;-><init>(Lspace/flip/flow/tools/RtMusicActivity;Landroid/widget/EditText;)V
+    invoke-direct {v3, p0, v1}, Lspace/flip/flow/tools/RtMusicActivity$12;-><init>(Lspace/flip/flow/tools/RtMusicActivity;Landroid/widget/EditText;)V
 
     invoke-virtual {v2, v3}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 521
+    .line 551
     const/16 v1, 0xa
 
     invoke-direct {p0, v1}, Lspace/flip/flow/tools/RtMusicActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
@@ -2949,24 +2998,24 @@
 
     invoke-virtual {v0, v2, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 522
+    .line 552
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 523
+    .line 553
     invoke-static {v0, v6}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 525
+    .line 555
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->searchNote:Ljava/lang/String;
 
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    if-lez v0, :cond_df
+    if-lez v0, :cond_ea
 
-    .line 526
+    .line 556
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->searchNote:Ljava/lang/String;
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->dim(Landroid/content/Context;)I
@@ -2977,7 +3026,7 @@
 
     move-result-object v0
 
-    .line 527
+    .line 557
     const/high16 v1, 0x40800000    # 4.0f
 
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -2990,7 +3039,7 @@
 
     move-result v3
 
-    .line 528
+    .line 558
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v5
@@ -2999,19 +3048,19 @@
 
     move-result v1
 
-    .line 527
+    .line 557
     invoke-virtual {v0, v2, v3, v5, v1}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 529
+    .line 559
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 531
-    :cond_df
+    .line 561
+    :cond_ea
     nop
 
-    .line 532
+    .line 562
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->results:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
@@ -3020,12 +3069,12 @@
 
     move v1, v6
 
-    :goto_e7
+    :goto_f2
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v2
 
-    if-eqz v2, :cond_101
+    if-eqz v2, :cond_10c
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -3033,7 +3082,7 @@
 
     check-cast v2, Lspace/flip/flow/tools/RtMusic$Track;
 
-    .line 533
+    .line 563
     iget-object v3, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     mul-int/lit8 v5, v1, 0x18
@@ -3046,37 +3095,37 @@
 
     invoke-virtual {v3, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 534
+    .line 564
     add-int/2addr v1, v4
 
-    .line 535
-    goto :goto_e7
+    .line 565
+    goto :goto_f2
 
-    .line 536
-    :cond_101
+    .line 566
+    :cond_10c
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->results:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->isEmpty()Z
 
     move-result v0
 
-    if-nez v0, :cond_121
+    if-nez v0, :cond_12c
 
-    .line 537
+    .line 567
     const-string v0, "Search more"
 
     invoke-direct {p0, v0, v6}, Lspace/flip/flow/tools/RtMusicActivity;->pill(Ljava/lang/String;Z)Landroid/widget/TextView;
 
     move-result-object v0
 
-    .line 538
-    new-instance v1, Lspace/flip/flow/tools/RtMusicActivity$12;
+    .line 568
+    new-instance v1, Lspace/flip/flow/tools/RtMusicActivity$13;
 
-    invoke-direct {v1, p0}, Lspace/flip/flow/tools/RtMusicActivity$12;-><init>(Lspace/flip/flow/tools/RtMusicActivity;)V
+    invoke-direct {v1, p0}, Lspace/flip/flow/tools/RtMusicActivity$13;-><init>(Lspace/flip/flow/tools/RtMusicActivity;)V
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 544
+    .line 574
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     const/4 v2, 0x4
@@ -3087,30 +3136,30 @@
 
     invoke-virtual {v1, v0, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 546
-    :cond_121
+    .line 576
+    :cond_12c
     return-void
 .end method
 
 .method private showTab(Ljava/lang/String;)V
     .registers 3
 
-    .line 467
+    .line 470
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->body:Landroid/widget/LinearLayout;
 
     invoke-virtual {v0}, Landroid/widget/LinearLayout;->removeAllViews()V
 
-    .line 468
+    .line 471
     const/4 v0, 0x0
 
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricScroll:Landroid/widget/ScrollView;
 
-    .line 469
+    .line 472
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->lyricViews:Ljava/util/List;
 
     invoke-interface {v0}, Ljava/util/List;->clear()V
 
-    .line 470
+    .line 473
     const-string v0, "queue"
 
     invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -3123,7 +3172,7 @@
 
     goto :goto_28
 
-    .line 471
+    .line 474
     :cond_19
     const-string v0, "lyrics"
 
@@ -3137,11 +3186,11 @@
 
     goto :goto_28
 
-    .line 472
+    .line 475
     :cond_25
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->showSearch()V
 
-    .line 473
+    .line 476
     :goto_28
     return-void
 .end method
@@ -3149,31 +3198,31 @@
 .method private syncPlayer()V
     .registers 13
 
-    .line 420
+    .line 423
     :try_start_0
     invoke-static {}, Lspace/flip/flow/tools/RtMusicService;->track()Lspace/flip/flow/tools/RtMusic$Track;
 
     move-result-object v0
 
-    .line 421
+    .line 424
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerTitle:Landroid/widget/TextView;
 
     if-nez v1, :cond_9
 
     return-void
 
-    .line 422
+    .line 425
     :cond_9
     if-nez v0, :cond_1a
 
-    .line 423
+    .line 426
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerTitle:Landroid/widget/TextView;
 
     const-string v2, "Nothing playing"
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 424
+    .line 427
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerArtist:Landroid/widget/TextView;
 
     const-string v2, "Pick a song to start"
@@ -3182,7 +3231,7 @@
 
     goto :goto_28
 
-    .line 426
+    .line 429
     :cond_1a
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerTitle:Landroid/widget/TextView;
 
@@ -3190,25 +3239,25 @@
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 427
+    .line 430
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerArtist:Landroid/widget/TextView;
 
     iget-object v2, v0, Lspace/flip/flow/tools/RtMusic$Track;->artist:Ljava/lang/String;
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 429
+    .line 432
     :goto_28
     invoke-static {}, Lspace/flip/flow/tools/RtMusicService;->playing()Z
 
     move-result v1
 
-    .line 430
+    .line 433
     invoke-static {}, Lspace/flip/flow/tools/RtMusicService;->state()Ljava/lang/String;
 
     move-result-object v2
 
-    .line 431
+    .line 434
     if-eqz v1, :cond_35
 
     const-string v1, "\u23f8"
@@ -3218,7 +3267,7 @@
     :cond_35
     const-string v1, "\u25b6"
 
-    .line 432
+    .line 435
     :goto_37
     iget-object v3, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnToggle:Landroid/widget/TextView;
 
@@ -3240,12 +3289,12 @@
 
     if-nez v3, :cond_50
 
-    .line 433
+    .line 436
     iget-object v3, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnToggle:Landroid/widget/TextView;
 
     invoke-virtual {v3, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 435
+    .line 438
     :cond_50
     const-string v1, "preparing"
 
@@ -3257,7 +3306,7 @@
 
     if-eqz v0, :cond_7b
 
-    .line 436
+    .line 439
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerArtist:Landroid/widget/TextView;
 
     iget-object v2, v0, Lspace/flip/flow/tools/RtMusic$Track;->artist:Ljava/lang/String;
@@ -3290,7 +3339,7 @@
 
     goto :goto_96
 
-    .line 437
+    .line 440
     :cond_7b
     const-string v1, "error"
 
@@ -3310,7 +3359,7 @@
 
     if-lez v1, :cond_96
 
-    .line 438
+    .line 441
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->playerArtist:Landroid/widget/TextView;
 
     invoke-static {}, Lspace/flip/flow/tools/RtMusicService;->error()Ljava/lang/String;
@@ -3319,19 +3368,19 @@
 
     invoke-virtual {v1, v2}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 440
+    .line 443
     :cond_96
     :goto_96
     invoke-static {}, Lspace/flip/flow/tools/RtMusicService;->position()J
 
     move-result-wide v1
 
-    .line 441
+    .line 444
     invoke-static {}, Lspace/flip/flow/tools/RtMusicService;->duration()J
 
     move-result-wide v3
 
-    .line 442
+    .line 445
     iget-object v5, p0, Lspace/flip/flow/tools/RtMusicActivity;->seek:Landroid/widget/SeekBar;
 
     const-wide/16 v6, 0x0
@@ -3342,7 +3391,7 @@
 
     if-nez v5, :cond_bd
 
-    .line 443
+    .line 446
     cmp-long v5, v3, v6
 
     if-lez v5, :cond_b7
@@ -3364,13 +3413,13 @@
     :cond_b7
     const/4 v5, 0x0
 
-    .line 444
+    .line 447
     :goto_b8
     iget-object v8, p0, Lspace/flip/flow/tools/RtMusicActivity;->seek:Landroid/widget/SeekBar;
 
     invoke-virtual {v8, v5}, Landroid/widget/SeekBar;->setProgress(I)V
 
-    .line 446
+    .line 449
     :cond_bd
     iget-object v5, p0, Lspace/flip/flow/tools/RtMusicActivity;->timeNow:Landroid/widget/TextView;
 
@@ -3380,7 +3429,7 @@
 
     invoke-virtual {v5, v8}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 447
+    .line 450
     iget-object v5, p0, Lspace/flip/flow/tools/RtMusicActivity;->timeAll:Landroid/widget/TextView;
 
     cmp-long v6, v3, v6
@@ -3408,12 +3457,12 @@
     :goto_da
     invoke-virtual {v5, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    .line 448
+    .line 451
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnRepeat:Landroid/widget/TextView;
 
     if-eqz v0, :cond_f5
 
-    .line 449
+    .line 452
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->btnRepeat:Landroid/widget/TextView;
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtMusic;->repeat(Landroid/content/Context;)Z
@@ -3422,7 +3471,7 @@
 
     if-eqz v3, :cond_ee
 
-    .line 450
+    .line 453
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
 
     move-result v3
@@ -3434,24 +3483,24 @@
 
     move-result v3
 
-    .line 449
+    .line 452
     :goto_f2
     invoke-virtual {v0, v3}, Landroid/widget/TextView;->setTextColor(I)V
 
-    .line 452
+    .line 455
     :cond_f5
     invoke-direct {p0, v1, v2}, Lspace/flip/flow/tools/RtMusicActivity;->highlightLyrics(J)V
     :try_end_f8
     .catchall {:try_start_0 .. :try_end_f8} :catchall_f9
 
-    .line 454
+    .line 457
     goto :goto_fa
 
-    .line 453
+    .line 456
     :catchall_f9
     move-exception v0
 
-    .line 455
+    .line 458
     :goto_fa
     return-void
 .end method
@@ -3459,7 +3508,7 @@
 .method private toast(Ljava/lang/String;)V
     .registers 3
 
-    .line 821
+    .line 851
     const/4 v0, 0x0
 
     :try_start_1
@@ -3471,14 +3520,14 @@
     :try_end_8
     .catchall {:try_start_1 .. :try_end_8} :catchall_9
 
-    .line 823
+    .line 853
     goto :goto_a
 
-    .line 822
+    .line 852
     :catchall_9
     move-exception p1
 
-    .line 824
+    .line 854
     :goto_a
     return-void
 .end method
@@ -3486,7 +3535,7 @@
 .method private top(I)Landroid/widget/LinearLayout$LayoutParams;
     .registers 5
 
-    .line 813
+    .line 843
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v1, -0x1
@@ -3495,7 +3544,7 @@
 
     invoke-direct {v0, v1, v2}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 815
+    .line 845
     int-to-float p1, p1
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -3504,29 +3553,29 @@
 
     iput p1, v0, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 816
+    .line 846
     return-object v0
 .end method
 
 .method private trackRow(Lspace/flip/flow/tools/RtMusic$Track;Ljava/lang/String;I)Landroid/view/View;
     .registers 16
 
-    .line 621
+    .line 651
     new-instance v0, Landroid/widget/LinearLayout;
 
     invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 622
+    .line 652
     const/4 v1, 0x0
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 623
+    .line 653
     const/16 v2, 0x10
 
     invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    .line 624
+    .line 654
     const/high16 v2, 0x41600000    # 14.0f
 
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -3539,7 +3588,7 @@
 
     move-result v5
 
-    .line 625
+    .line 655
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v6
@@ -3548,10 +3597,10 @@
 
     move-result v7
 
-    .line 624
+    .line 654
     invoke-virtual {v0, v3, v5, v6, v7}, Landroid/widget/LinearLayout;->setPadding(IIII)V
 
-    .line 626
+    .line 656
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->card(Landroid/content/Context;)I
 
     move-result v3
@@ -3564,7 +3613,7 @@
 
     invoke-virtual {v0, v3}, Landroid/widget/LinearLayout;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 627
+    .line 657
     new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
 
     const/4 v5, -0x1
@@ -3573,7 +3622,7 @@
 
     invoke-direct {v3, v5, v6}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    .line 629
+    .line 659
     const/high16 v5, 0x41000000    # 8.0f
 
     invoke-static {p0, v5}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -3582,20 +3631,20 @@
 
     iput v7, v3, Landroid/widget/LinearLayout$LayoutParams;->bottomMargin:I
 
-    .line 630
+    .line 660
     invoke-virtual {v0, v3}, Landroid/widget/LinearLayout;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 632
+    .line 662
     new-instance v3, Landroid/widget/LinearLayout;
 
     invoke-direct {v3, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    .line 633
+    .line 663
     const/4 v7, 0x1
 
     invoke-virtual {v3, v7}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    .line 634
+    .line 664
     iget-object v8, p1, Lspace/flip/flow/tools/RtMusic$Track;->title:Ljava/lang/String;
 
     const/high16 v9, 0x41680000    # 14.5f
@@ -3608,21 +3657,21 @@
 
     move-result-object v8
 
-    .line 635
+    .line 665
     invoke-virtual {v8, v7}, Landroid/widget/TextView;->setSingleLine(Z)V
 
-    .line 636
+    .line 666
     sget-object v9, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
 
     invoke-virtual {v8, v9}, Landroid/widget/TextView;->setEllipsize(Landroid/text/TextUtils$TruncateAt;)V
 
-    .line 637
+    .line 667
     invoke-virtual {v3, v8}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 638
+    .line 668
     iget-object v8, p1, Lspace/flip/flow/tools/RtMusic$Track;->artist:Ljava/lang/String;
 
-    .line 639
+    .line 669
     iget-object v9, p1, Lspace/flip/flow/tools/RtMusic$Track;->album:Ljava/lang/String;
 
     const-string v10, " \u00b7 "
@@ -3647,7 +3696,7 @@
 
     if-nez v9, :cond_95
 
-    .line 640
+    .line 670
     iget-object v9, p1, Lspace/flip/flow/tools/RtMusic$Track;->album:Ljava/lang/String;
 
     new-instance v11, Ljava/lang/StringBuilder;
@@ -3670,7 +3719,7 @@
 
     move-result-object v8
 
-    .line 642
+    .line 672
     :cond_95
     invoke-virtual {p1}, Lspace/flip/flow/tools/RtMusic$Track;->durationText()Ljava/lang/String;
 
@@ -3706,7 +3755,7 @@
 
     move-result-object v8
 
-    .line 643
+    .line 673
     :cond_b8
     const/high16 v9, 0x41380000    # 11.5f
 
@@ -3718,15 +3767,15 @@
 
     move-result-object v8
 
-    .line 644
+    .line 674
     invoke-virtual {v8, v7}, Landroid/widget/TextView;->setSingleLine(Z)V
 
-    .line 645
+    .line 675
     sget-object v9, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
 
     invoke-virtual {v8, v9}, Landroid/widget/TextView;->setEllipsize(Landroid/text/TextUtils$TruncateAt;)V
 
-    .line 646
+    .line 676
     const/4 v9, 0x2
 
     invoke-direct {p0, v9}, Lspace/flip/flow/tools/RtMusicActivity;->top(I)Landroid/widget/LinearLayout$LayoutParams;
@@ -3735,7 +3784,7 @@
 
     invoke-virtual {v3, v8, v9}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 647
+    .line 677
     new-instance v8, Landroid/widget/LinearLayout$LayoutParams;
 
     const/high16 v9, 0x3f800000    # 1.0f
@@ -3744,7 +3793,7 @@
 
     invoke-virtual {v0, v3, v8}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    .line 650
+    .line 680
     const/high16 v1, 0x40800000    # 4.0f
 
     if-eqz p2, :cond_112
@@ -3755,7 +3804,7 @@
 
     if-lez v3, :cond_112
 
-    .line 651
+    .line 681
     const/high16 v2, 0x41300000    # 11.0f
 
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accent(Landroid/content/Context;)I
@@ -3766,7 +3815,7 @@
 
     move-result-object p2
 
-    .line 652
+    .line 682
     invoke-static {p0}, Lspace/flip/flow/tools/RtTheme;->accentSoft(Landroid/content/Context;)I
 
     move-result v2
@@ -3777,7 +3826,7 @@
 
     invoke-virtual {p2, v2}, Landroid/widget/TextView;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    .line 653
+    .line 683
     invoke-static {p0, v5}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v2
@@ -3786,7 +3835,7 @@
 
     move-result v3
 
-    .line 654
+    .line 684
     invoke-static {p0, v5}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v4
@@ -3795,16 +3844,16 @@
 
     move-result v1
 
-    .line 653
+    .line 683
     invoke-virtual {p2, v2, v3, v4, v1}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 655
+    .line 685
     invoke-virtual {v0, p2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 656
+    .line 686
     goto :goto_134
 
-    .line 657
+    .line 687
     :cond_112
     const-string p2, "\u25b6"
 
@@ -3816,7 +3865,7 @@
 
     move-result-object p2
 
-    .line 658
+    .line 688
     const/high16 v2, 0x41200000    # 10.0f
 
     invoke-static {p0, v2}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
@@ -3827,7 +3876,7 @@
 
     move-result v3
 
-    .line 659
+    .line 689
     invoke-static {p0, v1}, Lspace/flip/flow/tools/RtTheme;->dp(Landroid/content/Context;F)I
 
     move-result v4
@@ -3836,24 +3885,24 @@
 
     move-result v1
 
-    .line 658
+    .line 688
     invoke-virtual {p2, v2, v3, v4, v1}, Landroid/widget/TextView;->setPadding(IIII)V
 
-    .line 660
+    .line 690
     invoke-virtual {v0, p2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    .line 663
+    .line 693
     :goto_134
-    new-instance p2, Lspace/flip/flow/tools/RtMusicActivity$14;
+    new-instance p2, Lspace/flip/flow/tools/RtMusicActivity$15;
 
-    invoke-direct {p2, p0, p1}, Lspace/flip/flow/tools/RtMusicActivity$14;-><init>(Lspace/flip/flow/tools/RtMusicActivity;Lspace/flip/flow/tools/RtMusic$Track;)V
+    invoke-direct {p2, p0, p1}, Lspace/flip/flow/tools/RtMusicActivity$15;-><init>(Lspace/flip/flow/tools/RtMusicActivity;Lspace/flip/flow/tools/RtMusic$Track;)V
 
     invoke-virtual {v0, p2}, Landroid/widget/LinearLayout;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    .line 670
+    .line 700
     invoke-static {v0, p3}, Lspace/flip/flow/tools/RtAnim;->reveal(Landroid/view/View;I)V
 
-    .line 671
+    .line 701
     return-object v0
 .end method
 
@@ -3862,43 +3911,43 @@
 .method protected onCreate(Landroid/os/Bundle;)V
     .registers 3
 
-    .line 83
+    .line 86
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
-    .line 84
+    .line 87
     invoke-static {p0}, Lspace/flip/flow/tools/RtBridge;->remember(Landroid/content/Context;)V
 
-    .line 85
+    .line 88
     const-string p1, "music"
 
     invoke-static {p0, p1}, Lspace/flip/flow/tools/RtMusic;->setMode(Landroid/content/Context;Ljava/lang/String;)V
 
-    .line 86
+    .line 89
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->askNotificationPermission()V
 
-    .line 87
+    .line 90
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->drawShell()V
 
-    .line 88
+    .line 91
     iget-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity;->tab:Ljava/lang/String;
 
     invoke-direct {p0, p1}, Lspace/flip/flow/tools/RtMusicActivity;->showTab(Ljava/lang/String;)V
 
-    .line 89
+    .line 92
     iget-object p1, p0, Lspace/flip/flow/tools/RtMusicActivity;->handler:Landroid/os/Handler;
 
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->tick:Ljava/lang/Runnable;
 
     invoke-virtual {p1, v0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
-    .line 90
+    .line 93
     return-void
 .end method
 
 .method protected onDestroy()V
     .registers 3
 
-    .line 128
+    .line 131
     :try_start_0
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->handler:Landroid/os/Handler;
 
@@ -3908,28 +3957,28 @@
     :try_end_7
     .catchall {:try_start_0 .. :try_end_7} :catchall_8
 
-    .line 130
+    .line 133
     goto :goto_9
 
-    .line 129
+    .line 132
     :catchall_8
     move-exception v0
 
-    .line 131
+    .line 134
     :goto_9
     invoke-super {p0}, Landroid/app/Activity;->onDestroy()V
 
-    .line 132
+    .line 135
     return-void
 .end method
 
 .method protected onPause()V
     .registers 2
 
-    .line 117
+    .line 120
     invoke-super {p0}, Landroid/app/Activity;->onPause()V
 
-    .line 119
+    .line 122
     :try_start_3
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->stateReceiver:Landroid/content/BroadcastReceiver;
 
@@ -3941,58 +3990,58 @@
     :try_end_c
     .catchall {:try_start_3 .. :try_end_c} :catchall_d
 
-    .line 121
+    .line 124
     :cond_c
     goto :goto_e
 
-    .line 120
+    .line 123
     :catchall_d
     move-exception v0
 
-    .line 122
+    .line 125
     :goto_e
     const/4 v0, 0x0
 
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->stateReceiver:Landroid/content/BroadcastReceiver;
 
-    .line 123
+    .line 126
     return-void
 .end method
 
 .method protected onResume()V
     .registers 4
 
-    .line 94
+    .line 97
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
-    .line 96
+    .line 99
     :try_start_3
     iget-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->stateReceiver:Landroid/content/BroadcastReceiver;
 
     if-nez v0, :cond_27
 
-    .line 97
+    .line 100
     new-instance v0, Lspace/flip/flow/tools/RtMusicActivity$2;
 
     invoke-direct {v0, p0}, Lspace/flip/flow/tools/RtMusicActivity$2;-><init>(Lspace/flip/flow/tools/RtMusicActivity;)V
 
     iput-object v0, p0, Lspace/flip/flow/tools/RtMusicActivity;->stateReceiver:Landroid/content/BroadcastReceiver;
 
-    .line 103
+    .line 106
     new-instance v0, Landroid/content/IntentFilter;
 
     const-string v1, "space.flip.flow.music.STATE"
 
     invoke-direct {v0, v1}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
 
-    .line 104
+    .line 107
     sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v2, 0x21
 
     if-lt v1, v2, :cond_22
 
-    .line 105
+    .line 108
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->stateReceiver:Landroid/content/BroadcastReceiver;
 
     const/4 v2, 0x4
@@ -4001,7 +4050,7 @@
 
     goto :goto_27
 
-    .line 107
+    .line 110
     :cond_22
     iget-object v1, p0, Lspace/flip/flow/tools/RtMusicActivity;->stateReceiver:Landroid/content/BroadcastReceiver;
 
@@ -4009,19 +4058,19 @@
     :try_end_27
     .catchall {:try_start_3 .. :try_end_27} :catchall_28
 
-    .line 111
+    .line 114
     :cond_27
     :goto_27
     goto :goto_29
 
-    .line 110
+    .line 113
     :catchall_28
     move-exception v0
 
-    .line 112
+    .line 115
     :goto_29
     invoke-direct {p0}, Lspace/flip/flow/tools/RtMusicActivity;->syncPlayer()V
 
-    .line 113
+    .line 116
     return-void
 .end method
