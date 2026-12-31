@@ -90,6 +90,12 @@ def main():
     time.sleep(3)
     shot("02-shell.png")
 
+    # music
+    tap_text("Music")
+    shot("11-music.png")
+    tap_text("Movies")
+    time.sleep(1)
+
     # detail
     tap_text("The Last Horizon")
     shot("05-detail.png")
@@ -101,11 +107,13 @@ def main():
     # landscape player
     sh("settings", "put", "system", "accelerometer_rotation", "0")
     sh("settings", "put", "system", "user_rotation", "1")
-    time.sleep(2)
+    sh("wm", "user-rotation", "lock", "1")
+    time.sleep(4)
     shot("06-player-landscape.png")
+    sh("wm", "user-rotation", "free")
     sh("settings", "put", "system", "user_rotation", "0")
     sh("settings", "put", "system", "accelerometer_rotation", "1")
-    time.sleep(1)
+    time.sleep(2)
 
     # back to shell from player
     tap_desc("Back")
@@ -146,12 +154,6 @@ def main():
     tap_text("Your space")
     shot("10-watch-stats.png")
 
-    # music
-    tap_text("Home")
-    time.sleep(1)
-    tap_text("Music")
-    shot("11-music.png")
-
     lc = adb("logcat", "-d")
     with open(os.path.join(OUT, "logcat.txt"), "w") as f:
         f.write(lc)
@@ -159,12 +161,16 @@ def main():
         log("CRASH DETECTED")
     else:
         log("no crash in logcat")
+    with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+        f.write("\n".join(report) + "\n")
     files = sorted(os.path.join(OUT, f) for f in os.listdir(OUT) if f.endswith(".png"))
     seen = {}
     for f in files:
         h = hashlib.md5(open(f, "rb").read()).hexdigest()
         if h in seen:
             log(f"IDENTICAL: {f} == {seen[h]}")
+            with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+                f.write("\n".join(report) + "\n")
             sys.exit(1)
         seen[h] = f
     log("all screenshots distinct")
