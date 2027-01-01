@@ -41,7 +41,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import space.flip.flow.data.Movie
 import space.flip.flow.data.source.SourceErrors
 import space.flip.flow.data.source.SourceRepository
@@ -74,7 +76,9 @@ fun SearchScreen(
         delay(350)
         loading = true
         try {
-            results = if (searchFn != null) searchFn(q) else repository?.search(q) ?: emptyList()
+            results = withContext(Dispatchers.IO) {
+                if (searchFn != null) searchFn(q) else repository?.search(q) ?: emptyList()
+            }
         } catch (t: Throwable) {
             results = emptyList()
             error = SourceErrors.message(t)
