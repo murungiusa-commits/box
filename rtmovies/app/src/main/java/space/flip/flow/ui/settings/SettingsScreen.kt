@@ -58,6 +58,7 @@ import space.flip.flow.notifications.NewTitleAlerts
 import space.flip.flow.notifications.NotificationPrefs
 import space.flip.flow.notifications.Notifications
 import space.flip.flow.notifications.QuietHours
+import space.flip.flow.ui.pressClickable
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -108,7 +109,7 @@ fun SettingsScreen(
                     .size(40.dp)
                     .clip(CircleShape)
                     .background(RtColors.WarmGold)
-                    .clickable { onBack() },
+                    .pressClickable(onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = RtColors.DarkBackground, modifier = Modifier.size(22.dp))
@@ -283,7 +284,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(RtRadii.Pill))
                         .background(RtColors.WarmGold)
-                        .clickable {
+                        .pressClickable(onClick = {
                             val activity = context as? Activity
                             if (activity != null && !Notifications.ensurePermission(activity)) {
                                 Toast.makeText(context, "Allow notifications to get alerts", Toast.LENGTH_SHORT).show()
@@ -296,7 +297,7 @@ fun SettingsScreen(
                                 }
                                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                             }
-                        }
+                        })
                         .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
                     contentAlignment = Alignment.Center
                 ) {
@@ -369,7 +370,7 @@ private fun QuietHourDialog(
                                 .padding(vertical = 4.dp)
                                 .clip(RoundedCornerShape(RtRadii.Sm))
                                 .background(if (selected) RtColors.WarmGold.copy(alpha = 0.25f) else Color.Transparent)
-                                .clickable { onSet(preset.hour) }
+                                .pressClickable(onClick = { onSet(preset.hour) })
                                 .padding(horizontal = RtSpacing.Md, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -386,7 +387,7 @@ private fun QuietHourDialog(
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
                             .clip(RoundedCornerShape(RtRadii.Sm))
-                            .clickable { custom = true }
+                            .pressClickable(onClick = { custom = true })
                             .padding(horizontal = RtSpacing.Md, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -423,7 +424,7 @@ private fun QuietHourDialog(
                     modifier = Modifier
                         .clip(RoundedCornerShape(RtRadii.Pill))
                         .background(RtColors.WarmGold)
-                        .clickable { onSet(hour) }
+                        .pressClickable(onClick = { onSet(hour) })
                         .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
                     contentAlignment = Alignment.Center
                 ) {
@@ -433,7 +434,7 @@ private fun QuietHourDialog(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(RtRadii.Pill))
-                        .clickable { onDismiss() }
+                        .pressClickable(onClick = onDismiss)
                         .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
                     contentAlignment = Alignment.Center
                 ) {
@@ -446,7 +447,7 @@ private fun QuietHourDialog(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(RtRadii.Pill))
-                        .clickable { custom = false }
+                        .pressClickable(onClick = { custom = false })
                         .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
                     contentAlignment = Alignment.Center
                 ) {
@@ -523,7 +524,7 @@ private fun ChevronRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() },
+            .pressClickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, contentDescription = title, tint = RtColors.PaleGold, modifier = Modifier.size(24.dp))

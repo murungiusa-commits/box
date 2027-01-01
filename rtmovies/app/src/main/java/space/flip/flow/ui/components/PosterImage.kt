@@ -3,6 +3,8 @@ package space.flip.flow.ui.components
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -14,12 +16,14 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import space.flip.flow.ui.Motion
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -69,6 +73,11 @@ fun PosterImage(
     val bitmap by produceState<Bitmap?>(initialValue = if (url.isBlank()) null else PosterCache.get(url), url) {
         value = if (url.isBlank()) null else loadPoster(url)
     }
+    val imageAlpha by animateFloatAsState(
+        targetValue = if (bitmap != null) 1f else 0f,
+        animationSpec = tween(durationMillis = Motion.duration(300)),
+        label = "posterAlpha"
+    )
     Box(
         modifier = modifier.background(Color(0xFF2A2418)),
         contentAlignment = Alignment.Center
@@ -79,7 +88,9 @@ fun PosterImage(
                 bitmap = bmp.asImageBitmap(),
                 contentDescription = fallbackText,
                 contentScale = contentScale,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = imageAlpha }
             )
         } else {
             Text(

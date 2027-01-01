@@ -49,6 +49,7 @@ import space.flip.flow.data.Movie
 import space.flip.flow.data.source.SourceErrors
 import space.flip.flow.data.source.SourceRepository
 import space.flip.flow.ui.components.PosterImage
+import space.flip.flow.ui.pressClickable
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -105,7 +106,7 @@ fun SearchScreen(
                 contentDescription = "Back",
                 tint = RtColors.WarmGold,
                 modifier = Modifier
-                    .clickable { onBack() }
+                    .pressClickable(onClick = onBack)
                     .padding(end = RtSpacing.Md)
                     .size(24.dp)
             )
@@ -138,7 +139,7 @@ fun SearchScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(error ?: "Search failed", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(RtSpacing.Sm))
-                    Text("Tap to retry", color = RtColors.WarmGold, fontSize = 12.sp, modifier = Modifier.clickable { reloadKey++ })
+                    Text("Tap to retry", color = RtColors.WarmGold, fontSize = 12.sp, modifier = Modifier.pressClickable(onClick = { reloadKey++ }))
                 }
             }
             query.trim().isNotEmpty() && results.isEmpty() -> Box(modifier = Modifier.fillMaxSize().testTag("empty_state"), contentAlignment = Alignment.Center) {
@@ -157,7 +158,7 @@ fun SearchScreen(
                 items(results, key = { it.id }) { m ->
                     Column(
                         modifier = Modifier
-                            .clickable { onMovieClick(m) }
+                            .pressClickable(onClick = { onMovieClick(m) })
                             .semantics { contentDescription = m.title }
                     ) {
                         Box(

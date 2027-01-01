@@ -4,6 +4,14 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +29,7 @@ import space.flip.flow.ui.diagnostics.DiagnosticsScreen
 import space.flip.flow.ui.music.MusicScreen
 import space.flip.flow.ui.player.PlayerScreen
 import space.flip.flow.ui.search.SearchScreen
+import space.flip.flow.ui.Motion
 import space.flip.flow.ui.shell.ShellScreen
 import space.flip.flow.ui.splash.SplashScreen
 import space.flip.flow.ui.theme.RTMoviesTheme
@@ -40,6 +49,7 @@ sealed class AppScreen {
     object Diagnostics : AppScreen()
 }
 
+@OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,40 +83,54 @@ class MainActivity : ComponentActivity() {
                     if (forced) {
                         UpdateCentreScreen(initialInfo = updateInfo, force = true, onClose = {})
                     } else {
-                        when (val s = screen) {
-                            AppScreen.Shell -> ShellScreen(
-                                onSearchClick = { screen = AppScreen.Search },
-                                onMovieClick = { screen = AppScreen.Detail(it) },
-                                onMusicClick = { screen = AppScreen.Music },
-                                onOpenUpdateCentre = { screen = AppScreen.UpdateCentre },
-                                onOpenDiagnostics = { screen = AppScreen.Diagnostics },
-                                repository = repository,
-                                downloadManager = downloadManager
-                            )
-                            AppScreen.Search -> SearchScreen(
-                                onBack = { screen = AppScreen.Shell },
-                                onMovieClick = { screen = AppScreen.Detail(it) },
-                                repository = repository
-                            )
-                            is AppScreen.Detail -> DetailScreen(
-                                movie = s.movie,
-                                repository = repository,
-                                downloadManager = downloadManager,
-                                onBack = { screen = AppScreen.Shell },
-                                onPlay = { request -> screen = AppScreen.Player(request) }
-                            )
-                            is AppScreen.Player -> PlayerScreen(
-                                request = s.request,
-                                repository = repository,
-                                onBack = { screen = AppScreen.Detail(s.request.movie) }
-                            )
-                            AppScreen.Music -> MusicScreen(onBackToMovies = { screen = AppScreen.Shell })
-                            AppScreen.UpdateCentre -> UpdateCentreScreen(
-                                initialInfo = updateInfo,
-                                force = false,
-                                onClose = { screen = AppScreen.Shell }
-                            )
-                            AppScreen.Diagnostics -> if (BuildConfig.DEBUG) DiagnosticsScreen(onBack = { screen = AppScreen.Shell }) else { screen = AppScreen.Shell }
+                        val animEnabled = Motion.enabled()
+                        AnimatedContent(
+                            targetState = screen,
+                            transitionSpec = {
+                                if (animEnabled) {
+                                    (slideInHorizontally(animationSpec = tween(240)) { it } + fadeIn(animationSpec = tween(240))) togetherWith
+                                        (slideOutHorizontally(animationSpec = tween(240)) { -it } + fadeOut(animationSpec = tween(240)))
+                                } else {
+                                    (androidx.compose.animation.EnterTransition.None) togetherWith (androidx.compose.animation.ExitTransition.None)
+                                }
+                            },
+                            label = "screen"
+                        ) { target ->
+                            when (val s = target) {
+                                AppScreen.Shell -> ShellScreen(
+                                    onSearchClick = { screen = AppScreen.Search },
+                                    onMovieClick = { screen = AppScreen.Detail(it) },
+                                    onMusicClick = { screen = AppScreen.Music },
+                                    onOpenUpdateCentre = { screen = AppScreen.UpdateCentre },
+                                    onOpenDiagnostics = { screen = AppScreen.Diagnostics },
+                                    repository = repository,
+                                    downloadManager = downloadManager
+                                )
+                                AppScreen.Search -> SearchScreen(
+                                    onBack = { screen = AppScreen.Shell },
+                                    onMovieClick = { screen = AppScreen.Detail(it) },
+                                    repository = repository
+                                )
+                                is AppScreen.Detail -> DetailScreen(
+                                    movie = s.movie,
+                                    repository = repository,
+                                    downloadManager = downloadManager,
+                                    onBack = { screen = AppScreen.Shell },
+                                    onPlay = { request -> screen = AppScreen.Player(request) }
+                                )
+                                is AppScreen.Player -> PlayerScreen(
+                                    request = s.request,
+                                    repository = repository,
+                                    onBack = { screen = AppScreen.Detail(s.request.movie) }
+                                )
+                                AppScreen.Music -> MusicScreen(onBackToMovies = { screen = AppScreen.Shell })
+                                AppScreen.UpdateCentre -> UpdateCentreScreen(
+                                    initialInfo = updateInfo,
+                                    force = false,
+                                    onClose = { screen = AppScreen.Shell }
+                                )
+                                AppScreen.Diagnostics -> if (BuildConfig.DEBUG) DiagnosticsScreen(onBack = { screen = AppScreen.Shell }) else { screen = AppScreen.Shell }
+                            }
                         }
                     }
                     if (!splashFinished || !updateChecked) {

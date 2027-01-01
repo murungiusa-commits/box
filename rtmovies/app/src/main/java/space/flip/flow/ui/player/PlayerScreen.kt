@@ -13,8 +13,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,9 +60,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,8 +92,11 @@ import space.flip.flow.data.StreamOption
 import space.flip.flow.data.SubtitleTrack
 import space.flip.flow.data.source.SourceErrors
 import space.flip.flow.data.source.SourceRepository
+import space.flip.flow.ui.Motion
+import space.flip.flow.ui.pressClickable
 import space.flip.flow.ui.theme.RtColors
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PlayerScreen(
     request: PlayRequest? = null,
@@ -102,6 +112,7 @@ fun PlayerScreen(
     val landscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val holder = remember { PlayerStateHolder() }
     val state by holder.state.collectAsState()
+    val animEnabled = Motion.enabled()
     val resumeStore = remember { ResumeStore(context) }
 
     val initialPos = remember(request) {
@@ -433,8 +444,8 @@ fun PlayerScreen(
 
         AnimatedVisibility(
             visible = controlsVisible && !state.locked,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(animationSpec = tween(durationMillis = Motion.duration(200))),
+            exit = fadeOut(animationSpec = tween(durationMillis = Motion.duration(200))),
             modifier = Modifier.fillMaxSize()
         ) {
             Box(Modifier.fillMaxSize().testTag("controls")) {
@@ -474,10 +485,34 @@ fun PlayerScreen(
                     IconButton(onClick = { seekBy(-10_000L) }, modifier = Modifier.size(56.dp).testTag("seek_back")) {
                         Text("«10", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
+                    val badgeInteraction = remember { MutableInteractionSource() }
+                    val badgePressed by badgeInteraction.collectIsPressedAsState()
+                    var badgePop by remember { mutableStateOf(false) }
+                    LaunchedEffect(badgePop) {
+                        if (badgePop && animEnabled) {
+                            delay(150)
+                            badgePop = false
+                        } else if (badgePop) {
+                            badgePop = false
+                        }
+                    }
+                    val badgeScale by animateFloatAsState(
+                        targetValue = if (badgePop) 1.12f else 1f,
+                        animationSpec = tween(durationMillis = Motion.duration(150)),
+                        label = "badgeScale"
+                    )
+                    val glowAlpha by animateFloatAsState(
+                        targetValue = if (state.buffering || loading) 0.45f else 0f,
+                        animationSpec = tween(durationMillis = Motion.duration(300)),
+                        label = "glowAlpha"
+                    )
+                    val pressScale = if (badgePressed) 0.97f else 1f
                     Box(
                         modifier = Modifier
                             .size(72.dp)
-                            .clickable {
+                            .graphicsLayer { scaleX = pressScale * badgeScale; scaleY = pressScale * badgeScale }
+                            .clickable(interactionSource = badgeInteraction, indication = null) {
+                                badgePop = true
                                 if (request == null) {
                                     holder.setPlaying(!state.playing)
                                 } else if (player.isPlaying) {
@@ -496,6 +531,9 @@ fun PlayerScreen(
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val center = Offset(size.width / 2f, size.height / 2f)
                             val r = size.minDimension / 2f
+                            if (glowAlpha > 0f) {
+                                drawCircle(color = RtColors.WarmGold.copy(alpha = glowAlpha * 0.5f), radius = r * 1.25f, center = center)
+                            }
                             for (i in 0 until 12) {
                                 val a = Math.toRadians((i * 30).toDouble())
                                 val bx = center.x + kotlin.math.cos(a).toFloat() * (r * 0.72f)
@@ -552,16 +590,8 @@ fun PlayerScreen(
                     val audioLabel = "Audio: ${audio?.shortLabel ?: "Original"}"
                     val subtitleLabel = subtitles.getOrNull(selectedSubtitle)?.name ?: "Subtitles"
 
-                    val chipRowModifier = if (landscape) {
-                        Modifier.fillMaxWidth()
-                    } else {
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(end = 16.dp)
-                    }
-                    Row(
-                        modifier = chipRowModifier,
-                        horizontalArrangement = if (landscape) Arrangement.SpaceBetween else Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    @Composable
+                    fun ChipRowContent() {
                         Chip(text = state.speedLabel, onClick = { holder.cycleSpeed() })
                         Chip(
                             text = qualityLabel,
@@ -601,6 +631,19 @@ fun PlayerScreen(
                         })
                         Chip(text = "Lock", onClick = { holder.lock() })
                     }
+                    if (landscape) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) { ChipRowContent() }
+                    } else {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) { ChipRowContent() }
+                    }
                 }
             }
         }
@@ -623,10 +666,10 @@ private fun Chip(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
         modifier = modifier
             .clip(RoundedCornerShape(20.dp))
             .background(Color.White.copy(alpha = 0.15f))
-            .clickable { onClick() }
-            .padding(horizontal = 6.dp, vertical = 5.dp)
+            .pressClickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 3.dp)
     ) {
-        Text(text = text, color = Color.White, fontSize = 11.sp, maxLines = 1)
+        Text(text = text, color = Color.White, fontSize = 10.sp, maxLines = 1)
     }
 }
 

@@ -16,7 +16,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import space.flip.flow.ui.Motion
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -93,28 +100,38 @@ fun WatchStatsScreen() {
             Text(text = "When you watch", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(RtSpacing.Sm))
             timeOfDay.forEach { (label, value) ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                AnimatedVisibility(
+                    visible = true,
+                    enter = if (Motion.enabled()) fadeIn(tween(Motion.duration(240))) + slideInVertically(tween(Motion.duration(240))) { it / 4 } else androidx.compose.animation.EnterTransition.None
                 ) {
-                    Text(text = label, color = RtColors.MutedGold, fontSize = 12.sp, modifier = Modifier.width(90.dp))
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(10.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(RtColors.PillDark)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        Text(text = label, color = RtColors.MutedGold, fontSize = 12.sp, modifier = Modifier.width(90.dp))
+                        val animatedFraction by animateFloatAsState(
+                            targetValue = value / 100f,
+                            animationSpec = tween(durationMillis = Motion.duration(400)),
+                            label = "todProgress"
+                        )
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(value / 100f)
+                                .weight(1f)
                                 .height(10.dp)
                                 .clip(RoundedCornerShape(4.dp))
-                                .background(RtColors.WarmGold)
-                        )
+                                .background(RtColors.PillDark)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(animatedFraction)
+                                    .height(10.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(RtColors.WarmGold)
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(text = value.toString(), color = RtColors.PaleGold, fontSize = 12.sp)
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Text(text = value.toString(), color = RtColors.PaleGold, fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(RtSpacing.Sm))

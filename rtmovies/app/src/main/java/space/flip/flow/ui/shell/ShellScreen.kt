@@ -2,6 +2,7 @@ package space.flip.flow.ui.shell
 
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +46,8 @@ import space.flip.flow.ui.watchstats.WatchStatsScreen
 import space.flip.flow.data.Movie
 import space.flip.flow.data.downloads.DownloadManager
 import space.flip.flow.data.source.SourceRepository
+import space.flip.flow.ui.Motion
+import space.flip.flow.ui.pressClickable
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -108,7 +111,11 @@ private fun PillDock(selected: ShellTab, onSelect: (ShellTab) -> Unit) {
     val tabs = ShellTab.entries
     val itemWidth = 84.dp
     val index = tabs.indexOf(selected)
-    val indicatorOffset by animateDpAsState(targetValue = (index * itemWidth.value + 4f).dp, label = "indicator")
+    val indicatorOffset by animateDpAsState(
+        targetValue = (index * itemWidth.value + 4f).dp,
+        animationSpec = tween(durationMillis = Motion.duration(200)),
+        label = "indicator"
+    )
     Box(
         modifier = Modifier
             .height(56.dp)
@@ -133,7 +140,7 @@ private fun PillDock(selected: ShellTab, onSelect: (ShellTab) -> Unit) {
                     modifier = Modifier
                         .size(width = itemWidth, height = 44.dp)
                         .clip(RoundedCornerShape(RtRadii.Pill))
-                        .clickable { onSelect(tab) }
+                        .pressClickable(onClick = { onSelect(tab) })
                         .semantics {
                             role = Role.Tab
                             this.selected = isSelected
@@ -161,7 +168,7 @@ private fun SearchButton(onClick: () -> Unit = {}) {
             .size(56.dp)
             .clip(CircleShape)
             .background(RtColors.PillDark)
-            .clickable { onClick() }
+            .pressClickable(onClick = onClick)
             .testTag("search_button"),
         contentAlignment = Alignment.Center
     ) {

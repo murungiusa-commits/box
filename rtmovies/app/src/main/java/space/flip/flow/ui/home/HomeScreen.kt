@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +29,9 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,7 +56,9 @@ import space.flip.flow.data.Movie
 import space.flip.flow.data.source.SourceErrors
 import space.flip.flow.data.source.SourceRepository
 import space.flip.flow.notifications.NewTitleAlerts
+import space.flip.flow.ui.Motion
 import space.flip.flow.ui.components.PosterImage
+import space.flip.flow.ui.pressClickable
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -122,7 +128,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(RtRadii.Pill))
                         .background(RtColors.WarmGold)
-                        .clickable { onMusicClick() }
+                        .pressClickable(onClick = onMusicClick)
                         .padding(horizontal = RtSpacing.Md, vertical = 6.dp)
                 ) {
                     Text(text = "Music", color = RtColors.DarkBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -138,7 +144,7 @@ fun HomeScreen(
                     .padding(horizontal = RtSpacing.Lg)
                     .clip(RoundedCornerShape(RtRadii.Pill))
                     .background(RtColors.PillDark)
-                    .clickable { onSearchClick() }
+                    .pressClickable(onClick = onSearchClick)
                     .testTag("search_bar")
                     .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Md),
                 verticalAlignment = Alignment.CenterVertically
@@ -163,35 +169,46 @@ fun HomeScreen(
 
         item {
             Spacer(Modifier.height(RtSpacing.Md))
-            Row(
+            val tabWidth = 72.dp
+            val underlineOffset by animateDpAsState(
+                targetValue = (selectedTab * tabWidth.value + (tabWidth.value - 24f) / 2f).dp,
+                animationSpec = tween(durationMillis = Motion.duration(200)),
+                label = "homeUnderline"
+            )
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = RtSpacing.Lg),
-                horizontalArrangement = Arrangement.spacedBy(RtSpacing.Lg)
+                    .padding(horizontal = RtSpacing.Lg)
             ) {
-                tabs.forEachIndexed { i, t ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = t,
-                            color = if (i == selectedTab) RtColors.PaleGold else RtColors.MutedGold,
-                            fontSize = 14.sp,
-                            fontWeight = if (i == selectedTab) FontWeight.Bold else FontWeight.Normal,
-                            modifier = Modifier.clickable { selectedTab = i }
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        if (i == selectedTab) {
-                            Box(
-                                modifier = Modifier
-                                    .width(24.dp)
-                                    .height(3.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(RtColors.WarmGold)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    tabs.forEachIndexed { i, t ->
+                        Box(
+                            modifier = Modifier
+                                .width(tabWidth)
+                                .pressClickable(onClick = { selectedTab = i })
+                                .padding(vertical = 4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = t,
+                                color = if (i == selectedTab) RtColors.PaleGold else RtColors.MutedGold,
+                                fontSize = 14.sp,
+                                fontWeight = if (i == selectedTab) FontWeight.Bold else FontWeight.Normal
                             )
-                        } else {
-                            Spacer(Modifier.height(3.dp))
                         }
                     }
                 }
+                Box(
+                    modifier = Modifier
+                        .offset(x = underlineOffset)
+                        .padding(top = 28.dp)
+                        .width(24.dp)
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(RtColors.WarmGold)
+                )
             }
         }
 
@@ -240,7 +257,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(RtRadii.Lg))
-                            .clickable { onMovieClick(m) }
+                            .pressClickable(onClick = { onMovieClick(m) })
                             .testTag("poster_card")
                     ) {
                         PosterImage(
@@ -313,12 +330,18 @@ fun HomeScreen(
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     repeat(featured.size) { i ->
+                        val active = i == pagerState.currentPage
+                        val dotSize by animateDpAsState(
+                            targetValue = if (active) 8.dp else 6.dp,
+                            animationSpec = tween(durationMillis = Motion.duration(200)),
+                            label = "dotSize"
+                        )
                         Box(
                             modifier = Modifier
                                 .padding(horizontal = 3.dp)
-                                .size(if (i == pagerState.currentPage) 8.dp else 6.dp)
+                                .size(dotSize)
                                 .clip(CircleShape)
-                                .background(if (i == pagerState.currentPage) RtColors.WarmGold else RtColors.MutedGold)
+                                .background(if (active) RtColors.WarmGold else RtColors.MutedGold)
                         )
                     }
                 }
@@ -346,7 +369,7 @@ fun HomeScreen(
                                     .width(120.dp)
                                     .height(175.dp)
                                     .clip(RoundedCornerShape(RtRadii.Md))
-                                    .clickable { onMovieClick(m) }
+                                    .pressClickable(onClick = { onMovieClick(m) })
                                     .testTag("movie_card")
                             ) {
                                 PosterImage(

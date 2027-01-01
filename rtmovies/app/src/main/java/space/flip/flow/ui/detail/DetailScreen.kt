@@ -62,6 +62,7 @@ import space.flip.flow.data.source.SourceErrors
 import space.flip.flow.data.source.SourceException
 import space.flip.flow.data.source.SourceRepository
 import space.flip.flow.ui.components.PosterImage
+import space.flip.flow.ui.pressClickable
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -190,7 +191,7 @@ fun DetailScreen(
                     .size(36.dp)
                     .clip(CircleShape)
                     .background(RtColors.DarkBackground.copy(alpha = 0.6f))
-                    .clickable { onBack() }
+                    .pressClickable(onClick = onBack)
                     .semantics { contentDescription = "Back" },
                 contentAlignment = Alignment.Center
             ) {
@@ -241,7 +242,7 @@ fun DetailScreen(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(RtRadii.Md))
                         .background(RtColors.PillDark)
-                        .clickable { error = null; detail = null; reloadKey++ }
+                        .pressClickable(onClick = { error = null; detail = null; reloadKey++ })
                         .padding(RtSpacing.Md)
                 ) {
                     Text(error ?: "Could not load details.", color = RtColors.PaleGold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -272,7 +273,7 @@ fun DetailScreen(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(RtRadii.Pill))
                                 .background(if (selected) RtColors.WarmGold else RtColors.PillDark)
-                                .clickable { selectedAudio = i }
+                                .pressClickable(onClick = { selectedAudio = i })
                                 .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
                         ) {
                             Text(
@@ -299,10 +300,10 @@ fun DetailScreen(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(RtRadii.Pill))
                                     .background(if (selected) RtColors.WarmGold else RtColors.PillDark)
-                                    .clickable {
+                                    .pressClickable(onClick = {
                                         selectedSeason = s.se
                                         selectedEp = 1
-                                    }
+                                    })
                                     .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
                             ) {
                                 Text(
@@ -327,7 +328,7 @@ fun DetailScreen(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(RtRadii.Pill))
                                     .background(if (selected) RtColors.WarmGold else RtColors.PillDark)
-                                    .clickable { selectedEp = ep }
+                                    .pressClickable(onClick = { selectedEp = ep })
                                     .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
                             ) {
                                 Text(
@@ -349,7 +350,7 @@ fun DetailScreen(
                         .weight(1f)
                         .clip(RoundedCornerShape(RtRadii.Pill))
                         .background(if (loading) RtColors.MutedGold else RtColors.PaleGold)
-                        .clickable(enabled = !loading && detail != null) { onPlay(request) }
+                        .pressClickable(onClick = { if (!loading && detail != null) onPlay(request) })
                         .testTag("detail_play")
                         .padding(vertical = RtSpacing.Md),
                     contentAlignment = Alignment.Center
@@ -361,7 +362,7 @@ fun DetailScreen(
                         .weight(1f)
                         .clip(RoundedCornerShape(RtRadii.Pill))
                         .background(RtColors.DarkGold)
-                        .clickable(enabled = !downloading && detail != null && downloadManager != null && repository != null) { startDownload() }
+                        .pressClickable(onClick = { if (!downloading && detail != null && downloadManager != null && repository != null) startDownload() })
                         .padding(vertical = RtSpacing.Md),
                     contentAlignment = Alignment.Center
                 ) {

@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +38,8 @@ import space.flip.flow.data.downloads.DownloadJob
 import space.flip.flow.data.downloads.DownloadManager
 import space.flip.flow.data.downloads.DownloadQueue
 import space.flip.flow.data.downloads.DownloadState
+import space.flip.flow.ui.Motion
+import space.flip.flow.ui.pressClickable
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -138,15 +142,15 @@ private fun QueueTab(jobs: List<DownloadJob>, queue: DownloadQueue) {
     }
     LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
         items(jobs, key = { it.id }) { job ->
-            DownloadRow(job = job, queue = queue)
+            DownloadRow(job = job, queue = queue, modifier = Modifier.animateItem())
         }
     }
 }
 
 @Composable
-private fun DownloadRow(job: DownloadJob, queue: DownloadQueue) {
+private fun DownloadRow(job: DownloadJob, queue: DownloadQueue, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(RtRadii.Md))
             .background(RtColors.PillDark)
@@ -177,8 +181,13 @@ private fun DownloadRow(job: DownloadJob, queue: DownloadQueue) {
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(4.dp))
+            val animatedProgress by animateFloatAsState(
+                targetValue = job.progress,
+                animationSpec = tween(durationMillis = Motion.duration(300)),
+                label = "dlProgress"
+            )
             LinearProgressIndicator(
-                progress = { job.progress },
+                progress = { animatedProgress },
                 modifier = Modifier.fillMaxWidth(),
                 color = RtColors.WarmGold,
                 trackColor = RtColors.DarkBackground
@@ -214,7 +223,7 @@ private fun ActionPill(label: String, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(RtRadii.Pill))
             .background(RtColors.DarkGold)
-            .clickable { onClick() }
+            .pressClickable(onClick = onClick)
             .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs),
         contentAlignment = Alignment.Center
     ) {
