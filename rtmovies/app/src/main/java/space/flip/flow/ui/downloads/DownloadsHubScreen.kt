@@ -39,6 +39,7 @@ import space.flip.flow.data.downloads.DownloadManager
 import space.flip.flow.data.downloads.DownloadQueue
 import space.flip.flow.data.downloads.DownloadState
 import space.flip.flow.ui.Motion
+import space.flip.flow.ui.components.PosterImage
 import space.flip.flow.ui.pressClickable
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
@@ -157,18 +158,28 @@ private fun DownloadRow(job: DownloadJob, queue: DownloadQueue, modifier: Modifi
             .padding(RtSpacing.Md),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(RtRadii.Sm))
-                .background(RtColors.DarkGold),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = job.fileName.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
-                color = RtColors.PaleGold,
-                fontWeight = FontWeight.Bold
+        if (job.posterUrl.isNotBlank()) {
+            PosterImage(
+                url = job.posterUrl,
+                fallbackText = job.fileName,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(RtRadii.Sm))
             )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(RtRadii.Sm))
+                    .background(RtColors.DarkGold),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = job.fileName.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
+                    color = RtColors.PaleGold,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
         Spacer(Modifier.width(RtSpacing.Md))
         Column(modifier = Modifier.weight(1f)) {

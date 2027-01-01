@@ -523,6 +523,15 @@ def portrait_chip_row_single_line(xml):
         return False
     return abs(tops[0] - tops[1]) <= 8
 
+
+def settings_last_row_clears_dock(xml, screen_h):
+    bottoms=[]
+    for m in re.finditer(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+        bottoms.append(int(m.group(4)))
+    if not bottoms:
+        return False
+    return max(bottoms) <= screen_h - 80
+
 def main():
     log("starting capture")
     sh("pm", "grant", "space.flip.flow", "android.permission.POST_NOTIFICATIONS")
@@ -624,6 +633,19 @@ def main():
         shot("06-player.png")
         _portrait_single = portrait_chip_row_single_line(dump_ui())
         log(f"portrait chip row single line: {_portrait_single}")
+        _pxml = dump_ui()
+        _vol = 'content-desc="Volume"' in _pxml
+        _back10 = 'content-desc="Back 10 seconds"' in _pxml
+        _fwd10 = 'content-desc="Forward 10 seconds"' in _pxml
+        log("player volume pill: %s" % _vol)
+        log("player circular 10s buttons: %s" % (_back10 and _fwd10))
+        if not (_vol and _back10 and _fwd10):
+            log("FAILED: player is missing volume pill or circular 10s buttons")
+            with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+                f.write("
+".join(report) + "
+")
+            sys.exit(1)
         if not _portrait_single:
             log("FAILED: portrait chip row wraps")
             with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
@@ -727,6 +749,20 @@ def main():
     time.sleep(1)
     expect_screen("settings", "Settings")
     shot("04-settings.png")
+    _sh = screen_size(os.path.join(OUT, "04-settings.png"))[1]
+    _last = 0
+    for m in re.finditer(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', dump_ui()):
+        _last = max(_last, int(m.group(4)))
+    log("settings last row bottom=%d screen height=%d" % (_last, _sh))
+    _clears = _last <= _sh - 80
+    log("settings last row clears dock: %s" % _clears)
+    if not _clears:
+        log("FAILED: settings last row is hidden behind the dock")
+        with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+            f.write("
+".join(report) + "
+")
+        sys.exit(1)
 
     # update centre shot (scroll a little so the row is on screen)
     for _ in range(2):

@@ -155,7 +155,7 @@ fun DetailScreen(
                 val safeTitle = shown.title.replace(Regex("[^A-Za-z0-9]+"), "_").trim('_').ifBlank { "movie" }
                 val episodeTag = if (isSeries) "_S${request.se}E${request.ep}" else ""
                 val fileName = "${safeTitle}${episodeTag}_${stream.label.replace(" ", "_")}.mp4"
-                if (manager.enqueue(stream.url, fileName) != null) {
+                if (manager.enqueue(stream.url, fileName, posterUrl = shown.posterUrl) != null) {
                     Toast.makeText(context, "Download started: $fileName", Toast.LENGTH_SHORT).show()
                 } else {
                     Toast.makeText(context, "That download is already in the queue.", Toast.LENGTH_SHORT).show()

@@ -13,7 +13,7 @@ class DownloadQueue(
 
     fun findByUrl(url: String): DownloadJob? = synchronized(lock) { jobs.firstOrNull { it.url == url } }
 
-    fun enqueue(url: String, fileName: String, destinationDir: String): DownloadJob? {
+    fun enqueue(url: String, fileName: String, destinationDir: String, posterUrl: String = ""): DownloadJob? {
         synchronized(lock) {
             val existing = jobs.firstOrNull { it.url == url && !it.isFinished }
             if (existing != null) return null // duplicate
@@ -22,6 +22,7 @@ class DownloadQueue(
                 url = url,
                 fileName = fileName,
                 destinationDir = destinationDir,
+                posterUrl = posterUrl,
                 maxAttempts = maxAttempts
             )
             jobs.add(job)

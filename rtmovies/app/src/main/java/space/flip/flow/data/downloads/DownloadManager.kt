@@ -41,8 +41,8 @@ class DownloadManager(
     }
     fun downloadDir(): File = dir
 
-    fun enqueue(url: String, fileName: String): DownloadJob? {
-        val job = queue.enqueue(url, fileName, dir.absolutePath) ?: run { duplicatesSkipped++; return null }
+    fun enqueue(url: String, fileName: String, posterUrl: String = ""): DownloadJob? {
+        val job = queue.enqueue(url, fileName, dir.absolutePath, posterUrl) ?: run { duplicatesSkipped++; return null }
         kick()
         return job
     }

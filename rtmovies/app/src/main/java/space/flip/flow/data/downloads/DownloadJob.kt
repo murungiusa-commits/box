@@ -5,6 +5,7 @@ data class DownloadJob(
     val url: String,
     val fileName: String,
     val destinationDir: String,
+    val posterUrl: String = "",
     val totalBytes: Long = 0L,
     val downloadedBytes: Long = 0L,
     val state: DownloadState = DownloadState.QUEUED,
