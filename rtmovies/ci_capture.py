@@ -168,9 +168,14 @@ def main():
     tap_desc("Search")
     time.sleep(1)
     if tap_text("Search movies, series...", prefix=True):
-        sh("input", "text", "Emily%sin%sParis")
         time.sleep(1)
-        wait_for_text("Emily in Paris", tries=25, prefix=True)
+        sh("input", "text", "Emily")
+        time.sleep(1.5)
+        search_ok = wait_for_text("Emily in Paris", tries=40, prefix=True)
+        if not search_ok:
+            sxml = dump_ui()
+            log("search screen texts: " + str(re.findall(r'text="([^"]+)"', sxml)[:40]))
+        time.sleep(0.5)
     shot("07-search.png")
 
     # Skip the search field at the top: tap the result card below it.
@@ -245,6 +250,21 @@ def main():
     tap_text("Settings")
     time.sleep(1)
 
+    # diagnostics shot (a couple of scrolls down shows Updates/Diagnostics)
+    for _ in range(2):
+        sh("input", "swipe", "540", "1800", "540", "900", "250")
+        time.sleep(0.3)
+    tap_text("Source diagnostics")
+    wait_for_text("Diagnostics", tries=8)
+    time.sleep(1)
+    if tap_text("Full URL hidden", prefix=True):
+        time.sleep(0.5)
+    shot("15-diagnostics.png")
+    tap_desc("Back")
+    time.sleep(1)
+    tap_text("Settings")
+    time.sleep(1)
+
     # notifications section
     for _ in range(7):
         sh("input", "swipe", "540", "1900", "540", "600", "250")
@@ -258,19 +278,6 @@ def main():
     tap_text("Cancel")
     time.sleep(1)
 
-    # diagnostics shot (scroll back up and open it)
-    for _ in range(8):
-        sh("input", "swipe", "540", "600", "540", "1900", "250")
-        time.sleep(0.25)
-    time.sleep(1)
-    tap_text("Source diagnostics")
-    wait_for_text("Diagnostics", tries=8)
-    time.sleep(1)
-    if tap_text("Full URL hidden", prefix=True):
-        time.sleep(0.5)
-    shot("15-diagnostics.png")
-    tap_desc("Back")
-    time.sleep(1)
 
     # downloads stats and backup
     tap_text("Downloads")
