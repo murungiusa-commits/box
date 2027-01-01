@@ -1,5 +1,6 @@
 starting capture
-captured 01-splash.png (147197 bytes)
+captured 01-splash.png (1701109 bytes)
+splash gold count=106690 centroid=(528,1448) screen centre=(540,1200)
 splash badge pixels found: False
 splash RT text contrast: False
 FAILED: splash badge is not visible
