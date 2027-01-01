@@ -228,7 +228,8 @@ def main():
             time.sleep(0.5)
         if xml is None:
             xml = dump_ui()
-        log("controls visible before landscape shot: " + str('text="Fit"' in xml))
+        log("controls visible before landscape shot: " + str(controls_visible(xml)))
+        log("landscape control texts: " + str(re.findall(r'text="([^"]+)"', xml)[:80]))
         if not check_next_chip_inside(xml):
             log("CHIP_ROW_FAIL: landscape chip row does not fit")
         shot("06-player-landscape.png")
