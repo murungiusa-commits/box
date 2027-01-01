@@ -34,9 +34,13 @@ fun SplashScreen(onFinished: () -> Unit) {
     val context = LocalContext.current
     DisposableEffect(Unit) {
         val window = (context as? Activity)?.window
+        window?.let { WindowCompat.setDecorFitsSystemWindows(it, false) }
         val controller = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
         controller?.hide(WindowInsetsCompat.Type.statusBars())
-        onDispose { controller?.show(WindowInsetsCompat.Type.statusBars()) }
+        onDispose {
+            window?.let { WindowCompat.setDecorFitsSystemWindows(it, true) }
+            controller?.show(WindowInsetsCompat.Type.statusBars())
+        }
     }
     LaunchedEffect(Unit) {
         scale.animateTo(1f, animationSpec = tween(600))
