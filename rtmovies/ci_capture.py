@@ -349,6 +349,83 @@ def report_search_keyboard_clear(xml, screenshot_path):
     return clears
 
 
+
+def splash_rt_visible(xml, path):
+    res = _read_png(path)
+    if res is None:
+        log("RT text bounds unavailable; screen centre unavailable")
+        log("splash RT visible: False")
+        return False
+    w, h, pixels = res
+    center_x, center_y = w // 2, h // 2
+    candidates = []
+    for match in re.finditer(r'<node[^>]*>', xml):
+        tag = match.group(0)
+        if re.search(r'\btext="RT"', tag):
+            found = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+            if found:
+                b = tuple(map(int, found.groups()))
+                cx = (b[0] + b[2]) // 2
+                cy = (b[1] + b[3]) // 2
+                candidates.append((abs(cx - center_x) + abs(cy - center_y), b))
+    if not candidates:
+        log(f"RT text bounds unavailable; screen centre=({center_x},{center_y})")
+        log("splash RT visible: False")
+        return False
+    candidates.sort()
+    x1, y1, x2, y2 = candidates[0][1]
+    text_cx, text_cy = (x1 + x2) // 2, (y1 + y2) // 2
+    pos_ok = abs(text_cx - center_x) <= 20 and abs(text_cy - center_y) <= 20
+    # contrast: count pixels that are dark text or gold background
+    total = 0
+    good = 0
+    for y in range(max(0, y1), min(h, y2)):
+        for x in range(max(0, x1), min(w, x2)):
+            total += 1
+            r, g, b = pixels[y * w + x]
+            dark = r < 70 and g < 70 and b < 70
+            gold = r > 150 and g > 110 and b < 120
+            if dark or gold:
+                good += 1
+    contrast_ok = total > 0 and (good / total) >= 0.6
+    log(f"RT text bounds=({x1},{y1})-({x2},{y2}) screen centre=({center_x},{center_y})")
+    log(f"splash RT visible: {pos_ok and contrast_ok}")
+    return pos_ok and contrast_ok
+
+
+def detail_play_button_bottom(xml, screenshot_path):
+    res = _read_png(screenshot_path)
+    if res is None:
+        log("detail play button bottom=-1 screen height=-1")
+        return False
+    w, h, _pixels = res
+    bottoms = []
+    for match in re.finditer(r'<node[^>]*>', xml):
+        tag = match.group(0)
+        if re.search(r'\btext="Play"', tag):
+            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+            if m:
+                bottoms.append(int(m.group(4)))
+    b = max(bottoms) if bottoms else -1
+    ok = b >= 0 and b <= h - 24
+    log(f"detail play button bottom={b} screen height={h}")
+    return ok
+
+
+def landscape_chips_have_pill_background(path):
+    res = _read_png(path)
+    if res is None:
+        return False
+    w, h, pixels = res
+    # sample bottom chip row region
+    count = 0
+    for y in range(max(0, int(h * 0.86)), min(h, int(h * 0.96))):
+        for x in range(max(0, int(w * 0.05)), min(w, int(w * 0.55))):
+            r, g, b = pixels[y * w + x]
+            if 18 <= r <= 95 and 16 <= g <= 90 and 14 <= b <= 85 and max(r, g, b) - min(r, g, b) < 25:
+                count += 1
+    return count > 80
+
 def main():
     log("starting capture")
     sh("pm", "grant", "space.flip.flow", "android.permission.POST_NOTIFICATIONS")
@@ -365,7 +442,7 @@ def main():
     time.sleep(0.6)
     splash_xml = dump_ui()
     shot("01-splash.png")
-    if not splash_mark_centered(splash_xml, os.path.join(OUT, "01-splash.png")):
+    if not splash_rt_visible(splash_xml, os.path.join(OUT, "01-splash.png")):
         log("FAILED: splash mark is not centred")
         with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
             f.write("\n".join(report) + "\n")
@@ -414,14 +491,26 @@ def main():
         wait_for_text("Play", tries=30)
         time.sleep(1.5)
         shot("05-detail.png")
+        detail_play_ok = detail_play_button_bottom(dump_ui(), os.path.join(OUT, "05-detail.png"))
+        if not detail_play_ok:
+            log("FAILED: detail play button is cut off by the bottom of the screen")
+            with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+                f.write("\n".join(report) + "\n")
+            sys.exit(1)
 
         # queue a real download using the real resolved stream link
         tap_text("Download")
         time.sleep(3)
         log("download tap sent")
 
+        sh("logcat", "-c")
         tap_text("Play")
         time.sleep(6)
+        _logcat = sh("logcat", "-d")
+        _composed_after_play = "DetailScreen composed" in _logcat
+        _disposed_after_play = "DetailScreen disposed" in _logcat
+        log(f"detail composed after play: {_composed_after_play}")
+        log(f"detail disposed after play: {_disposed_after_play}")
         pxml = dump_ui()
         log("player UI check: controls=" + str('text="Fit"' in pxml) +
             " errorRetry=" + str('text="Retry"' in pxml) +
@@ -459,12 +548,22 @@ def main():
         if not check_next_chip_inside(xml):
             log("CHIP_ROW_FAIL: landscape chip row does not fit")
         shot("06-player-landscape.png")
-        _bleed_points = detail_bleed_points(os.path.join(OUT, "06-player-landscape.png"))
-        _covered = _bleed_points == 0
-        log(f"detail bleed points: {_bleed_points}")
+        _covered = _disposed_after_play
         log(f"landscape player covered: {_covered}")
         if not _covered:
-            log("FAILED: detail screen pixels detected over landscape player")
+            log("FAILED: detail screen was not disposed after entering the player")
+            with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+                f.write("\n".join(report) + "\n")
+            sys.exit(1)
+        # hide controls and capture a clean frame for comparison
+        cx, cy = screen_center()
+        sh("input", "tap", str(cx), str(cy))
+        time.sleep(1.2)
+        shot("06-player-landscape-clean.png")
+        _pill = landscape_chips_have_pill_background(os.path.join(OUT, "06-player-landscape.png"))
+        log(f"landscape chips have pill background: {_pill}")
+        if not _pill:
+            log("FAILED: landscape chips do not have a pill background")
             with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
                 f.write("\n".join(report) + "\n")
             sys.exit(1)

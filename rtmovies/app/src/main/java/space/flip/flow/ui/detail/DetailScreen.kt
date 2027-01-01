@@ -32,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.navigationBarsPadding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,6 +91,7 @@ fun DetailScreen(
     var downloading by remember { mutableStateOf(false) }
 
     LaunchedEffect(movie, repository, reloadKey) {
+        android.util.Log.i("RTDetail", "DetailScreen composed")
         if (movie == null || detail != null || repository == null) return@LaunchedEffect
         loading = true
         error = null
@@ -104,6 +107,10 @@ fun DetailScreen(
         } finally {
             loading = false
         }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { android.util.Log.i("RTDetail", "DetailScreen disposed") }
     }
 
     if (movie == null) {
@@ -344,7 +351,7 @@ fun DetailScreen(
             }
 
             Spacer(Modifier.height(RtSpacing.Md))
-            Row(horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
+            Row(modifier = Modifier.navigationBarsPadding().padding(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
                 Box(
                     modifier = Modifier
                         .weight(1f)

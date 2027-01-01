@@ -60,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
@@ -483,7 +484,15 @@ fun PlayerScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
-                    IconButton(onClick = { seekBy(-10_000L) }, modifier = Modifier.size(56.dp).testTag("seek_back")) {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(RtColors.PillDark.copy(alpha = 0.8f))
+                            .pressClickable(onClick = { seekBy(-10_000L) })
+                            .testTag("seek_back"),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Text("«10", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                     val badgeInteraction = remember { MutableInteractionSource() }
@@ -665,10 +674,11 @@ fun PlayerScreen(
 private fun Chip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(Color.White.copy(alpha = 0.15f))
+            .clip(RoundedCornerShape(50))
+            .background(RtColors.PillDark.copy(alpha = 0.8f))
             .pressClickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 3.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center
     ) {
         Text(text = text, color = Color.White, fontSize = 10.sp, maxLines = 1)
     }
