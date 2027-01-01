@@ -67,6 +67,13 @@ def wait_for_text(label, tries=20, prefix=False):
         time.sleep(0.5)
     return False
 
+def expect_screen(screen, label, prefix=False):
+    if not wait_for_text(label, tries=20, prefix=prefix):
+        log("FAILED: expected %s screen (text '%s' not found)" % (screen, label))
+        with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+            f.write("\n".join(report) + "\n")
+        sys.exit(1)
+
 
 def tap_text(label, prefix=False, min_y=0):
     for _ in range(10):
@@ -690,13 +697,19 @@ def main():
         cx, cy = screen_center()
         sh("input", "tap", str(cx), str(cy))
         time.sleep(1.2)
-        tap_desc("Back")
+        if not tap_desc("Back"):
+            sh("input", "keyevent", "4")
+            time.sleep(1.5)
         sh("settings", "put", "system", "user_rotation", "0")
         sh("settings", "put", "system", "accelerometer_rotation", "0")
         sh("wm", "user-rotation", "lock", "0")
         time.sleep(1.5)
+        expect_screen("detail", "Play")
         # detail back to shell
-        tap_desc("Back")
+        if not tap_desc("Back"):
+            sh("input", "keyevent", "4")
+            time.sleep(1.5)
+        expect_screen("home", "Movies")
     else:
         log("SOURCE_UNAVAILABLE: search did not return Emily in Paris; detail/player shots skipped")
         tap_desc("Back")
@@ -705,12 +718,14 @@ def main():
     # downloads
     tap_text("Downloads")
     time.sleep(1)
+    expect_screen("downloads", "Downloads")
     shot("03-downloads.png")
     tap_text("Cancel")
 
     # settings
     tap_text("Settings")
     time.sleep(1)
+    expect_screen("settings", "Settings")
     shot("04-settings.png")
 
     # update centre shot (scroll a little so the row is on screen)
@@ -719,6 +734,7 @@ def main():
         time.sleep(0.3)
     tap_text("Update centre")
     wait_for_text("This install", tries=10)
+    expect_screen("update centre", "This install", prefix=True)
     time.sleep(2.5)
     shot("14-update-centre.png")
     tap_text("Close")
@@ -732,6 +748,7 @@ def main():
         time.sleep(0.3)
     tap_text("Source diagnostics")
     wait_for_text("Diagnostics", tries=8)
+    expect_screen("diagnostics", "Diagnostics")
     time.sleep(1)
     if tap_text("Full URL hidden", prefix=True):
         time.sleep(0.5)
@@ -746,10 +763,12 @@ def main():
         sh("input", "swipe", "540", "1900", "540", "600", "250")
         time.sleep(0.3)
     time.sleep(1)
+    expect_screen("notifications", "Notifications")
     shot("12-notifications.png")
 
     # quiet hours picker
     tap_text("Quiet hours start")
+    expect_screen("quiet hours", "Cancel")
     shot("13-quiet-hours.png")
     tap_text("Cancel")
     time.sleep(1)
@@ -759,9 +778,11 @@ def main():
     tap_text("Downloads")
     tap_text("Stats")
     time.sleep(1)
+    expect_screen("stats", "Stats")
     shot("08-stats.png")
     tap_text("Backup")
     time.sleep(1)
+    expect_screen("backup", "Backup")
     shot("09-backup.png")
     tap_text("Close")
     time.sleep(1)
@@ -769,6 +790,7 @@ def main():
     # watch stats
     tap_text("Your space")
     time.sleep(1)
+    expect_screen("watch stats", "Your space")
     shot("10-watch-stats.png")
     for _ in range(3):
         sh("input", "swipe", "540", "1900", "540", "600", "300")

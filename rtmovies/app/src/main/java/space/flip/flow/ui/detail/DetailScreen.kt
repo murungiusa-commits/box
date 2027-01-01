@@ -25,9 +25,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -186,6 +188,14 @@ fun DetailScreen(
                     fallbackText = shown.title,
                     modifier = Modifier.fillMaxSize()
                 )
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(RtSpacing.Sm)
+                ) {
+                    Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = RtColors.PaleGold)
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -369,6 +379,7 @@ fun DetailScreen(
         ) {
             Row(
                 modifier = Modifier
+                    .background(RtColors.DarkBackground)
                     .navigationBarsPadding()
                     .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Md)
                     .testTag("detail_buttons"),
