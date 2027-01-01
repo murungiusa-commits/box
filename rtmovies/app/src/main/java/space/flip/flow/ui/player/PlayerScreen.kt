@@ -302,7 +302,8 @@ fun PlayerScreen(
         }
     }
 
-    var controlsVisible by remember { mutableStateOf(true) }
+    val controlsVisibleState = remember { mutableStateOf(true) }
+    var controlsVisible by controlsVisibleState
     LaunchedEffect(controlsVisible, state.playing) {
         if (controlsVisible && state.playing) {
             delay(12000)
@@ -333,6 +334,11 @@ fun PlayerScreen(
                     useController = false
                     resizeMode = if (holder.state.value.fit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     setEnableComposeSurfaceSyncWorkaround(true)
+                    setOnClickListener {
+                        if (!holder.state.value.locked) {
+                            controlsVisibleState.value = !controlsVisibleState.value
+                        }
+                    }
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -344,17 +350,6 @@ fun PlayerScreen(
                 view.resizeMode = if (state.fit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
             },
             modifier = Modifier.fillMaxSize()
-        )
-
-        // Transparent tap layer above the video so a tap can always show/hide controls.
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    detectTapGestures(onTap = {
-                        if (!holder.state.value.locked) controlsVisible = !controlsVisible
-                    })
-                }
         )
 
         if (state.buffering || loading) {
