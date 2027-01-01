@@ -170,8 +170,12 @@ fun DetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RtColors.DarkBackground)
-            .verticalScroll(rememberScrollState())
     ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -351,37 +355,6 @@ fun DetailScreen(
             }
 
             Spacer(Modifier.height(RtSpacing.Md))
-            Row(modifier = Modifier.navigationBarsPadding().padding(bottom = 48.dp), horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(RtRadii.Pill))
-                        .background(if (loading) RtColors.MutedGold else RtColors.PaleGold)
-                        .pressClickable(onClick = { if (!loading && detail != null) onPlay(request) })
-                        .testTag("detail_play")
-                        .padding(vertical = RtSpacing.Md),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Play", color = RtColors.DarkBackground, fontWeight = FontWeight.Bold)
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(RtRadii.Pill))
-                        .background(RtColors.DarkGold)
-                        .pressClickable(onClick = { if (!downloading && detail != null && downloadManager != null && repository != null) startDownload() })
-                        .padding(vertical = RtSpacing.Md),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if (downloading) "Resolving..." else "Download",
-                        color = RtColors.PaleGold,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
             Spacer(Modifier.height(RtSpacing.Md))
             Text(text = "Synopsis", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(RtSpacing.Xs))
@@ -424,7 +397,43 @@ fun DetailScreen(
 
             Spacer(Modifier.height(RtSpacing.Lg))
         }
+        Row(
+            modifier = Modifier
+                .navigationBarsPadding()
+                .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Md),
+            horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(RtRadii.Pill))
+                    .background(if (loading) RtColors.MutedGold else RtColors.PaleGold)
+                    .pressClickable(onClick = { if (!loading && detail != null) onPlay(request) })
+                    .testTag("detail_play")
+                    .padding(vertical = RtSpacing.Md),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("Play", color = RtColors.DarkBackground, fontWeight = FontWeight.Bold)
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(RtRadii.Pill))
+                    .background(RtColors.DarkGold)
+                    .pressClickable(onClick = { if (!downloading && detail != null && downloadManager != null && repository != null) startDownload() })
+                    .padding(vertical = RtSpacing.Md),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (downloading) "Resolving..." else "Download",
+                    color = RtColors.PaleGold,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
     }
+}
+
 }
 
 @Composable

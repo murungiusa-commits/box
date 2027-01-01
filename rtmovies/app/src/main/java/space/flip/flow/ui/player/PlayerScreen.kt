@@ -648,10 +648,10 @@ fun PlayerScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) { ChipRowContent() }
                     } else {
-                        FlowRow(
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) { ChipRowContent() }
                     }
                 }
@@ -677,10 +677,10 @@ private fun Chip(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
             .clip(RoundedCornerShape(50))
             .background(RtColors.PillDark.copy(alpha = 0.8f))
             .pressClickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = text, color = Color.White, fontSize = 10.sp, maxLines = 1)
+        Text(text = text, color = Color.White, fontSize = 9.sp, maxLines = 1)
     }
 }
 

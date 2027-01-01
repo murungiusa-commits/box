@@ -77,8 +77,10 @@ fun UpdateGateScreen(
 @Composable
 fun ScallopedBadge(size: Int, color: Color) {
     androidx.compose.foundation.Canvas(modifier = Modifier.size(size.dp)) {
-        val center = androidx.compose.ui.geometry.Offset(size / 2f, size / 2f)
-        val r = size / 2f
+        val w = this.size.width
+        val h = this.size.height
+        val center = androidx.compose.ui.geometry.Offset(w / 2f, h / 2f)
+        val r = minOf(w, h) / 2f
         for (i in 0 until 12) {
             val a = Math.toRadians((i * 30).toDouble())
             val bx = center.x + kotlin.math.cos(a).toFloat() * (r * 0.72f)

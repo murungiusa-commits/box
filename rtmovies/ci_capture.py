@@ -399,13 +399,36 @@ def detail_play_button_bottom(xml, screenshot_path):
         log("detail play button bottom=-1 screen height=-1")
         return False
     w, h, _pixels = res
+    try:
+        import xml.etree.ElementTree as ET
+        root = ET.fromstring(xml)
+    except Exception:
+        root = None
     bottoms = []
-    for match in re.finditer(r'<node[^>]*>', xml):
-        tag = match.group(0)
-        if re.search(r'\btext="Play"', tag):
-            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
-            if m:
-                bottoms.append(int(m.group(4)))
+    if root is not None:
+        for el in root.iter():
+            if el.get("text") == "Play":
+                candidates = [cand for cand in root.iter() if el in list(cand)]
+                if candidates:
+                    def _area(c):
+                        m = re.search(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', c.get("bounds", ""))
+                        if not m:
+                            return 10**9
+                        x1,y1,x2,y2 = map(int, m.groups())
+                        return (x2-x1)*(y2-y1)
+                    target = min(candidates, key=_area)
+                else:
+                    target = el
+                m = re.search(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', target.get("bounds", ""))
+                if m:
+                    bottoms.append(int(m.group(4)))
+    if not bottoms:
+        for match in re.finditer(r'<node[^>]*>', xml):
+            tag = match.group(0)
+            if re.search(r'\btext="Play"', tag):
+                m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+                if m:
+                    bottoms.append(int(m.group(4)))
     b = max(bottoms) if bottoms else -1
     ok = b >= 0 and b <= h - 56
     log(f"detail play button bottom={b} screen height={h}")
@@ -433,14 +456,29 @@ def splash_badge_pixels_found(path):
         log("splash badge pixels found: False")
         return False
     w, h, pixels = res
-    cx, cy = w // 2, h // 2
-    gold = 0
-    for y in range(max(0, cy - 60), min(h, cy + 60)):
-        for x in range(max(0, cx - 60), min(w, cx + 60)):
+    gold_xs = []
+    gold_ys = []
+    min_x = min_y = 10**9
+    max_x = max_y = -1
+    for y in range(h):
+        for x in range(w):
             r, g, b = pixels[y * w + x]
             if r > 150 and g > 110 and b < 120:
-                gold += 1
-    ok = gold >= 500
+                gold_xs.append(x)
+                gold_ys.append(y)
+                min_x = min(min_x, x)
+                max_x = max(max_x, x)
+                min_y = min(min_y, y)
+                max_y = max(max_y, y)
+    if not gold_xs:
+        log("splash badge pixels found: False")
+        return False
+    cx = sum(gold_xs) // len(gold_xs)
+    cy = sum(gold_ys) // len(gold_ys)
+    width = max_x - min_x + 1
+    centroid_ok = abs(cx - 540) <= 40 and abs(cy - 1150) <= 40
+    size_ok = 370 <= width <= 400
+    ok = centroid_ok and size_ok
     log(f"splash badge pixels found: {ok}")
     return ok
 
@@ -479,6 +517,21 @@ def screen_size(path):
         return 2400, 1080
     w, h, _ = res
     return w, h
+
+
+def portrait_chip_row_single_line(xml):
+    tops = []
+    for label in ("1.0x", "Lock"):
+        for match in re.finditer(r'<node[^>]*>', xml):
+            tag = match.group(0)
+            if re.search(r'\btext="%s"' % re.escape(label), tag):
+                m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+                if m:
+                    tops.append(int(m.group(2)))
+                    break
+    if len(tops) < 2:
+        return False
+    return abs(tops[0] - tops[1]) <= 8
 
 def main():
     log("starting capture")
@@ -579,6 +632,13 @@ def main():
             " errorRetry=" + str('text="Retry"' in pxml) +
             " noStream=" + str('text="No stream for this title."' in pxml))
         shot("06-player.png")
+        _portrait_single = portrait_chip_row_single_line(dump_ui())
+        log(f"portrait chip row single line: {_portrait_single}")
+        if not _portrait_single:
+            log("FAILED: portrait chip row wraps")
+            with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+                f.write("\n".join(report) + "\n")
+            sys.exit(1)
         _black = portrait_video_area_is_black(os.path.join(OUT, "06-player.png"))
         log(f"portrait video area is black: {_black}")
         if _black:
