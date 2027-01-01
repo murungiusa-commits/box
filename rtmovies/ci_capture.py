@@ -763,13 +763,23 @@ def main():
     shot("04-settings.png")
     _sh = screen_size(os.path.join(OUT, "04-settings.png"))[1]
     _ui = dump_ui()
-    # find nodes with bottom near screen bottom
-    _nodes = re.findall(r'text="([^"]*)"\s+resource-id="([^"]*)"\s+class="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', _ui)
-    _bottoms = sorted(set(int(m[7]) for m in _nodes))
-    log("settings bottom values: " + ", ".join(str(b) for b in _bottoms[-8:]))
-    # exclude the dock: the node whose text contains Movies and spans full width
-    _candidates = [int(m[7]) for m in _nodes if not ("Movies" in m[0] or "Music" in m[0])]
-    _last = max(_candidates) if _candidates else 0
+    _max_bottom = 0
+    for _nm in re.finditer(r'<node\b[^>]*>', _ui):
+        _tag = _nm.group(0)
+        _bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', _tag)
+        if not _bm:
+            continue
+        _l, _t, _r, _b = int(_bm.group(1)), int(_bm.group(2)), int(_bm.group(3)), int(_bm.group(4))
+        _txtm = re.search(r'text="([^"]*)"', _tag)
+        _txt = _txtm.group(1) if _txtm else ""
+        # skip the bottom dock: full-width node sitting at the very bottom
+        if _l == 0 and _r >= _sh // 2 and _b == _sh and (_b - _t) <= 120:
+            continue
+        if ("Movies" in _txt or "Music" in _txt) and _b == _sh:
+            continue
+        if _b > _max_bottom:
+            _max_bottom = _b
+    _last = _max_bottom
     log("settings last content bottom=%d screen height=%d" % (_last, _sh))
     _clears = _last <= _sh - 80
     log("settings last row clears dock: %s" % _clears)
