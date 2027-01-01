@@ -1,19 +1,6 @@
 starting capture
-captured 01-splash.png (38888 bytes)
-splash badge debug: centroid=(540,1170) width=381 gold=102164
-splash badge pixels found: True
-splash RT text contrast: True
-captured 02-shell.png (1701457 bytes)
-tapped text Music
-captured 11-music.png (74055 bytes)
-tapped text Movies
-tapped desc Search
-tapped text Search movies, series...
-captured 07-search.png (590259 bytes)
-search last result bottom=550 keyboard top=1517
-search last row clears keyboard: True
-tapped text Emily in Paris
-captured 05-detail.png (1111748 bytes)
-detail play debug nodes: 0
-detail play button bottom=-1 screen height=2400
-FAILED: detail play button is cut off by the bottom of the screen
+captured 01-splash.png (1701711 bytes)
+splash badge debug: centroid=(528,1448) width=1048 gold=106690
+splash badge pixels found: False
+splash RT text contrast: False
+FAILED: splash badge is not visible
