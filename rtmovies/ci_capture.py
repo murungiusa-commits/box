@@ -404,14 +404,10 @@ def detail_play_button_bottom(xml, screenshot_path):
         root = ET.fromstring(xml)
     except Exception:
         root = None
-    debug_tags = []
-    for match in re.finditer(r'<node[^>]*>', xml):
-        tag = match.group(0)
-        if "Play" in tag:
-            debug_tags.append(tag[:120])
-    log("detail play debug nodes: " + str(len(debug_tags)))
-    if debug_tags:
-        log("detail play debug sample: " + debug_tags[0])
+    log("detail xml len: " + str(len(xml)))
+    log("detail has Play substring: " + str("Play" in xml))
+    texts = re.findall(r'text="([^"]*)"', xml)
+    log("detail text samples: " + str(texts[:25]))
     bottoms = []
     # Prefer a node that exposes the Play label and has bounds.
     for match in re.finditer(r'<node[^>]*>', xml):
