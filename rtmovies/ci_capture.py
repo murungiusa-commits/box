@@ -274,14 +274,19 @@ def splash_mark_centered(xml, path):
         return False
     w, h, _pixels = res
     center_x, center_y = w // 2, h // 2
-    bounds = None
+    candidates = []
     for match in re.finditer(r'<node[^>]*>', xml):
         tag = match.group(0)
         if re.search(r'\btext="RT"', tag):
             found = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
             if found:
-                bounds = tuple(map(int, found.groups()))
-                break
+                b = tuple(map(int, found.groups()))
+                cx = (b[0] + b[2]) // 2
+                cy = (b[1] + b[3]) // 2
+                candidates.append((abs(cx - center_x) + abs(cy - center_y), b))
+    if candidates:
+        candidates.sort()
+        bounds = candidates[0][1]
     if bounds is None:
         log(f"RT text bounds unavailable; screen centre=({center_x},{center_y})")
         return False
