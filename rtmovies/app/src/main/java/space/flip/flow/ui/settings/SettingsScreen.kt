@@ -61,6 +61,7 @@ import space.flip.flow.notifications.QuietHours
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
+import space.flip.flow.BuildConfig
 
 @Composable
 fun SettingsScreen(
@@ -211,16 +212,18 @@ fun SettingsScreen(
             )
         }
 
-        Spacer(Modifier.height(RtSpacing.Lg))
+        if (BuildConfig.DEBUG) {
+            Spacer(Modifier.height(RtSpacing.Lg))
 
-        SectionHeader("Diagnostics")
-        SettingsCard {
-            ChevronRow(
-                icon = Icons.Filled.Info,
-                title = "Source diagnostics",
-                subtitle = "Last login, search, play info and stream URL result",
-                onClick = onOpenDiagnostics
-            )
+            SectionHeader("Diagnostics")
+            SettingsCard {
+                ChevronRow(
+                    icon = Icons.Filled.Info,
+                    title = "Source diagnostics",
+                    subtitle = "Last login, search, play info and stream URL result",
+                    onClick = onOpenDiagnostics
+                )
+            }
         }
 
         Spacer(Modifier.height(RtSpacing.Lg))

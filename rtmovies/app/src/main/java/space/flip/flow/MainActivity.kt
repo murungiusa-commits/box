@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
                                 force = false,
                                 onClose = { screen = AppScreen.Shell }
                             )
-                            AppScreen.Diagnostics -> DiagnosticsScreen(onBack = { screen = AppScreen.Shell })
+                            AppScreen.Diagnostics -> if (BuildConfig.DEBUG) DiagnosticsScreen(onBack = { screen = AppScreen.Shell }) else { screen = AppScreen.Shell }
                         }
                     }
                     if (!splashFinished || !updateChecked) {

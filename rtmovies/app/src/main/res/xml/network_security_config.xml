@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config>
+        <domain includeSubdomains="true">h5-api.aoneroom.com</domain>
+        <domain includeSubdomains="true">api.lookr.cloud</domain>
+        <pin-set expiration="2027-08-01">
+            <pin digest="SHA-256">nc5us5bF5qtsRvw6oWnV5XRw+KhEEwrMuS4uHrIJqmE=</pin>
+            <pin digest="SHA-256">gxeKFFaZ2HFJIsTdTjEl6nVo3ckTCX+qzRMqb9Xoa1w=</pin>
+            <pin digest="SHA-256">XXIxn4VKENegq+sW8Ta6tulzo3BFBcSpgQ4ZdBwLdAg=</pin>
+            <pin digest="SHA-256">mySUJCQH0F8sT4UxrtcCo1T+VVJTTxIgq1eyf5wqbAs=</pin>
+        </pin-set>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

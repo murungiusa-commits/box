@@ -323,8 +323,18 @@ fun PlayerScreen(
         if (landscape) {
             controller?.hide(WindowInsetsCompat.Type.statusBars())
             controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                window?.attributes = window?.attributes?.apply {
+                    layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
         } else {
             controller?.show(WindowInsetsCompat.Type.statusBars())
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                window?.attributes = window?.attributes?.apply {
+                    layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+                }
+            }
         }
         onDispose {
             controller?.show(WindowInsetsCompat.Type.statusBars())
@@ -360,6 +370,8 @@ fun PlayerScreen(
                         }
                     }
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
+                    fitsSystemWindows = false
+                    setPadding(0, 0, 0, 0)
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT
@@ -572,6 +584,7 @@ fun PlayerScreen(
                                 }
                             }
                         )
+                        Chip(text = "Next", onClick = { onNext?.invoke() }, modifier = Modifier.testTag("chip_next"))
                         Chip(text = if (effectiveFit) "Fit" else "Fill", onClick = {
                             if (landscape && !fitExplicitlySet) {
                                 fitExplicitlySet = true
@@ -581,7 +594,6 @@ fun PlayerScreen(
                             }
                         })
                         Chip(text = "Lock", onClick = { holder.lock() })
-                        Chip(text = "Next", onClick = { onNext?.invoke() }, modifier = Modifier.testTag("chip_next"))
                     }
                 }
             }
@@ -606,7 +618,7 @@ private fun Chip(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
             .clip(RoundedCornerShape(20.dp))
             .background(Color.White.copy(alpha = 0.15f))
             .clickable { onClick() }
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .padding(horizontal = 6.dp, vertical = 5.dp)
     ) {
         Text(text = text, color = Color.White, fontSize = 11.sp, maxLines = 1)
     }
