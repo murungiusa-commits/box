@@ -635,13 +635,14 @@ def main():
             " errorRetry=" + str('text="Retry"' in pxml) +
             " noStream=" + str('text="No stream for this title."' in pxml))
         shot("06-player.png")
-        _portrait_single = portrait_chip_row_single_line(dump_ui())
+        _portrait_single = portrait_chip_row_single_line(pxml)
         log(f"portrait chip row single line: {_portrait_single}")
-        _pxml = dump_ui()
+        _pxml = pxml
         _descs = sorted(set(re.findall(r'content-desc="([^"]*)"', _pxml)))
         log("player content-descs: " + " | ".join(_descs))
         log("player has seek_back tag: " + str("seek_back" in _pxml))
         log("player has 10>> text: " + str("10»" in _pxml))
+        log("player Fit count: " + str(_pxml.count("Fit")))
         log("player dump snippet: " + _pxml[:400].replace(chr(10), " "))
         _vol = 'content-desc="Volume"' in _pxml
         _back10 = 'content-desc="Back 10 seconds"' in _pxml
