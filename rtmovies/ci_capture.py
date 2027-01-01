@@ -770,6 +770,7 @@ def main():
     _sh = screen_size(os.path.join(OUT, "04-settings.png"))[1]
     _ui = dump_ui()
     _max_bottom = 0
+    _max_tag = ""
     for _nm in re.finditer(r'<node\b[^>]*>', _ui):
         _tag = _nm.group(0)
         _bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', _tag)
@@ -787,6 +788,7 @@ def main():
             continue
         if _b > _max_bottom:
             _max_bottom = _b
+            _max_tag = _tag[:200]
     # debug: log node with max bottom
     _dbg_max = 0
     _dbg_tag = ""
@@ -800,6 +802,7 @@ def main():
             _dbg_max = _b
             _dbg_tag = _tag[:200]
     log("settings dbg max node: " + _dbg_tag)
+    log("settings max filtered node: " + _max_tag)
     _last = _max_bottom
     log("settings last content bottom=%d screen height=%d" % (_last, _sh))
     _clears = _last <= _sh - 80
