@@ -642,9 +642,7 @@ def main():
         if not (_vol and _back10 and _fwd10):
             log("FAILED: player is missing volume pill or circular 10s buttons")
             with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
-                f.write("
-".join(report) + "
-")
+                f.write("\n".join(report) + "\n")
             sys.exit(1)
         if not _portrait_single:
             log("FAILED: portrait chip row wraps")
@@ -759,9 +757,7 @@ def main():
     if not _clears:
         log("FAILED: settings last row is hidden behind the dock")
         with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
-            f.write("
-".join(report) + "
-")
+            f.write("\n".join(report) + "\n")
         sys.exit(1)
 
     # update centre shot (scroll a little so the row is on screen)

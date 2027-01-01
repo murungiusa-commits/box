@@ -184,7 +184,16 @@ jobs:
           adb shell settings put global transition_animation_scale 0.0 || true
           adb shell settings put global animator_duration_scale 0.0 || true
           adb logcat -c || true
-          python3 rtmovies/ci_capture.py || echo "python exited non-zero"
+          python3 rtmovies/ci_capture.py
+          python3 - <<'PY'
+import os, sys
+expected = ["01-splash.png","02-shell.png","03-downloads.png","04-settings.png","05-detail.png","06-player.png","06-player-landscape.png","06-player-landscape-clean.png","07-search.png","08-stats.png","09-backup.png","10-watch-stats.png","10-watch-stats-bottom.png","11-music.png","12-notifications.png","13-quiet-hours.png","14-update-centre.png","15-diagnostics.png"]
+present = [f for f in expected if os.path.exists(os.path.join("screenshots", f))]
+if len(present) < 18:
+    print("FAILED: only %d screenshots" % len(present))
+    sys.exit(1)
+print("all 18 screenshots present")
+PY
           echo '--- ui-report.txt ---'
           cat screenshots/ui-report.txt
           ls -l screenshots/
