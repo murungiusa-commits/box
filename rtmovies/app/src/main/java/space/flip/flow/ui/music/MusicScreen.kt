@@ -20,8 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -182,16 +180,25 @@ private fun PlayerCard() {
             }
         }
         Spacer(Modifier.height(RtSpacing.Sm))
-        Slider(
-            value = if (MusicStateHolder.durationMs > 0) MusicStateHolder.positionMs.toFloat() / MusicStateHolder.durationMs.toFloat() else 0f,
-            onValueChange = {},
-            modifier = Modifier.fillMaxWidth(),
-            colors = SliderDefaults.colors(
-                thumbColor = RtColors.WarmGold,
-                activeTrackColor = RtColors.WarmGold,
-                inactiveTrackColor = RtColors.DarkBackground
-            )
-        )
+        val seekProgress = if (MusicStateHolder.durationMs > 0) {
+            (MusicStateHolder.positionMs.toFloat() / MusicStateHolder.durationMs.toFloat()).coerceIn(0f, 1f)
+        } else 0f
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(RtColors.DarkBackground)
+        ) {
+            if (seekProgress > 0f) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(seekProgress)
+                        .height(8.dp)
+                        .background(RtColors.WarmGold)
+                )
+            }
+        }
         Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
             Box(
                 modifier = Modifier

@@ -138,6 +138,25 @@ def main():
     tap_text("Settings")
     shot("04-settings.png")
 
+    # notifications section
+    for _ in range(6):
+        sh("input", "swipe", "540", "1900", "540", "600", "250")
+        time.sleep(0.3)
+    time.sleep(1)
+    shot("12-notifications.png")
+
+    # quiet hours picker
+    tap_text("Quiet hours start")
+    shot("13-quiet-hours.png")
+    tap_text("Cancel")
+    time.sleep(1)
+
+    # back to top of settings
+    for _ in range(6):
+        sh("input", "swipe", "540", "600", "540", "1900", "250")
+        time.sleep(0.3)
+    time.sleep(1)
+
     # back to shell from settings
     tap_desc("Back")
     time.sleep(1)
@@ -156,6 +175,11 @@ def main():
     # watch stats
     tap_text("Your space")
     shot("10-watch-stats.png")
+    for _ in range(3):
+        sh("input", "swipe", "540", "1900", "540", "600", "300")
+        time.sleep(0.4)
+    time.sleep(1)
+    shot("10-watch-stats-bottom.png")
 
     lc = adb("logcat", "-d")
     with open(os.path.join(OUT, "logcat.txt"), "w") as f:

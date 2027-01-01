@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
@@ -62,7 +63,8 @@ import space.flip.flow.ui.theme.RtSpacing
 fun SettingsScreen(
     downloadManager: DownloadManager,
     onOpenDownloads: () -> Unit = {},
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    onOpenUpdateCentre: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("rt_settings", android.content.Context.MODE_PRIVATE) }
@@ -185,6 +187,18 @@ fun SettingsScreen(
                 title = "Open Downloads",
                 subtitle = "Queue, stats and backup in one place",
                 onClick = onOpenDownloads
+            )
+        }
+
+        Spacer(Modifier.height(RtSpacing.Lg))
+
+        SectionHeader("Updates")
+        SettingsCard {
+            ChevronRow(
+                icon = Icons.Filled.Update,
+                title = "Update centre",
+                subtitle = "Check for a new version and see what changed",
+                onClick = onOpenUpdateCentre
             )
         }
 

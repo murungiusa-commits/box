@@ -27,8 +27,11 @@ import space.flip.flow.ui.search.SearchScreen
 import space.flip.flow.ui.shell.ShellScreen
 import space.flip.flow.ui.splash.SplashScreen
 import space.flip.flow.ui.theme.RTMoviesTheme
-import space.flip.flow.ui.update.UpdateGate
-import space.flip.flow.ui.update.UpdateGateScreen
+import space.flip.flow.ui.update.UpdateCentreScreen
+import space.flip.flow.update.UpdateChecker
+import space.flip.flow.update.UpdateInfo
+import space.flip.flow.update.VersionCompare
+import kotlinx.coroutines.withTimeoutOrNull
 
 
 sealed class AppScreen {
@@ -37,6 +40,7 @@ sealed class AppScreen {
     data class Detail(val movieId: String) : AppScreen()
     data class Player(val movieId: String) : AppScreen()
     object Music : AppScreen()
+    object UpdateCentre : AppScreen()
 }
 
 class MainActivity : ComponentActivity() {
@@ -50,35 +54,36 @@ class MainActivity : ComponentActivity() {
             perms += android.Manifest.permission.READ_EXTERNAL_STORAGE
         }
         if (perms.isNotEmpty()) androidx.core.app.ActivityCompat.requestPermissions(this, perms.toTypedArray(), 0)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-            try {
-                startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
-            } catch (_: Exception) { }
-        }
         setContent {
             RTMoviesTheme {
-                var showSplash by remember { mutableStateOf(true) }
-                val needsUpdate = remember {
-                    UpdateGate.requiresUpdate(
-                        installedVersion = BuildConfig.VERSION_CODE,
-                        requiredVersion = CONFIG_REQUIRED_VERSION
-                    )
-                }
+                var splashFinished by remember { mutableStateOf(false) }
+                var updateChecked by remember { mutableStateOf(false) }
+                var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
                 val catalogue = remember { SampleCatalogue() }
                 LaunchedEffect(catalogue) { NewTitleAlerts.checkCatalogue(this@MainActivity, catalogue.all()) }
                 val downloadManager = remember { space.flip.flow.data.downloads.DownloadManager(this@MainActivity) }
                 var screen by remember { mutableStateOf<AppScreen>(AppScreen.Shell) }
 
-                if (needsUpdate) {
-                    UpdateGateScreen(onUpdateClick = {})
-                } else {
-                    Box(modifier = Modifier.fillMaxSize()) {
+                LaunchedEffect(Unit) {
+                    updateInfo = withTimeoutOrNull(4500L) { UpdateChecker.fetch(CONFIG_UPDATE_URL) }
+                    updateChecked = true
+                }
+
+                val forced = updateInfo?.let {
+                    VersionCompare.isBelowMinimum(BuildConfig.VERSION_CODE, it.minVersionCode)
+                } == true
+
+                Box(modifier = Modifier.fillMaxSize()) {
+                    if (forced) {
+                        UpdateCentreScreen(initialInfo = updateInfo, force = true, onClose = {})
+                    } else {
                         when (val s = screen) {
                             AppScreen.Shell -> ShellScreen(
                                 onSearchClick = { screen = AppScreen.Search },
                                 onMovieClick = { screen = AppScreen.Detail(it) },
                                 onPlayClick = { screen = AppScreen.Player(it) },
                                 onMusicClick = { screen = AppScreen.Music },
+                                onOpenUpdateCentre = { screen = AppScreen.UpdateCentre },
                                 catalogue = catalogue,
                                 downloadManager = downloadManager
                             )
@@ -97,10 +102,15 @@ class MainActivity : ComponentActivity() {
                                 onBack = { screen = AppScreen.Shell }
                             )
                             AppScreen.Music -> MusicScreen(onBackToMovies = { screen = AppScreen.Shell })
+                            AppScreen.UpdateCentre -> UpdateCentreScreen(
+                                initialInfo = updateInfo,
+                                force = false,
+                                onClose = { screen = AppScreen.Shell }
+                            )
                         }
-                        if (showSplash) {
-                            SplashScreen(onFinished = { showSplash = false })
-                        }
+                    }
+                    if (!splashFinished || !updateChecked) {
+                        SplashScreen(onFinished = { splashFinished = true })
                     }
                 }
             }

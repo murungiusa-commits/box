@@ -1,0 +1,11 @@
+{
+  "versionName": "0.0.1",
+  "versionCode": 1,
+  "minVersionCode": 1,
+  "changelog": [
+    "Music mode with Queue and Lyrics tabs.",
+    "Download, new title and quiet hours notifications.",
+    "Update centre with version check and APK install."
+  ],
+  "apkUrl": "https://github.com/murungiusa-commits/box/releases/latest/download/rtmovies.apk"
+}
