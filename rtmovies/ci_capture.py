@@ -321,6 +321,7 @@ def report_search_keyboard_clear(xml, screenshot_path):
             m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
             if m:
                 keyboard_bounds.append(tuple(map(int, m.groups())))
+    log("search title match: " + str(title))
     last_bottom = int(title.group(4)) if title else -1
     keyboard_top = min((b[1] for b in keyboard_bounds), default=-1)
     if keyboard_top < 0:
