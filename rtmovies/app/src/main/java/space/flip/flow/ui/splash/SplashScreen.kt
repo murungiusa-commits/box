@@ -33,6 +33,7 @@ import space.flip.flow.ui.update.ScallopedBadge
 fun SplashScreen(onFinished: () -> Unit) {
     val scale = remember { Animatable(0.6f) }
     LaunchedEffect(Unit) {
+        android.util.Log.i("RTSplash", "debug=" + space.flip.flow.BuildConfig.DEBUG)
         scale.animateTo(1f, animationSpec = tween(600))
         if (space.flip.flow.BuildConfig.DEBUG) delay(6000) else delay(1500)
         onFinished()
