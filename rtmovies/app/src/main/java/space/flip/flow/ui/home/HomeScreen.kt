@@ -105,7 +105,7 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RtColors.DarkBackground),
-        contentPadding = PaddingValues(top = RtSpacing.Lg, bottom = 96.dp)
+        contentPadding = PaddingValues(top = RtSpacing.Lg, bottom = 72.dp)
     ) {
         item {
             Row(

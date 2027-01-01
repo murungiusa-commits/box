@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,7 +55,7 @@ fun DownloadsHubScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RtColors.DarkBackground)
-            .padding(RtSpacing.Lg)
+            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 72.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -135,7 +136,7 @@ private fun QueueTab(jobs: List<DownloadJob>, queue: DownloadQueue) {
         }
         return
     }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
         items(jobs, key = { it.id }) { job ->
             DownloadRow(job = job, queue = queue)
         }

@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -64,6 +66,7 @@ import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DetailScreen(
     movie: Movie?,
@@ -259,9 +262,9 @@ fun DetailScreen(
                 Spacer(Modifier.height(RtSpacing.Md))
                 Text("Audio", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(RtSpacing.Xs))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()).padding(end = RtSpacing.Lg),
-                    horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm),
+                    verticalArrangement = Arrangement.spacedBy(RtSpacing.Xs)
                 ) {
                     audioTracks.forEachIndexed { i, track ->
                         val selected = i == selectedAudio

@@ -1,7 +1,11 @@
 package space.flip.flow.ui.player
 
+import android.app.Activity
 import android.net.Uri
 import android.view.ViewGroup
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -304,10 +308,26 @@ fun PlayerScreen(
 
     val controlsVisibleState = remember { mutableStateOf(true) }
     var controlsVisible by controlsVisibleState
+    var fitExplicitlySet by remember { mutableStateOf(false) }
+    val effectiveFit = if (landscape && !fitExplicitlySet) false else state.fit
     LaunchedEffect(controlsVisible, state.playing) {
         if (controlsVisible && state.playing) {
             delay(12000)
             if (!state.locked) controlsVisible = false
+        }
+    }
+
+    DisposableEffect(landscape) {
+        val window = (context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        if (landscape) {
+            controller?.hide(WindowInsetsCompat.Type.statusBars())
+            controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        } else {
+            controller?.show(WindowInsetsCompat.Type.statusBars())
+        }
+        onDispose {
+            controller?.show(WindowInsetsCompat.Type.statusBars())
         }
     }
 
@@ -332,7 +352,7 @@ fun PlayerScreen(
                 PlayerView(ctx).apply {
                     this.player = player
                     useController = false
-                    resizeMode = if (holder.state.value.fit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    resizeMode = if (effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     setEnableComposeSurfaceSyncWorkaround(true)
                     setOnClickListener {
                         if (!holder.state.value.locked) {
@@ -347,7 +367,7 @@ fun PlayerScreen(
                 }
             },
             update = { view ->
-                view.resizeMode = if (state.fit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                view.resizeMode = if (effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
             },
             modifier = Modifier.fillMaxSize()
         )
@@ -517,7 +537,7 @@ fun PlayerScreen(
                     val chipRowModifier = if (landscape) {
                         Modifier.fillMaxWidth()
                     } else {
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(end = 16.dp)
                     }
                     Row(
                         modifier = chipRowModifier,
@@ -552,7 +572,14 @@ fun PlayerScreen(
                                 }
                             }
                         )
-                        Chip(text = if (state.fit) "Fit" else "Fill", onClick = { holder.toggleFit() })
+                        Chip(text = if (effectiveFit) "Fit" else "Fill", onClick = {
+                            if (landscape && !fitExplicitlySet) {
+                                fitExplicitlySet = true
+                                if (!state.fit) holder.setFit(true)
+                            } else {
+                                holder.toggleFit()
+                            }
+                        })
                         Chip(text = "Lock", onClick = { holder.lock() })
                         Chip(text = "Next", onClick = { onNext?.invoke() }, modifier = Modifier.testTag("chip_next"))
                     }

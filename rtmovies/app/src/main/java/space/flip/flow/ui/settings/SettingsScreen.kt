@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -92,9 +93,14 @@ fun SettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RtColors.DarkBackground)
-            .verticalScroll(rememberScrollState())
-            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 96.dp)
     ) {
+        Spacer(Modifier.statusBarsPadding())
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 72.dp)
+        ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
@@ -295,6 +301,7 @@ fun SettingsScreen(
                 }
             }
         }
+    }
     }
 
     if (pickStart) {

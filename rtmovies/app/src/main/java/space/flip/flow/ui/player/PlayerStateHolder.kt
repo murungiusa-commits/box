@@ -84,6 +84,7 @@ class PlayerStateHolder(
     }
 
     fun toggleFit() = update { it.copy(fit = !it.fit) }
+    fun setFit(value: Boolean) = update { it.copy(fit = value) }
     fun lock() = update { it.copy(locked = true) }
     fun unlock() = update { it.copy(locked = false) }
 

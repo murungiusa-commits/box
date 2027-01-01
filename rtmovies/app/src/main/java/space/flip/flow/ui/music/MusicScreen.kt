@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import space.flip.flow.data.music.RtMusic
@@ -53,7 +57,7 @@ fun MusicScreen(onBackToMovies: () -> Unit = {}) {
         modifier = Modifier
             .fillMaxSize()
             .background(RtColors.DarkBackground)
-            .padding(RtSpacing.Lg)
+            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 72.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = "Music", color = RtColors.PaleGold, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -65,13 +69,22 @@ fun MusicScreen(onBackToMovies: () -> Unit = {}) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("Search songs") },
+            placeholder = { Text("Search songs", color = RtColors.MutedGold) },
+            singleLine = true,
+            shape = RoundedCornerShape(RtRadii.Pill),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = RtColors.PillDark,
+                unfocusedContainerColor = RtColors.PillDark,
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
+                cursorColor = RtColors.WarmGold,
+                focusedTextColor = RtColors.PaleGold,
+                unfocusedTextColor = RtColors.PaleGold
+            ),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { results = RtMusic.search(query) }),
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(Modifier.height(RtSpacing.Sm))
-        Button(onClick = { results = RtMusic.search(query) }, colors = ButtonDefaults.buttonColors(containerColor = RtColors.WarmGold, contentColor = RtColors.DarkBackground)) {
-            Text("Search")
-        }
         Spacer(Modifier.height(RtSpacing.Md))
 
         Row(
@@ -199,6 +212,7 @@ private fun PlayerCard() {
                 )
             }
         }
+        Spacer(Modifier.height(RtSpacing.Sm))
         Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
             Box(
                 modifier = Modifier
