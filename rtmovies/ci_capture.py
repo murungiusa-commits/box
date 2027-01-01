@@ -268,7 +268,7 @@ def landscape_left_band_has_detail_gold(path):
     return False
 
 
-def report_search_keyboard_clear(xml):
+def report_search_keyboard_clear(xml, screenshot_path):
     title = re.search(r'<node(?=[^>]*text="Maxton Hall: The World Between Us)[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
     if not title:
         title = re.search(r'<node(?=[^>]*text="Emily in Paris)[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
@@ -281,6 +281,38 @@ def report_search_keyboard_clear(xml):
                 keyboard_bounds.append(tuple(map(int, m.groups())))
     last_bottom = int(title.group(4)) if title else -1
     keyboard_top = min((b[1] for b in keyboard_bounds), default=-1)
+    if keyboard_top < 0:
+        # The IME is often omitted from uiautomator's accessibility tree. Ask
+        # WindowManager for its actual frame and select the lower-screen input window.
+        window_dump = sh("dumpsys", "window")
+        lines = window_dump.splitlines()
+        ime_section = False
+        frame_tops = []
+        for line in lines:
+            if "Window{" in line or "Window #" in line:
+                ime_section = bool(re.search(r"InputMethod|inputmethod|input_method|Input Method", line, re.I))
+            if ime_section:
+                for m in re.finditer(r"(?:frame|Frames|mFrame)[^\n]*?\[(\d+),\s*(\d+)\]\[(\d+),\s*(\d+)\]", line, re.I):
+                    x1, y1, x2, y2 = map(int, m.groups())
+                    if y2 > y1 and (y2 - y1) > 150:
+                        frame_tops.append(y1)
+        if frame_tops:
+            keyboard_top = min(frame_tops)
+    if keyboard_top < 0:
+        # Fallback for emulator images whose WindowManager dump hides the IME
+        # frame: the keyboard has a broad neutral gray key-bed unlike the app.
+        res = _read_png(screenshot_path)
+        if res is not None:
+            w, h, pixels = res
+            for y in range(int(h * 0.35), h):
+                neutral = 0
+                for x in range(0, w, max(1, w // 120)):
+                    r, g, b = pixels[y * w + x]
+                    if 110 <= r <= 245 and 110 <= g <= 245 and 110 <= b <= 245 and max(r, g, b) - min(r, g, b) < 24:
+                        neutral += 1
+                if neutral >= 72:
+                    keyboard_top = y
+                    break
     clears = last_bottom >= 0 and keyboard_top >= 0 and last_bottom <= keyboard_top
     log(f"search last result bottom={last_bottom} keyboard top={keyboard_top}")
     log(f"search last row clears keyboard: {clears}")
@@ -327,9 +359,9 @@ def main():
             sxml = dump_ui()
             log("search screen texts: " + str(re.findall(r'text="([^"]+)"', sxml)[:40]))
         time.sleep(0.5)
-    search_xml = dump_ui()
-    search_clear = report_search_keyboard_clear(search_xml)
     shot("07-search.png")
+    search_xml = dump_ui()
+    search_clear = report_search_keyboard_clear(search_xml, os.path.join(OUT, "07-search.png"))
     if not search_clear:
         log("FAILED: search last row overlaps keyboard or bounds were unavailable")
         with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
