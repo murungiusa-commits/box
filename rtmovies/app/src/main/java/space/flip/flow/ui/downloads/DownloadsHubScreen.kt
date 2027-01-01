@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import space.flip.flow.BuildConfig
 import space.flip.flow.data.downloads.DownloadJob
 import space.flip.flow.data.downloads.DownloadManager
 import space.flip.flow.data.downloads.DownloadQueue
@@ -48,20 +46,6 @@ fun DownloadsHubScreen(
 ) {
     val queue = downloadManager.queue()
     val jobs = queue.snapshot()
-
-    LaunchedEffect(Unit) {
-        if (BuildConfig.DEBUG && queue.snapshot().isEmpty()) {
-            val job = queue.enqueue(
-                "https://example.com/sample.mp4",
-                "Sample Movie.mp4",
-                downloadManager.downloadDir().absolutePath
-            )
-            job?.let {
-                queue.pause(it.id)
-                queue.updateProgress(it.id, 45_000_000L, 100_000_000L, 1_200_000L)
-            }
-        }
-    }
 
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf("Queue", "Stats", "Backup")

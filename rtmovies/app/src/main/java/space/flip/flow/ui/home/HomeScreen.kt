@@ -2,6 +2,7 @@ package space.flip.flow.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,366 +15,373 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import space.flip.flow.data.Catalogue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import space.flip.flow.data.HomeRow
 import space.flip.flow.data.Movie
-import space.flip.flow.data.SampleCatalogue
+import space.flip.flow.data.source.SourceErrors
+import space.flip.flow.data.source.SourceRepository
+import space.flip.flow.notifications.NewTitleAlerts
+import space.flip.flow.ui.components.PosterImage
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
-import space.flip.flow.ui.theme.RtType
 
 @Composable
 fun HomeScreen(
     onSearchClick: () -> Unit,
-    onMovieClick: (String) -> Unit,
-    onPlayClick: (String) -> Unit = {},
+    onMovieClick: (Movie) -> Unit,
+    onPlayClick: (Movie) -> Unit = {},
     onMusicClick: () -> Unit = {},
-    catalogue: Catalogue = remember { SampleCatalogue() }
+    repository: SourceRepository? = null,
+    rows: List<HomeRow>? = null
 ) {
-    val movies = remember(catalogue) { catalogue.all() }
-    val featured = remember(movies) { movies.take(4) }
-    val genres = listOf("All", "Action", "Comedy", "Drama", "Sci-Fi", "Thriller")
-    val continueWatching = remember(movies) { movies.filter { it.isContinueWatching } }
+    val context = LocalContext.current
+    var loadedRows by remember(rows) { mutableStateOf(rows ?: emptyList()) }
+    var loading by remember(rows) { mutableStateOf(rows == null && repository != null) }
+    var error by remember(rows) { mutableStateOf<String?>(null) }
+    var reloadKey by remember { mutableStateOf(0) }
 
-    Column(
+    LaunchedEffect(rows, repository, reloadKey) {
+        if (rows != null || repository == null) return@LaunchedEffect
+        loading = true
+        error = null
+        try {
+            val fresh = withContext(Dispatchers.IO) { repository.fetchHome() }
+            loadedRows = fresh
+            if (fresh.isEmpty()) error = "No titles came back from the source. Tap to try again."
+            else NewTitleAlerts.checkCatalogue(context, fresh.flatMap { it.movies })
+        } catch (t: Throwable) {
+            loadedRows = emptyList()
+            error = SourceErrors.message(t)
+        } finally {
+            loading = false
+        }
+    }
+
+    var selectedTab by remember { mutableStateOf(0) }
+    val tabs = listOf("Home", "Movies", "Series", "Anime")
+    val visibleRows = remember(loadedRows, selectedTab) {
+        when (selectedTab) {
+            1 -> loadedRows.filter { row -> row.movies.any { it.subjectType == 1 || !it.isSeries } }
+            2 -> loadedRows.filter { row -> row.movies.any { it.isSeries } }
+            3 -> loadedRows.filter { row -> row.title.contains("anime", true) || row.movies.any { it.genre.contains("Animation", true) && it.isSeries } }
+            else -> loadedRows
+        }
+    }
+    val featured = remember(loadedRows) { loadedRows.firstOrNull()?.movies?.take(8) ?: emptyList() }
+
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(RtColors.DarkBackground)
-            .padding(top = RtSpacing.Lg)
+            .background(RtColors.DarkBackground),
+        contentPadding = PaddingValues(top = RtSpacing.Lg, bottom = 96.dp)
     ) {
-        // logo + search bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = RtSpacing.Lg),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "RT",
-                color = RtColors.WarmGold,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.width(RtSpacing.Sm))
-            Text(
-                text = "MOVIES",
-                color = RtColors.PaleGold,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.weight(1f))
-            Box(
+        item {
+            Row(
                 modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = RtSpacing.Lg),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "RT", color = RtColors.WarmGold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(RtSpacing.Sm))
+                Text(text = "MOVIES", color = RtColors.PaleGold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.weight(1f))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(RtRadii.Pill))
+                        .background(RtColors.WarmGold)
+                        .clickable { onMusicClick() }
+                        .padding(horizontal = RtSpacing.Md, vertical = 6.dp)
+                ) {
+                    Text(text = "Music", color = RtColors.DarkBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+            }
+        }
+
+        item {
+            Spacer(Modifier.height(RtSpacing.Md))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = RtSpacing.Lg)
                     .clip(RoundedCornerShape(RtRadii.Pill))
-                    .background(RtColors.WarmGold)
-                    .clickable { onMusicClick() }
-                    .padding(horizontal = RtSpacing.Md, vertical = 6.dp)
+                    .background(RtColors.PillDark)
+                    .clickable { onSearchClick() }
+                    .testTag("search_bar")
+                    .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Md),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Music", color = RtColors.DarkBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text(
+                    text = "Search movies, series...",
+                    color = RtColors.MutedGold,
+                    fontSize = 14.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(RtColors.WarmGold),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Filled.FilterList, contentDescription = "Filter", tint = RtColors.DarkBackground, modifier = Modifier.size(18.dp))
+                }
             }
         }
 
-        Spacer(Modifier.height(RtSpacing.Md))
-
-        // search bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = RtSpacing.Lg)
-                .clip(RoundedCornerShape(RtRadii.Pill))
-                .background(RtColors.PillDark)
-                .clickable { onSearchClick() }
-                .testTag("search_bar")
-                .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Md),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Search movies, series...",
-                color = RtColors.MutedGold,
-                fontSize = 14.sp,
-                modifier = Modifier.weight(1f)
-            )
-            Box(
+        item {
+            Spacer(Modifier.height(RtSpacing.Md))
+            Row(
                 modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(RtColors.WarmGold),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(horizontal = RtSpacing.Lg),
+                horizontalArrangement = Arrangement.spacedBy(RtSpacing.Lg)
             ) {
-                Icon(Icons.Filled.FilterList, contentDescription = "Filter", tint = RtColors.DarkBackground, modifier = Modifier.size(18.dp))
-            }
-        }
-
-        Spacer(Modifier.height(RtSpacing.Md))
-
-        // tabs
-        val tabs = listOf("Home", "Movies", "Series", "Anime")
-        var selectedTab by remember { androidx.compose.runtime.mutableStateOf(0) }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = RtSpacing.Lg),
-            horizontalArrangement = Arrangement.spacedBy(RtSpacing.Lg)
-        ) {
-            tabs.forEachIndexed { i, t ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = t,
-                        color = if (i == selectedTab) RtColors.PaleGold else RtColors.MutedGold,
-                        fontSize = 14.sp,
-                        fontWeight = if (i == selectedTab) FontWeight.Bold else FontWeight.Normal,
-                        modifier = Modifier.clickable { selectedTab = i }
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    if (i == selectedTab) {
-                        Box(
-                            modifier = Modifier
-                                .width(24.dp)
-                                .height(3.dp)
-                                .clip(RoundedCornerShape(2.dp))
-                                .background(RtColors.WarmGold)
+                tabs.forEachIndexed { i, t ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = t,
+                            color = if (i == selectedTab) RtColors.PaleGold else RtColors.MutedGold,
+                            fontSize = 14.sp,
+                            fontWeight = if (i == selectedTab) FontWeight.Bold else FontWeight.Normal,
+                            modifier = Modifier.clickable { selectedTab = i }
                         )
-                    } else {
-                        Spacer(Modifier.height(3.dp))
+                        Spacer(Modifier.height(4.dp))
+                        if (i == selectedTab) {
+                            Box(
+                                modifier = Modifier
+                                    .width(24.dp)
+                                    .height(3.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(RtColors.WarmGold)
+                            )
+                        } else {
+                            Spacer(Modifier.height(3.dp))
+                        }
                     }
                 }
             }
         }
 
-        Spacer(Modifier.height(RtSpacing.Md))
-
-        // hero carousel
-        val pagerState = rememberPagerState(pageCount = { featured.size })
-        HorizontalPager(
-            state = pagerState,
-            contentPadding = PaddingValues(horizontal = 40.dp),
-            pageSpacing = RtSpacing.Md,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(260.dp)
-        ) { page ->
-            val m = featured[page]
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(RtRadii.Lg))
-                    .background(posterColor(m.posterSeed))
-                    .clickable { onMovieClick(m.id) }
-                    .testTag("poster_card"),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = m.title.take(1).uppercase(),
-                    color = RtColors.PaleGold.copy(alpha = 0.35f),
-                    fontSize = 96.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Column(
+        if (loading && loadedRows.isEmpty()) {
+            item {
+                Box(modifier = Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = RtColors.WarmGold)
+                        Spacer(Modifier.height(RtSpacing.Md))
+                        Text("Loading real titles...", color = RtColors.MutedGold, fontSize = 13.sp)
+                    }
+                }
+            }
+        } else if (error != null && loadedRows.isEmpty()) {
+            item {
+                Box(
                     modifier = Modifier
-                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .padding(RtSpacing.Lg)
+                        .clip(RoundedCornerShape(RtRadii.Lg))
+                        .background(RtColors.PillDark)
+                        .clickable { reloadKey++ }
                         .padding(RtSpacing.Lg)
                 ) {
-                    Text(
-                        text = m.title,
-                        color = RtColors.PaleGold,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = m.year.toString(),
-                        color = RtColors.MutedGold,
-                        fontSize = 12.sp
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                        Text(error ?: "Something went wrong.", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(RtSpacing.Sm))
+                        Text("Tap to retry", color = RtColors.WarmGold, fontSize = 12.sp)
+                    }
                 }
             }
-        }
-
-        // genre chips + rating pill row for current page
-        val current = featured.getOrElse(pagerState.currentPage) { featured.first() }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
-            horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = current.genre,
-                color = RtColors.MutedGold,
-                fontSize = 12.sp,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(RtRadii.Pill))
-                    .background(RtColors.PillDark)
-                    .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
-            )
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(RtRadii.Pill))
-                    .background(Color(0xFF2E7D32))
-                    .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
-            ) {
-                Text(text = String.format("%.1f", current.rating), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-
-        // page dots
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            repeat(featured.size) { i ->
-                Box(
+        } else if (featured.isNotEmpty()) {
+            item {
+                Spacer(Modifier.height(RtSpacing.Md))
+                val pagerState = rememberPagerState(pageCount = { featured.size })
+                HorizontalPager(
+                    state = pagerState,
+                    contentPadding = PaddingValues(horizontal = 40.dp),
+                    pageSpacing = RtSpacing.Md,
                     modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(if (i == pagerState.currentPage) 8.dp else 6.dp)
-                        .clip(CircleShape)
-                        .background(if (i == pagerState.currentPage) RtColors.WarmGold else RtColors.MutedGold)
-                )
-            }
-        }
-
-        Spacer(Modifier.height(RtSpacing.Md))
-
-        // Genres chips row
-        Text(
-            text = "Genres",
-            color = RtColors.PaleGold,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = RtSpacing.Lg)
-        )
-        Spacer(Modifier.height(RtSpacing.Sm))
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = RtSpacing.Lg),
-            horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)
-        ) {
-            items(genres) { g ->
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(RtRadii.Pill))
-                        .background(RtColors.PillDark)
-                        .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
-                ) {
-                    Text(text = g, color = RtColors.PaleGold, fontSize = 12.sp)
-                }
-            }
-        }
-
-        Spacer(Modifier.height(RtSpacing.Md))
-
-        // Continue Watching
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = RtSpacing.Lg),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Continue Watching",
-                color = RtColors.PaleGold,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = "Clear All",
-                color = RtColors.MutedGold,
-                fontSize = 12.sp
-            )
-        }
-        Spacer(Modifier.height(RtSpacing.Sm))
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = RtSpacing.Lg),
-            horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)
-        ) {
-            items(continueWatching) { m ->
-                Column(modifier = Modifier.width(120.dp)) {
+                        .fillMaxWidth()
+                        .height(260.dp)
+                ) { page ->
+                    val m = featured[page]
                     Box(
                         modifier = Modifier
-                            .width(120.dp)
-                            .height(160.dp)
-                            .clip(RoundedCornerShape(RtRadii.Md))
-                            .background(posterColor(m.posterSeed))
-                            .clickable { onPlayClick(m.id) }
-                            .testTag("poster_card"),
-                        contentAlignment = Alignment.BottomStart
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(RtRadii.Lg))
+                            .clickable { onMovieClick(m) }
+                            .testTag("poster_card")
                     ) {
-                        Column(modifier = Modifier.padding(RtSpacing.Sm)) {
+                        PosterImage(
+                            url = m.posterUrl,
+                            fallbackText = m.title,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color.Transparent, RtColors.DarkBackground.copy(alpha = 0.92f))
+                                    )
+                                )
+                        )
+                        Column(
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(RtSpacing.Lg)
+                        ) {
                             Text(
                                 text = m.title,
                                 color = RtColors.PaleGold,
-                                fontSize = 11.sp,
+                                fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = m.year.toString(),
+                                text = listOfNotNull(
+                                    m.year.takeIf { it > 0 }?.toString(),
+                                    m.genre.takeIf { it.isNotBlank() }
+                                ).joinToString(" · "),
                                 color = RtColors.MutedGold,
-                                fontSize = 9.sp
-                            )
-                        }
-                        // progress bar
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .height(3.dp)
-                                .background(RtColors.PillDark)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(m.progress.coerceIn(0f, 1f))
-                                    .height(3.dp)
-                                    .background(RtColors.WarmGold)
+                                fontSize = 12.sp
                             )
                         }
                     }
-                    Spacer(Modifier.height(RtSpacing.Xs))
-                    Text(
-                        text = m.title,
-                        color = RtColors.PaleGold,
-                        fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                }
+                val current = featured.getOrElse(pagerState.currentPage) { featured.first() }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
+                    horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (current.genre.isNotBlank()) {
+                        Text(
+                            text = current.genre.substringBefore(','),
+                            color = RtColors.MutedGold,
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(RtRadii.Pill))
+                                .background(RtColors.PillDark)
+                                .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
+                        )
+                    }
+                    if (current.rating > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(RtRadii.Pill))
+                                .background(Color(0xFF2E7D32))
+                                .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
+                        ) {
+                            Text(text = String.format("%.1f", current.rating), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    repeat(featured.size) { i ->
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 3.dp)
+                                .size(if (i == pagerState.currentPage) 8.dp else 6.dp)
+                                .clip(CircleShape)
+                                .background(if (i == pagerState.currentPage) RtColors.WarmGold else RtColors.MutedGold)
+                        )
+                    }
+                }
+            }
+        }
+
+        items(visibleRows) { row ->
+            Column(modifier = Modifier.padding(top = RtSpacing.Lg)) {
+                Text(
+                    text = row.title,
+                    color = RtColors.PaleGold,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = RtSpacing.Lg)
+                )
+                Spacer(Modifier.height(RtSpacing.Sm))
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = RtSpacing.Lg),
+                    horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)
+                ) {
+                    items(row.movies, key = { "${row.title}_${it.id}" }) { m ->
+                        Column(modifier = Modifier.width(120.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .width(120.dp)
+                                    .height(175.dp)
+                                    .clip(RoundedCornerShape(RtRadii.Md))
+                                    .clickable { onMovieClick(m) }
+                                    .testTag("movie_card")
+                            ) {
+                                PosterImage(
+                                    url = m.posterUrl,
+                                    fallbackText = m.title,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                if (m.rating > 0f) {
+                                    Box(
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .padding(6.dp)
+                                            .clip(RoundedCornerShape(RtRadii.Pill))
+                                            .background(Color(0xCC12110D))
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(String.format("%.1f", m.rating), color = RtColors.PaleGold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(RtSpacing.Xs))
+                            Text(
+                                text = m.title,
+                                color = RtColors.PaleGold,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (m.year > 0) {
+                                Text(text = m.year.toString(), color = RtColors.MutedGold, fontSize = 10.sp)
+                            }
+                        }
+                    }
                 }
             }
         }
     }
-}
-
-private fun posterColor(seed: Int): Color {
-    val colors = listOf(
-        Color(0xFF3A2F1A), Color(0xFF1F3A2F), Color(0xFF2F1F3A),
-        Color(0xFF3A1F1F), Color(0xFF1F2F3A), Color(0xFF2F3A1F),
-        Color(0xFF3A3A1F), Color(0xFF1F3A3A)
-    )
-    return colors[seed % colors.size]
 }

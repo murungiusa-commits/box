@@ -42,7 +42,9 @@ import space.flip.flow.ui.downloads.DownloadsHubScreen
 import space.flip.flow.ui.home.HomeScreen
 import space.flip.flow.ui.settings.SettingsScreen
 import space.flip.flow.ui.watchstats.WatchStatsScreen
+import space.flip.flow.data.Movie
 import space.flip.flow.data.downloads.DownloadManager
+import space.flip.flow.data.source.SourceRepository
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -57,11 +59,12 @@ enum class ShellTab(val label: String) {
 @Composable
 fun ShellScreen(
     onSearchClick: () -> Unit = {},
-    onMovieClick: (String) -> Unit = {},
+    onMovieClick: (Movie) -> Unit = {},
     onPlayClick: (String) -> Unit = {},
     onMusicClick: () -> Unit = {},
     onOpenUpdateCentre: () -> Unit = {},
-    catalogue: space.flip.flow.data.Catalogue = space.flip.flow.data.SampleCatalogue(),
+    onOpenDiagnostics: () -> Unit = {},
+    repository: SourceRepository? = null,
     downloadManager: DownloadManager = DownloadManager(androidx.compose.ui.platform.LocalContext.current)
 ) {
     var selected by remember { mutableStateOf(ShellTab.Home) }
@@ -69,9 +72,9 @@ fun ShellScreen(
     val landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     Box(modifier = Modifier.fillMaxSize().background(RtColors.DarkBackground)) {
         when (selected) {
-            ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = onPlayClick, onMusicClick = onMusicClick, catalogue = catalogue)
+            ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = { onPlayClick(it.id) }, onMusicClick = onMusicClick, repository = repository)
             ShellTab.Downloads -> DownloadsHubScreen(downloadManager = downloadManager, onClose = { selected = ShellTab.Home })
-            ShellTab.Settings -> SettingsScreen(downloadManager = downloadManager, onOpenDownloads = { selected = ShellTab.Downloads }, onBack = { selected = ShellTab.Home }, onOpenUpdateCentre = onOpenUpdateCentre)
+            ShellTab.Settings -> SettingsScreen(downloadManager = downloadManager, onOpenDownloads = { selected = ShellTab.Downloads }, onBack = { selected = ShellTab.Home }, onOpenUpdateCentre = onOpenUpdateCentre, onOpenDiagnostics = onOpenDiagnostics)
             ShellTab.YourSpace -> WatchStatsScreen()
             else -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(text = selected.label, color = RtColors.PaleGold, fontSize = 20.sp)

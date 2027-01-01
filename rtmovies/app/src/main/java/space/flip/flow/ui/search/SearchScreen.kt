@@ -4,10 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,13 +17,15 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,14 +33,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import space.flip.flow.data.Catalogue
-import space.flip.flow.data.SampleCatalogue
+import kotlinx.coroutines.delay
+import space.flip.flow.data.Movie
+import space.flip.flow.data.source.SourceErrors
+import space.flip.flow.data.source.SourceRepository
+import space.flip.flow.ui.components.PosterImage
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.theme.RtRadii
 import space.flip.flow.ui.theme.RtSpacing
@@ -46,11 +53,35 @@ import space.flip.flow.ui.theme.RtSpacing
 @Composable
 fun SearchScreen(
     onBack: () -> Unit,
-    onMovieClick: (String) -> Unit,
-    catalogue: Catalogue = remember { SampleCatalogue() }
+    onMovieClick: (Movie) -> Unit,
+    repository: SourceRepository? = null,
+    searchFn: (suspend (String) -> List<Movie>)? = null
 ) {
     var query by remember { mutableStateOf("") }
-    val results = remember(query, catalogue) { catalogue.search(query) }
+    var results by remember { mutableStateOf<List<Movie>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var reloadKey by remember { mutableStateOf(0) }
+
+    LaunchedEffect(query, reloadKey) {
+        val q = query.trim()
+        error = null
+        if (q.isEmpty()) {
+            results = emptyList()
+            loading = false
+            return@LaunchedEffect
+        }
+        delay(350)
+        loading = true
+        try {
+            results = if (searchFn != null) searchFn(q) else repository?.search(q) ?: emptyList()
+        } catch (t: Throwable) {
+            results = emptyList()
+            error = SourceErrors.message(t)
+        } finally {
+            loading = false
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -94,52 +125,63 @@ fun SearchScreen(
 
         Spacer(Modifier.height(RtSpacing.Md))
 
-        if (results.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().testTag("empty_state"), contentAlignment = Alignment.Center) {
-                Text(
-                    text = "No results found",
-                    color = RtColors.MutedGold,
-                    fontSize = 16.sp
-                )
+        when {
+            loading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = RtColors.WarmGold)
             }
-        } else {
-            LazyVerticalGrid(
+            error != null -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(error ?: "Search failed", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(RtSpacing.Sm))
+                    Text("Tap to retry", color = RtColors.WarmGold, fontSize = 12.sp, modifier = Modifier.clickable { reloadKey++ })
+                }
+            }
+            query.trim().isNotEmpty() && results.isEmpty() -> Box(modifier = Modifier.fillMaxSize().testTag("empty_state"), contentAlignment = Alignment.Center) {
+                Text(text = "No results found", color = RtColors.MutedGold, fontSize = 16.sp)
+            }
+            query.trim().isEmpty() -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(text = "Search the real catalogue", color = RtColors.MutedGold, fontSize = 15.sp)
+            }
+            else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 contentPadding = PaddingValues(RtSpacing.Lg),
                 horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md),
                 verticalArrangement = Arrangement.spacedBy(RtSpacing.Md),
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(results) { m ->
-                    Box(
+                items(results, key = { it.id }) { m ->
+                    Column(
                         modifier = Modifier
-                            .height(150.dp)
-                            .clip(RoundedCornerShape(RtRadii.Md))
-                            .background(posterColor(m.posterSeed))
-                            .clickable { onMovieClick(m.id) }
+                            .clickable { onMovieClick(m) }
+                            .semantics { contentDescription = m.title }
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(160.dp)
+                                .clip(RoundedCornerShape(RtRadii.Md))
+                        ) {
+                            PosterImage(
+                                url = m.posterUrl,
+                                fallbackText = m.title,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
                         Text(
                             text = m.title,
                             color = RtColors.PaleGold,
                             fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(RtSpacing.Sm)
+                            overflow = TextOverflow.Ellipsis
                         )
+                        if (m.year > 0) {
+                            Text(text = m.year.toString(), color = RtColors.MutedGold, fontSize = 10.sp)
+                        }
                     }
                 }
             }
         }
     }
-}
-
-private fun posterColor(seed: Int): Color {
-    val colors = listOf(
-        Color(0xFF3A2F1A), Color(0xFF1F3A2F), Color(0xFF2F1F3A),
-        Color(0xFF3A1F1F), Color(0xFF1F2F3A), Color(0xFF2F3A1F),
-        Color(0xFF3A3A1F), Color(0xFF1F3A3A)
-    )
-    return colors[seed % colors.size]
 }

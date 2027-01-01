@@ -1,26 +1,23 @@
 package space.flip.flow
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import androidx.core.app.ActivityCompat
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.activity.result.contract.ActivityResultContracts
-import space.flip.flow.data.SampleCatalogue
-import space.flip.flow.notifications.NewTitleAlerts
+import space.flip.flow.data.Movie
+import space.flip.flow.data.PlayRequest
+import space.flip.flow.data.downloads.DownloadManager
+import space.flip.flow.data.source.SourceRepository
 import space.flip.flow.ui.detail.DetailScreen
+import space.flip.flow.ui.diagnostics.DiagnosticsScreen
 import space.flip.flow.ui.music.MusicScreen
 import space.flip.flow.ui.player.PlayerScreen
 import space.flip.flow.ui.search.SearchScreen
@@ -33,14 +30,14 @@ import space.flip.flow.update.UpdateInfo
 import space.flip.flow.update.VersionCompare
 import kotlinx.coroutines.withTimeoutOrNull
 
-
 sealed class AppScreen {
     object Shell : AppScreen()
     object Search : AppScreen()
-    data class Detail(val movieId: String) : AppScreen()
-    data class Player(val movieId: String) : AppScreen()
+    data class Detail(val movie: Movie) : AppScreen()
+    data class Player(val request: PlayRequest) : AppScreen()
     object Music : AppScreen()
     object UpdateCentre : AppScreen()
+    object Diagnostics : AppScreen()
 }
 
 class MainActivity : ComponentActivity() {
@@ -59,9 +56,8 @@ class MainActivity : ComponentActivity() {
                 var splashFinished by remember { mutableStateOf(false) }
                 var updateChecked by remember { mutableStateOf(false) }
                 var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
-                val catalogue = remember { SampleCatalogue() }
-                LaunchedEffect(catalogue) { NewTitleAlerts.checkCatalogue(this@MainActivity, catalogue.all()) }
-                val downloadManager = remember { space.flip.flow.data.downloads.DownloadManager(this@MainActivity) }
+                val repository = remember { SourceRepository(this@MainActivity) }
+                val downloadManager = remember { DownloadManager(this@MainActivity) }
                 var screen by remember { mutableStateOf<AppScreen>(AppScreen.Shell) }
 
                 LaunchedEffect(Unit) {
@@ -81,25 +77,28 @@ class MainActivity : ComponentActivity() {
                             AppScreen.Shell -> ShellScreen(
                                 onSearchClick = { screen = AppScreen.Search },
                                 onMovieClick = { screen = AppScreen.Detail(it) },
-                                onPlayClick = { screen = AppScreen.Player(it) },
                                 onMusicClick = { screen = AppScreen.Music },
                                 onOpenUpdateCentre = { screen = AppScreen.UpdateCentre },
-                                catalogue = catalogue,
+                                onOpenDiagnostics = { screen = AppScreen.Diagnostics },
+                                repository = repository,
                                 downloadManager = downloadManager
                             )
                             AppScreen.Search -> SearchScreen(
                                 onBack = { screen = AppScreen.Shell },
                                 onMovieClick = { screen = AppScreen.Detail(it) },
-                                catalogue = catalogue
+                                repository = repository
                             )
                             is AppScreen.Detail -> DetailScreen(
-                                movie = catalogue.byId(s.movieId),
+                                movie = s.movie,
+                                repository = repository,
+                                downloadManager = downloadManager,
                                 onBack = { screen = AppScreen.Shell },
-                                onPlay = { screen = AppScreen.Player(s.movieId) }
+                                onPlay = { request -> screen = AppScreen.Player(request) }
                             )
                             is AppScreen.Player -> PlayerScreen(
-                                title = catalogue.byId(s.movieId)?.title ?: "Now Playing",
-                                onBack = { screen = AppScreen.Shell }
+                                request = s.request,
+                                repository = repository,
+                                onBack = { screen = AppScreen.Detail(s.request.movie) }
                             )
                             AppScreen.Music -> MusicScreen(onBackToMovies = { screen = AppScreen.Shell })
                             AppScreen.UpdateCentre -> UpdateCentreScreen(
@@ -107,6 +106,7 @@ class MainActivity : ComponentActivity() {
                                 force = false,
                                 onClose = { screen = AppScreen.Shell }
                             )
+                            AppScreen.Diagnostics -> DiagnosticsScreen(onBack = { screen = AppScreen.Shell })
                         }
                     }
                     if (!splashFinished || !updateChecked) {
@@ -116,5 +116,4 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
 }

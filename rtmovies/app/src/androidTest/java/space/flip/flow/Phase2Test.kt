@@ -8,7 +8,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
 import org.junit.Test
-import space.flip.flow.data.SampleCatalogue
+import space.flip.flow.data.AudioTrack
+import space.flip.flow.data.HomeRow
+import space.flip.flow.data.Movie
+import space.flip.flow.data.MovieDetail
+import space.flip.flow.data.SeasonInfo
 import space.flip.flow.ui.detail.DetailScreen
 import space.flip.flow.ui.home.HomeScreen
 import space.flip.flow.ui.search.SearchScreen
@@ -17,10 +21,26 @@ class Phase2Test {
     @get:Rule
     val compose = createComposeRule()
 
+    private val movie = Movie(
+        id = "m1",
+        title = "The Last Horizon",
+        year = 2024,
+        genre = "Sci-Fi",
+        rating = 8.4f,
+        country = "USA",
+        synopsis = "A crew crosses the void to find a new home.",
+        posterUrl = "",
+        detailPath = "the-last-horizon"
+    )
+
     @Test
     fun homeShowsSearchBarTabsAndPoster() {
         compose.setContent {
-            HomeScreen(onSearchClick = {}, onMovieClick = {})
+            HomeScreen(
+                onSearchClick = {},
+                onMovieClick = {},
+                rows = listOf(HomeRow("Popular", listOf(movie)))
+            )
         }
         compose.onNodeWithTag("search_bar").assertIsDisplayed()
         compose.onNodeWithText("Home").assertIsDisplayed()
@@ -32,35 +52,52 @@ class Phase2Test {
     fun tappingPosterOpensDetail() {
         var opened: String? = null
         compose.setContent {
-            HomeScreen(onSearchClick = {}, onMovieClick = { opened = it })
+            HomeScreen(
+                onSearchClick = {},
+                onMovieClick = { opened = it.id },
+                rows = listOf(HomeRow("Popular", listOf(movie)))
+            )
         }
         compose.onNodeWithTag("poster_card").performClick()
-        assert(opened != null)
+        assert(opened == "m1")
     }
 
     @Test
-    fun searchTypingFiltersAndEmptyState() {
+    fun searchTypingShowsEmptyState() {
         compose.setContent {
-            SearchScreen(onBack = {}, onMovieClick = {})
+            SearchScreen(onBack = {}, onMovieClick = {}, searchFn = { emptyList() })
         }
         compose.onNodeWithTag("search_field").performTextInput("zzzznotfound")
+        compose.mainClock.advanceTimeBy(1000)
         compose.onNodeWithTag("empty_state").assertIsDisplayed()
     }
 
     @Test
     fun searchShowsResults() {
         compose.setContent {
-            SearchScreen(onBack = {}, onMovieClick = {})
+            SearchScreen(
+                onBack = {},
+                onMovieClick = {},
+                searchFn = { listOf(movie.copy(title = "Neon Nights")) }
+            )
         }
         compose.onNodeWithTag("search_field").performTextInput("Neon")
+        compose.mainClock.advanceTimeBy(1000)
         compose.onNodeWithText("Neon Nights").assertIsDisplayed()
     }
 
     @Test
     fun detailRendersTitle() {
-        val m = SampleCatalogue().byId("m1")!!
+        val detail = MovieDetail(
+            movie = movie,
+            description = movie.synopsis,
+            cast = emptyList(),
+            audioTracks = listOf(AudioTrack(movie.id, "Original Audio", "en", true)),
+            seasons = listOf(SeasonInfo(1, 1)),
+            subtitleLanguages = listOf("English")
+        )
         compose.setContent {
-            DetailScreen(movie = m, onBack = {})
+            DetailScreen(movie = movie, initialDetail = detail, onBack = {})
         }
         compose.onNodeWithText("The Last Horizon").assertIsDisplayed()
         compose.onNodeWithText("Play").assertIsDisplayed()

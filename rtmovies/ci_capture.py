@@ -10,9 +10,11 @@ OUT = "screenshots"
 os.makedirs(OUT, exist_ok=True)
 report = []
 
+
 def log(line):
     print(line, flush=True)
     report.append(str(line))
+
 
 def adb(*args, binary=False, timeout=45):
     try:
@@ -22,11 +24,14 @@ def adb(*args, binary=False, timeout=45):
         log(f"adb {' '.join(args)} failed: {e}")
         return b"" if binary else ""
 
+
 def sh(*args):
     return adb("shell", *args)
 
+
 def wait(s):
     time.sleep(s)
+
 
 def shot(name):
     p = os.path.join(OUT, name)
@@ -38,19 +43,40 @@ def shot(name):
     else:
         log(f"FAILED {name}")
 
+
 def xml_escape(label):
     return (label.replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;")
                 .replace('"', "&quot;"))
 
-def tap_text(label):
+
+def dump_ui():
+    sh("uiautomator", "dump", "/sdcard/rt_ui.xml")
+    return adb("exec-out", "cat", "/sdcard/rt_ui.xml")
+
+
+def wait_for_text(label, tries=20, prefix=False):
+    pattern = r'text="%s[^"]*"' % re.escape(xml_escape(label)) if prefix else r'text="%s"' % re.escape(xml_escape(label))
+    for _ in range(tries):
+        xml = dump_ui()
+        if re.search(pattern, xml, re.I):
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def tap_text(label, prefix=False):
     for _ in range(10):
-        sh("uiautomator", "dump", "/sdcard/rt_ui.xml")
-        xml = adb("exec-out", "cat", "/sdcard/rt_ui.xml")
-        m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label)), xml, re.I)
+        xml = dump_ui()
+        pattern = r'text="%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label)) if prefix else \
+                  r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label))
+        m = re.search(pattern, xml, re.I)
         if not m:
-            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="%s"' % re.escape(xml_escape(label)), xml, re.I)
+            if prefix:
+                m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="%s[^"]*"' % re.escape(xml_escape(label)), xml, re.I)
+            else:
+                m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="%s"' % re.escape(xml_escape(label)), xml, re.I)
         if m:
             x1, y1, x2, y2 = map(int, m.groups())
             sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
@@ -61,10 +87,10 @@ def tap_text(label):
     log(f"NOT FOUND text {label}")
     return False
 
+
 def tap_desc(label):
     for _ in range(10):
-        sh("uiautomator", "dump", "/sdcard/rt_ui.xml")
-        xml = adb("exec-out", "cat", "/sdcard/rt_ui.xml")
+        xml = dump_ui()
         m = re.search(r'content-desc="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label)), xml, re.I)
         if not m:
             m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*content-desc="%s"' % re.escape(xml_escape(label)), xml, re.I)
@@ -78,68 +104,136 @@ def tap_desc(label):
     log(f"NOT FOUND desc {label}")
     return False
 
+
+def screen_center():
+    size = sh("wm", "size")
+    m = re.search(r"(\d+)x(\d+)", size)
+    if not m:
+        return 540, 1200
+    return int(m.group(1)) // 2, int(m.group(2)) // 2
+
+
+def check_next_chip_inside():
+    xml = dump_ui()
+    m = re.search(r'<node[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+    screen_width = int(m.group(3)) if m else 0
+    n = re.search(r'text="Next"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml, re.I)
+    if not n:
+        n = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="Next"', xml, re.I)
+    if not n:
+        log("CHIP_ROW_FAIL: Next chip not found in landscape controls")
+        return False
+    x1, y1, x2, y2 = map(int, n.groups())
+    inside = x1 >= 0 and x2 <= screen_width and y1 >= 0
+    log(f"chip row Next bounds=({x1},{y1})-({x2},{y2}) screenWidth={screen_width} inside={inside}")
+    return inside
+
+
 def main():
     log("starting capture")
     sh("pm", "grant", "space.flip.flow", "android.permission.POST_NOTIFICATIONS")
     sh("pm", "grant", "space.flip.flow", "android.permission.READ_MEDIA_VIDEO")
     sh("pm", "grant", "space.flip.flow", "android.permission.READ_EXTERNAL_STORAGE")
     sh("appops", "set", "space.flip.flow", "REQUEST_INSTALL_PACKAGES", "allow")
+    sh("am", "force-stop", "space.flip.flow")
     sh("am", "start", "-W", "-n", "space.flip.flow/.MainActivity")
     for _ in range(30):
-        if "space.flip.flow" in adb("shell", "dumpsys", "window"):
+        if "space.flip.flow" in sh("dumpsys", "window"):
             break
         time.sleep(1)
     time.sleep(0.5)
     shot("01-splash.png")
     time.sleep(3)
+    # Wait for the real home rows to arrive.
+    wait_for_text("Popular", tries=30, prefix=True)
+    time.sleep(1.5)
     shot("02-shell.png")
 
     # music
     tap_text("Music")
+    time.sleep(1)
     shot("11-music.png")
     tap_text("Movies")
     time.sleep(1)
 
-    # detail
-    tap_text("The Last Horizon")
-    shot("05-detail.png")
-
-    # player
-    tap_text("Play")
-    shot("06-player.png")
-
-    # landscape player
-    sh("settings", "put", "system", "accelerometer_rotation", "0")
-    sh("settings", "put", "system", "user_rotation", "1")
-    sh("wm", "user-rotation", "lock", "1")
-    time.sleep(2)
-    shot("06-player-landscape.png")
-
-    # back to shell from player while controls are visible, then lock portrait
-    tap_desc("Back")
-    sh("settings", "put", "system", "user_rotation", "0")
-    sh("settings", "put", "system", "accelerometer_rotation", "0")
-    sh("wm", "user-rotation", "lock", "0")
-    time.sleep(2)
-
-    # search
+    # search + real result
     tap_desc("Search")
+    time.sleep(1)
+    if tap_text("Search movies, series...", prefix=True):
+        sh("input", "text", "Emily%sin%sParis")
+        time.sleep(1)
+        wait_for_text("Emily in Paris", tries=25, prefix=True)
     shot("07-search.png")
 
-    # back to shell from search
-    tap_desc("Back")
-    time.sleep(1)
+    opened_detail = tap_text("Emily in Paris", prefix=True)
+    if opened_detail:
+        wait_for_text("Play", tries=30)
+        time.sleep(1.5)
+        shot("05-detail.png")
 
+        # queue a real download using the real resolved stream link
+        tap_text("Download")
+        time.sleep(3)
+        log("download tap sent")
+
+        tap_text("Play")
+        time.sleep(6)
+        shot("06-player.png")
+
+        # landscape player with controls visible, and prove the chip row fits
+        sh("settings", "put", "system", "accelerometer_rotation", "0")
+        sh("settings", "put", "system", "user_rotation", "1")
+        sh("wm", "user-rotation", "lock", "1")
+        time.sleep(2)
+        # Make sure controls are visible: tap only when the chip row is hidden.
+        if 'text="Next"' not in dump_ui():
+            cx, cy = screen_center()
+            sh("input", "tap", str(cx), str(cy))
+            time.sleep(1)
+        log("controls visible before landscape shot: " + str('text="Next"' in dump_ui()))
+        shot("06-player-landscape.png")
+        if not check_next_chip_inside():
+            log("CHIP_ROW_FAIL: landscape chip row does not fit")
+            raise RuntimeError("Next chip is not inside the landscape screen")
+
+        tap_desc("Back")
+        sh("settings", "put", "system", "user_rotation", "0")
+        sh("settings", "put", "system", "accelerometer_rotation", "0")
+        sh("wm", "user-rotation", "lock", "0")
+        time.sleep(1.5)
+        # detail back to shell
+        tap_desc("Back")
+    else:
+        log("SOURCE_UNAVAILABLE: search did not return Emily in Paris; detail/player shots skipped")
+        tap_desc("Back")
+
+    time.sleep(1)
     # downloads
     tap_text("Downloads")
+    time.sleep(1)
     shot("03-downloads.png")
+    tap_text("Cancel")
 
     # settings
     tap_text("Settings")
+    time.sleep(1)
     shot("04-settings.png")
 
+    # update centre shot (scroll a little so the row is on screen)
+    for _ in range(2):
+        sh("input", "swipe", "540", "1800", "540", "900", "250")
+        time.sleep(0.3)
+    tap_text("Update centre")
+    wait_for_text("This install", tries=10)
+    time.sleep(2.5)
+    shot("14-update-centre.png")
+    tap_text("Close")
+    time.sleep(1)
+    tap_text("Settings")
+    time.sleep(1)
+
     # notifications section
-    for _ in range(6):
+    for _ in range(7):
         sh("input", "swipe", "540", "1900", "540", "600", "250")
         time.sleep(0.3)
     time.sleep(1)
@@ -151,29 +245,34 @@ def main():
     tap_text("Cancel")
     time.sleep(1)
 
-    # back to top of settings
-    for _ in range(6):
+    # diagnostics shot (scroll back up and open it)
+    for _ in range(8):
         sh("input", "swipe", "540", "600", "540", "1900", "250")
-        time.sleep(0.3)
+        time.sleep(0.25)
     time.sleep(1)
-
-    # back to shell from settings
+    tap_text("Source diagnostics")
+    wait_for_text("Diagnostics", tries=8)
+    time.sleep(1)
+    if tap_text("Full URL hidden", prefix=True):
+        time.sleep(0.5)
+    shot("15-diagnostics.png")
     tap_desc("Back")
     time.sleep(1)
 
     # downloads stats and backup
     tap_text("Downloads")
     tap_text("Stats")
+    time.sleep(1)
     shot("08-stats.png")
     tap_text("Backup")
+    time.sleep(1)
     shot("09-backup.png")
-
-    # back to shell
     tap_text("Close")
     time.sleep(1)
 
     # watch stats
     tap_text("Your space")
+    time.sleep(1)
     shot("10-watch-stats.png")
     for _ in range(3):
         sh("input", "swipe", "540", "1900", "540", "600", "300")
@@ -204,6 +303,7 @@ def main():
     with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
         f.write("\n".join(report) + "\n")
 
+
 if __name__ == "__main__":
     try:
         main()
@@ -215,4 +315,3 @@ if __name__ == "__main__":
         except OSError:
             pass
         raise
-PY

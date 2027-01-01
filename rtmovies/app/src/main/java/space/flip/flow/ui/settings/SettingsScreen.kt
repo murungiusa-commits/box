@@ -43,7 +43,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Update
@@ -64,7 +66,8 @@ fun SettingsScreen(
     downloadManager: DownloadManager,
     onOpenDownloads: () -> Unit = {},
     onBack: () -> Unit = {},
-    onOpenUpdateCentre: () -> Unit = {}
+    onOpenUpdateCentre: () -> Unit = {},
+    onOpenDiagnostics: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("rt_settings", android.content.Context.MODE_PRIVATE) }
@@ -204,6 +207,18 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(RtSpacing.Lg))
 
+        SectionHeader("Diagnostics")
+        SettingsCard {
+            ChevronRow(
+                icon = Icons.Filled.Info,
+                title = "Source diagnostics",
+                subtitle = "Last login, search, play info and stream URL result",
+                onClick = onOpenDiagnostics
+            )
+        }
+
+        Spacer(Modifier.height(RtSpacing.Lg))
+
         SectionHeader("Notifications")
         SettingsCard {
             ToggleRow(
@@ -233,7 +248,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(RtSpacing.Sm))
         SettingsCard {
             ChevronRow(
-                icon = Icons.Filled.Notifications,
+                icon = Icons.Filled.Schedule,
                 title = "Quiet hours start",
                 subtitle = "From ${QuietHours.label(quietStart)} · tap to pick a preset or your own hour",
                 onClick = { pickStart = true }
@@ -242,7 +257,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(RtSpacing.Sm))
         SettingsCard {
             ChevronRow(
-                icon = Icons.Filled.Notifications,
+                icon = Icons.Filled.Schedule,
                 title = "Quiet hours end",
                 subtitle = "Until ${QuietHours.label(quietEnd)} · tap to pick a preset or your own hour",
                 onClick = { pickEnd = true }
