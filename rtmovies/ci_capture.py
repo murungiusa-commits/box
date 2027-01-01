@@ -643,6 +643,10 @@ def main():
         log("player has seek_back tag: " + str("seek_back" in _pxml))
         log("player has 10>> text: " + str("10»" in _pxml))
         log("player Fit count: " + str(_pxml.count("Fit")))
+        log("player dump len: " + str(len(_pxml)))
+        log("player count 10: " + str(_pxml.count("10")))
+        log("player count seek_back: " + str(_pxml.count("seek_back")))
+        log("player count raquo: " + str(_pxml.count("»")))
         log("player dump snippet: " + _pxml[:400].replace(chr(10), " "))
         _vol = 'content-desc="Volume"' in _pxml
         _back10 = 'content-desc="Back 10 seconds"' in _pxml
