@@ -150,7 +150,7 @@ fun SearchScreen(
             }
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(RtSpacing.Lg),
+                contentPadding = PaddingValues(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 120.dp),
                 horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md),
                 verticalArrangement = Arrangement.spacedBy(RtSpacing.Md),
                 modifier = Modifier.fillMaxSize().imePadding()

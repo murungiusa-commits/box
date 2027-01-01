@@ -2,9 +2,11 @@
 import hashlib
 import os
 import re
+import struct
 import subprocess
 import sys
 import time
+import zlib
 
 OUT = "screenshots"
 os.makedirs(OUT, exist_ok=True)
@@ -147,6 +149,107 @@ def check_next_chip_inside(xml=None):
     return inside
 
 
+def _read_png(path):
+    """Return (width, height, [ (r,g,b), ... ]) for an 8-bit RGB/RGBA PNG, or None."""
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError:
+        return None
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    pos = 8
+    width = height = bit_depth = color_type = None
+    idat = b""
+    while pos < len(data):
+        (length,) = struct.unpack(">I", data[pos:pos + 4])
+        pos += 4
+        ctype = data[pos:pos + 4]
+        pos += 4
+        chunk = data[pos:pos + length]
+        pos += length
+        pos += 4  # crc
+        if ctype == b"IHDR":
+            width, height, bit_depth, color_type, _comp, _filt, _inter = struct.unpack(">IIBBBBB", chunk)
+        elif ctype == b"IDAT":
+            idat += chunk
+        elif ctype == b"IEND":
+            break
+    if width is None or bit_depth != 8 or color_type not in (2, 6):
+        return None
+    channels = 3 if color_type == 2 else 4
+    stride = width * channels
+    raw = zlib.decompress(idat)
+    # unfilter
+    rows = []
+    prev = bytearray(stride)
+    off = 0
+    for _y in range(height):
+        filt = raw[off]
+        off += 1
+        row = bytearray(raw[off:off + stride])
+        off += stride
+        # unfilter in place
+        for x in range(stride):
+            left = row[x - channels] if x >= channels else 0
+            up = prev[x]
+            ul = prev[x - channels] if x >= channels else 0
+            val = row[x]
+            if filt == 0:
+                pass
+            elif filt == 1:
+                val = (val + left) & 0xff
+            elif filt == 2:
+                val = (val + up) & 0xff
+            elif filt == 3:
+                val = (val + ((left + up) // 2)) & 0xff
+            elif filt == 4:
+                # paeth
+                p = left + up - ul
+                pa = abs(p - left)
+                pb = abs(p - up)
+                pc = abs(p - ul)
+                if pa <= pb and pa <= pc:
+                    pred = left
+                elif pb <= pc:
+                    pred = up
+                else:
+                    pred = ul
+                val = (val + pred) & 0xff
+            row[x] = val
+        rows.append(row)
+        prev = row
+    pixels = []
+    for y in range(height):
+        row = rows[y]
+        for x in range(width):
+            i = x * channels
+            r = row[i]
+            g = row[i + 1]
+            b = row[i + 2]
+            pixels.append((r, g, b))
+    return width, height, pixels
+
+
+def portrait_video_area_is_black(path):
+    res = _read_png(path)
+    if res is None:
+        return False
+    w, h, pixels = res
+    # sample a small square around the centre of the image
+    cx, cy = w // 2, h // 2
+    half = 40
+    vals = []
+    for y in range(max(0, cy - half), min(h, cy + half)):
+        for x in range(max(0, cx - half), min(w, cx + half)):
+            r, g, b = pixels[y * w + x]
+            vals.append((r, g, b))
+    if not vals:
+        return False
+    # black if every sampled pixel has all channels below a low threshold
+    return all(r < 20 and g < 20 and b < 20 for (r, g, b) in vals)
+
+
 def main():
     log("starting capture")
     sh("pm", "grant", "space.flip.flow", "android.permission.POST_NOTIFICATIONS")
@@ -207,6 +310,13 @@ def main():
             " errorRetry=" + str('text="Retry"' in pxml) +
             " noStream=" + str('text="No stream for this title."' in pxml))
         shot("06-player.png")
+        _black = portrait_video_area_is_black(os.path.join(OUT, "06-player.png"))
+        log(f"portrait video area is black: {_black}")
+        if _black:
+            log("FAILED: portrait video area is black")
+            with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+                f.write("\n".join(report) + "\n")
+            sys.exit(1)
 
         # landscape player with controls visible, and prove the chip row fits
         sh("settings", "put", "system", "accelerometer_rotation", "0")

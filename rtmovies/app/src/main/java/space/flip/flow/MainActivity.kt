@@ -85,6 +85,7 @@ class MainActivity : ComponentActivity() {
                     } else {
                         val animEnabled = Motion.enabled()
                         AnimatedContent(
+                            modifier = Modifier.fillMaxSize(),
                             targetState = screen,
                             transitionSpec = {
                                 if (animEnabled) {
