@@ -130,11 +130,16 @@ def check_next_chip_inside():
     xml = dump_ui()
     m = re.search(r'<node[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
     screen_width = int(m.group(3)) if m else 0
-    n = re.search(r'text="Next"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml, re.I)
-    if not n:
-        n = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="Next"', xml, re.I)
-    if not n:
+    idx = xml.find('text="Next"')
+    if idx < 0:
         log("CHIP_ROW_FAIL: Next chip not found in landscape controls")
+        return False
+    start = xml.rfind('<node', 0, idx)
+    end = xml.find('>', idx)
+    snippet = xml[start:end + 1] if start >= 0 and end >= 0 else xml[max(0, idx - 400):idx + 400]
+    n = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', snippet)
+    if not n:
+        log("CHIP_ROW_FAIL: Next chip has no bounds")
         return False
     x1, y1, x2, y2 = map(int, n.groups())
     inside = x1 >= 0 and x2 <= screen_width and y1 >= 0
@@ -216,10 +221,10 @@ def main():
             sh("input", "tap", str(cx), str(cy))
             time.sleep(1.2)
         log("controls visible before landscape shot: " + str('text="Next"' in dump_ui()))
-        shot("06-player-landscape.png")
         if not check_next_chip_inside():
             log("CHIP_ROW_FAIL: landscape chip row does not fit")
             raise RuntimeError("Next chip is not inside the landscape screen")
+        shot("06-player-landscape.png")
 
         tap_desc("Back")
         sh("settings", "put", "system", "user_rotation", "0")
