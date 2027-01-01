@@ -779,10 +779,14 @@ def main():
         _l, _t, _r, _b = int(_bm.group(1)), int(_bm.group(2)), int(_bm.group(3)), int(_bm.group(4))
         _txtm = re.search(r'text="([^"]*)"', _tag)
         _txt = _txtm.group(1) if _txtm else ""
-        # skip full-height containers (root) and the bottom dock
+        _ridm = re.search(r'resource-id="([^"]*)"', _tag)
+        _rid = _ridm.group(1) if _ridm else ""
+        # skip full-height containers (root) and the bottom dock / system bars
         if _t == 0 and _b == _sh:
             continue
-        if _l == 0 and _r >= _sh // 2 and _b == _sh and (_b - _t) <= 120:
+        if _b == _sh and (_b - _t) <= 120:
+            continue
+        if "Background" in _rid:
             continue
         if ("Movies" in _txt or "Music" in _txt) and _b == _sh:
             continue
