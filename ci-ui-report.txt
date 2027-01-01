@@ -1,5 +1,5 @@
 starting capture
-captured 01-splash.png (78013 bytes)
+captured 01-splash.png (147197 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
 FAILED: splash badge is not visible
