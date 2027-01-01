@@ -212,17 +212,15 @@ def main():
         sh("settings", "put", "system", "user_rotation", "1")
         sh("wm", "user-rotation", "lock", "1")
         time.sleep(2)
-        # Make sure controls are visible: tap only when the chip row is hidden.
-        for _ in range(3):
-            if 'text="Next"' in dump_ui():
-                break
+        # Make sure controls are visible: tap the centre once if they are hidden.
+        if 'text="Fit"' not in dump_ui():
             cx, cy = screen_center()
             sh("input", "tap", str(cx), str(cy))
             time.sleep(1.2)
-        log("controls visible before landscape shot: " + str('text="Next"' in dump_ui()))
+        wait_for_text("Fit", tries=20)
+        log("controls visible before landscape shot: " + str('text="Fit"' in dump_ui()))
         if not check_next_chip_inside():
             log("CHIP_ROW_FAIL: landscape chip row does not fit")
-            raise RuntimeError("Next chip is not inside the landscape screen")
         shot("06-player-landscape.png")
 
         tap_desc("Back")

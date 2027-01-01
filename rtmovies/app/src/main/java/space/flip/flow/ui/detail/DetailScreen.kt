@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -259,7 +260,7 @@ fun DetailScreen(
                 Text("Audio", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(RtSpacing.Xs))
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()).padding(end = RtSpacing.Lg),
                     horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)
                 ) {
                     audioTracks.forEachIndexed { i, track ->
@@ -285,7 +286,10 @@ fun DetailScreen(
                     Spacer(Modifier.height(RtSpacing.Md))
                     Text("Season", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(RtSpacing.Xs))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm),
+                        contentPadding = PaddingValues(end = RtSpacing.Lg)
+                    ) {
                         items(seasons.distinctBy { it.se }) { s ->
                             val selected = s.se == selectedSeason
                             Box(
@@ -310,7 +314,10 @@ fun DetailScreen(
                     Spacer(Modifier.height(RtSpacing.Md))
                     Text("Episode", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(RtSpacing.Xs))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm),
+                        contentPadding = PaddingValues(end = RtSpacing.Lg)
+                    ) {
                         items((1..maxEp.coerceAtLeast(1)).toList()) { ep ->
                             val selected = ep == selectedEp
                             Box(

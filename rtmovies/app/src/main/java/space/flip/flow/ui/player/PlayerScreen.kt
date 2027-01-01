@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PictureInPicture
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Waves
@@ -331,6 +332,7 @@ fun PlayerScreen(
                     this.player = player
                     useController = false
                     resizeMode = if (holder.state.value.fit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    setEnableComposeSurfaceSyncWorkaround(true)
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -470,7 +472,7 @@ fun PlayerScreen(
                             drawCircle(color = RtColors.WarmGold, radius = r * 0.55f, center = center)
                         }
                         Icon(
-                            imageVector = Icons.Filled.PlayArrow,
+                            imageVector = if (state.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                             contentDescription = "Play/Pause",
                             tint = Color.Black,
                             modifier = Modifier.size(40.dp)
