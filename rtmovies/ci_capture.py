@@ -466,19 +466,11 @@ def splash_rt_text_contrast(path):
     return ok
 
 
-def clean_landscape_has_no_chips(path):
-    res = _read_png(path)
-    if res is None:
-        return False
-    w, h, pixels = res
-    count = 0
-    for y in range(max(0, int(h * 0.86)), min(h, int(h * 0.96))):
-        for x in range(max(0, int(w * 0.05)), min(w, int(w * 0.55))):
-            r, g, b = pixels[y * w + x]
-            if 18 <= r <= 95 and 16 <= g <= 90 and 14 <= b <= 85 and max(r, g, b) - min(r, g, b) < 25:
-                count += 1
-    log(f"clean landscape pill pixel count: {count}")
-    return count <= 20
+def clean_landscape_has_no_chips(xml):
+    for label in ("Next", "Lock", "1.0x", "Fit", "Fill"):
+        if re.search(r'\btext="%s"' % re.escape(label), xml):
+            return False
+    return True
 
 
 def screen_size(path):
@@ -632,11 +624,11 @@ def main():
         sh("input", "tap", str(tx), str(ty))
         time.sleep(1.0)
         shot("06-player-landscape-clean.png")
-        if not clean_landscape_has_no_chips(os.path.join(OUT, "06-player-landscape-clean.png")):
+        if not clean_landscape_has_no_chips(dump_ui()):
             sh("input", "tap", str(tx), str(ty))
             time.sleep(1.0)
             shot("06-player-landscape-clean.png")
-        _no_chips = clean_landscape_has_no_chips(os.path.join(OUT, "06-player-landscape-clean.png"))
+        _no_chips = clean_landscape_has_no_chips(dump_ui())
         log(f"clean landscape shot has no chips: {_no_chips}")
         if not _no_chips:
             log("FAILED: clean landscape shot still shows chips")
