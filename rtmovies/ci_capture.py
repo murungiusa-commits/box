@@ -432,6 +432,8 @@ def main():
     sh("pm", "grant", "space.flip.flow", "android.permission.READ_MEDIA_VIDEO")
     sh("pm", "grant", "space.flip.flow", "android.permission.READ_EXTERNAL_STORAGE")
     sh("appops", "set", "space.flip.flow", "REQUEST_INSTALL_PACKAGES", "allow")
+    for _perm in ("android.permission.POST_NOTIFICATIONS", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_EXTERNAL_STORAGE"):
+        sh("pm", "grant", "space.flip.flow", _perm)
     sh("am", "force-stop", "space.flip.flow")
     sh("am", "start", "-W", "-n", "space.flip.flow/.MainActivity")
     for _ in range(30):
