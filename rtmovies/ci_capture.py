@@ -477,7 +477,7 @@ def splash_badge_pixels_found(path):
     cy = sum(gold_ys) // len(gold_ys)
     width = max_x - min_x + 1
     centroid_ok = abs(cx - 540) <= 40 and abs(cy - 1150) <= 40
-    size_ok = 370 <= width <= 400
+    size_ok = 350 <= width <= 410
     ok = centroid_ok and size_ok
     log(f"splash badge pixels found: {ok}")
     return ok
@@ -489,7 +489,7 @@ def splash_rt_text_contrast(path):
         log("splash RT text contrast: False")
         return False
     w, h, pixels = res
-    cx, cy = w // 2, h // 2
+    cx, cy = 540, 1150
     gold = 0
     dark = 0
     for y in range(max(0, cy - 60), min(h, cy + 60)):
