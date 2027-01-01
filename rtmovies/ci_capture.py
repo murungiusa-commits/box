@@ -90,7 +90,7 @@ def tap_text(label, prefix=False, min_y=0):
         if found:
             x1, y1, x2, y2 = found
             sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
-            time.sleep(2.0)
+            time.sleep(1.0)
             log(f"tapped text {label}")
             return True
         time.sleep(0.5)
@@ -107,7 +107,7 @@ def tap_desc(label):
         if m:
             x1, y1, x2, y2 = map(int, m.groups())
             sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
-            time.sleep(2.0)
+            time.sleep(1.0)
             log(f"tapped desc {label}")
             return True
         time.sleep(0.5)
@@ -439,7 +439,7 @@ def main():
             break
         time.sleep(1)
     # Let the splash badge's entrance animation settle before capture.
-    time.sleep(0.6)
+    time.sleep(2.0)
     splash_xml = dump_ui()
     shot("01-splash.png")
     if not splash_rt_visible(splash_xml, os.path.join(OUT, "01-splash.png")):
