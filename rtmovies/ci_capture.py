@@ -435,12 +435,24 @@ def splash_badge_pixels_found(path):
     w, h, pixels = res
     cx, cy = w // 2, h // 2
     gold = 0
-    for y in range(max(0, cy - 40), min(h, cy + 40)):
-        for x in range(max(0, cx - 40), min(w, cx + 40)):
+    sx = sy = 0
+    for y in range(h):
+        for x in range(w):
             r, g, b = pixels[y * w + x]
             if r > 150 and g > 110 and b < 120:
                 gold += 1
-    ok = gold >= 500
+                sx += x
+                sy += y
+    if gold:
+        log(f"splash gold count={gold} centroid=({sx//gold},{sy//gold}) screen centre=({cx},{cy})")
+    else:
+        log("splash gold count=0")
+    # gold disc should be within 40px of centre
+    if gold == 0:
+        log("splash badge pixels found: False")
+        return False
+    gcx, gcy = sx // gold, sy // gold
+    ok = abs(gcx - cx) <= 40 and abs(gcy - cy) <= 40 and gold >= 500
     log(f"splash badge pixels found: {ok}")
     return ok
 
