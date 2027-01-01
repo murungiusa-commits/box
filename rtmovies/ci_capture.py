@@ -114,16 +114,15 @@ def tap_desc(label):
 
 
 def screen_center():
-    xml = dump_ui()
-    m = re.search(r'<node[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
-    if m:
-        x1, y1, x2, y2 = map(int, m.groups())
-        return (x1 + x2) // 2, (y1 + y2) // 2
     size = sh("wm", "size")
     m = re.search(r"(\d+)x(\d+)", size)
     if not m:
         return 540, 1200
-    return int(m.group(1)) // 2, int(m.group(2)) // 2
+    w, h = int(m.group(1)), int(m.group(2))
+    rotation = sh("settings", "get", "system", "user_rotation").strip()
+    if rotation in ("1", "3"):
+        return h // 2, w // 2
+    return w // 2, h // 2
 
 
 def check_next_chip_inside():
