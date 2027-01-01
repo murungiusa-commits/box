@@ -477,7 +477,7 @@ fun PlayerScreen(
                     IconButton(onClick = { }) {
                         Icon(Icons.Filled.PictureInPicture, contentDescription = "Picture in picture", tint = Color.White)
                     }
-                    IconButton(onClick = { }, modifier = Modifier.semantics { contentDescription = "Volume" }) {
+                    IconButton(onClick = { }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Volume" }) {
                         Icon(Icons.Filled.VolumeUp, contentDescription = "Volume", tint = Color.White)
                     }
                     IconButton(onClick = { }) {
@@ -496,7 +496,7 @@ fun PlayerScreen(
                             .clip(RoundedCornerShape(50))
                             .background(RtColors.PillDark.copy(alpha = 0.8f))
                             .pressClickable(onClick = { seekBy(-10_000L) })
-                            .semantics { contentDescription = "Back 10 seconds" }
+                            .semantics(mergeDescendants = true) { contentDescription = "Back 10 seconds" }
                             .testTag("seek_back"),
                         contentAlignment = Alignment.Center
                     ) {
@@ -566,7 +566,7 @@ fun PlayerScreen(
                             modifier = Modifier.size(40.dp)
                         )
                     }
-                    IconButton(onClick = { seekBy(10_000L) }, modifier = Modifier.size(56.dp).semantics { contentDescription = "Forward 10 seconds" }) {
+                    IconButton(onClick = { seekBy(10_000L) }, modifier = Modifier.size(56.dp).semantics(mergeDescendants = true) { contentDescription = "Forward 10 seconds" }) {
                         Text("10»", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                     IconButton(onClick = { holder.cycleSleepTimer() }, modifier = Modifier.size(48.dp)) {

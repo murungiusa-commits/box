@@ -634,6 +634,8 @@ def main():
         _portrait_single = portrait_chip_row_single_line(dump_ui())
         log(f"portrait chip row single line: {_portrait_single}")
         _pxml = dump_ui()
+        _descs = sorted(set(re.findall(r'content-desc="([^"]*)"', _pxml)))
+        log("player content-descs: " + " | ".join(_descs))
         _vol = 'content-desc="Volume"' in _pxml
         _back10 = 'content-desc="Back 10 seconds"' in _pxml
         _fwd10 = 'content-desc="Forward 10 seconds"' in _pxml
