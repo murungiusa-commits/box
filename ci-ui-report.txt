@@ -1,18 +1,18 @@
 starting capture
-captured 01-splash.png (39676 bytes)
+captured 01-splash.png (39592 bytes)
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1702163 bytes)
+captured 02-shell.png (1702158 bytes)
 tapped text Music
-captured 11-music.png (74814 bytes)
+captured 11-music.png (74763 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (1021709 bytes)
+captured 07-search.png (765686 bytes)
 search last result bottom=1139 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1115906 bytes)
+captured 05-detail.png (1116133 bytes)
 detail play button bottom=2305 screen height=2400
 tapped text Download
 download tap sent
@@ -20,12 +20,35 @@ tapped text Play
 detail composed after play: False
 detail disposed after play: True
 player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (87403 bytes)
+captured 06-player.png (87637 bytes)
 portrait chip row single line: True
-player content-descs: 
+player content-descs:  | Back | Back 10 seconds | Cast | Forward 10 seconds | Language | Picture in picture | Play/Pause | Sleep timer | Volume
 player has seek_back tag: False
-player has 10>> text: False
+player has 10>> text: True
+player Fit count: 1
+player dump len: 20351
+player count 10: 30
+player count seek_back: 0
+player count raquo: 1
 player dump snippet: <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0"><node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][1080,2400]"><
-player volume pill: False
-player circular 10s buttons: False
-FAILED: player is missing volume pill or circular 10s buttons
+player volume pill: True
+player circular 10s buttons: True
+portrait video area is black: False
+controls visible before landscape shot: True
+chip row Next bounds=(1685,907)-(1744,970) screenWidth=2400 inside=True
+captured 06-player-landscape.png (1956450 bytes)
+landscape player covered: True
+captured 06-player-landscape-clean.png (1763698 bytes)
+captured 06-player-landscape-clean.png (1885467 bytes)
+clean landscape shot has no chips: True
+landscape chips have pill background: True
+tapped desc Back
+tapped desc Back
+tapped text Downloads
+captured 03-downloads.png (121364 bytes)
+NOT FOUND text Cancel
+tapped text Settings
+captured 04-settings.png (166908 bytes)
+settings last row bottom=2400 screen height=2400
+settings last row clears dock: False
+FAILED: settings last row is hidden behind the dock
