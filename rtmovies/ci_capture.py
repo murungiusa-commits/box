@@ -250,6 +250,43 @@ def portrait_video_area_is_black(path):
     return all(r < 20 and g < 20 and b < 20 for (r, g, b) in vals)
 
 
+def landscape_left_band_has_detail_gold(path):
+    res = _read_png(path)
+    if res is None:
+        return True
+    w, h, pixels = res
+    # Check 40 evenly distributed points in the requested landscape band.
+    for i in range(40):
+        x = min(w - 1, max(0, round(5 + (120 - 5) * ((i * 17) % 40) / 39)))
+        y = min(h - 1, max(0, round(200 + (900 - 200) * ((i * 23) % 40) / 39)))
+        r, g, b = pixels[y * w + x]
+        # Detail flag gold and pale gold heart, allowing antialiasing.
+        warm_gold = abs(r - 227) <= 22 and abs(g - 206) <= 22 and abs(b - 84) <= 22
+        pale_gold = abs(r - 244) <= 16 and abs(g - 239) <= 16 and abs(b - 225) <= 16
+        if warm_gold or pale_gold:
+            return True
+    return False
+
+
+def report_search_keyboard_clear(xml):
+    title = re.search(r'<node(?=[^>]*text="Maxton Hall: The World Between Us)[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+    if not title:
+        title = re.search(r'<node(?=[^>]*text="Emily in Paris)[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+    keyboard_bounds = []
+    for node in re.finditer(r'<node[^>]*>', xml):
+        tag = node.group(0)
+        if re.search(r'package="(?:com\.google\.android\.inputmethod\.[^"]+|com\.android\.inputmethod\.[^"]+)"', tag):
+            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+            if m:
+                keyboard_bounds.append(tuple(map(int, m.groups())))
+    last_bottom = int(title.group(4)) if title else -1
+    keyboard_top = min((b[1] for b in keyboard_bounds), default=-1)
+    clears = last_bottom >= 0 and keyboard_top >= 0 and last_bottom <= keyboard_top
+    log(f"search last result bottom={last_bottom} keyboard top={keyboard_top}")
+    log(f"search last row clears keyboard: {clears}")
+    return clears
+
+
 def main():
     log("starting capture")
     sh("pm", "grant", "space.flip.flow", "android.permission.POST_NOTIFICATIONS")
@@ -262,7 +299,8 @@ def main():
         if "space.flip.flow" in sh("dumpsys", "window"):
             break
         time.sleep(1)
-    time.sleep(0.5)
+    # Let the splash badge's entrance animation settle before capture.
+    time.sleep(0.6)
     shot("01-splash.png")
     time.sleep(3)
     # Wait for the real home rows to arrive.
@@ -289,7 +327,14 @@ def main():
             sxml = dump_ui()
             log("search screen texts: " + str(re.findall(r'text="([^"]+)"', sxml)[:40]))
         time.sleep(0.5)
+    search_xml = dump_ui()
+    search_clear = report_search_keyboard_clear(search_xml)
     shot("07-search.png")
+    if not search_clear:
+        log("FAILED: search last row overlaps keyboard or bounds were unavailable")
+        with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+            f.write("\n".join(report) + "\n")
+        sys.exit(1)
 
     # Skip the search field at the top: tap the result card below it.
     opened_detail = tap_text("Emily in Paris", prefix=True, min_y=300)
@@ -342,6 +387,14 @@ def main():
         if not check_next_chip_inside(xml):
             log("CHIP_ROW_FAIL: landscape chip row does not fit")
         shot("06-player-landscape.png")
+        _gold_bleed = landscape_left_band_has_detail_gold(os.path.join(OUT, "06-player-landscape.png"))
+        _band_clean = not _gold_bleed
+        log(f"landscape left band clean: {_band_clean}")
+        if not _band_clean:
+            log("FAILED: detail-screen gold detected in landscape player left band")
+            with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+                f.write("\n".join(report) + "\n")
+            sys.exit(1)
 
         # Show the player controls before tapping Back.
         cx, cy = screen_center()

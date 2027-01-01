@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -66,6 +68,7 @@ fun SearchScreen(
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var reloadKey by remember { mutableStateOf(0) }
+    val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
 
     LaunchedEffect(query, reloadKey) {
         val q = query.trim()
@@ -150,10 +153,10 @@ fun SearchScreen(
             }
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 120.dp),
+                contentPadding = PaddingValues(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = imeBottom + 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md),
                 verticalArrangement = Arrangement.spacedBy(RtSpacing.Md),
-                modifier = Modifier.fillMaxSize().imePadding()
+                modifier = Modifier.fillMaxSize()
             ) {
                 items(results, key = { it.id }) { m ->
                     Column(

@@ -3,6 +3,7 @@ package space.flip.flow.ui.player
 import android.app.Activity
 import android.net.Uri
 import android.view.ViewGroup
+import android.view.LayoutInflater
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -376,7 +377,7 @@ fun PlayerScreen(
     ) {
         AndroidView(
             factory = { ctx ->
-                PlayerView(ctx).apply {
+                (LayoutInflater.from(ctx).inflate(space.flip.flow.R.layout.player_video_view, null, false) as PlayerView).apply {
                     this.player = player
                     useController = false
                     resizeMode = if (effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
