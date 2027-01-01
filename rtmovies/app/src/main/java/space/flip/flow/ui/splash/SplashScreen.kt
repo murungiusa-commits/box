@@ -34,9 +34,11 @@ fun SplashScreen(onFinished: () -> Unit) {
             .background(RtColors.DarkBackground),
         contentAlignment = Alignment.Center
     ) {
-        Box(modifier = Modifier.size(128.dp).scale(scale.value), contentAlignment = Alignment.Center) {
-            ScallopedBadge(size = 128, color = RtColors.WarmGold)
-            Text("RT", color = RtColors.DarkBackground, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+        Box(modifier = Modifier.scale(scale.value)) {
+            Box(modifier = Modifier.size(128.dp), contentAlignment = Alignment.Center) {
+                ScallopedBadge(size = 128, color = RtColors.WarmGold)
+                Text("RT", color = RtColors.DarkBackground, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
