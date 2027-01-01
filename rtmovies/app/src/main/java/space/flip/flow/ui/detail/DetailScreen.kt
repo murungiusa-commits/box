@@ -171,9 +171,10 @@ fun DetailScreen(
             .fillMaxSize()
             .background(RtColors.DarkBackground)
     ) {
+        Box(modifier = Modifier.weight(1f)) {
         Column(
             modifier = Modifier
-                .weight(1f)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
         Box(
@@ -397,6 +398,7 @@ fun DetailScreen(
 
             Spacer(Modifier.height(RtSpacing.Lg))
         }
+        }
         Row(
             modifier = Modifier
                 .navigationBarsPadding()
@@ -404,7 +406,6 @@ fun DetailScreen(
                 .testTag("detail_buttons"),
             horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)
         ) {
-            Text("MARKERBUTTONS", color = RtColors.PaleGold)
             Box(
                 modifier = Modifier
                     .weight(1f)
