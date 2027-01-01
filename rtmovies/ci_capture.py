@@ -125,8 +125,9 @@ def screen_center():
     return w // 2, h // 2
 
 
-def check_next_chip_inside():
-    xml = dump_ui()
+def check_next_chip_inside(xml=None):
+    if xml is None:
+        xml = dump_ui()
     m = re.search(r'<node[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
     screen_width = int(m.group(3)) if m else 0
     idx = xml.find('text="Next"')
@@ -217,9 +218,16 @@ def main():
             cx, cy = screen_center()
             sh("input", "tap", str(cx), str(cy))
             time.sleep(1.2)
-        wait_for_text("Fit", tries=20)
-        log("controls visible before landscape shot: " + str('text="Fit"' in dump_ui()))
-        if not check_next_chip_inside():
+        xml = None
+        for _ in range(20):
+            xml = dump_ui()
+            if 'text="Fit"' in xml:
+                break
+            time.sleep(0.5)
+        if xml is None:
+            xml = dump_ui()
+        log("controls visible before landscape shot: " + str('text="Fit"' in xml))
+        if not check_next_chip_inside(xml):
             log("CHIP_ROW_FAIL: landscape chip row does not fit")
         shot("06-player-landscape.png")
 
