@@ -66,19 +66,27 @@ def wait_for_text(label, tries=20, prefix=False):
     return False
 
 
-def tap_text(label, prefix=False):
+def tap_text(label, prefix=False, min_y=0):
     for _ in range(10):
         xml = dump_ui()
-        pattern = r'text="%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label)) if prefix else \
-                  r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label))
-        m = re.search(pattern, xml, re.I)
-        if not m:
-            if prefix:
-                m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="%s[^"]*"' % re.escape(xml_escape(label)), xml, re.I)
-            else:
-                m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="%s"' % re.escape(xml_escape(label)), xml, re.I)
-        if m:
-            x1, y1, x2, y2 = map(int, m.groups())
+        patterns = []
+        if prefix:
+            patterns.append(r'text="%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label)))
+            patterns.append(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="%s[^"]*"' % re.escape(xml_escape(label)))
+        else:
+            patterns.append(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label)))
+            patterns.append(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="%s"' % re.escape(xml_escape(label)))
+        found = None
+        for pattern in patterns:
+            for m in re.finditer(pattern, xml, re.I):
+                x1, y1, x2, y2 = map(int, m.groups())
+                if (y1 + y2) // 2 >= min_y:
+                    found = (x1, y1, x2, y2)
+                    break
+            if found:
+                break
+        if found:
+            x1, y1, x2, y2 = found
             sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
             time.sleep(2.0)
             log(f"tapped text {label}")
@@ -165,7 +173,8 @@ def main():
         wait_for_text("Emily in Paris", tries=25, prefix=True)
     shot("07-search.png")
 
-    opened_detail = tap_text("Emily in Paris", prefix=True)
+    # Skip the search field at the top: tap the result card below it.
+    opened_detail = tap_text("Emily in Paris", prefix=True, min_y=300)
     if opened_detail:
         wait_for_text("Play", tries=30)
         time.sleep(1.5)
@@ -178,6 +187,10 @@ def main():
 
         tap_text("Play")
         time.sleep(6)
+        pxml = dump_ui()
+        log("player UI check: controls=" + str('text="Fit"' in pxml) +
+            " errorRetry=" + str('text="Retry"' in pxml) +
+            " noStream=" + str('text="No stream for this title."' in pxml))
         shot("06-player.png")
 
         # landscape player with controls visible, and prove the chip row fits
