@@ -781,6 +781,9 @@ def main():
         _txt = _txtm.group(1) if _txtm else ""
         _ridm = re.search(r'resource-id="([^"]*)"', _tag)
         _rid = _ridm.group(1) if _ridm else ""
+        # only consider nodes that carry text (actual rows/labels), not containers
+        if not _txt:
+            continue
         # skip full-height containers (root) and the bottom dock / system bars
         if _t == 0 and _b == _sh:
             continue
@@ -792,7 +795,7 @@ def main():
             continue
         if _b > _max_bottom:
             _max_bottom = _b
-            _max_tag = _tag[:200]
+            _max_tag = _tag[:120] + " bounds=[%d,%d][%d,%d]" % (_l,_t,_r,_b)
     # debug: log node with max bottom
     _dbg_max = 0
     _dbg_tag = ""
