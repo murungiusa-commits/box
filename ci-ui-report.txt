@@ -1,12 +1,54 @@
 starting capture
-captured 01-splash.png (46426 bytes)
-captured 02-shell.png (1701638 bytes)
+captured 01-splash.png (27239 bytes)
+captured 02-shell.png (1701706 bytes)
 tapped text Music
-captured 11-music.png (74235 bytes)
+captured 11-music.png (74303 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-search last result bottom=1517 keyboard top=-1
-search last row clears keyboard: False
-captured 07-search.png (1376529 bytes)
-FAILED: search last row overlaps keyboard or bounds were unavailable
+captured 07-search.png (1383187 bytes)
+search last result bottom=1517 keyboard top=1517
+search last row clears keyboard: True
+tapped text Emily in Paris
+captured 05-detail.png (1117127 bytes)
+tapped text Download
+download tap sent
+tapped text Play
+player UI check: controls=True errorRetry=False noStream=False
+captured 06-player.png (85266 bytes)
+portrait video area is black: False
+controls visible before landscape shot: True
+chip row Next bounds=(1690,904)-(1757,967) screenWidth=2400 inside=True
+captured 06-player-landscape.png (1978635 bytes)
+landscape left band clean: True
+tapped desc Back
+tapped desc Back
+tapped text Downloads
+captured 03-downloads.png (92516 bytes)
+tapped text Cancel
+tapped text Settings
+captured 04-settings.png (165263 bytes)
+tapped text Update centre
+captured 14-update-centre.png (114712 bytes)
+tapped text Close
+tapped text Settings
+tapped text Source diagnostics
+tapped text Full URL hidden
+captured 15-diagnostics.png (125149 bytes)
+tapped desc Back
+tapped text Settings
+captured 12-notifications.png (199743 bytes)
+tapped text Quiet hours start
+captured 13-quiet-hours.png (144436 bytes)
+tapped text Cancel
+tapped text Downloads
+tapped text Stats
+captured 08-stats.png (148350 bytes)
+tapped text Backup
+captured 09-backup.png (180779 bytes)
+tapped text Close
+tapped text Your space
+captured 10-watch-stats.png (140990 bytes)
+captured 10-watch-stats-bottom.png (140781 bytes)
+no crash in logcat
+all screenshots distinct
