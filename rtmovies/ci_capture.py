@@ -477,6 +477,7 @@ def clean_landscape_has_no_chips(path):
             r, g, b = pixels[y * w + x]
             if 18 <= r <= 95 and 16 <= g <= 90 and 14 <= b <= 85 and max(r, g, b) - min(r, g, b) < 25:
                 count += 1
+    log(f"clean landscape pill pixel count: {count}")
     return count <= 20
 
 
