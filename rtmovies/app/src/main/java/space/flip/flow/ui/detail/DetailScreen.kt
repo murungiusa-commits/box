@@ -410,6 +410,7 @@ fun DetailScreen(
                     .background(if (loading) RtColors.MutedGold else RtColors.PaleGold)
                     .pressClickable(onClick = { if (!loading && detail != null) onPlay(request) })
                     .testTag("detail_play")
+                    .semantics { contentDescription = "Play" }
                     .padding(vertical = RtSpacing.Md),
                 contentAlignment = Alignment.Center
             ) {
@@ -421,6 +422,7 @@ fun DetailScreen(
                     .clip(RoundedCornerShape(RtRadii.Pill))
                     .background(RtColors.DarkGold)
                     .pressClickable(onClick = { if (!downloading && detail != null && downloadManager != null && repository != null) startDownload() })
+                    .semantics { contentDescription = "Download" }
                     .padding(vertical = RtSpacing.Md),
                 contentAlignment = Alignment.Center
             ) {
