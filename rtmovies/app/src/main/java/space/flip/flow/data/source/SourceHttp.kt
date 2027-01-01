@@ -15,7 +15,10 @@ object SourceErrors {
             "No network. Check your connection and try again."
         else -> {
             val text = error.message.orEmpty()
-            if (text.contains("Unable to resolve host", true) || text.contains("Failed to connect", true)) {
+            if (text.contains("pin", true) || text.contains("certificate", true) ||
+                text.contains("SSL", true) || text.contains("trust", true)) {
+                "Secure connection failed. Update the app and try again."
+            } else if (text.contains("Unable to resolve host", true) || text.contains("Failed to connect", true)) {
                 "No network. Check your connection and try again."
             } else {
                 "Something went wrong. Tap to try again."

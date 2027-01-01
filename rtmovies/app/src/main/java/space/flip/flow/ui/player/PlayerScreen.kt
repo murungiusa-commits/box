@@ -248,7 +248,13 @@ fun PlayerScreen(
             override fun onPlayerError(playerError: PlaybackException) {
                 holder.setBuffering(false)
                 holder.setPlaying(false)
-                error = "Stream died halfway. Tap Retry to try this title again."
+                val detail = playerError.message.orEmpty()
+                error = if (detail.contains("pin", true) || detail.contains("certificate", true) ||
+                    detail.contains("SSL", true) || detail.contains("trust", true)) {
+                    "Secure connection failed. Tap Retry to try again."
+                } else {
+                    "Stream died halfway. Tap Retry to try this title again."
+                }
             }
         }
         player.addListener(listener)
