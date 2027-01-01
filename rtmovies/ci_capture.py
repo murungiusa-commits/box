@@ -546,13 +546,17 @@ def main():
         if "space.flip.flow" in sh("dumpsys", "window"):
             break
         time.sleep(1)
-    # Let the splash badge's entrance animation settle before capture.
-    time.sleep(2.5)
-    time.sleep(0.3)
-    splash_xml = dump_ui()
-    shot("01-splash.png")
-    _badge_ok = splash_badge_pixels_found(os.path.join(OUT, "01-splash.png"))
-    _contrast_ok = splash_rt_text_contrast(os.path.join(OUT, "01-splash.png"))
+    # Let the splash badge's entrance animation settle before capture, retrying timing.
+    _badge_ok = False
+    _contrast_ok = False
+    for _ in range(10):
+        time.sleep(0.4)
+        splash_xml = dump_ui()
+        shot("01-splash.png")
+        _badge_ok = splash_badge_pixels_found(os.path.join(OUT, "01-splash.png"))
+        _contrast_ok = splash_rt_text_contrast(os.path.join(OUT, "01-splash.png"))
+        if _badge_ok and _contrast_ok:
+            break
     if not (_badge_ok and _contrast_ok):
         log("FAILED: splash badge is not visible")
         with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
