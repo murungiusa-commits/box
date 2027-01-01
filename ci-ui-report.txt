@@ -1,18 +1,18 @@
 starting capture
-captured 01-splash.png (39428 bytes)
+captured 01-splash.png (39676 bytes)
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1701970 bytes)
+captured 02-shell.png (1702163 bytes)
 tapped text Music
-captured 11-music.png (73805 bytes)
+captured 11-music.png (74814 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (758057 bytes)
+captured 07-search.png (1021709 bytes)
 search last result bottom=1139 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1115716 bytes)
+captured 05-detail.png (1115906 bytes)
 detail play button bottom=2305 screen height=2400
 tapped text Download
 download tap sent
@@ -20,9 +20,12 @@ tapped text Play
 detail composed after play: False
 detail disposed after play: True
 player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (261860 bytes)
+captured 06-player.png (87403 bytes)
 portrait chip row single line: True
 player content-descs: 
+player has seek_back tag: False
+player has 10>> text: False
+player dump snippet: <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0"><node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][1080,2400]"><
 player volume pill: False
 player circular 10s buttons: False
 FAILED: player is missing volume pill or circular 10s buttons
