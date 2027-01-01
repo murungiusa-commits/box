@@ -780,10 +780,11 @@ def main():
     with open(os.path.join(OUT, "logcat.txt"), "w") as f:
         f.write(lc)
     app_crashed = False
-    for part in lc.split("FATAL EXCEPTION"):
-        if "space.flip.flow" in part[:1000]:
-            app_crashed = True
-            break
+    if "FATAL EXCEPTION" in lc:
+        for part in lc.split("FATAL EXCEPTION")[1:]:
+            if "space.flip.flow" in part[:1000]:
+                app_crashed = True
+                break
     if app_crashed:
         log("CRASH DETECTED")
     else:
