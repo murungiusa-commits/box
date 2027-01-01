@@ -1,27 +1,5 @@
 starting capture
-captured 01-splash.png (38711 bytes)
-splash badge pixels found: True
-splash RT text contrast: True
-captured 02-shell.png (1701258 bytes)
-tapped text Music
-captured 11-music.png (74191 bytes)
-tapped text Movies
-tapped desc Search
-tapped text Search movies, series...
-captured 07-search.png (762588 bytes)
-search last result bottom=1139 keyboard top=1517
-search last row clears keyboard: True
-tapped text Emily in Paris
-captured 05-detail.png (1116053 bytes)
-detail play button bottom=2305 screen height=2400
-tapped text Download
-download tap sent
-tapped text Play
-detail composed after play: False
-detail disposed after play: True
-player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (87647 bytes)
-portrait chip row single line: True
-player volume pill: False
-player circular 10s buttons: False
-FAILED: player is missing volume pill or circular 10s buttons
+captured 01-splash.png (1701889 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+FAILED: splash badge is not visible
