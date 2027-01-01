@@ -779,6 +779,19 @@ def main():
             continue
         if _b > _max_bottom:
             _max_bottom = _b
+    # debug: log node with max bottom
+    _dbg_max = 0
+    _dbg_tag = ""
+    for _nm in re.finditer(r'<node\b[^>]*>', _ui):
+        _tag = _nm.group(0)
+        _bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', _tag)
+        if not _bm:
+            continue
+        _b = int(_bm.group(4))
+        if _b > _dbg_max:
+            _dbg_max = _b
+            _dbg_tag = _tag[:200]
+    log("settings dbg max node: " + _dbg_tag)
     _last = _max_bottom
     log("settings last content bottom=%d screen height=%d" % (_last, _sh))
     _clears = _last <= _sh - 80
