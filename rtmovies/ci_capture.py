@@ -404,31 +404,22 @@ def detail_play_button_bottom(xml, screenshot_path):
         root = ET.fromstring(xml)
     except Exception:
         root = None
+    debug_tags = []
+    for match in re.finditer(r'<node[^>]*>', xml):
+        tag = match.group(0)
+        if "Play" in tag:
+            debug_tags.append(tag[:120])
+    log("detail play debug nodes: " + str(len(debug_tags)))
+    if debug_tags:
+        log("detail play debug sample: " + debug_tags[0])
     bottoms = []
-    if root is not None:
-        for el in root.iter():
-            if el.get("text") == "Play":
-                candidates = [cand for cand in root.iter() if el in list(cand)]
-                if candidates:
-                    def _area(c):
-                        m = re.search(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', c.get("bounds", ""))
-                        if not m:
-                            return 10**9
-                        x1,y1,x2,y2 = map(int, m.groups())
-                        return (x2-x1)*(y2-y1)
-                    target = min(candidates, key=_area)
-                else:
-                    target = el
-                m = re.search(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', target.get("bounds", ""))
-                if m:
-                    bottoms.append(int(m.group(4)))
-    if not bottoms:
-        for match in re.finditer(r'<node[^>]*>', xml):
-            tag = match.group(0)
-            if re.search(r'\btext="Play"', tag):
-                m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
-                if m:
-                    bottoms.append(int(m.group(4)))
+    # Prefer a node that exposes the Play label and has bounds.
+    for match in re.finditer(r'<node[^>]*>', xml):
+        tag = match.group(0)
+        if re.search(r'text="Play"', tag) or re.search(r'content-desc="Play"', tag):
+            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+            if m:
+                bottoms.append(int(m.group(4)))
     b = max(bottoms) if bottoms else -1
     ok = b >= 0 and b <= h - 56
     log(f"detail play button bottom={b} screen height={h}")
@@ -476,6 +467,7 @@ def splash_badge_pixels_found(path):
     cx = sum(gold_xs) // len(gold_xs)
     cy = sum(gold_ys) // len(gold_ys)
     width = max_x - min_x + 1
+    log(f"splash badge debug: centroid=({cx},{cy}) width={width} gold={len(gold_xs)}")
     centroid_ok = abs(cx - 540) <= 40 and abs(cy - 1150) <= 40
     size_ok = 350 <= width <= 410
     ok = centroid_ok and size_ok
