@@ -620,7 +620,7 @@ def main():
         # hide controls and capture a clean frame for comparison
         cx, cy = screen_center()
         sh("input", "tap", str(cx), str(cy))
-        time.sleep(1.0)
+        time.sleep(4.0)
         shot("06-player-landscape-clean.png")
         _no_chips = clean_landscape_has_no_chips(os.path.join(OUT, "06-player-landscape-clean.png"))
         log(f"clean landscape shot has no chips: {_no_chips}")
