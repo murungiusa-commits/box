@@ -1,5 +1,5 @@
 starting capture
-captured 01-splash.png (19932 bytes)
-RT text bounds=(485,1181)-(595,1286) screen centre=(540,1200)
+captured 01-splash.png (80438 bytes)
+RT text bounds=(485,1212)-(595,1317) screen centre=(540,1200)
 splash mark centred: False
 FAILED: splash mark is not centred
