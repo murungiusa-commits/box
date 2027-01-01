@@ -214,14 +214,16 @@ def main():
         sh("wm", "user-rotation", "lock", "1")
         time.sleep(2)
         # Make sure controls are visible: tap the centre once if they are hidden.
-        if 'text="Fit"' not in dump_ui():
+        def controls_visible(xml):
+            return 'text="Fit"' in xml or 'text="Fill"' in xml
+        if not controls_visible(dump_ui()):
             cx, cy = screen_center()
             sh("input", "tap", str(cx), str(cy))
             time.sleep(1.2)
         xml = None
         for _ in range(20):
             xml = dump_ui()
-            if 'text="Fit"' in xml:
+            if controls_visible(xml):
                 break
             time.sleep(0.5)
         if xml is None:
