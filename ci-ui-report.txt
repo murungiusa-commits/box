@@ -1,19 +1,19 @@
 starting capture
-captured 01-splash.png (45991 bytes)
-captured 02-shell.png (1701965 bytes)
+captured 01-splash.png (47375 bytes)
+captured 02-shell.png (1703351 bytes)
 tapped text Music
-captured 11-music.png (78366 bytes)
+captured 11-music.png (79458 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (1375275 bytes)
+captured 07-search.png (1290576 bytes)
 tapped text Emily in Paris
-captured 05-detail.png (1122161 bytes)
+captured 05-detail.png (1122705 bytes)
 tapped text Download
 download tap sent
 tapped text Play
 player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (252095 bytes)
+captured 06-player.png (89032 bytes)
 controls visible before landscape shot: False
 CHIP_ROW_FAIL: Next chip not found in landscape controls
 CHIP_ROW_FAIL: landscape chip row does not fit
