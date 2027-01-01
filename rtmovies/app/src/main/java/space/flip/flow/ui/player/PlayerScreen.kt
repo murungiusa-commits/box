@@ -324,7 +324,6 @@ fun PlayerScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .clickable { if (!state.locked) controlsVisible = !controlsVisible }
     ) {
         AndroidView(
             factory = { ctx ->
@@ -343,6 +342,17 @@ fun PlayerScreen(
                 view.resizeMode = if (state.fit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
             },
             modifier = Modifier.fillMaxSize()
+        )
+
+        // Transparent tap layer above the video so a tap can always show/hide controls.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = {
+                        if (!holder.state.value.locked) controlsVisible = !controlsVisible
+                    })
+                }
         )
 
         if (state.buffering || loading) {
