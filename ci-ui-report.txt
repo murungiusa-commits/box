@@ -1,14 +1,14 @@
 starting capture
-captured 01-splash.png (38507 bytes)
+captured 01-splash.png (38461 bytes)
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1701060 bytes)
+captured 02-shell.png (1700978 bytes)
 tapped text Music
-captured 11-music.png (73648 bytes)
+captured 11-music.png (73575 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (777648 bytes)
+captured 07-search.png (782561 bytes)
 search debug node: <node index="1" text="Emily" resource-id="" class="android.widget.EditText" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="true" scrollable="false" long-clickable=
 search debug node: <node index="0" text="" resource-id="" class="android.view.View" package="space.flip.flow" content-desc="Emily" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="fa
 search debug node: <node index="1" text="" resource-id="" class="android.view.View" package="space.flip.flow" content-desc="Emily" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="fa
@@ -23,7 +23,7 @@ search title match: <re.Match object; span=(7248, 7615), match='<node index="2" 
 search last result bottom=550 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1115931 bytes)
+captured 05-detail.png (1115635 bytes)
 detail play button bottom=2305 screen height=2400
 tapped text Download
 download tap sent
@@ -31,7 +31,7 @@ tapped text Play
 detail composed after play: False
 detail disposed after play: True
 player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (207496 bytes)
+captured 06-player.png (210168 bytes)
 portrait chip row single line: True
 player content-descs:  | Back | Back 10 seconds | Cast | Forward 10 seconds | Language | Picture in picture | Play/Pause | Sleep timer | Volume
 player has seek_back tag: False
@@ -47,20 +47,21 @@ player circular 10s buttons: True
 portrait video area is black: False
 controls visible before landscape shot: True
 chip row Next bounds=(1685,907)-(1744,970) screenWidth=2400 inside=True
-captured 06-player-landscape.png (1774058 bytes)
+captured 06-player-landscape.png (1963687 bytes)
 landscape player covered: True
-captured 06-player-landscape-clean.png (1812905 bytes)
+captured 06-player-landscape-clean.png (1987518 bytes)
+captured 06-player-landscape-clean.png (2146183 bytes)
 clean landscape shot has no chips: True
 landscape chips have pill background: True
 tapped desc Back
 tapped desc Back
 tapped text Downloads
-captured 03-downloads.png (125189 bytes)
+captured 03-downloads.png (124759 bytes)
 tapped text Cancel
 tapped text Settings
-captured 04-settings.png (165479 bytes)
+captured 04-settings.png (165210 bytes)
 settings dbg max node: <node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false"
-settings max filtered node: <node index="2" text="" resource-id="android:id/navigationBarBackground" class="android.view.View" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="false" enabled
-settings last content bottom=2400 screen height=2400
+settings max filtered node: <node index="0" text="" resource-id="" class="android.widget.LinearLayout" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false
+settings last content bottom=2337 screen height=2400
 settings last row clears dock: False
 FAILED: settings last row is hidden behind the dock
