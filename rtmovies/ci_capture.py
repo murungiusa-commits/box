@@ -404,11 +404,6 @@ def detail_play_button_bottom(xml, screenshot_path):
         root = ET.fromstring(xml)
     except Exception:
         root = None
-    log("detail xml len: " + str(len(xml)))
-    log("detail has Play substring: " + str("Play" in xml))
-    log("detail has MARKER: " + str("MARKERBUTTONS" in xml))
-    texts = re.findall(r'text="([^"]*)"', xml)
-    log("detail text samples: " + str(texts[:25]))
     bottoms = []
     # Prefer a node that exposes the Play label and has bounds.
     for match in re.finditer(r'<node[^>]*>', xml):
@@ -464,7 +459,6 @@ def splash_badge_pixels_found(path):
     cx = sum(gold_xs) // len(gold_xs)
     cy = sum(gold_ys) // len(gold_ys)
     width = max_x - min_x + 1
-    log(f"splash badge debug: centroid=({cx},{cy}) width={width} gold={len(gold_xs)}")
     centroid_ok = abs(cx - 540) <= 40 and abs(cy - 1150) <= 40
     size_ok = 350 <= width <= 410
     ok = centroid_ok and size_ok
