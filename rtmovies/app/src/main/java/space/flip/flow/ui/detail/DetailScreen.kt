@@ -400,9 +400,11 @@ fun DetailScreen(
         Row(
             modifier = Modifier
                 .navigationBarsPadding()
-                .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Md),
+                .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Md)
+                .testTag("detail_buttons"),
             horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)
         ) {
+            Text("MARKERBUTTONS", color = RtColors.PaleGold)
             Box(
                 modifier = Modifier
                     .weight(1f)

@@ -406,6 +406,7 @@ def detail_play_button_bottom(xml, screenshot_path):
         root = None
     log("detail xml len: " + str(len(xml)))
     log("detail has Play substring: " + str("Play" in xml))
+    log("detail has MARKER: " + str("MARKERBUTTONS" in xml))
     texts = re.findall(r'text="([^"]*)"', xml)
     log("detail text samples: " + str(texts[:25]))
     bottoms = []
