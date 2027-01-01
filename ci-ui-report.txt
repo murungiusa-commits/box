@@ -1,22 +1,69 @@
 starting capture
-captured 01-splash.png (38833 bytes)
+captured 01-splash.png (38399 bytes)
 splash badge debug: centroid=(540,1170) width=381 gold=102164
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1701407 bytes)
+captured 02-shell.png (1700902 bytes)
 tapped text Music
-captured 11-music.png (73980 bytes)
+captured 11-music.png (73517 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (993086 bytes)
+captured 07-search.png (764164 bytes)
 search last result bottom=1139 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1111408 bytes)
-detail xml len: 26449
-detail has Play substring: False
+captured 05-detail.png (998854 bytes)
+detail xml len: 27710
+detail has Play substring: True
 detail has MARKER: False
-detail text samples: ['', '', '', '', '', '', '', '', '', '&lt;', '', '', 'Emily in Paris', '6.8', '2020', 'United States', 'Comedy', 'Audio', '', 'Original Audio', '', 'Arabic sub', '', 'French dub', '']
-detail play button bottom=-1 screen height=2400
-FAILED: detail play button is cut off by the bottom of the screen
+detail text samples: ['', '', '', '', '', '', '', '', '', 'Emily in Paris', '6.8', '2020', 'United States', 'Comedy', 'Audio', '', 'Original Audio', '', 'Arabic sub', '', 'French dub', '', 'Hindi dub', '', 'Indonesian sub']
+detail play button bottom=291 screen height=2400
+tapped text Download
+download tap sent
+tapped text Play
+detail composed after play: False
+detail disposed after play: True
+player UI check: controls=True errorRetry=False noStream=False
+captured 06-player.png (73755 bytes)
+portrait chip row single line: True
+portrait video area is black: False
+controls visible before landscape shot: True
+chip row Next bounds=(1685,907)-(1744,970) screenWidth=2400 inside=True
+captured 06-player-landscape.png (1683392 bytes)
+landscape player covered: True
+captured 06-player-landscape-clean.png (1933506 bytes)
+captured 06-player-landscape-clean.png (2068896 bytes)
+clean landscape shot has no chips: True
+landscape chips have pill background: True
+tapped desc Back
+tapped desc Back
+NOT FOUND text Downloads
+captured 03-downloads.png (683761 bytes)
+NOT FOUND text Cancel
+NOT FOUND text Settings
+captured 04-settings.png (537085 bytes)
+NOT FOUND text Update centre
+captured 14-update-centre.png (452827 bytes)
+NOT FOUND text Close
+NOT FOUND text Settings
+NOT FOUND text Source diagnostics
+NOT FOUND text Full URL hidden
+captured 15-diagnostics.png (436428 bytes)
+NOT FOUND desc Back
+NOT FOUND text Settings
+captured 12-notifications.png (568968 bytes)
+NOT FOUND text Quiet hours start
+captured 13-quiet-hours.png (570029 bytes)
+NOT FOUND text Cancel
+NOT FOUND text Downloads
+NOT FOUND text Stats
+captured 08-stats.png (658637 bytes)
+NOT FOUND text Backup
+captured 09-backup.png (647917 bytes)
+NOT FOUND text Close
+NOT FOUND text Your space
+captured 10-watch-stats.png (597121 bytes)
+captured 10-watch-stats-bottom.png (474394 bytes)
+no crash in logcat
+all screenshots distinct
