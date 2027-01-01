@@ -640,6 +640,9 @@ def main():
         _pxml = dump_ui()
         _descs = sorted(set(re.findall(r'content-desc="([^"]*)"', _pxml)))
         log("player content-descs: " + " | ".join(_descs))
+        log("player has seek_back tag: " + str("seek_back" in _pxml))
+        log("player has 10>> text: " + str("10»" in _pxml))
+        log("player dump snippet: " + _pxml[:400].replace(chr(10), " "))
         _vol = 'content-desc="Volume"' in _pxml
         _back10 = 'content-desc="Back 10 seconds"' in _pxml
         _fwd10 = 'content-desc="Forward 10 seconds"' in _pxml
