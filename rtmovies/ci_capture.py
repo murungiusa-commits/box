@@ -507,7 +507,7 @@ def main():
         time.sleep(1)
     # Let the splash badge's entrance animation settle before capture.
     time.sleep(2.0)
-    time.sleep(1.0)
+    time.sleep(0.3)
     splash_xml = dump_ui()
     shot("01-splash.png")
     _badge_ok = splash_badge_pixels_found(os.path.join(OUT, "01-splash.png"))
