@@ -762,10 +762,15 @@ def main():
     expect_screen("settings", "Settings")
     shot("04-settings.png")
     _sh = screen_size(os.path.join(OUT, "04-settings.png"))[1]
-    _last = 0
-    for m in re.finditer(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', dump_ui()):
-        _last = max(_last, int(m.group(4)))
-    log("settings last row bottom=%d screen height=%d" % (_last, _sh))
+    _ui = dump_ui()
+    # find nodes with bottom near screen bottom
+    _nodes = re.findall(r'text="([^"]*)"\s+resource-id="([^"]*)"\s+class="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', _ui)
+    _bottoms = sorted(set(int(m[7]) for m in _nodes))
+    log("settings bottom values: " + ", ".join(str(b) for b in _bottoms[-8:]))
+    # exclude the dock: the node whose text contains Movies and spans full width
+    _candidates = [int(m[7]) for m in _nodes if not ("Movies" in m[0] or "Music" in m[0])]
+    _last = max(_candidates) if _candidates else 0
+    log("settings last content bottom=%d screen height=%d" % (_last, _sh))
     _clears = _last <= _sh - 80
     log("settings last row clears dock: %s" % _clears)
     if not _clears:
