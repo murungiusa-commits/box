@@ -43,7 +43,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             .background(RtColors.DarkBackground),
         contentAlignment = Alignment.Center
     ) {
-        Box(modifier = Modifier.scale(scale.value).offset(y = 17.dp)) {
+        Box(modifier = Modifier.scale(scale.value).offset(y = 8.dp)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
                     modifier = Modifier.size(148.dp),
