@@ -772,7 +772,9 @@ def main():
         _l, _t, _r, _b = int(_bm.group(1)), int(_bm.group(2)), int(_bm.group(3)), int(_bm.group(4))
         _txtm = re.search(r'text="([^"]*)"', _tag)
         _txt = _txtm.group(1) if _txtm else ""
-        # skip the bottom dock: full-width node sitting at the very bottom
+        # skip full-height containers (root) and the bottom dock
+        if _t == 0 and _b == _sh:
+            continue
         if _l == 0 and _r >= _sh // 2 and _b == _sh and (_b - _t) <= 120:
             continue
         if ("Movies" in _txt or "Music" in _txt) and _b == _sh:
