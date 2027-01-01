@@ -363,8 +363,9 @@ def main():
         time.sleep(1)
     # Let the splash badge's entrance animation settle before capture.
     time.sleep(0.6)
+    splash_xml = dump_ui()
     shot("01-splash.png")
-    if not splash_mark_centered(dump_ui(), os.path.join(OUT, "01-splash.png")):
+    if not splash_mark_centered(splash_xml, os.path.join(OUT, "01-splash.png")):
         log("FAILED: splash mark is not centred")
         with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
             f.write("\n".join(report) + "\n")
