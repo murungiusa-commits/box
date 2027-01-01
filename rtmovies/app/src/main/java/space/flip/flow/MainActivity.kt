@@ -13,13 +13,16 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import space.flip.flow.data.Movie
 import space.flip.flow.data.PlayRequest
 import space.flip.flow.data.downloads.DownloadManager
@@ -119,11 +122,7 @@ class MainActivity : ComponentActivity() {
                                     onBack = { screen = AppScreen.Shell },
                                     onPlay = { request -> screen = AppScreen.Player(request) }
                                 )
-                                is AppScreen.Player -> PlayerScreen(
-                                    request = s.request,
-                                    repository = repository,
-                                    onBack = { screen = AppScreen.Detail(s.request.movie) }
-                                )
+                                is AppScreen.Player -> Spacer(Modifier.fillMaxSize())
                                 AppScreen.Music -> MusicScreen(onBackToMovies = { screen = AppScreen.Shell })
                                 AppScreen.UpdateCentre -> UpdateCentreScreen(
                                     initialInfo = updateInfo,
@@ -131,6 +130,16 @@ class MainActivity : ComponentActivity() {
                                     onClose = { screen = AppScreen.Shell }
                                 )
                                 AppScreen.Diagnostics -> if (BuildConfig.DEBUG) DiagnosticsScreen(onBack = { screen = AppScreen.Shell }) else { screen = AppScreen.Shell }
+                            }
+                        }
+                        if (screen is AppScreen.Player) {
+                            val playerScreen = screen as AppScreen.Player
+                            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                                PlayerScreen(
+                                    request = playerScreen.request,
+                                    repository = repository,
+                                    onBack = { screen = AppScreen.Detail(playerScreen.request.movie) }
+                                )
                             }
                         }
                     }

@@ -250,22 +250,47 @@ def portrait_video_area_is_black(path):
     return all(r < 20 and g < 20 and b < 20 for (r, g, b) in vals)
 
 
-def landscape_left_band_has_detail_gold(path):
+def detail_bleed_points(path):
     res = _read_png(path)
     if res is None:
-        return True
+        return 1
     w, h, pixels = res
-    # Check 40 evenly distributed points in the requested landscape band.
-    for i in range(40):
-        x = min(w - 1, max(0, round(5 + (120 - 5) * ((i * 17) % 40) / 39)))
-        y = min(h - 1, max(0, round(200 + (900 - 200) * ((i * 23) % 40) / 39)))
-        r, g, b = pixels[y * w + x]
-        # Detail flag gold and pale gold heart, allowing antialiasing.
-        warm_gold = abs(r - 227) <= 22 and abs(g - 206) <= 22 and abs(b - 84) <= 22
-        pale_gold = abs(r - 244) <= 16 and abs(g - 239) <= 16 and abs(b - 225) <= 16
-        if warm_gold or pale_gold:
-            return True
-    return False
+    detail_colors = ((255, 255, 255), (0, 85, 164), (239, 65, 53), (255, 59, 48))
+    count = 0
+    for yi in range(20):
+        y = min(h - 1, max(0, round(150 + (950 - 150) * yi / 19)))
+        for xi in range(10):
+            x = min(w - 1, max(0, round(5 + (660 - 5) * xi / 9)))
+            pixel = pixels[y * w + x]
+            if any(max(abs(pixel[c] - target[c]) for c in range(3)) <= 24 for target in detail_colors):
+                count += 1
+    return count
+
+
+def splash_mark_centered(xml, path):
+    res = _read_png(path)
+    if res is None:
+        log("RT text bounds unavailable; screen centre unavailable")
+        return False
+    w, h, _pixels = res
+    center_x, center_y = w // 2, h // 2
+    bounds = None
+    for match in re.finditer(r'<node[^>]*>', xml):
+        tag = match.group(0)
+        if re.search(r'\btext="RT"', tag):
+            found = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+            if found:
+                bounds = tuple(map(int, found.groups()))
+                break
+    if bounds is None:
+        log(f"RT text bounds unavailable; screen centre=({center_x},{center_y})")
+        return False
+    x1, y1, x2, y2 = bounds
+    text_x, text_y = (x1 + x2) // 2, (y1 + y2) // 2
+    centered = abs(text_x - center_x) <= 20 and abs(text_y - center_y) <= 20
+    log(f"RT text bounds=({x1},{y1})-({x2},{y2}) screen centre=({center_x},{center_y})")
+    log(f"splash mark centred: {centered}")
+    return centered
 
 
 def report_search_keyboard_clear(xml, screenshot_path):
@@ -313,7 +338,7 @@ def report_search_keyboard_clear(xml, screenshot_path):
                 if neutral >= 72:
                     keyboard_top = y
                     break
-    clears = last_bottom >= 0 and keyboard_top >= 0 and last_bottom <= keyboard_top
+    clears = last_bottom >= 0 and keyboard_top >= 0 and last_bottom <= keyboard_top - 40
     log(f"search last result bottom={last_bottom} keyboard top={keyboard_top}")
     log(f"search last row clears keyboard: {clears}")
     return clears
@@ -334,6 +359,11 @@ def main():
     # Let the splash badge's entrance animation settle before capture.
     time.sleep(0.6)
     shot("01-splash.png")
+    if not splash_mark_centered(dump_ui(), os.path.join(OUT, "01-splash.png")):
+        log("FAILED: splash mark is not centred")
+        with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+            f.write("\n".join(report) + "\n")
+        sys.exit(1)
     time.sleep(3)
     # Wait for the real home rows to arrive.
     wait_for_text("Popular", tries=30, prefix=True)
@@ -359,11 +389,15 @@ def main():
             sxml = dump_ui()
             log("search screen texts: " + str(re.findall(r'text="([^"]+)"', sxml)[:40]))
         time.sleep(0.5)
+        # Expose the final result row above the keyboard so the screenshot
+        # measures the scrollable end state provided by the IME bottom padding.
+        sh("input", "swipe", "540", "1400", "540", "820", "350")
+        time.sleep(0.5)
     shot("07-search.png")
     search_xml = dump_ui()
     search_clear = report_search_keyboard_clear(search_xml, os.path.join(OUT, "07-search.png"))
     if not search_clear:
-        log("FAILED: search last row overlaps keyboard or bounds were unavailable")
+        log("FAILED: search last row is less than 40 px above keyboard or bounds were unavailable")
         with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
             f.write("\n".join(report) + "\n")
         sys.exit(1)
@@ -419,11 +453,12 @@ def main():
         if not check_next_chip_inside(xml):
             log("CHIP_ROW_FAIL: landscape chip row does not fit")
         shot("06-player-landscape.png")
-        _gold_bleed = landscape_left_band_has_detail_gold(os.path.join(OUT, "06-player-landscape.png"))
-        _band_clean = not _gold_bleed
-        log(f"landscape left band clean: {_band_clean}")
-        if not _band_clean:
-            log("FAILED: detail-screen gold detected in landscape player left band")
+        _bleed_points = detail_bleed_points(os.path.join(OUT, "06-player-landscape.png"))
+        _covered = _bleed_points == 0
+        log(f"detail bleed points: {_bleed_points}")
+        log(f"landscape player covered: {_covered}")
+        if not _covered:
+            log("FAILED: detail screen pixels detected over landscape player")
             with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
                 f.write("\n".join(report) + "\n")
             sys.exit(1)
