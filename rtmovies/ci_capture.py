@@ -114,6 +114,11 @@ def tap_desc(label):
 
 
 def screen_center():
+    xml = dump_ui()
+    m = re.search(r'<node[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+    if m:
+        x1, y1, x2, y2 = map(int, m.groups())
+        return (x1 + x2) // 2, (y1 + y2) // 2
     size = sh("wm", "size")
     m = re.search(r"(\d+)x(\d+)", size)
     if not m:
@@ -204,10 +209,12 @@ def main():
         sh("wm", "user-rotation", "lock", "1")
         time.sleep(2)
         # Make sure controls are visible: tap only when the chip row is hidden.
-        if 'text="Next"' not in dump_ui():
+        for _ in range(3):
+            if 'text="Next"' in dump_ui():
+                break
             cx, cy = screen_center()
             sh("input", "tap", str(cx), str(cy))
-            time.sleep(1)
+            time.sleep(1.2)
         log("controls visible before landscape shot: " + str('text="Next"' in dump_ui()))
         shot("06-player-landscape.png")
         if not check_next_chip_inside():
