@@ -18,6 +18,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import android.app.Activity
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.DisposableEffect
 import kotlinx.coroutines.delay
 import space.flip.flow.ui.theme.RtColors
 import space.flip.flow.ui.update.ScallopedBadge
@@ -25,6 +31,13 @@ import space.flip.flow.ui.update.ScallopedBadge
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {
     val scale = remember { Animatable(0.6f) }
+    val context = LocalContext.current
+    DisposableEffect(Unit) {
+        val window = (context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        controller?.hide(WindowInsetsCompat.Type.statusBars())
+        onDispose { controller?.show(WindowInsetsCompat.Type.statusBars()) }
+    }
     LaunchedEffect(Unit) {
         scale.animateTo(1f, animationSpec = tween(600))
         if (space.flip.flow.BuildConfig.DEBUG) delay(3000) else delay(1500)
