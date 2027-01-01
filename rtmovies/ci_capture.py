@@ -306,6 +306,11 @@ def splash_mark_centered(xml, path):
 
 
 def report_search_keyboard_clear(xml, screenshot_path):
+    # debug: log nodes containing Emily
+    for _nm in re.finditer(r'<node\b[^>]*>', xml):
+        _tag = _nm.group(0)
+        if "Emily" in _tag:
+            log("search debug node: " + _tag[:250])
     title = re.search(r'<node(?=[^>]*text="Maxton Hall: The World Between Us)[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
     if not title:
         title = re.search(r'<node(?=[^>]*text="Emily in Paris)[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
