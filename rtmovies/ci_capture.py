@@ -223,6 +223,10 @@ def main():
             log("CHIP_ROW_FAIL: landscape chip row does not fit")
         shot("06-player-landscape.png")
 
+        # Show the player controls before tapping Back.
+        cx, cy = screen_center()
+        sh("input", "tap", str(cx), str(cy))
+        time.sleep(1.2)
         tap_desc("Back")
         sh("settings", "put", "system", "user_rotation", "0")
         sh("settings", "put", "system", "accelerometer_rotation", "0")
@@ -312,7 +316,12 @@ def main():
     lc = adb("logcat", "-d")
     with open(os.path.join(OUT, "logcat.txt"), "w") as f:
         f.write(lc)
-    if "FATAL EXCEPTION" in lc and "space.flip.flow" in lc:
+    app_crashed = False
+    for part in lc.split("FATAL EXCEPTION"):
+        if "space.flip.flow" in part[:1000]:
+            app_crashed = True
+            break
+    if app_crashed:
         log("CRASH DETECTED")
     else:
         log("no crash in logcat")
