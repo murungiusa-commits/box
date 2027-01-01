@@ -1,21 +1,22 @@
 starting capture
-captured 01-splash.png (38834 bytes)
+captured 01-splash.png (38833 bytes)
 splash badge debug: centroid=(540,1170) width=381 gold=102164
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1701062 bytes)
+captured 02-shell.png (1701407 bytes)
 tapped text Music
-captured 11-music.png (73659 bytes)
+captured 11-music.png (73980 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (757967 bytes)
+captured 07-search.png (993086 bytes)
 search last result bottom=1139 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1111783 bytes)
+captured 05-detail.png (1111408 bytes)
 detail xml len: 26449
 detail has Play substring: False
+detail has MARKER: False
 detail text samples: ['', '', '', '', '', '', '', '', '', '&lt;', '', '', 'Emily in Paris', '6.8', '2020', 'United States', 'Comedy', 'Audio', '', 'Original Audio', '', 'Arabic sub', '', 'French dub', '']
 detail play button bottom=-1 screen height=2400
 FAILED: detail play button is cut off by the bottom of the screen
