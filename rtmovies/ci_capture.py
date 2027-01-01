@@ -479,6 +479,14 @@ def clean_landscape_has_no_chips(path):
                 count += 1
     return count <= 20
 
+
+def screen_size(path):
+    res = _read_png(path)
+    if res is None:
+        return 2400, 1080
+    w, h, _ = res
+    return w, h
+
 def main():
     log("starting capture")
     sh("pm", "grant", "space.flip.flow", "android.permission.POST_NOTIFICATIONS")
@@ -618,12 +626,13 @@ def main():
                 f.write("\n".join(report) + "\n")
             sys.exit(1)
         # hide controls and capture a clean frame for comparison
-        cx, cy = screen_center()
-        sh("input", "tap", str(cx), str(cy))
+        w, h = screen_size(os.path.join(OUT, "06-player-landscape.png"))
+        tx, ty = w // 4, h // 2
+        sh("input", "tap", str(tx), str(ty))
         time.sleep(1.0)
         shot("06-player-landscape-clean.png")
         if not clean_landscape_has_no_chips(os.path.join(OUT, "06-player-landscape-clean.png")):
-            sh("input", "tap", str(cx), str(cy))
+            sh("input", "tap", str(tx), str(ty))
             time.sleep(1.0)
             shot("06-player-landscape-clean.png")
         _no_chips = clean_landscape_has_no_chips(os.path.join(OUT, "06-player-landscape-clean.png"))
