@@ -1,51 +1,50 @@
 starting capture
-captured 01-splash.png (21995 bytes)
-captured 02-shell.png (1702806 bytes)
+captured 01-splash.png (46607 bytes)
+captured 02-shell.png (1702486 bytes)
 tapped text Music
-captured 11-music.png (78805 bytes)
+captured 11-music.png (78913 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (1537360 bytes)
+captured 07-search.png (1380162 bytes)
 tapped text Emily in Paris
-captured 05-detail.png (1121838 bytes)
+captured 05-detail.png (1122015 bytes)
 tapped text Download
 download tap sent
 tapped text Play
 player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (61666 bytes)
+captured 06-player.png (87912 bytes)
 controls visible before landscape shot: True
-CHIP_ROW_FAIL: Next chip not found in landscape controls
-CHIP_ROW_FAIL: landscape chip row does not fit
-captured 06-player-landscape.png (1625700 bytes)
+chip row Next bounds=(2266,896)-(2337,959) screenWidth=2400 inside=True
+captured 06-player-landscape.png (1684369 bytes)
 tapped desc Back
 tapped desc Back
 tapped text Downloads
-captured 03-downloads.png (91644 bytes)
+captured 03-downloads.png (92688 bytes)
 tapped text Cancel
 tapped text Settings
-captured 04-settings.png (165941 bytes)
+captured 04-settings.png (165309 bytes)
 tapped text Update centre
-captured 14-update-centre.png (115248 bytes)
+captured 14-update-centre.png (114818 bytes)
 tapped text Close
 tapped text Settings
 tapped text Source diagnostics
 tapped text Full URL hidden
-captured 15-diagnostics.png (125562 bytes)
+captured 15-diagnostics.png (125060 bytes)
 tapped desc Back
 tapped text Settings
-captured 12-notifications.png (198256 bytes)
+captured 12-notifications.png (198393 bytes)
 tapped text Quiet hours start
-captured 13-quiet-hours.png (138066 bytes)
+captured 13-quiet-hours.png (138198 bytes)
 tapped text Cancel
 tapped text Downloads
 tapped text Stats
-captured 08-stats.png (149472 bytes)
+captured 08-stats.png (148225 bytes)
 tapped text Backup
-captured 09-backup.png (180336 bytes)
+captured 09-backup.png (180550 bytes)
 tapped text Close
 tapped text Your space
-captured 10-watch-stats.png (140634 bytes)
-captured 10-watch-stats-bottom.png (136857 bytes)
-CRASH DETECTED
+captured 10-watch-stats.png (140741 bytes)
+captured 10-watch-stats-bottom.png (136999 bytes)
+no crash in logcat
 all screenshots distinct
