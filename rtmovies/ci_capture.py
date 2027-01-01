@@ -407,7 +407,7 @@ def detail_play_button_bottom(xml, screenshot_path):
             if m:
                 bottoms.append(int(m.group(4)))
     b = max(bottoms) if bottoms else -1
-    ok = b >= 0 and b <= h - 24
+    ok = b >= 0 and b <= h - 56
     log(f"detail play button bottom={b} screen height={h}")
     return ok
 
@@ -426,6 +426,59 @@ def landscape_chips_have_pill_background(path):
                 count += 1
     return count > 80
 
+
+def splash_badge_pixels_found(path):
+    res = _read_png(path)
+    if res is None:
+        log("splash badge pixels found: False")
+        return False
+    w, h, pixels = res
+    cx, cy = w // 2, h // 2
+    gold = 0
+    for y in range(max(0, cy - 40), min(h, cy + 40)):
+        for x in range(max(0, cx - 40), min(w, cx + 40)):
+            r, g, b = pixels[y * w + x]
+            if r > 150 and g > 110 and b < 120:
+                gold += 1
+    ok = gold >= 500
+    log(f"splash badge pixels found: {ok}")
+    return ok
+
+
+def splash_rt_text_contrast(path):
+    res = _read_png(path)
+    if res is None:
+        log("splash RT text contrast: False")
+        return False
+    w, h, pixels = res
+    cx, cy = w // 2, h // 2
+    gold = 0
+    dark = 0
+    for y in range(max(0, cy - 60), min(h, cy + 60)):
+        for x in range(max(0, cx - 60), min(w, cx + 60)):
+            r, g, b = pixels[y * w + x]
+            if r > 150 and g > 110 and b < 120:
+                gold += 1
+            if r < 70 and g < 70 and b < 70:
+                dark += 1
+    ok = gold >= 1000 and dark >= 50
+    log(f"splash RT text contrast: {ok}")
+    return ok
+
+
+def clean_landscape_has_no_chips(path):
+    res = _read_png(path)
+    if res is None:
+        return False
+    w, h, pixels = res
+    count = 0
+    for y in range(max(0, int(h * 0.86)), min(h, int(h * 0.96))):
+        for x in range(max(0, int(w * 0.05)), min(w, int(w * 0.55))):
+            r, g, b = pixels[y * w + x]
+            if 18 <= r <= 95 and 16 <= g <= 90 and 14 <= b <= 85 and max(r, g, b) - min(r, g, b) < 25:
+                count += 1
+    return count <= 20
+
 def main():
     log("starting capture")
     sh("pm", "grant", "space.flip.flow", "android.permission.POST_NOTIFICATIONS")
@@ -442,9 +495,16 @@ def main():
         time.sleep(1)
     # Let the splash badge's entrance animation settle before capture.
     time.sleep(2.0)
+    time.sleep(0.5)
     splash_xml = dump_ui()
     shot("01-splash.png")
-    if not splash_rt_visible(splash_xml, os.path.join(OUT, "01-splash.png")):
+    _badge_ok = splash_badge_pixels_found(os.path.join(OUT, "01-splash.png"))
+    _contrast_ok = splash_rt_text_contrast(os.path.join(OUT, "01-splash.png"))
+    if not (_badge_ok and _contrast_ok):
+        log("FAILED: splash badge is not visible")
+        with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+            f.write("\n".join(report) + "\n")
+        sys.exit(1)
         log("FAILED: splash mark is not centred")
         with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
             f.write("\n".join(report) + "\n")
@@ -560,8 +620,15 @@ def main():
         # hide controls and capture a clean frame for comparison
         cx, cy = screen_center()
         sh("input", "tap", str(cx), str(cy))
-        time.sleep(1.2)
+        time.sleep(0.6)
         shot("06-player-landscape-clean.png")
+        _no_chips = clean_landscape_has_no_chips(os.path.join(OUT, "06-player-landscape-clean.png"))
+        log(f"clean landscape shot has no chips: {_no_chips}")
+        if not _no_chips:
+            log("FAILED: clean landscape shot still shows chips")
+            with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+                f.write("\n".join(report) + "\n")
+            sys.exit(1)
         _pill = landscape_chips_have_pill_background(os.path.join(OUT, "06-player-landscape.png"))
         log(f"landscape chips have pill background: {_pill}")
         if not _pill:

@@ -351,7 +351,7 @@ fun DetailScreen(
             }
 
             Spacer(Modifier.height(RtSpacing.Md))
-            Row(modifier = Modifier.navigationBarsPadding().padding(bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
+            Row(modifier = Modifier.navigationBarsPadding().padding(bottom = 48.dp), horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -381,6 +381,7 @@ fun DetailScreen(
                 }
             }
 
+            Spacer(Modifier.height(12.dp))
             Spacer(Modifier.height(RtSpacing.Md))
             Text(text = "Synopsis", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(RtSpacing.Xs))
