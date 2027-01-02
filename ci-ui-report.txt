@@ -1,33 +1,101 @@
 starting capture
 launch package space.flip.flow.test
-captured 01-splash.png (42487 bytes)
+captured 01-splash.png (44152 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
-captured 01-splash.png (1286974 bytes)
-splash badge pixels found: False
-splash RT text contrast: False
-captured 01-splash.png (1285934 bytes)
-splash badge pixels found: False
-splash RT text contrast: False
-captured 01-splash.png (1285956 bytes)
-splash badge pixels found: False
-splash RT text contrast: False
-captured 01-splash.png (1285956 bytes)
-splash badge pixels found: False
-splash RT text contrast: False
-captured 01-splash.png (1285956 bytes)
-splash badge pixels found: False
-splash RT text contrast: False
-captured 01-splash.png (1285920 bytes)
-splash badge pixels found: False
-splash RT text contrast: False
-captured 01-splash.png (1285920 bytes)
-splash badge pixels found: False
-splash RT text contrast: False
-captured 01-splash.png (1285920 bytes)
-splash badge pixels found: False
-splash RT text contrast: False
-captured 01-splash.png (1286060 bytes)
-splash badge pixels found: False
-splash RT text contrast: False
-FAILED: splash badge is not visible (launch package space.flip.flow.test)
+captured 01-splash.png (39312 bytes)
+splash badge pixels found: True
+splash RT text contrast: True
+captured 02-shell.png (1286199 bytes)
+tapped text Music
+captured 11-music.png (72499 bytes)
+tapped text Movies
+tapped desc Search
+tapped text Search movies, series...
+search try 1: result
+captured 07-search.png (774874 bytes)
+search last result bottom=1139 keyboard top=1517
+search last row clears keyboard: True
+tapped text Emily in Paris
+captured 05-detail.png (1353864 bytes)
+detail play button bottom=2305 screen height=2400
+captured 05-detail-bottom.png (659191 bytes)
+detail bottom last text: Play
+Play bounds=(42,2174)-(524,2305) tap=(283,2239)
+crash buffer: 
+focus: mCurrentFocus=Window{8dd6b37 u0 space.flip.flow.test/space.flip.flow.MainActivity} |   mFocusedApp=ActivityRecord{fdeee68 u0 space.flip.flow.test/space.flip.flow.MainActivity t8}
+top activity: TASK null id=7 userId=0 displayId=0(type=INTERNAL) |   ACTIVITY com.google.android.apps.nexuslauncher/.NexusLauncherActivity 4d296ea pid=1084 userId=0 uid=10169 displayId=0(type=INTERNAL) |     Local Activity 2ddd1f4 State: |       mResumed=false mStopped=true mFinished=false |       mIsInMultiWindowMode=false mIsInPictureInPictureMode=false |       mChangingConfigurations=false |       mCurrentConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.7 fontWeightAdjustment=0} |       mLoadersStarted=true |       FragmentManager misc state: |         mHost=android.app.Activity$HostCallbacks@36de17d |         mContainer=android.app.Activity$HostCallbacks@36de17d |         mCurState=3 mStateSaved=true mDestroyed=false |     ViewRoot: |       mAdded=true |       mRemoved=false |       mStopped=true |       mPausedForTransition=false |       mConsumeBatchedInputScheduled=false |       mConsumeBatchedInputImmediatelyScheduled=false |       mPendingInputEventCount=0
+player ready after play: True
+main thread pid: 3276
+main thread stack: no main thread section
+play logcat tail: : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) | 01-02 15:30:50.662  5667  5809 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012) | 
+detail composed after play: False
+detail disposed after play: True
+play trace: 01-02 15:30:50.405  3276  3276 I RTPlayer: step palette done | 01-02 15:30:50.405  3276  3276 I RTPlayer: step holder done | 01-02 15:30:50.417  3276  3276 I RTPlayer: composition end | 01-02 15:30:50.926  3276  3276 I RTPlayer: step palette done | 01-02 15:30:50.926  3276  3276 I RTPlayer: step holder done | 01-02 15:30:50.932  3276  3276 I RTPlayer: composition end | 01-02 15:30:51.420  3276  3276 I RTPlayer: step palette done | 01-02 15:30:51.420  3276  3276 I RTPlayer: step holder done | 01-02 15:30:51.447  3276  3276 I RTPlayer: composition end | 01-02 15:30:51.913  3276  3276 I RTPlayer: step palette done | 01-02 15:30:51.914  3276  3276 I RTPlayer: step holder done | 01-02 15:30:51.927  3276  3276 I RTPlayer: composition end | 01-02 15:30:52.414  3276  3276 I RTPlayer: step palette done | 01-02 15:30:52.414  3276  3276 I RTPlayer: step holder done | 01-02 15:30:52.423  3276  3276 I RTPlayer: composition end | 
+nav trace: --------- beginning of main | 01-02 15:30:43.056  3276  3276 I RTNav   : onPlay received id=8378894317280187160 | 01-02 15:30:43.056  3276  3276 I RTNav   : screen set to Player | 01-02 15:30:43.062  3276  3276 I RTNav   : compose screen=Player | 
+RTPlayer lines: 01-02 15:30:50.405  3276  3276 I RTPlayer: step palette done | 01-02 15:30:50.405  3276  3276 I RTPlayer: step holder done | 01-02 15:30:50.417  3276  3276 I RTPlayer: composition end | 01-02 15:30:50.926  3276  3276 I RTPlayer: step palette done | 01-02 15:30:50.926  3276  3276 I RTPlayer: step holder done | 01-02 15:30:50.932  3276  3276 I RTPlayer: composition end | 01-02 15:30:51.420  3276  3276 I RTPlayer: step palette done | 01-02 15:30:51.420  3276  3276 I RTPlayer: step holder done | 01-02 15:30:51.447  3276  3276 I RTPlayer: composition end | 01-02 15:30:51.913  3276  3276 I RTPlayer: step palette done | 01-02 15:30:51.914  3276  3276 I RTPlayer: step holder done | 01-02 15:30:51.927  3276  3276 I RTPlayer: composition end | 01-02 15:30:52.414  3276  3276 I RTPlayer: step palette done | 01-02 15:30:52.414  3276  3276 I RTPlayer: step holder done | 01-02 15:30:52.423  3276  3276 I RTPlayer: composition end | 
+crash buffer after wait: 
+player UI check: controls=True errorRetry=False noStream=False
+captured 06-player.png (88246 bytes)
+portrait chip row single line: True
+player content-descs:  | Audio | Back | Back 10 seconds | Cast | Forward 10 seconds | Picture in picture | Play/Pause | Translate | Volume
+player has seek_back tag: False
+player has 10>> text: False
+player Fit count: 1
+player dump len: 16115
+player count 10: 26
+player count seek_back: 0
+player count raquo: 0
+player dump snippet: <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0"><node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="space.flip.flow.test" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][1080,240
+player top buttons: cast=True pip=True translate=True
+player bottom volume control: True
+player circular 10s buttons: True
+portrait video area is black: False
+seek fill width at 0:04: 401px
+controls visible before landscape shot: True
+chip row Next bounds=(1747,904)-(1806,967) screenWidth=2400 inside=True
+captured 06-player-landscape.png (1720284 bytes)
+seek fill width at 0:19: 896px
+seek fill widths: 401px (0:04) vs 896px (0:19)
+landscape player covered: True
+captured 06-player-landscape-clean.png (2140953 bytes)
+clean landscape shot has no chips: True
+landscape chips have pill background: True
+tapped desc Back
+tapped text Download
+download tap sent
+tapped desc Back
+tapped text Downloads
+captured 03-downloads.png (159019 bytes)
+NOT FOUND text Cancel
+tapped text Close
+tapped text Settings
+captured 04-settings.png (174473 bytes)
+settings max filtered node: <node index="2" text="Check for a new version and see what changed" resource-id="" class="android.widget.TextView" packa bounds=[169,2238][916,2301]
+settings last content bottom=2301 screen height=2400
+settings last row clears dock: True
+tapped text Check for a new version and see what changed
+captured 14-update-centre.png (114681 bytes)
+tapped text Close
+tapped text Settings
+tapped text Last login, search, play info and stream URL result
+tapped text Full URL hidden
+captured 15-diagnostics.png (125594 bytes)
+tapped desc Back
+tapped text Settings
+captured 12-notifications.png (160867 bytes)
+tapped text Quiet hours start
+captured 13-quiet-hours.png (128118 bytes)
+tapped text Cancel
+tapped text Downloads
+tapped text Stats
+captured 08-stats.png (143715 bytes)
+tapped text Backup
+captured 09-backup.png (184199 bytes)
+tapped text Close
+tapped text Your space
+captured 10-watch-stats.png (149803 bytes)
+captured 10-watch-stats-bottom.png (133789 bytes)
+watch stats bottom text clears dock: True (max bottom=2264 screen height=2400)
+no crash in logcat
+all screenshots distinct
