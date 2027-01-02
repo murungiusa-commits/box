@@ -43,6 +43,13 @@ import space.flip.flow.update.UpdateInfo
 import space.flip.flow.update.VersionCompare
 import kotlinx.coroutines.withTimeoutOrNull
 
+private fun screenDepth(s: AppScreen): Int = when (s) {
+    AppScreen.Shell -> 0
+    is AppScreen.Detail -> 2
+    is AppScreen.Player -> 3
+    else -> 1
+}
+
 sealed class AppScreen {
     object Shell : AppScreen()
     object Search : AppScreen()
@@ -73,6 +80,16 @@ class MainActivity : ComponentActivity() {
                 val repository = remember { SourceRepository(this@MainActivity) }
                 val downloadManager = remember { DownloadManager(this@MainActivity) }
                 var screen by remember { mutableStateOf<AppScreen>(AppScreen.Shell) }
+                var shellTab by remember { mutableStateOf(space.flip.flow.ui.shell.ShellTab.Home) }
+                var detailOrigin by remember { mutableStateOf<AppScreen>(AppScreen.Shell) }
+
+                androidx.activity.compose.BackHandler(enabled = updateInfo?.let { VersionCompare.isBelowMinimum(BuildConfig.VERSION_CODE, it.minVersionCode) } != true && screen != AppScreen.Shell) {
+                    screen = when (val s = screen) {
+                        is AppScreen.Player -> AppScreen.Detail(s.request.movie)
+                        is AppScreen.Detail -> detailOrigin
+                        else -> AppScreen.Shell
+                    }
+                }
 
                 LaunchedEffect(Unit) {
                     updateInfo = withTimeoutOrNull(4500L) { UpdateChecker.fetch(CONFIG_UPDATE_URL) }
@@ -104,8 +121,14 @@ class MainActivity : ComponentActivity() {
                             targetState = screen,
                             transitionSpec = {
                                 if (animEnabled) {
-                                    (slideInHorizontally(animationSpec = tween(240)) { it } + fadeIn(animationSpec = tween(240))) togetherWith
-                                        (slideOutHorizontally(animationSpec = tween(240)) { -it } + fadeOut(animationSpec = tween(240)))
+                                    val forward = screenDepth(targetState) >= screenDepth(initialState)
+                                    val dir = if (forward) 1 else -1
+                                    (slideInHorizontally(animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.92f, stiffness = 420f)) { dir * it / 4 } +
+                                        fadeIn(animationSpec = tween(260, delayMillis = 40)) +
+                                        androidx.compose.animation.scaleIn(tween(300), initialScale = if (forward) 0.96f else 1.02f)) togetherWith
+                                        (slideOutHorizontally(animationSpec = tween(260)) { -dir * it / 6 } +
+                                            fadeOut(animationSpec = tween(160)) +
+                                            androidx.compose.animation.scaleOut(tween(260), targetScale = if (forward) 0.96f else 1.02f))
                                 } else {
                                     (androidx.compose.animation.EnterTransition.None) togetherWith (androidx.compose.animation.ExitTransition.None)
                                 }
@@ -115,24 +138,26 @@ class MainActivity : ComponentActivity() {
                             when (val s = target) {
                                 AppScreen.Shell -> ShellScreen(
                                     onSearchClick = { screen = AppScreen.Search },
-                                    onMovieClick = { screen = AppScreen.Detail(it) },
-                                    onPlayClick = { screen = AppScreen.Detail(it) },
+                                    onMovieClick = { detailOrigin = AppScreen.Shell; screen = AppScreen.Detail(it) },
+                                    onPlayClick = { detailOrigin = AppScreen.Shell; screen = AppScreen.Detail(it) },
                                     onMusicClick = { screen = AppScreen.Music },
                                     onOpenUpdateCentre = { screen = AppScreen.UpdateCentre },
                                     onOpenDiagnostics = { screen = AppScreen.Diagnostics },
                                     repository = repository,
-                                    downloadManager = downloadManager
+                                    downloadManager = downloadManager,
+                                    selectedTab = shellTab,
+                                    onTabChange = { shellTab = it }
                                 )
                                 AppScreen.Search -> SearchScreen(
                                     onBack = { screen = AppScreen.Shell },
-                                    onMovieClick = { screen = AppScreen.Detail(it) },
+                                    onMovieClick = { detailOrigin = AppScreen.Search; screen = AppScreen.Detail(it) },
                                     repository = repository
                                 )
                                 is AppScreen.Detail -> DetailScreen(
                                     movie = s.movie,
                                     repository = repository,
                                     downloadManager = downloadManager,
-                                    onBack = { screen = AppScreen.Shell },
+                                    onBack = { screen = detailOrigin },
                                     onPlay = { request ->
                                         Log.i("RTNav", "onPlay received id=${request.movie.id}")
                                         screen = AppScreen.Player(request)
