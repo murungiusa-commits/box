@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -41,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -111,7 +113,7 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RtColors.DarkBackground),
-        contentPadding = PaddingValues(top = RtSpacing.Lg, bottom = 72.dp)
+        contentPadding = PaddingValues(top = RtSpacing.Lg, bottom = 88.dp)
     ) {
         item {
             Row(
@@ -172,7 +174,7 @@ fun HomeScreen(
             val tabWidth = 72.dp
             val underlineOffset by animateDpAsState(
                 targetValue = (selectedTab * tabWidth.value + (tabWidth.value - 24f) / 2f).dp,
-                animationSpec = tween(durationMillis = Motion.duration(200)),
+                animationSpec = tween(durationMillis = Motion.duration(250)),
                 label = "homeUnderline"
             )
             Box(
@@ -191,12 +193,20 @@ fun HomeScreen(
                                 .padding(vertical = 4.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = t,
-                                color = if (i == selectedTab) RtColors.PaleGold else RtColors.MutedGold,
-                                fontSize = 14.sp,
-                                fontWeight = if (i == selectedTab) FontWeight.Bold else FontWeight.Normal
-                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    imageVector =                                     Icons.Filled.Star,
+                                    contentDescription = t,
+                                    tint = if (i == selectedTab) RtColors.PaleGold else RtColors.MutedGold,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = t,
+                                    color = if (i == selectedTab) RtColors.PaleGold else RtColors.MutedGold,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (i == selectedTab) FontWeight.Bold else FontWeight.Normal
+                                )
+                            }
                         }
                     }
                 }
@@ -253,9 +263,15 @@ fun HomeScreen(
                         .height(260.dp)
                 ) { page ->
                     val m = featured[page]
+                    val isCurrent = page == pagerState.currentPage
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            .graphicsLayer {
+                                scaleX = if (isCurrent) 1f else 0.92f
+                                scaleY = if (isCurrent) 1f else 0.92f
+                                alpha = if (isCurrent) 1f else 0.6f
+                            }
                             .clip(RoundedCornerShape(RtRadii.Lg))
                             .pressClickable(onClick = { onMovieClick(m) })
                             .testTag("poster_card")
@@ -263,6 +279,7 @@ fun HomeScreen(
                         PosterImage(
                             url = m.posterUrl,
                             fallbackText = m.title,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                             modifier = Modifier.fillMaxSize()
                         )
                         Box(
@@ -295,51 +312,50 @@ fun HomeScreen(
                                 color = RtColors.MutedGold,
                                 fontSize = 12.sp
                             )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm),
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(top = RtSpacing.Xs)
+                            ) {
+                                if (m.genre.isNotBlank()) {
+                                    Text(
+                                        text = m.genre.substringBefore(','),
+                                        color = RtColors.MutedGold,
+                                        fontSize = 12.sp,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(RtRadii.Pill))
+                                            .background(RtColors.PillDark)
+                                            .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
+                                    )
+                                }
+                                if (m.rating > 0f) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(RtRadii.Pill))
+                                            .background(Color(0xFF2E7D32))
+                                            .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
+                                    ) {
+                                        Text(text = String.format("%.1f", m.rating), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
                 val current = featured.getOrElse(pagerState.currentPage) { featured.first() }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Sm),
-                    horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (current.genre.isNotBlank()) {
-                        Text(
-                            text = current.genre.substringBefore(','),
-                            color = RtColors.MutedGold,
-                            fontSize = 12.sp,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(RtRadii.Pill))
-                                .background(RtColors.PillDark)
-                                .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
-                        )
-                    }
-                    if (current.rating > 0f) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(RtRadii.Pill))
-                                .background(Color(0xFF2E7D32))
-                                .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
-                        ) {
-                            Text(text = String.format("%.1f", current.rating), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     repeat(featured.size) { i ->
                         val active = i == pagerState.currentPage
-                        val dotSize by animateDpAsState(
-                            targetValue = if (active) 8.dp else 6.dp,
-                            animationSpec = tween(durationMillis = Motion.duration(200)),
-                            label = "dotSize"
+                        val dotAlpha by animateFloatAsState(
+                            targetValue = if (active) 1f else 0.35f,
+                            animationSpec = tween(durationMillis = Motion.duration(250)),
+                            label = "dotAlpha"
                         )
                         Box(
                             modifier = Modifier
                                 .padding(horizontal = 3.dp)
-                                .size(dotSize)
+                                .size(if (active) 8.dp else 6.dp)
+                                .graphicsLayer { alpha = dotAlpha }
                                 .clip(CircleShape)
                                 .background(if (active) RtColors.WarmGold else RtColors.MutedGold)
                         )
@@ -350,13 +366,24 @@ fun HomeScreen(
 
         items(visibleRows) { row ->
             Column(modifier = Modifier.padding(top = RtSpacing.Lg)) {
-                Text(
-                    text = row.title,
-                    color = RtColors.PaleGold,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = RtSpacing.Lg)
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = RtSpacing.Lg),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(RtSpacing.Xs)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = RtColors.WarmGold,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = row.title,
+                        color = RtColors.PaleGold,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 Spacer(Modifier.height(RtSpacing.Sm))
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = RtSpacing.Lg),

@@ -532,6 +532,30 @@ def settings_last_row_clears_dock(xml, screen_h):
         return False
     return max(bottoms) <= screen_h - 80
 
+
+def seek_fill_width(path):
+    res = _read_png(path)
+    if res is None:
+        return 0
+    w, h, pixels = res
+    best = 0
+    for y in range(int(h * 0.65), int(h * 0.92)):
+        row = pixels[y * w:(y + 1) * w]
+        grey = 0
+        for (r, g, b) in row:
+            if max(r, g, b) - min(r, g, b) < 25 and 30 <= (r + g + b) // 3 <= 130:
+                grey += 1
+        if grey < w * 0.45:
+            continue
+        fill = 0
+        for (r, g, b) in row:
+            if max(r, g, b) - min(r, g, b) < 25 and 30 <= (r + g + b) // 3 <= 130:
+                break
+            fill += 1
+        if fill > best:
+            best = fill
+    return best
+
 def main():
     log("starting capture")
     sh("pm", "grant", "space.flip.flow", "android.permission.POST_NOTIFICATIONS")
@@ -664,6 +688,8 @@ def main():
             sys.exit(1)
         _black = portrait_video_area_is_black(os.path.join(OUT, "06-player.png"))
         log(f"portrait video area is black: {_black}")
+        _seek_w1 = seek_fill_width(os.path.join(OUT, "06-player.png"))
+        log(f"seek fill width at 0:04: {_seek_w1}px")
         if _black:
             log("FAILED: portrait video area is black")
             with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
@@ -694,6 +720,14 @@ def main():
         if not check_next_chip_inside(xml):
             log("CHIP_ROW_FAIL: landscape chip row does not fit")
         shot("06-player-landscape.png")
+        _seek_w2 = seek_fill_width(os.path.join(OUT, "06-player-landscape.png"))
+        log(f"seek fill width at 0:19: {_seek_w2}px")
+        log(f"seek fill widths: {_seek_w1}px (0:04) vs {_seek_w2}px (0:19)")
+        if not (_seek_w1 >= 100 and _seek_w2 > _seek_w1 + 20):
+            log("FAILED: seek bar fill is too narrow or not growing")
+            with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+                f.write("\n".join(report) + "\n")
+            sys.exit(1)
         _covered = _disposed_after_play
         log(f"landscape player covered: {_covered}")
         if not _covered:

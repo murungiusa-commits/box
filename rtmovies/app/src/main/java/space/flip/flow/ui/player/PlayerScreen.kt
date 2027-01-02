@@ -389,7 +389,7 @@ fun PlayerScreen(
                 (LayoutInflater.from(ctx).inflate(space.flip.flow.R.layout.player_video_view, null, false) as PlayerView).apply {
                     this.player = player
                     useController = false
-                    resizeMode = if (!landscape || effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    resizeMode = if (!landscape) AspectRatioFrameLayout.RESIZE_MODE_FIT else if (effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     setEnableComposeSurfaceSyncWorkaround(true)
                     setOnClickListener {
                         if (!holder.state.value.locked) {
@@ -660,32 +660,32 @@ fun PlayerScreen(
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                                    .background(Color.White.copy(alpha = 0.3f))
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(dragProgress)
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                                    .background(palette.accent)
-                                    .align(Alignment.CenterStart)
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(dragProgress)
-                                    .fillMaxHeight(),
-                                contentAlignment = Alignment.CenterEnd
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(16.dp)
-                                        .clip(CircleShape)
-                                        .background(palette.accent)
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                val trackH = 6.dp.toPx()
+                                val thumbR = 7.dp.toPx()
+                                val y = (size.height - trackH) / 2f
+                                val r = trackH / 2f
+                                // base
+                                drawRoundRect(
+                                    color = Color.White.copy(alpha = 0.3f),
+                                    topLeft = Offset(0f, y),
+                                    size = androidx.compose.ui.geometry.Size(size.width, trackH),
+                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r)
+                                )
+                                val fillW = (dragProgress.coerceIn(0f, 1f)) * size.width
+                                // fill
+                                drawRoundRect(
+                                    color = palette.accent,
+                                    topLeft = Offset(0f, y),
+                                    size = androidx.compose.ui.geometry.Size(fillW, trackH),
+                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r)
+                                )
+                                // thumb
+                                val tx = fillW.coerceIn(thumbR, size.width - thumbR)
+                                drawCircle(
+                                    color = palette.accent,
+                                    radius = thumbR,
+                                    center = Offset(tx, size.height / 2f)
                                 )
                             }
                         }

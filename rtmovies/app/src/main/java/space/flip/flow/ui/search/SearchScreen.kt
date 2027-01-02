@@ -1,6 +1,8 @@
 package space.flip.flow.ui.search
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,14 +24,24 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -68,6 +81,8 @@ fun SearchScreen(
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var reloadKey by remember { mutableStateOf(0) }
+    var focused by remember { mutableStateOf(false) }
+    val recent = remember { mutableStateListOf<String>() }
     val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
 
     LaunchedEffect(query, reloadKey) {
@@ -89,6 +104,7 @@ fun SearchScreen(
             error = SourceErrors.message(t)
         } finally {
             loading = false
+            if (q.isNotEmpty() && results.isNotEmpty() && !recent.contains(q)) recent.add(0, q)
         }
     }
 
@@ -118,6 +134,18 @@ fun SearchScreen(
                 onValueChange = { query = it },
                 placeholder = { Text("Search movies, series...", color = RtColors.MutedGold) },
                 singleLine = true,
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = "Clear",
+                            tint = RtColors.MutedGold,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .pressClickable(onClick = { query = "" })
+                        )
+                    }
+                },
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = RtColors.PillDark,
                     unfocusedContainerColor = RtColors.PillDark,
@@ -128,8 +156,28 @@ fun SearchScreen(
                     unfocusedIndicatorColor = Color.Transparent
                 ),
                 shape = RoundedCornerShape(RtRadii.Pill),
-                modifier = Modifier.fillMaxWidth().testTag("search_field")
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("search_field")
+                    .onFocusChanged { focused = it.isFocused }
             )
+            AnimatedVisibility(
+                visible = focused,
+                enter = fadeIn(tween(200)) + androidx.compose.animation.slideInHorizontally(tween(200)) { it },
+                exit = androidx.compose.animation.fadeOut(tween(200)) + androidx.compose.animation.slideOutHorizontally(tween(200)) { it }
+            ) {
+                Text(
+                    text = "Cancel",
+                    color = RtColors.WarmGold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .padding(start = RtSpacing.Md)
+                        .pressClickable(onClick = {
+                            if (query.isNotEmpty()) query = "" else onBack()
+                        })
+                )
+            }
         }
 
         Spacer(Modifier.height(RtSpacing.Md))
@@ -148,8 +196,46 @@ fun SearchScreen(
             query.trim().isNotEmpty() && results.isEmpty() -> Box(modifier = Modifier.fillMaxSize().testTag("empty_state"), contentAlignment = Alignment.Center) {
                 Text(text = "No results found", color = RtColors.MutedGold, fontSize = 16.sp)
             }
-            query.trim().isEmpty() -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(text = "Search the real catalogue", color = RtColors.MutedGold, fontSize = 15.sp)
+            query.trim().isEmpty() -> Column(modifier = Modifier.fillMaxSize().padding(RtSpacing.Lg)) {
+                if (recent.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)
+                    ) {
+                        Text(text = "Recent", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Icon(
+                            imageVector = Icons.Filled.Delete,
+                            contentDescription = "Clear recent",
+                            tint = RtColors.MutedGold,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .pressClickable(onClick = { recent.clear() })
+                        )
+                    }
+                    Spacer(Modifier.height(RtSpacing.Sm))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm),
+                        modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())
+                    ) {
+                        recent.forEach { r ->
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(RtRadii.Pill))
+                                    .background(RtColors.PillDark)
+                                    .pressClickable(onClick = { query = r })
+                                    .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
+                            ) {
+                                Text(text = r, color = RtColors.PaleGold, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(RtSpacing.Lg))
+                }
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(text = "Search the real catalogue", color = RtColors.MutedGold, fontSize = 15.sp)
+                }
             }
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
@@ -159,6 +245,16 @@ fun SearchScreen(
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(results, key = { it.id }) { m ->
+                    val idx = results.indexOf(m)
+                    var visible by remember(m.id) { mutableStateOf(false) }
+                    LaunchedEffect(m.id) {
+                        delay((idx * 40L).coerceAtLeast(0))
+                        visible = true
+                    }
+                    AnimatedVisibility(
+                        visible = visible,
+                        enter = fadeIn(tween(200)) + slideInVertically(tween(200)) { it / 4 }
+                    ) {
                     Column(
                         modifier = Modifier
                             .pressClickable(onClick = { onMovieClick(m) })
@@ -188,6 +284,7 @@ fun SearchScreen(
                         if (m.year > 0) {
                             Text(text = m.year.toString(), color = RtColors.MutedGold, fontSize = 10.sp)
                         }
+                    }
                     }
                 }
             }
