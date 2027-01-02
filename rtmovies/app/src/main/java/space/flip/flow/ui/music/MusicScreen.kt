@@ -23,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,7 +58,7 @@ fun MusicScreen(onBackToMovies: () -> Unit = {}) {
         modifier = Modifier
             .fillMaxSize()
             .background(RtColors.DarkBackground)
-            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 72.dp)
+            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 88.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = "Music", color = RtColors.PaleGold, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -136,7 +137,7 @@ fun MusicScreen(onBackToMovies: () -> Unit = {}) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(RtColors.PillDark), contentAlignment = Alignment.Center) {
-                                Text(text = track.title.take(1).uppercase(), color = RtColors.WarmGold, fontWeight = FontWeight.Bold)
+                                Box(modifier = Modifier.size(16.dp).clip(CircleShape).background(RtColors.WarmGold))
                             }
                             Spacer(Modifier.width(RtSpacing.Md))
                             Column(modifier = Modifier.weight(1f)) {
@@ -184,7 +185,7 @@ private fun PlayerCard() {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)).background(RtColors.WarmGold), contentAlignment = Alignment.Center) {
-                Text(text = (track?.title ?: "M").take(1).uppercase(), color = RtColors.DarkBackground, fontWeight = FontWeight.Bold)
+                Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(RtColors.DarkBackground))
             }
             Spacer(Modifier.width(RtSpacing.Md))
             Column(modifier = Modifier.weight(1f)) {

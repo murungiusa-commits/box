@@ -53,7 +53,7 @@ fun BackupTab(downloadManager: DownloadManager) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(RtSpacing.Sm)
-            .padding(bottom = 72.dp),
+            .padding(bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)
     ) {
         Card("Backup & restore", "Exports every download entry, queue state, setting and library list to one JSON file you can copy anywhere.") {

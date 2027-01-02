@@ -60,7 +60,7 @@ fun DownloadsHubScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RtColors.DarkBackground)
-            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 72.dp)
+            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 88.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -141,7 +141,7 @@ private fun QueueTab(jobs: List<DownloadJob>, queue: DownloadQueue) {
         }
         return
     }
-    LazyColumn(contentPadding = PaddingValues(bottom = 72.dp), verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
         items(jobs, key = { it.id }) { job ->
             DownloadRow(job = job, queue = queue, modifier = Modifier.animateItem())
         }

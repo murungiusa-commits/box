@@ -54,7 +54,7 @@ fun StatsTab(downloadManager: DownloadManager) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(RtSpacing.Sm)
-            .padding(bottom = 72.dp),
+            .padding(bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)
     ) {
         Card {

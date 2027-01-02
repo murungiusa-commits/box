@@ -243,18 +243,15 @@ def portrait_video_area_is_black(path):
     if res is None:
         return False
     w, h, pixels = res
-    # sample a small square around the centre of the image
-    cx, cy = w // 2, h // 2
-    half = 40
     vals = []
-    for y in range(max(0, cy - half), min(h, cy + half)):
-        for x in range(max(0, cx - half), min(w, cx + half)):
+    for y in range(int(h * 0.30), int(h * 0.70)):
+        for x in range(int(w * 0.25), int(w * 0.75)):
             r, g, b = pixels[y * w + x]
             vals.append((r, g, b))
     if not vals:
         return False
-    # black if every sampled pixel has all channels below a low threshold
-    return all(r < 20 and g < 20 and b < 20 for (r, g, b) in vals)
+    black = sum(1 for (r, g, b) in vals if r < 20 and g < 20 and b < 20)
+    return (black / len(vals)) > 0.98
 
 
 def detail_bleed_points(path):

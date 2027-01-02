@@ -45,7 +45,7 @@ fun WatchStatsScreen() {
             .fillMaxSize()
             .background(RtColors.DarkBackground)
             .verticalScroll(rememberScrollState())
-            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 72.dp),
+            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)
     ) {
         Text(text = "Watch stats", color = RtColors.PaleGold, fontSize = 24.sp, fontWeight = FontWeight.Bold)
