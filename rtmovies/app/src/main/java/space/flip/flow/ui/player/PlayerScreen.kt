@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -25,12 +26,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -99,6 +102,7 @@ import space.flip.flow.data.source.SourceErrors
 import space.flip.flow.data.source.SourceRepository
 import space.flip.flow.ui.Motion
 import space.flip.flow.ui.pressClickable
+import space.flip.flow.ui.components.rememberMoviePalette
 import space.flip.flow.ui.theme.RtColors
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -115,6 +119,7 @@ fun PlayerScreen(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val landscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val palette = rememberMoviePalette(request?.movie?.posterUrl ?: "")
     val holder = remember { PlayerStateHolder() }
     val state by holder.state.collectAsState()
     val animEnabled = Motion.enabled()
@@ -384,7 +389,7 @@ fun PlayerScreen(
                 (LayoutInflater.from(ctx).inflate(space.flip.flow.R.layout.player_video_view, null, false) as PlayerView).apply {
                     this.player = player
                     useController = false
-                    resizeMode = if (effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    resizeMode = if (!landscape || effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     setEnableComposeSurfaceSyncWorkaround(true)
                     setOnClickListener {
                         if (!holder.state.value.locked) {
@@ -401,7 +406,7 @@ fun PlayerScreen(
                 }
             },
             update = { view ->
-                view.resizeMode = if (effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                view.resizeMode = if (!landscape || effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
             },
             modifier = Modifier.fillMaxSize()
         )
@@ -485,6 +490,13 @@ fun PlayerScreen(
                     }
                 }
 
+                var backRingTrigger by remember { mutableStateOf(false) }
+                var fwdRingTrigger by remember { mutableStateOf(false) }
+                val backRingProgress by animateFloatAsState(targetValue = if (backRingTrigger) 1f else 0f, animationSpec = tween(durationMillis = Motion.duration(300)), label = "backRing")
+                val fwdRingProgress by animateFloatAsState(targetValue = if (fwdRingTrigger) 1f else 0f, animationSpec = tween(durationMillis = Motion.duration(300)), label = "fwdRing")
+                LaunchedEffect(backRingProgress) { if (backRingProgress >= 1f) backRingTrigger = false }
+                LaunchedEffect(fwdRingProgress) { if (fwdRingProgress >= 1f) fwdRingTrigger = false }
+
                 Row(
                     modifier = Modifier.align(Alignment.Center),
                     verticalAlignment = Alignment.CenterVertically,
@@ -493,13 +505,17 @@ fun PlayerScreen(
                     Box(
                         modifier = Modifier
                             .size(56.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(RtColors.PillDark.copy(alpha = 0.8f))
-                            .pressClickable(onClick = { seekBy(-10_000L) })
                             .semantics(mergeDescendants = true) { contentDescription = "Back 10 seconds" }
-                            .testTag("seek_back"),
+                            .testTag("seek_back")
+                            .pressClickable(onClick = { seekBy(-10_000L); backRingTrigger = true }),
                         contentAlignment = Alignment.Center
                     ) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            drawCircle(color = RtColors.PillDark.copy(alpha = 0.8f), radius = size.minDimension / 2f)
+                            if (backRingProgress > 0f) {
+                                drawArc(color = palette.accent, startAngle = -90f, sweepAngle = backRingProgress * 360f, useCenter = false, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
+                            }
+                        }
                         Text("«10", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                     val badgeInteraction = remember { MutableInteractionSource() }
@@ -566,11 +582,31 @@ fun PlayerScreen(
                             modifier = Modifier.size(40.dp)
                         )
                     }
-                    IconButton(onClick = { seekBy(10_000L) }, modifier = Modifier.size(56.dp).semantics(mergeDescendants = true) { contentDescription = "Forward 10 seconds" }) {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .semantics(mergeDescendants = true) { contentDescription = "Forward 10 seconds" }
+                            .pressClickable(onClick = { seekBy(10_000L); fwdRingTrigger = true }),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            drawCircle(color = RtColors.PillDark.copy(alpha = 0.8f), radius = size.minDimension / 2f)
+                            if (fwdRingProgress > 0f) {
+                                drawArc(color = palette.accent, startAngle = -90f, sweepAngle = fwdRingProgress * 360f, useCenter = false, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
+                            }
+                        }
                         Text("10»", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
-                    IconButton(onClick = { holder.cycleSleepTimer() }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Filled.Waves, contentDescription = "Sleep timer", tint = Color.White)
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .pressClickable(onClick = { holder.cycleSleepTimer() }),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            drawCircle(color = RtColors.PillDark.copy(alpha = 0.8f), radius = size.minDimension / 2f)
+                        }
+                        Icon(Icons.Filled.Waves, contentDescription = "Sleep timer", tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                 }
 
@@ -580,23 +616,79 @@ fun PlayerScreen(
                         .fillMaxWidth()
                         .padding(16.dp)
                 ) {
+                    var dragging by remember { mutableStateOf(false) }
+                    var dragProgress by remember { mutableStateOf(if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f) }
+                    LaunchedEffect(state.positionMs, state.durationMs, dragging) {
+                        if (!dragging && state.durationMs > 0) {
+                            dragProgress = (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f)
+                        }
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(text = formatTime(state.positionMs), color = Color.White, fontSize = 11.sp)
-                        Slider(
-                            value = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f,
-                            onValueChange = { v ->
-                                if (state.durationMs > 0) seekTo((v * state.durationMs).toLong())
-                            },
-                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp).testTag("seek_bar"),
-                            colors = SliderDefaults.colors(
-                                thumbColor = RtColors.WarmGold,
-                                activeTrackColor = RtColors.WarmGold,
-                                inactiveTrackColor = Color.White.copy(alpha = 0.3f)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(24.dp)
+                                .padding(horizontal = 8.dp)
+                                .testTag("seek_bar")
+                                .pointerInput(state.durationMs) {
+                                    detectTapGestures { offset ->
+                                        if (state.durationMs > 0) {
+                                            val frac = (offset.x / size.width).coerceIn(0f, 1f)
+                                            dragProgress = frac
+                                            seekTo((frac * state.durationMs).toLong())
+                                        }
+                                    }
+                                }
+                                .pointerInput(state.durationMs) {
+                                    detectHorizontalDragGestures(
+                                        onDragStart = { dragging = true },
+                                        onHorizontalDrag = { change, _ ->
+                                            change.consume()
+                                            if (state.durationMs > 0) {
+                                                val frac = (change.position.x / size.width).coerceIn(0f, 1f)
+                                                dragProgress = frac
+                                                seekTo((frac * state.durationMs).toLong())
+                                            }
+                                        },
+                                        onDragEnd = { dragging = false },
+                                        onDragCancel = { dragging = false }
+                                    )
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(Color.White.copy(alpha = 0.3f))
                             )
-                        )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(dragProgress)
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(palette.accent)
+                                    .align(Alignment.CenterStart)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(dragProgress)
+                                    .fillMaxHeight(),
+                                contentAlignment = Alignment.CenterEnd
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .clip(CircleShape)
+                                        .background(palette.accent)
+                                )
+                            }
+                        }
                         Text(text = formatTime(state.durationMs), color = Color.White, fontSize = 11.sp)
                     }
                     Spacer(Modifier.height(8.dp))

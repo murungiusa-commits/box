@@ -21,6 +21,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import space.flip.flow.ui.theme.MoviePalette
+import space.flip.flow.ui.theme.MoviePaletteCache
+import androidx.compose.runtime.remember
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import space.flip.flow.ui.Motion
@@ -100,5 +103,16 @@ fun PosterImage(
                 fontWeight = FontWeight.Bold
             )
         }
+    }
+}
+
+@Composable
+fun rememberMoviePalette(posterUrl: String): space.flip.flow.ui.theme.MoviePalette {
+    val bitmap by produceState<android.graphics.Bitmap?>(initialValue = if (posterUrl.isBlank()) null else PosterCache.get(posterUrl), posterUrl) {
+        value = if (posterUrl.isBlank()) null else loadPoster(posterUrl)
+    }
+    return androidx.compose.runtime.remember(bitmap) {
+        val bmp = bitmap
+        if (bmp == null) space.flip.flow.ui.theme.MoviePalette.Fallback else space.flip.flow.ui.theme.MoviePalette.fromBitmap(bmp)
     }
 }

@@ -1,5 +1,35 @@
 package space.flip.flow.data
 
+fun readableLanguageName(raw: String): String {
+    val trimmed = raw.trim()
+    val lower = trimmed.lowercase()
+    val pairs = listOf(
+        "esla" to "Spanish (LA)",
+        "ptbr" to "Portuguese (BR)",
+        "enla" to "English (LA)",
+        "enus" to "English (US)",
+        "es" to "Spanish",
+        "pt" to "Portuguese",
+        "fr" to "French",
+        "de" to "German",
+        "it" to "Italian",
+        "ja" to "Japanese",
+        "ko" to "Korean",
+        "zh" to "Chinese",
+        "ru" to "Russian",
+        "ar" to "Arabic",
+        "hi" to "Hindi"
+    )
+    var result = trimmed
+    for ((code, name) in pairs) {
+        if (lower.contains(code)) {
+            result = result.replace(Regex(code, RegexOption.IGNORE_CASE), name)
+            break
+        }
+    }
+    return result
+}
+
 data class AudioTrack(
     val subjectId: String = "",
     val lanName: String = "Original Audio",
