@@ -1,29 +1,29 @@
 starting capture
-captured 01-splash.png (38832 bytes)
+captured 01-splash.png (39202 bytes)
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1701069 bytes)
+captured 02-shell.png (1701747 bytes)
 tapped text Music
-captured 11-music.png (73663 bytes)
+captured 11-music.png (74349 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (767198 bytes)
+captured 07-search.png (783649 bytes)
 search debug node: <node index="1" text="Emily" resource-id="" class="android.widget.EditText" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="true" scrollable="false" long-clickable=
-search debug node: <node index="0" text="" resource-id="" class="android.view.View" package="space.flip.flow" content-desc="Emily in Paris S1-S6" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" lon
-search debug node: <node index="1" text="" resource-id="" class="android.view.View" package="space.flip.flow" content-desc="Emily in Paris S1-S6" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" lon
-search debug node: <node index="2" text="Emily in Paris S1-S6" resource-id="" class="android.widget.TextView" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="fals
 search debug node: <node index="0" text="" resource-id="" class="android.view.View" package="space.flip.flow" content-desc="Emily" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="fa
 search debug node: <node index="1" text="" resource-id="" class="android.view.View" package="space.flip.flow" content-desc="Emily" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="fa
 search debug node: <node index="2" text="Emily" resource-id="" class="android.widget.TextView" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickab
+search debug node: <node index="0" text="" resource-id="" class="android.view.View" package="space.flip.flow" content-desc="Emily in Paris S1-S6" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" lon
+search debug node: <node index="1" text="" resource-id="" class="android.view.View" package="space.flip.flow" content-desc="Emily in Paris S1-S6" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" lon
+search debug node: <node index="2" text="Emily in Paris S1-S6" resource-id="" class="android.widget.TextView" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="fals
 search debug node: <node index="0" text="" resource-id="" class="android.view.View" package="space.flip.flow" content-desc="Emily the Criminal" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-
 search debug node: <node index="1" text="" resource-id="" class="android.view.View" package="space.flip.flow" content-desc="Emily the Criminal" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-
 search debug node: <node index="2" text="Emily the Criminal" resource-id="" class="android.widget.TextView" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false"
-search title match: <re.Match object; span=(5641, 6007), match='<node index="2" text="Maxton Hall: The World Betw>
+search title match: <re.Match object; span=(7248, 7615), match='<node index="2" text="Maxton Hall: The World Betw>
 search last result bottom=550 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1115513 bytes)
+captured 05-detail.png (1115570 bytes)
 detail play button bottom=2305 screen height=2400
 tapped text Download
 download tap sent
@@ -31,7 +31,7 @@ tapped text Play
 detail composed after play: False
 detail disposed after play: True
 player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (207526 bytes)
+captured 06-player.png (186795 bytes)
 portrait chip row single line: True
 player content-descs:  | Back | Back 10 seconds | Cast | Forward 10 seconds | Language | Picture in picture | Play/Pause | Sleep timer | Volume
 player has seek_back tag: False
@@ -47,45 +47,45 @@ player circular 10s buttons: True
 portrait video area is black: False
 controls visible before landscape shot: True
 chip row Next bounds=(1685,907)-(1744,970) screenWidth=2400 inside=True
-captured 06-player-landscape.png (1853975 bytes)
+captured 06-player-landscape.png (1862791 bytes)
 landscape player covered: True
-captured 06-player-landscape-clean.png (1876359 bytes)
-captured 06-player-landscape-clean.png (2160963 bytes)
+captured 06-player-landscape-clean.png (2020577 bytes)
+captured 06-player-landscape-clean.png (2178455 bytes)
 clean landscape shot has no chips: True
 landscape chips have pill background: True
 tapped desc Back
 tapped desc Back
 tapped text Downloads
-captured 03-downloads.png (125502 bytes)
+captured 03-downloads.png (125258 bytes)
 tapped text Cancel
 tapped text Settings
-captured 04-settings.png (166043 bytes)
+captured 04-settings.png (165913 bytes)
 settings dbg max node: <node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="space.flip.flow" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false"
 settings max filtered node: <node index="1" text="Check for a new version and see what changed" resource-id="" class="android.widget.TextView" packa bounds=[169,2269][916,2301]
 settings last content bottom=2301 screen height=2400
 settings last row clears dock: True
 settings all texts: 'Settings' bounds="[179,173][433,272]" | 'Content' bounds="[42,317][190,380]" | 'Hide shorts' bounds="[169,433][393,496]" | 'Vertical short clips (YouTube Shorts style) stay out of the list' bounds="[169,501][869,627]" | 'Country' bounds="[169,712][325,775]" | 'United States / Global · decides your catalogue' bounds="[169,780][922,843]" | '›' bounds="[986,732][1006,823]" | 'Player' bounds="[42,917][155,980]" | 'Double-tap to seek' bounds="[169,1033][545,1096]" | '10 seconds' bounds="[169,1101][346,1164]" | '›' bounds="[986,1053][1006,1144]" | 'Hold to fast-forward' bounds="[169,1249][571,1312]" | '2.0x while you hold anywhere on the player' bounds="[169,1317][862,1380]" | '›' bounds="[986,1269][1006,1360]" | 'Volume booster' bounds="[169,1465][479,1528]" | "Play sound louder than the phone's maximum" bounds="[169,1533][869,1659]" | 'Downloads' bounds="[42,1733][243,1796]" | 'Open Downloads' bounds="[169,1849][506,1912]" | 'Queue, stats and backup in one place' bounds="[169,1917][768,1980]" | '›' bounds="[986,1869][1006,1960]" | 'Updates' bounds="[42,2054][194,2117]" | 'Check for a new version and see what changed' bounds="[169,2269][916,2301]" | '›' bounds="[986,2190][1006,2281]" | 'Home' bounds="[162,2175][256,2238]" | 'Downloads' bounds="[341,2175][518,2238]" | 'Your space' bounds="[564,2175][738,2238]" | 'Settings' bounds="[806,2175][938,2238]"
-tapped text Update centre
-captured 14-update-centre.png (115353 bytes)
+tapped text Check for a new version and see what changed
+captured 14-update-centre.png (115245 bytes)
 tapped text Close
 tapped text Settings
-tapped text Source diagnostics
+tapped text Last login, search, play info and stream URL result
 tapped text Full URL hidden
-captured 15-diagnostics.png (125212 bytes)
+captured 15-diagnostics.png (125303 bytes)
 tapped desc Back
 tapped text Settings
-captured 12-notifications.png (176338 bytes)
+captured 12-notifications.png (176413 bytes)
 tapped text Quiet hours start
-captured 13-quiet-hours.png (130372 bytes)
+captured 13-quiet-hours.png (130454 bytes)
 tapped text Cancel
 tapped text Downloads
 tapped text Stats
-captured 08-stats.png (148255 bytes)
+captured 08-stats.png (148924 bytes)
 tapped text Backup
-captured 09-backup.png (180876 bytes)
+captured 09-backup.png (180384 bytes)
 tapped text Close
 tapped text Your space
-captured 10-watch-stats.png (140567 bytes)
-captured 10-watch-stats-bottom.png (140395 bytes)
+captured 10-watch-stats.png (140945 bytes)
+captured 10-watch-stats-bottom.png (140839 bytes)
 no crash in logcat
 all screenshots distinct
