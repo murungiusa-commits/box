@@ -553,7 +553,7 @@ fun DetailScreen(
                 }
 
                 Spacer(Modifier.height(RtSpacing.Lg))
-                Spacer(Modifier.height(80.dp))
+                Spacer(Modifier.height(180.dp))
             }
         }
 

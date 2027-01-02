@@ -715,11 +715,15 @@ def main():
                 f.write("\n".join(report) + "\n")
             sys.exit(1)
 
-        # second detail shot, scrolled down
+        # second detail shot, scrolled to the very bottom
+        sh("input", "swipe", "540", "1400", "540", "820", "350")
+        time.sleep(0.8)
         sh("input", "swipe", "540", "1400", "540", "820", "350")
         time.sleep(1.0)
         shot("05-detail-bottom.png")
         # restore top of detail for the play tap
+        sh("input", "swipe", "540", "820", "540", "1400", "350")
+        time.sleep(0.8)
         sh("input", "swipe", "540", "820", "540", "1400", "350")
         time.sleep(1.0)
 
