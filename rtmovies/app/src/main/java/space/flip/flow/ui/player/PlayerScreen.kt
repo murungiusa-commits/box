@@ -672,7 +672,9 @@ fun PlayerScreen(
                                     size = androidx.compose.ui.geometry.Size(size.width, trackH),
                                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r)
                                 )
-                                val fillW = (dragProgress.coerceIn(0f, 1f)) * size.width
+                                val progress = dragProgress.coerceIn(0f, 1f)
+                                val minFill = 40.dp.toPx()
+                                val fillW = if (progress > 0f) kotlin.math.max(progress * size.width, minFill).coerceAtMost(size.width) else 0f
                                 // fill
                                 drawRoundRect(
                                     color = palette.accent,
