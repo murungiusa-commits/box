@@ -666,7 +666,11 @@ def main():
 
         # queue a real download using the real resolved stream link
         tap_text("Download")
-        time.sleep(6)
+        for _ in range(40):
+            if 'text="Resolving..."' not in dump_ui():
+                break
+            time.sleep(0.5)
+        time.sleep(3)
         log("download tap sent")
 
         sh("logcat", "-c")
