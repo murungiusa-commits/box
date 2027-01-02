@@ -938,6 +938,8 @@ def main():
     expect_screen("downloads", "Downloads")
     shot("03-downloads.png")
     tap_text("Cancel")
+    tap_text("Close")
+    time.sleep(0.8)
 
     # settings
     tap_text("Settings")
