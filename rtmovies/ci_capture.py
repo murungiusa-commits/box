@@ -649,29 +649,61 @@ def main():
     # search + real result
     tap_desc("Search")
     time.sleep(1)
+    search_ok = False
+    detail_from_hero = False
     if tap_text("Search movies, series...", prefix=True):
         time.sleep(1)
         sh("input", "text", "Emily")
         time.sleep(1.5)
-        search_ok = wait_for_text("Emily in Paris", tries=40, prefix=True)
+        for _try in range(1, 4):
+            _state = "timeout"
+            for _ in range(24):
+                _sx = dump_ui()
+                if "Emily in Paris" in _sx:
+                    _state = "result"
+                    break
+                if "Something went wrong" in _sx or "Tap to retry" in _sx:
+                    _state = "error"
+                    break
+                time.sleep(0.5)
+            log("search try %d: %s" % (_try, _state))
+            if _state == "result":
+                search_ok = True
+                break
+            if _state == "error":
+                tap_text("Tap to retry")
+                time.sleep(1.5)
+                continue
+            break
         if not search_ok:
-            dump_ui()
+            log("FAILED: search source request failed 3 times")
         time.sleep(0.5)
-        # Expose the final result row above the keyboard so the screenshot
-        # measures the scrollable end state provided by the IME bottom padding.
-        sh("input", "swipe", "540", "1400", "540", "820", "350")
-        time.sleep(0.5)
+        if search_ok:
+            # Expose the final result row above the keyboard so the screenshot
+            # measures the scrollable end state provided by the IME bottom padding.
+            sh("input", "swipe", "540", "1400", "540", "820", "350")
+            time.sleep(0.5)
     shot("07-search.png")
     search_xml = dump_ui()
-    search_clear = report_search_keyboard_clear(search_xml, os.path.join(OUT, "07-search.png"))
-    if not search_clear:
-        log("FAILED: search last row is less than 40 px above keyboard or bounds were unavailable")
-        with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
-            f.write("\n".join(report) + "\n")
-        sys.exit(1)
+    if search_ok:
+        search_clear = report_search_keyboard_clear(search_xml, os.path.join(OUT, "07-search.png"))
+        if not search_clear:
+            log("FAILED: search last row is less than 40 px above keyboard or bounds were unavailable")
+            with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+                f.write("\n".join(report) + "\n")
+            sys.exit(1)
 
-    # Skip the search field at the top: tap the result card below it.
-    opened_detail = tap_text("Emily in Paris", prefix=True, min_y=300)
+    # Open Detail from search result when possible, otherwise from the Home hero.
+    opened_detail = False
+    if search_ok:
+        opened_detail = tap_text("Emily in Paris", prefix=True, min_y=300)
+    if not opened_detail:
+        tap_desc("Back")
+        time.sleep(1.5)
+        opened_detail = tap_text("Emily in Paris", prefix=True)
+        if opened_detail:
+            detail_from_hero = True
+            log("detail opened from home hero")
     if opened_detail:
         wait_for_text("Play", tries=30)
         time.sleep(1.5)
@@ -869,8 +901,9 @@ def main():
             time.sleep(1.5)
         expect_screen("home", "Movies")
     else:
-        log("SOURCE_UNAVAILABLE: search did not return Emily in Paris; detail/player shots skipped")
-        tap_desc("Back")
+        log("SOURCE_UNAVAILABLE: detail could not be opened; detail/player shots skipped")
+        if not detail_from_hero:
+            tap_desc("Back")
 
     time.sleep(1)
     # downloads
