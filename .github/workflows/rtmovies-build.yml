@@ -127,7 +127,7 @@ jobs:
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "RT Movies test build ${GITHUB_RUN_NUMBER}" \
-            --notes "Test build from commit ${GITHUB_SHA:0:7}. Download the APK and install it on the phone."
+            --notes "Test build from commit ${GITHUB_SHA:0:7}. Download the APK and install it on the phone. Universal build, works on armv7 and arm64 phones. Installs beside the old RT Movies as a separate test app."
           echo "Direct APK link: https://github.com/${{ github.repository }}/releases/download/$tag/$name" >> "$GITHUB_STEP_SUMMARY"
 
   screenshot:

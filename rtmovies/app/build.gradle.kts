@@ -19,6 +19,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".test"
+            resValue("string", "app_name", "RT MOVIES test")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

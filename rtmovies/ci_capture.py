@@ -623,16 +623,16 @@ def text_rows_clear_dock(xml, screen_h):
 
 def main():
     log("starting capture")
-    sh("pm", "grant", "space.flip.flow", "android.permission.POST_NOTIFICATIONS")
-    sh("pm", "grant", "space.flip.flow", "android.permission.READ_MEDIA_VIDEO")
-    sh("pm", "grant", "space.flip.flow", "android.permission.READ_EXTERNAL_STORAGE")
-    sh("appops", "set", "space.flip.flow", "REQUEST_INSTALL_PACKAGES", "allow")
+    sh("pm", "grant", "space.flip.flow.test", "android.permission.POST_NOTIFICATIONS")
+    sh("pm", "grant", "space.flip.flow.test", "android.permission.READ_MEDIA_VIDEO")
+    sh("pm", "grant", "space.flip.flow.test", "android.permission.READ_EXTERNAL_STORAGE")
+    sh("appops", "set", "space.flip.flow.test", "REQUEST_INSTALL_PACKAGES", "allow")
     for _perm in ("android.permission.POST_NOTIFICATIONS", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_EXTERNAL_STORAGE"):
-        sh("pm", "grant", "space.flip.flow", _perm)
-    sh("am", "force-stop", "space.flip.flow")
-    sh("am", "start", "-W", "-n", "space.flip.flow/.MainActivity")
+        sh("pm", "grant", "space.flip.flow.test", _perm)
+    sh("am", "force-stop", "space.flip.flow.test")
+    sh("am", "start", "-W", "-n", "space.flip.flow.test/.MainActivity")
     for _ in range(30):
-        if "space.flip.flow" in sh("dumpsys", "window"):
+        if "space.flip.flow.test" in sh("dumpsys", "window"):
             break
         time.sleep(1)
     # Let the splash badge's entrance animation settle before capture, retrying timing.
@@ -767,7 +767,7 @@ def main():
                 break
         log(f"player ready after play: {_player_ready}")
         time.sleep(3)
-        _pid = sh("pidof space.flip.flow").strip().replace("\r", "")
+        _pid = sh("pidof space.flip.flow.test").strip().replace("\r", "")
         log("main thread pid: " + _pid)
         if _pid:
             sh(f"kill -3 {_pid}")
@@ -1067,7 +1067,7 @@ def main():
     app_crashed = False
     if "FATAL EXCEPTION" in lc:
         for part in lc.split("FATAL EXCEPTION")[1:]:
-            if "space.flip.flow" in part[:1000]:
+            if "space.flip.flow.test" in part[:1000]:
                 app_crashed = True
                 break
     if app_crashed:
