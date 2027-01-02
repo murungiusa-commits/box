@@ -834,7 +834,7 @@ def main():
     for _ in range(2):
         sh("input", "swipe", "540", "1800", "540", "900", "250")
         time.sleep(0.3)
-    tap_text("Update centre")
+    tap_text("Check for a new version and see what changed")
     wait_for_text("This install", tries=10)
     expect_screen("update centre", "This install", prefix=True)
     time.sleep(2.5)
@@ -848,7 +848,7 @@ def main():
     for _ in range(2):
         sh("input", "swipe", "540", "1800", "540", "900", "250")
         time.sleep(0.3)
-    tap_text("Source diagnostics")
+    tap_text("Last login, search, play info and stream URL result")
     wait_for_text("Diagnostics", tries=8)
     expect_screen("diagnostics", "Diagnostics")
     time.sleep(1)
