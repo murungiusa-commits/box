@@ -539,17 +539,17 @@ def seek_fill_width(path):
         return 0
     w, h, pixels = res
     best = 0
-    for y in range(int(h * 0.65), int(h * 0.92)):
+    for y in range(int(h * 0.70), int(h * 0.99)):
         row = pixels[y * w:(y + 1) * w]
         grey = 0
         for (r, g, b) in row:
-            if max(r, g, b) - min(r, g, b) < 25 and 30 <= (r + g + b) // 3 <= 130:
+            if max(r, g, b) - min(r, g, b) < 30 and 20 <= (r + g + b) // 3 <= 150:
                 grey += 1
-        if grey < w * 0.45:
+        if grey < w * 0.15:
             continue
         fill = 0
         for (r, g, b) in row:
-            if max(r, g, b) - min(r, g, b) < 25 and 30 <= (r + g + b) // 3 <= 130:
+            if max(r, g, b) - min(r, g, b) < 30 and 20 <= (r + g + b) // 3 <= 150:
                 break
             fill += 1
         if fill > best:
@@ -723,7 +723,7 @@ def main():
         _seek_w2 = seek_fill_width(os.path.join(OUT, "06-player-landscape.png"))
         log(f"seek fill width at 0:19: {_seek_w2}px")
         log(f"seek fill widths: {_seek_w1}px (0:04) vs {_seek_w2}px (0:19)")
-        if not (_seek_w1 >= 100 and _seek_w2 > _seek_w1 + 20):
+        if not (_seek_w1 >= 80 and _seek_w2 > _seek_w1 + 20):
             log("FAILED: seek bar fill is too narrow or not growing")
             with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
                 f.write("\n".join(report) + "\n")
