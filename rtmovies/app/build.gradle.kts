@@ -18,6 +18,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("rtmovies") {
+            storeFile = file("../Raytech-MovieBox-source/rtmovies-release.keystore")
+            storePassword = "rtmovies"
+            keyAlias = "rtmovies"
+            keyPassword = "rtmovies"
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".test"
@@ -26,7 +35,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("rtmovies")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
