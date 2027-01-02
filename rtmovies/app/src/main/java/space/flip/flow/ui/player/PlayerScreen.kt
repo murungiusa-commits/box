@@ -482,8 +482,7 @@ fun PlayerScreen(
                     listOf(
                         Icons.Filled.Cast to "Cast",
                         Icons.Filled.PictureInPicture to "Picture in picture",
-                        Icons.Filled.Language to "Translate",
-                        Icons.Filled.VolumeUp to "Volume"
+                        Icons.Filled.Language to "Translate"
                     ).forEach { (icon, desc) ->
                         Box(
                             modifier = Modifier
@@ -739,7 +738,8 @@ fun PlayerScreen(
                                     startPosition = player.currentPosition.coerceAtLeast(0L)
                                     selectedAudio = (selectedAudio + 1) % audioTracks.size
                                 }
-                            }
+                            },
+                            modifier = Modifier.semantics { contentDescription = "Volume" }
                         )
                         Chip(
                             text = subtitleLabel,

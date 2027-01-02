@@ -140,6 +140,25 @@ def tap_desc_top(label, frac=0.3):
     return False
 
 
+def tap_play_center():
+    for _ in range(10):
+        xml = dump_ui()
+        for m in re.finditer(r'<node[^>]*>', xml):
+            tag = m.group(0)
+            if ('text="Play"' in tag or 'content-desc="Play"' in tag) and 'Download' not in tag:
+                bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+                if bm:
+                    x1, y1, x2, y2 = map(int, bm.groups())
+                    tx, ty = (x1 + x2) // 2, (y1 + y2) // 2
+                    log(f"Play bounds=({x1},{y1})-({x2},{y2}) tap=({tx},{ty})")
+                    sh("input", "tap", str(tx), str(ty))
+                    time.sleep(1.0)
+                    return True
+        time.sleep(0.5)
+    log("NOT FOUND Play button")
+    return False
+
+
 def screen_center():
     size = sh("wm", "size")
     m = re.search(r"(\d+)x(\d+)", size)
@@ -664,21 +683,8 @@ def main():
                 f.write("\n".join(report) + "\n")
             sys.exit(1)
 
-        # queue a real download using the real resolved stream link
-        tap_text("Download")
-        _resolving_seen = False
-        for _ in range(40):
-            if 'text="Resolving..."' in dump_ui():
-                _resolving_seen = True
-            else:
-                break
-            time.sleep(0.5)
-        log("download resolving seen: %s" % _resolving_seen)
-        time.sleep(5)
-        log("download tap sent")
-
         sh("logcat", "-c")
-        tap_desc_top("Play")
+        tap_play_center()
         time.sleep(6)
         _play_err_after = sh("logcat", "-d", "*:E")
         log("play logcat tail: " + _play_err_after[-1500:].replace(chr(10), " | "))
@@ -687,8 +693,6 @@ def main():
         _disposed_after_play = "DetailScreen disposed" in _logcat
         log(f"detail composed after play: {_composed_after_play}")
         log(f"detail disposed after play: {_disposed_after_play}")
-        _play_err = sh("logcat", "-d", "*:E")
-        log("play logcat tail: " + _play_err[-1500:].replace(chr(10), " | "))
         pxml = dump_ui()
         log("player UI check: controls=" + str('text="Fit"' in pxml) +
             " errorRetry=" + str('text="Retry"' in pxml) +
@@ -707,13 +711,17 @@ def main():
         log("player count seek_back: " + str(_pxml.count("seek_back")))
         log("player count raquo: " + str(_pxml.count("»")))
         log("player dump snippet: " + _pxml[:400].replace(chr(10), " "))
+        _cast = 'content-desc="Cast"' in _pxml
+        _pip = 'content-desc="Picture in picture"' in _pxml
+        _translate = 'content-desc="Translate"' in _pxml
         _vol = 'content-desc="Volume"' in _pxml
         _back10 = 'content-desc="Back 10 seconds"' in _pxml
         _fwd10 = 'content-desc="Forward 10 seconds"' in _pxml
-        log("player volume pill: %s" % _vol)
+        log("player top buttons: cast=%s pip=%s translate=%s" % (_cast, _pip, _translate))
+        log("player bottom volume control: %s" % _vol)
         log("player circular 10s buttons: %s" % (_back10 and _fwd10))
-        if not (_vol and _back10 and _fwd10):
-            log("FAILED: player is missing volume pill or circular 10s buttons")
+        if not (_cast and _pip and _translate and _vol and _back10 and _fwd10):
+            log("FAILED: player is missing top buttons, bottom volume control or circular 10s buttons")
             with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
                 f.write("\n".join(report) + "\n")
             sys.exit(1)
@@ -805,6 +813,15 @@ def main():
         sh("wm", "user-rotation", "lock", "0")
         time.sleep(1.5)
         expect_screen("detail", "Play")
+        # queue a real download using the real resolved stream link, after the player path
+        tap_text("Download")
+        time.sleep(4)
+        log("download tap sent")
+        # If Download opened a sheet or new screen, close it with Back.
+        if 'text="Play"' not in dump_ui() or 'content-desc="Play"' not in dump_ui():
+            sh("input", "keyevent", "4")
+            time.sleep(1.5)
+            log("sent Back to close Download sheet")
         # detail back to shell
         if not tap_desc("Back"):
             sh("input", "keyevent", "4")
