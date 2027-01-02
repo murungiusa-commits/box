@@ -826,10 +826,10 @@ def main():
     for _nm in re.finditer(r'<node\b[^>]*>', _ui):
         _tag = _nm.group(0)
         _tm = re.search(r'text="([^"]*)"', _tag)
-        if _tm and ("Update" in _tm.group(1) or "centre" in _tm.group(1) or "center" in _tm.group(1)):
+        if _tm and _tm.group(1).strip():
             _bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', _tag)
-            _hits.append(_tm.group(1) + " " + (_bm.group(0) if _bm else ""))
-    log("settings update-related texts: " + " | ".join(_hits))
+            _hits.append(repr(_tm.group(1)) + " " + (_bm.group(0) if _bm else ""))
+    log("settings all texts: " + " | ".join(_hits))
     # update centre shot (scroll a little so the row is on screen)
     for _ in range(2):
         sh("input", "swipe", "540", "1800", "540", "900", "250")
