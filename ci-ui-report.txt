@@ -1,33 +1,33 @@
 starting capture
 launch package space.flip.flow.test
-captured 01-splash.png (45838 bytes)
+captured 01-splash.png (45997 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
-captured 01-splash.png (924158 bytes)
+captured 01-splash.png (1285748 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
-captured 01-splash.png (1285947 bytes)
+captured 01-splash.png (1285748 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
-captured 01-splash.png (1285993 bytes)
+captured 01-splash.png (1285748 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
-captured 01-splash.png (1285993 bytes)
+captured 01-splash.png (1285109 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
-captured 01-splash.png (1285947 bytes)
+captured 01-splash.png (1285107 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
-captured 01-splash.png (1285947 bytes)
+captured 01-splash.png (1285107 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
-captured 01-splash.png (1285919 bytes)
+captured 01-splash.png (1285107 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
-captured 01-splash.png (1285919 bytes)
+captured 01-splash.png (1285109 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
-captured 01-splash.png (1285919 bytes)
+captured 01-splash.png (1285109 bytes)
 splash badge pixels found: False
 splash RT text contrast: False
 FAILED: splash badge is not visible (launch package space.flip.flow.test)
