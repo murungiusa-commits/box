@@ -629,8 +629,9 @@ def main():
     sh("appops", "set", "space.flip.flow.test", "REQUEST_INSTALL_PACKAGES", "allow")
     for _perm in ("android.permission.POST_NOTIFICATIONS", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_EXTERNAL_STORAGE"):
         sh("pm", "grant", "space.flip.flow.test", _perm)
+    log("launch package space.flip.flow.test")
     sh("am", "force-stop", "space.flip.flow.test")
-    sh("am", "start", "-W", "-n", "space.flip.flow.test/.MainActivity")
+    sh("monkey", "-p", "space.flip.flow.test", "-c", "android.intent.category.LAUNCHER", "1")
     for _ in range(30):
         if "space.flip.flow.test" in sh("dumpsys", "window"):
             break
@@ -647,7 +648,7 @@ def main():
         if _badge_ok and _contrast_ok:
             break
     if not (_badge_ok and _contrast_ok):
-        log("FAILED: splash badge is not visible")
+        log("FAILED: splash badge is not visible (launch package space.flip.flow.test)")
         with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
             f.write("\n".join(report) + "\n")
         sys.exit(1)
