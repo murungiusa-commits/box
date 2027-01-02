@@ -459,6 +459,28 @@ def detail_play_button_bottom(xml, screenshot_path):
     return ok
 
 
+def detail_bottom_last_text(xml):
+    last_text = ""
+    last_bottom = -1
+    for match in re.finditer(r'<node[^>]*>', xml):
+        tag = match.group(0)
+        tm = re.search(r'\btext="([^"]*)"', tag)
+        if not tm:
+            continue
+        txt = tm.group(1).strip()
+        if not txt:
+            continue
+        bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+        if not bm:
+            continue
+        bottom = int(bm.group(4))
+        if bottom > last_bottom:
+            last_bottom = bottom
+            last_text = txt
+    log(f"detail bottom last text: {last_text}")
+    return last_text
+
+
 def landscape_chips_have_pill_background(path):
     res = _read_png(path)
     if res is None:
@@ -716,16 +738,17 @@ def main():
             sys.exit(1)
 
         # second detail shot, scrolled to the very bottom
-        sh("input", "swipe", "540", "1400", "540", "820", "350")
-        time.sleep(0.8)
-        sh("input", "swipe", "540", "1400", "540", "820", "350")
-        time.sleep(1.0)
+        for _ in range(4):
+            sh("input", "swipe", "540", "1400", "540", "820", "350")
+            time.sleep(0.4)
+        time.sleep(0.5)
         shot("05-detail-bottom.png")
+        detail_bottom_last_text(dump_ui())
         # restore top of detail for the play tap
-        sh("input", "swipe", "540", "820", "540", "1400", "350")
-        time.sleep(0.8)
-        sh("input", "swipe", "540", "820", "540", "1400", "350")
-        time.sleep(1.0)
+        for _ in range(4):
+            sh("input", "swipe", "540", "820", "540", "1400", "350")
+            time.sleep(0.4)
+        time.sleep(0.5)
 
         sh("logcat", "-c")
         tap_play_center()
