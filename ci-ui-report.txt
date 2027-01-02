@@ -1,37 +1,37 @@
 starting capture
-captured 01-splash.png (38533 bytes)
+captured 01-splash.png (38034 bytes)
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1279773 bytes)
+captured 02-shell.png (1278907 bytes)
 tapped text Music
-captured 11-music.png (71672 bytes)
+captured 11-music.png (70547 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
 search try 1: result
-captured 07-search.png (769175 bytes)
-search last result bottom=1139 keyboard top=1517
+captured 07-search.png (956828 bytes)
+search last result bottom=1237 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1353942 bytes)
+captured 05-detail.png (1352794 bytes)
 detail play button bottom=2305 screen height=2400
-captured 05-detail-bottom.png (693996 bytes)
+captured 05-detail-bottom.png (446772 bytes)
 Play bounds=(42,2174)-(524,2305) tap=(283,2239)
 crash buffer: 
-focus: mCurrentFocus=Window{ed6fcce u0 space.flip.flow/space.flip.flow.MainActivity} |   mFocusedApp=ActivityRecord{a846adb u0 space.flip.flow/.MainActivity t8}
-top activity: TASK null id=7 userId=0 displayId=0(type=INTERNAL) |   ACTIVITY com.google.android.apps.nexuslauncher/.NexusLauncherActivity b9ba8cf pid=1081 userId=0 uid=10169 displayId=0(type=INTERNAL) |     Local Activity dab2c0b State: |       mResumed=false mStopped=true mFinished=false |       mIsInMultiWindowMode=false mIsInPictureInPictureMode=false |       mChangingConfigurations=false |       mCurrentConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.7 fontWeightAdjustment=0} |       mLoadersStarted=true |       FragmentManager misc state: |         mHost=android.app.Activity$HostCallbacks@483f49d |         mContainer=android.app.Activity$HostCallbacks@483f49d |         mCurState=3 mStateSaved=true mDestroyed=false |     ViewRoot: |       mAdded=true |       mRemoved=false |       mStopped=true |       mPausedForTransition=false |       mConsumeBatchedInputScheduled=false |       mConsumeBatchedInputImmediatelyScheduled=false |       mPendingInputEventCount=0
+focus: mCurrentFocus=Window{1885326 u0 space.flip.flow/space.flip.flow.MainActivity} |   mFocusedApp=ActivityRecord{6040b41 u0 space.flip.flow/.MainActivity t8}
+top activity: TASK null id=7 userId=0 displayId=0(type=INTERNAL) |   ACTIVITY com.google.android.apps.nexuslauncher/.NexusLauncherActivity ae1477d pid=1063 userId=0 uid=10169 displayId=0(type=INTERNAL) |     Local Activity 7045994 State: |       mResumed=false mStopped=true mFinished=false |       mIsInMultiWindowMode=false mIsInPictureInPictureMode=false |       mChangingConfigurations=false |       mCurrentConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.6 fontWeightAdjustment=0} |       mLoadersStarted=true |       FragmentManager misc state: |         mHost=android.app.Activity$HostCallbacks@8f4974b |         mContainer=android.app.Activity$HostCallbacks@8f4974b |         mCurState=3 mStateSaved=true mDestroyed=false |     ViewRoot: |       mAdded=true |       mRemoved=false |       mStopped=true |       mPausedForTransition=false |       mConsumeBatchedInputScheduled=false |       mConsumeBatchedInputImmediatelyScheduled=false |       mPendingInputEventCount=0
 player ready after play: True
-main thread pid: 3336
+main thread pid: 3428
 main thread stack: no main thread section
-play logcat tail:  for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING | 01-02 10:41:57.144  5671  5796 E Pay     : [SeTosMigration] payCapabilities gating flag: enabled [CONTEXT service_id=198 ] | 01-02 10:41:57.146  5671  5796 E Pay     : [SeTosMigration] payCapabilities RoW use_wallet: true, use_wallet_jp: false [CONTEXT service_id=198 ] | 01-02 10:41:57.222  1547  1830 E PhenotypeModule: PhenotypeModule.handlePhenotypeConfigurationUpdates():268 Get empty configurations. | 01-02 10:41:57.310  4433  6125 E BugleRcsEngine: [140] brfg.a: DroidGuardLogger: Could not create DroidGuard token creation event | 01-02 10:42:00.289   833  6072 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION | 01-02 10:42:00.299   833  6072 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING | 01-02 10:42:00.639   521   550 E system_server: No package ID 7f found for resource ID 0x7f080107. | 01-02 10:42:00.640   521   550 E system_server: No package ID 7f found for resource ID 0x7f150560. | 01-02 10:42:02.484  1691  2373 E ModelDnldProcssHelpr: pending download info for pending_hotword_model_download_info is null | 01-02 10:42:02.486  1691  2373 E ModelDnldProcssHelpr: pending download info for pending_xgoogle_hotword_model_download_info is null | 
+play logcat tail: concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644) | 01-02 11:12:07.247  5650  5685 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) | 01-02 11:12:07.247  5650  5685 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012) | 01-02 11:12:07.377  5689  6048 E WorkSourceUtil: Could not find package: com.google.android.gms.westworld | 01-02 11:12:07.936  1567  1735 E PhenotypeModule: PhenotypeModule.handlePhenotypeConfigurationUpdates():268 Get empty configurations. | 01-02 11:12:08.017  1567  1760 E PhenotypeModule: PhenotypeModule.handlePhenotypeConfigurationUpdates():268 Get empty configurations. | 01-02 11:12:08.611  5650  5738 E NanoAppLogging: Failed to begin contexthub communication | 01-02 11:12:08.850  5689  5812 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ] | 01-02 11:12:09.150  5650  5715 E NanoAppLogging: Failed to begin contexthub communication | 01-02 11:12:09.346  5689  5754 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ] | 01-02 11:12:10.507  5650  5898 E NanoAppLogging: Failed to begin contexthub communication | 01-02 11:12:10.838  5689  5812 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ] | 01-02 11:12:11.432   526   553 E system_server: No package ID 7f found for resource ID 0x7f080107. | 01-02 11:12:11.432   526   553 E system_server: No package ID 7f found for resource ID 0x7f150560. | 
 detail composed after play: False
 detail disposed after play: True
-play trace: 01-02 10:42:03.062  3336  3336 I RTPlayer: step palette done | 01-02 10:42:03.062  3336  3336 I RTPlayer: step holder done | 01-02 10:42:03.067  3336  3336 I RTPlayer: composition end | 01-02 10:42:03.596  3336  3336 I RTPlayer: step palette done | 01-02 10:42:03.596  3336  3336 I RTPlayer: step holder done | 01-02 10:42:03.603  3336  3336 I RTPlayer: composition end | 01-02 10:42:04.081  3336  3336 I RTPlayer: step palette done | 01-02 10:42:04.081  3336  3336 I RTPlayer: step holder done | 01-02 10:42:04.095  3336  3336 I RTPlayer: composition end | 01-02 10:42:04.630  3336  3336 I RTPlayer: step palette done | 01-02 10:42:04.630  3336  3336 I RTPlayer: step holder done | 01-02 10:42:04.634  3336  3336 I RTPlayer: composition end | 01-02 10:42:05.132  3336  3336 I RTPlayer: step palette done | 01-02 10:42:05.132  3336  3336 I RTPlayer: step holder done | 01-02 10:42:05.146  3336  3336 I RTPlayer: composition end | 
-nav trace: --------- beginning of main | 01-02 10:41:55.860  3336  3336 I RTNav   : onPlay received id=8378894317280187160 | 01-02 10:41:55.861  3336  3336 I RTNav   : screen set to Player | 01-02 10:41:55.863  3336  3336 I RTNav   : compose screen=Player | 
-RTPlayer lines: 01-02 10:42:03.596  3336  3336 I RTPlayer: step palette done | 01-02 10:42:03.596  3336  3336 I RTPlayer: step holder done | 01-02 10:42:03.603  3336  3336 I RTPlayer: composition end | 01-02 10:42:04.081  3336  3336 I RTPlayer: step palette done | 01-02 10:42:04.081  3336  3336 I RTPlayer: step holder done | 01-02 10:42:04.095  3336  3336 I RTPlayer: composition end | 01-02 10:42:04.630  3336  3336 I RTPlayer: step palette done | 01-02 10:42:04.630  3336  3336 I RTPlayer: step holder done | 01-02 10:42:04.634  3336  3336 I RTPlayer: composition end | 01-02 10:42:05.132  3336  3336 I RTPlayer: step palette done | 01-02 10:42:05.132  3336  3336 I RTPlayer: step holder done | 01-02 10:42:05.146  3336  3336 I RTPlayer: composition end | 01-02 10:42:05.665  3336  3336 I RTPlayer: step palette done | 01-02 10:42:05.665  3336  3336 I RTPlayer: step holder done | 01-02 10:42:05.678  3336  3336 I RTPlayer: composition end | 
+play trace: 01-02 11:12:13.348  3428  3428 I RTPlayer: step palette done | 01-02 11:12:13.348  3428  3428 I RTPlayer: step holder done | 01-02 11:12:13.363  3428  3428 I RTPlayer: composition end | 01-02 11:12:13.898  3428  3428 I RTPlayer: step palette done | 01-02 11:12:13.898  3428  3428 I RTPlayer: step holder done | 01-02 11:12:13.912  3428  3428 I RTPlayer: composition end | 01-02 11:12:14.461  3428  3428 I RTPlayer: step palette done | 01-02 11:12:14.461  3428  3428 I RTPlayer: step holder done | 01-02 11:12:14.470  3428  3428 I RTPlayer: composition end | 01-02 11:12:14.998  3428  3428 I RTPlayer: step palette done | 01-02 11:12:14.998  3428  3428 I RTPlayer: step holder done | 01-02 11:12:15.005  3428  3428 I RTPlayer: composition end | 01-02 11:12:15.531  3428  3428 I RTPlayer: step palette done | 01-02 11:12:15.531  3428  3428 I RTPlayer: step holder done | 01-02 11:12:15.542  3428  3428 I RTPlayer: composition end | 
+nav trace: --------- beginning of main | 01-02 11:12:06.543  3428  3428 I RTNav   : onPlay received id=8378894317280187160 | 01-02 11:12:06.543  3428  3428 I RTNav   : screen set to Player | 01-02 11:12:06.548  3428  3428 I RTNav   : compose screen=Player | 
+RTPlayer lines: 01-02 11:12:13.348  3428  3428 I RTPlayer: step palette done | 01-02 11:12:13.348  3428  3428 I RTPlayer: step holder done | 01-02 11:12:13.363  3428  3428 I RTPlayer: composition end | 01-02 11:12:13.898  3428  3428 I RTPlayer: step palette done | 01-02 11:12:13.898  3428  3428 I RTPlayer: step holder done | 01-02 11:12:13.912  3428  3428 I RTPlayer: composition end | 01-02 11:12:14.461  3428  3428 I RTPlayer: step palette done | 01-02 11:12:14.461  3428  3428 I RTPlayer: step holder done | 01-02 11:12:14.470  3428  3428 I RTPlayer: composition end | 01-02 11:12:14.998  3428  3428 I RTPlayer: step palette done | 01-02 11:12:14.998  3428  3428 I RTPlayer: step holder done | 01-02 11:12:15.005  3428  3428 I RTPlayer: composition end | 01-02 11:12:15.531  3428  3428 I RTPlayer: step palette done | 01-02 11:12:15.531  3428  3428 I RTPlayer: step holder done | 01-02 11:12:15.542  3428  3428 I RTPlayer: composition end | 
 crash buffer after wait: 
 player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (88176 bytes)
+captured 06-player.png (87784 bytes)
 portrait chip row single line: True
 player content-descs:  | Audio | Back | Back 10 seconds | Cast | Forward 10 seconds | Picture in picture | Play/Pause | Translate | Volume
 player has seek_back tag: False
@@ -46,14 +46,14 @@ player top buttons: cast=True pip=True translate=True
 player bottom volume control: True
 player circular 10s buttons: True
 portrait video area is black: False
-seek fill width at 0:04: 423px
+seek fill width at 0:04: 401px
 controls visible before landscape shot: True
 chip row Next bounds=(1747,904)-(1806,967) screenWidth=2400 inside=True
-captured 06-player-landscape.png (1892128 bytes)
-seek fill width at 0:19: 1036px
-seek fill widths: 423px (0:04) vs 1036px (0:19)
+captured 06-player-landscape.png (1871064 bytes)
+seek fill width at 0:19: 910px
+seek fill widths: 401px (0:04) vs 910px (0:19)
 landscape player covered: True
-captured 06-player-landscape-clean.png (2032146 bytes)
+captured 06-player-landscape-clean.png (2030229 bytes)
 clean landscape shot has no chips: True
 landscape chips have pill background: True
 tapped desc Back
@@ -61,35 +61,35 @@ tapped text Download
 download tap sent
 tapped desc Back
 tapped text Downloads
-captured 03-downloads.png (125492 bytes)
+captured 03-downloads.png (124269 bytes)
 NOT FOUND text Cancel
 tapped text Settings
-captured 04-settings.png (167625 bytes)
+captured 04-settings.png (166834 bytes)
 settings max filtered node: <node index="1" text="Check for a new version and see what changed" resource-id="" class="android.widget.TextView" packa bounds=[169,2269][916,2301]
 settings last content bottom=2301 screen height=2400
 settings last row clears dock: True
 tapped text Check for a new version and see what changed
-captured 14-update-centre.png (115117 bytes)
+captured 14-update-centre.png (114502 bytes)
 tapped text Close
 tapped text Settings
 tapped text Last login, search, play info and stream URL result
 tapped text Full URL hidden
-captured 15-diagnostics.png (125575 bytes)
+captured 15-diagnostics.png (124579 bytes)
 tapped desc Back
 tapped text Settings
-captured 12-notifications.png (160407 bytes)
+captured 12-notifications.png (159278 bytes)
 tapped text Quiet hours start
-captured 13-quiet-hours.png (127546 bytes)
+captured 13-quiet-hours.png (126573 bytes)
 tapped text Cancel
 tapped text Downloads
 tapped text Stats
-captured 08-stats.png (140211 bytes)
+captured 08-stats.png (139276 bytes)
 tapped text Backup
-captured 09-backup.png (182479 bytes)
+captured 09-backup.png (181484 bytes)
 tapped text Close
 tapped text Your space
-captured 10-watch-stats.png (144960 bytes)
-captured 10-watch-stats-bottom.png (133747 bytes)
+captured 10-watch-stats.png (143940 bytes)
+captured 10-watch-stats-bottom.png (133067 bytes)
 watch stats bottom text clears dock: True (max bottom=2238 screen height=2400)
 no crash in logcat
 all screenshots distinct
