@@ -113,6 +113,23 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Publish installable test APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk="$(ls rtmovies/app/build/outputs/apk/debug/*.apk | head -1)"
+          name="RTMovies-test-${GITHUB_RUN_NUMBER}.apk"
+          cp "$apk" "$name"
+          tag="test-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" "$name" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "RT Movies test build ${GITHUB_RUN_NUMBER}" \
+            --notes "Test build from commit ${GITHUB_SHA:0:7}. Download the APK and install it on the phone."
+          echo "Direct APK link: https://github.com/${{ github.repository }}/releases/download/$tag/$name" >> "$GITHUB_STEP_SUMMARY"
+
   screenshot:
     name: Empty app screenshot
     runs-on: ubuntu-latest

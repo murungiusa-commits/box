@@ -780,7 +780,7 @@ private fun PlayerBody(
                                 val cy = size.height / 2f
                                 val stroke = 3.dp.toPx()
                                 val amp = 4.dp.toPx()
-                                val waveLen = 16.dp.toPx()
+                                val waveLen = 40.dp.toPx()
                                 val step = 2f
                                 val width = size.width
                                 if (width > 0f) {
