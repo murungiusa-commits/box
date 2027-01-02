@@ -547,13 +547,21 @@ def seek_fill_width(path):
                 grey += 1
         if grey < w * 0.15:
             continue
-        fill = 0
+        run = 0
+        maxrun = 0
         for (r, g, b) in row:
-            if max(r, g, b) - min(r, g, b) < 30 and 20 <= (r + g + b) // 3 <= 150:
-                break
-            fill += 1
-        if fill > best:
-            best = fill
+            grey = (max(r, g, b) - min(r, g, b) < 30 and 20 <= (r + g + b) // 3 <= 150)
+            bright = (r + g + b) // 3 > 40
+            if grey or not bright:
+                if run > maxrun:
+                    maxrun = run
+                run = 0
+            else:
+                run += 1
+        if run > maxrun:
+            maxrun = run
+        if maxrun > best:
+            best = maxrun
     return best
 
 def main():
