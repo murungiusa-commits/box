@@ -76,8 +76,7 @@ def expect_screen(screen, label, prefix=False):
 
 
 def tap_text(label, prefix=False, min_y=0):
-    # Cold emulator launches can take several seconds before Compose starts.
-    for _ in range(150):
+    for _ in range(10):
         xml = dump_ui()
         patterns = []
         if prefix:
@@ -107,7 +106,8 @@ def tap_text(label, prefix=False, min_y=0):
 
 
 def tap_desc(label):
-    for _ in range(10):
+    # Cold emulator launches can take several seconds before Compose starts.
+    for _ in range(150):
         xml = dump_ui()
         m = re.search(r'content-desc="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label)), xml, re.I)
         if not m:
