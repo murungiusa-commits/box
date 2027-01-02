@@ -64,7 +64,7 @@ enum class ShellTab(val label: String) {
 fun ShellScreen(
     onSearchClick: () -> Unit = {},
     onMovieClick: (Movie) -> Unit = {},
-    onPlayClick: (String) -> Unit = {},
+    onPlayClick: (Movie) -> Unit = {},
     onMusicClick: () -> Unit = {},
     onOpenUpdateCentre: () -> Unit = {},
     onOpenDiagnostics: () -> Unit = {},
@@ -76,7 +76,7 @@ fun ShellScreen(
     val landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     Box(modifier = Modifier.fillMaxSize().background(RtColors.DarkBackground)) {
         when (selected) {
-            ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = { onPlayClick(it.id) }, onMusicClick = onMusicClick, repository = repository)
+            ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = onPlayClick, onMusicClick = onMusicClick, repository = repository)
             ShellTab.Downloads -> DownloadsHubScreen(downloadManager = downloadManager, onClose = { selected = ShellTab.Home })
             ShellTab.Settings -> SettingsScreen(downloadManager = downloadManager, onOpenDownloads = { selected = ShellTab.Downloads }, onBack = { selected = ShellTab.Home }, onOpenUpdateCentre = onOpenUpdateCentre, onOpenDiagnostics = onOpenDiagnostics)
             ShellTab.YourSpace -> WatchStatsScreen()

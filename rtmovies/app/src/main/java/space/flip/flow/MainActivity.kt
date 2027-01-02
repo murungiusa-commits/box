@@ -2,6 +2,7 @@ package space.flip.flow
 
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
@@ -86,6 +87,17 @@ class MainActivity : ComponentActivity() {
                     if (forced) {
                         UpdateCentreScreen(initialInfo = updateInfo, force = true, onClose = {})
                     } else {
+                        Log.i("RTNav", "compose screen=${screen::class.simpleName}")
+                        val playerReq = (screen as? AppScreen.Player)?.request
+                        if (playerReq != null) {
+                            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                                PlayerScreen(
+                                    request = playerReq,
+                                    repository = repository,
+                                    onBack = { screen = AppScreen.Detail(playerReq.movie) }
+                                )
+                            }
+                        } else {
                         val animEnabled = Motion.enabled()
                         AnimatedContent(
                             modifier = Modifier.fillMaxSize(),
@@ -104,6 +116,7 @@ class MainActivity : ComponentActivity() {
                                 AppScreen.Shell -> ShellScreen(
                                     onSearchClick = { screen = AppScreen.Search },
                                     onMovieClick = { screen = AppScreen.Detail(it) },
+                                    onPlayClick = { screen = AppScreen.Detail(it) },
                                     onMusicClick = { screen = AppScreen.Music },
                                     onOpenUpdateCentre = { screen = AppScreen.UpdateCentre },
                                     onOpenDiagnostics = { screen = AppScreen.Diagnostics },
@@ -120,9 +133,13 @@ class MainActivity : ComponentActivity() {
                                     repository = repository,
                                     downloadManager = downloadManager,
                                     onBack = { screen = AppScreen.Shell },
-                                    onPlay = { request -> screen = AppScreen.Player(request) }
+                                    onPlay = { request ->
+                                        Log.i("RTNav", "onPlay received id=${request.movie.id}")
+                                        screen = AppScreen.Player(request)
+                                        Log.i("RTNav", "screen set to ${screen::class.simpleName}")
+                                    }
                                 )
-                                is AppScreen.Player -> Spacer(Modifier.fillMaxSize())
+                                is AppScreen.Player -> Unit
                                 AppScreen.Music -> MusicScreen(onBackToMovies = { screen = AppScreen.Shell })
                                 AppScreen.UpdateCentre -> UpdateCentreScreen(
                                     initialInfo = updateInfo,
@@ -132,15 +149,6 @@ class MainActivity : ComponentActivity() {
                                 AppScreen.Diagnostics -> if (BuildConfig.DEBUG) DiagnosticsScreen(onBack = { screen = AppScreen.Shell }) else { screen = AppScreen.Shell }
                             }
                         }
-                        if (screen is AppScreen.Player) {
-                            val playerScreen = screen as AppScreen.Player
-                            Box(Modifier.fillMaxSize().background(Color.Black)) {
-                                PlayerScreen(
-                                    request = playerScreen.request,
-                                    repository = repository,
-                                    onBack = { screen = AppScreen.Detail(playerScreen.request.movie) }
-                                )
-                            }
                         }
                     }
                     if (!splashFinished || !updateChecked) {

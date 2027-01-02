@@ -2,6 +2,7 @@ package space.flip.flow.ui.player
 
 import android.app.Activity
 import android.net.Uri
+import android.util.Log
 import android.view.ViewGroup
 import android.view.LayoutInflater
 import androidx.core.view.WindowCompat
@@ -117,6 +118,7 @@ fun PlayerScreen(
     initialPositionMs: Long = 0L,
     initialDurationMs: Long = 0L
 ) {
+    Log.i("RTPlayer", "PlayerScreen composed")
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val landscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE

@@ -685,7 +685,15 @@ def main():
 
         sh("logcat", "-c")
         tap_play_center()
-        time.sleep(6)
+        _player_ready = False
+        for _ in range(6):
+            time.sleep(0.5)
+            _ready_xml = dump_ui()
+            if 'text="Fit"' in _ready_xml or 'content-desc="Fit"' in _ready_xml or 'PlayerView' in _ready_xml:
+                _player_ready = True
+                break
+        log(f"player ready after play: {_player_ready}")
+        time.sleep(3)
         _play_err_after = sh("logcat", "-d", "*:E")
         log("play logcat tail: " + _play_err_after[-1500:].replace(chr(10), " | "))
         _logcat = sh("logcat", "-d")
@@ -693,8 +701,10 @@ def main():
         _disposed_after_play = "DetailScreen disposed" in _logcat
         log(f"detail composed after play: {_composed_after_play}")
         log(f"detail disposed after play: {_disposed_after_play}")
-        _play_trace = sh("logcat", "-d", "-s", "RTDetail:I", "RTPlayer:I")
+        _play_trace = sh("logcat", "-d", "-s", "RTDetail:I", "RTPlayer:I", "RTNav:I")
         log("play trace: " + _play_trace[-900:].replace(chr(10), " | "))
+        _nav_trace = sh("logcat", "-d", "-s", "RTNav:I")
+        log("nav trace: " + _nav_trace[-900:].replace(chr(10), " | "))
         pxml = dump_ui()
         log("player UI check: controls=" + str('text="Fit"' in pxml) +
             " errorRetry=" + str('text="Retry"' in pxml) +
