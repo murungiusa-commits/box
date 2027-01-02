@@ -117,7 +117,7 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RtColors.DarkBackground),
-        contentPadding = PaddingValues(top = RtSpacing.Lg, bottom = 88.dp)
+        contentPadding = PaddingValues(top = RtSpacing.Lg, bottom = 104.dp)
     ) {
         item {
             Row(
@@ -269,7 +269,7 @@ fun HomeScreen(
                     pageSpacing = RtSpacing.Md,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(260.dp)
+                        .height(300.dp)
                 ) { page ->
                     val m = featured[page]
                     val isCurrent = page == pagerState.currentPage
@@ -285,72 +285,87 @@ fun HomeScreen(
                             .pressClickable(onClick = { onMovieClick(m) })
                             .testTag("poster_card")
                     ) {
-                        PosterImage(
-                            url = m.posterUrl,
-                            fallbackText = m.title,
-                            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color.Transparent, RtColors.DarkBackground.copy(alpha = 0.92f))
-                                    )
-                                )
-                        )
                         Column(
                             modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(RtSpacing.Lg)
+                                .fillMaxSize()
+                                .background(RtColors.PillDark)
                         ) {
-                            Text(
-                                text = m.title,
-                                color = RtColors.PaleGold,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = listOfNotNull(
-                                    m.year.takeIf { it > 0 }?.toString(),
-                                    m.genre.takeIf { it.isNotBlank() }
-                                ).joinToString(" · "),
-                                color = RtColors.MutedGold,
-                                fontSize = 12.sp
-                            )
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm),
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(top = RtSpacing.Xs)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
                             ) {
-                                if (m.genre.isNotBlank()) {
-                                    Text(
-                                        text = m.genre.substringBefore(','),
-                                        color = RtColors.MutedGold,
-                                        fontSize = 12.sp,
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(RtRadii.Pill))
-                                            .background(RtColors.PillDark)
-                                            .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
-                                    )
-                                }
-                                if (m.rating > 0f) {
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(RtRadii.Pill))
-                                            .background(Color(0xFF2E7D32))
-                                            .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
-                                    ) {
-                                        Text(text = String.format("%.1f", m.rating), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                PosterImage(
+                                    url = m.posterUrl,
+                                    fallbackText = m.title,
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                listOf(Color.Transparent, RtColors.DarkBackground.copy(alpha = 0.55f))
+                                            )
+                                        )
+                                )
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = RtSpacing.Lg, end = RtSpacing.Lg, top = RtSpacing.Sm, bottom = RtSpacing.Md)
+                            ) {
+                                Text(
+                                    text = m.title,
+                                    color = RtColors.PaleGold,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = listOfNotNull(
+                                        m.year.takeIf { it > 0 }?.toString(),
+                                        m.genre.takeIf { it.isNotBlank() }
+                                    ).joinToString(" · "),
+                                    color = RtColors.MutedGold,
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(top = RtSpacing.Xs)
+                                ) {
+                                    if (m.genre.isNotBlank()) {
+                                        Text(
+                                            text = m.genre.substringBefore(','),
+                                            color = RtColors.MutedGold,
+                                            fontSize = 12.sp,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(RtRadii.Pill))
+                                                .background(RtColors.DarkGold)
+                                                .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
+                                        )
+                                    }
+                                    if (m.rating > 0f) {
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(RtRadii.Pill))
+                                                .background(Color(0xFF2E7D32))
+                                                .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs)
+                                        ) {
+                                            Text(text = String.format("%.1f", m.rating), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
+                Spacer(Modifier.height(RtSpacing.Sm))
                 val current = featured.getOrElse(pagerState.currentPage) { featured.first() }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     repeat(featured.size) { i ->

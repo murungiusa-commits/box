@@ -45,6 +45,8 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PictureInPicture
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay10
+import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
@@ -104,6 +106,7 @@ import space.flip.flow.data.source.SourceErrors
 import space.flip.flow.data.source.SourceRepository
 import space.flip.flow.ui.Motion
 import space.flip.flow.ui.pressClickable
+import space.flip.flow.ui.components.PosterImage
 import space.flip.flow.ui.components.rememberMoviePalette
 import space.flip.flow.ui.theme.MoviePalette
 import space.flip.flow.ui.theme.RtColors
@@ -196,6 +199,9 @@ private fun PlayerBody(
     // ExoPlayer is created off the main thread so a codec/init failure cannot
     // hang or crash composition. The chrome renders before it exists.
     var player by remember { mutableStateOf<ExoPlayer?>(null) }
+    var firstFrame by remember { mutableStateOf(false) }
+    var volumeLevel by remember { mutableStateOf(0.75f) }
+    LaunchedEffect(volumeLevel, player) { runCatching { player?.volume = volumeLevel } }
     LaunchedEffect(Unit) {
         try {
             val built = withContext(Dispatchers.IO) {
@@ -321,6 +327,10 @@ private fun PlayerBody(
             onDispose { }
         } else {
             val listener = object : Player.Listener {
+                override fun onRenderedFirstFrame() {
+                    firstFrame = true
+                }
+
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     holder.setPlaying(isPlaying)
                 }
@@ -461,6 +471,22 @@ private fun PlayerBody(
             .background(Color.Black)
     ) {
         val p = player
+        val posterUrl = request?.movie?.posterUrl.orEmpty()
+        val posterAlpha by animateFloatAsState(
+            targetValue = if (firstFrame) 0f else 1f,
+            animationSpec = tween(durationMillis = if (animEnabled) Motion.duration(300) else 0),
+            label = "posterAlpha"
+        )
+        if (posterUrl.isNotBlank() && posterAlpha > 0f) {
+            PosterImage(
+                url = posterUrl,
+                fallbackText = "",
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = posterAlpha }
+            )
+        }
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         if (p != null) {
             AndroidView(
@@ -607,7 +633,7 @@ private fun PlayerBody(
                                 drawArc(color = palette.accent, startAngle = -90f, sweepAngle = backRingProgress * 360f, useCenter = false, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
                             }
                         }
-                        Text("«10", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Filled.Replay10, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
                     }
                     val badgeInteraction = remember { MutableInteractionSource() }
                     val badgePressed by badgeInteraction.collectIsPressedAsState()
@@ -693,18 +719,7 @@ private fun PlayerBody(
                                 drawArc(color = palette.accent, startAngle = -90f, sweepAngle = fwdRingProgress * 360f, useCenter = false, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()))
                             }
                         }
-                        Text("10»", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .pressClickable(onClick = { holder.cycleSleepTimer() }),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            drawCircle(color = RtColors.PillDark.copy(alpha = 0.8f), radius = size.minDimension / 2f)
-                        }
-                        Icon(Icons.Filled.Waves, contentDescription = "Sleep timer", tint = Color.White, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Filled.Forward10, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
                     }
                 }
 
@@ -819,14 +834,25 @@ private fun PlayerBody(
                             }
                         )
                         Chip(
-                            text = audioLabel,
+                            text = "Audio",
                             onClick = {
                                 if (audioTracks.size > 1) {
                                     startPosition = (runCatching { player?.currentPosition }.getOrNull() ?: 0L).coerceAtLeast(0L)
                                     selectedAudio = (selectedAudio + 1) % audioTracks.size
                                 }
                             },
-                            modifier = Modifier.semantics { contentDescription = "Volume" }
+                            modifier = Modifier.semantics { contentDescription = "Audio" }
+                        )
+                        VolumePill(
+                            level = volumeLevel,
+                            onClick = {
+                                volumeLevel = when {
+                                    volumeLevel >= 0.99f -> 0.25f
+                                    volumeLevel >= 0.74f -> 1f
+                                    volumeLevel >= 0.49f -> 0.75f
+                                    else -> 0.5f
+                                }
+                            }
                         )
                         Chip(
                             text = subtitleLabel,
@@ -876,6 +902,38 @@ private fun PlayerBody(
         }
     }
     Log.i("RTPlayer", "composition end")
+}
+
+@Composable
+private fun VolumePill(level: Float, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(RtColors.PillDark.copy(alpha = 0.55f))
+            .border(1.dp, Color.White.copy(alpha = 0.65f), RoundedCornerShape(50))
+            .pressClickable(onClick = onClick)
+            .semantics { contentDescription = "Volume" }
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(Icons.Filled.VolumeUp, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+        Box(
+            modifier = Modifier
+                .width(18.dp)
+                .height(3.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Color.White.copy(alpha = 0.3f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(level.coerceIn(0f, 1f))
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White)
+            )
+        }
+    }
 }
 
 @Composable

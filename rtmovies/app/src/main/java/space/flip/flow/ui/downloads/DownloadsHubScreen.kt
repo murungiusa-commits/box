@@ -20,8 +20,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,7 +69,7 @@ fun DownloadsHubScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RtColors.DarkBackground)
-            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 88.dp)
+            .padding(start = RtSpacing.Lg, top = RtSpacing.Lg, end = RtSpacing.Lg, bottom = 104.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -149,7 +156,7 @@ private fun QueueTab(jobs: List<DownloadJob>, queue: DownloadQueue) {
         }
         return
     }
-    LazyColumn(contentPadding = PaddingValues(bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
         items(jobs, key = { it.id }) { job ->
             DownloadRow(job = job, queue = queue, modifier = Modifier.animateItem())
         }
@@ -217,33 +224,35 @@ private fun DownloadRow(job: DownloadJob, queue: DownloadQueue, modifier: Modifi
             progress = { animatedProgress },
             modifier = Modifier.size(36.dp),
             color = RtColors.WarmGold,
-            trackColor = RtColors.DarkBackground
+            trackColor = RtColors.DarkGold,
+            strokeWidth = 3.dp
         )
         Spacer(Modifier.width(RtSpacing.Sm))
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (job.state == DownloadState.DOWNLOADING) {
-                ActionPill("II") { queue.pause(job.id) }
+                ActionPill(Icons.Filled.Pause, "Pause") { queue.pause(job.id) }
             } else if (job.state == DownloadState.PAUSED || job.state == DownloadState.FAILED || job.state == DownloadState.QUEUED) {
-                ActionPill(">") { queue.resume(job.id) }
+                ActionPill(Icons.Filled.PlayArrow, "Resume") { queue.resume(job.id) }
             }
             if (job.state != DownloadState.COMPLETED && job.state != DownloadState.CANCELLED) {
-                ActionPill("x") { queue.cancel(job.id) }
+                ActionPill(Icons.Filled.Close, "Cancel") { queue.cancel(job.id) }
             }
         }
     }
 }
 
 @Composable
-private fun ActionPill(label: String, onClick: () -> Unit) {
+private fun ActionPill(icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(RtRadii.Pill))
+            .size(36.dp)
+            .clip(CircleShape)
             .background(RtColors.DarkGold)
             .pressClickable(onClick = onClick)
-            .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Xs),
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
-        Text(text = label, color = RtColors.PaleGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Icon(imageVector = icon, contentDescription = null, tint = RtColors.PaleGold, modifier = Modifier.size(18.dp))
     }
 }
 
