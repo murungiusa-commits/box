@@ -702,14 +702,11 @@ def main():
                 f.write("\n".join(report) + "\n")
             sys.exit(1)
         # hide controls and capture a clean frame for comparison
-        w, h = screen_size(os.path.join(OUT, "06-player-landscape.png"))
-        tx, ty = w // 4, h // 2
-        sh("input", "tap", str(tx), str(ty))
-        time.sleep(1.0)
+        # Let the player auto-hide its controls (12s) so the clean frame has none.
+        time.sleep(13.0)
         shot("06-player-landscape-clean.png")
         if not clean_landscape_has_no_chips(dump_ui()):
-            sh("input", "tap", str(tx), str(ty))
-            time.sleep(1.0)
+            time.sleep(13.0)
             shot("06-player-landscape-clean.png")
         _no_chips = clean_landscape_has_no_chips(dump_ui())
         log(f"clean landscape shot has no chips: {_no_chips}")
