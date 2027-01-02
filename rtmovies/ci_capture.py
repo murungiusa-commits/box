@@ -666,21 +666,29 @@ def main():
 
         # queue a real download using the real resolved stream link
         tap_text("Download")
+        _resolving_seen = False
         for _ in range(40):
-            if 'text="Resolving..."' not in dump_ui():
+            if 'text="Resolving..."' in dump_ui():
+                _resolving_seen = True
+            else:
                 break
             time.sleep(0.5)
+        log("download resolving seen: %s" % _resolving_seen)
         time.sleep(5)
         log("download tap sent")
 
         sh("logcat", "-c")
         tap_desc_top("Play")
         time.sleep(6)
+        _play_err_after = sh("logcat", "-d", "*:E")
+        log("play logcat tail: " + _play_err_after[-1500:].replace(chr(10), " | "))
         _logcat = sh("logcat", "-d")
         _composed_after_play = "DetailScreen composed" in _logcat
         _disposed_after_play = "DetailScreen disposed" in _logcat
         log(f"detail composed after play: {_composed_after_play}")
         log(f"detail disposed after play: {_disposed_after_play}")
+        _play_err = sh("logcat", "-d", "*:E")
+        log("play logcat tail: " + _play_err[-1500:].replace(chr(10), " | "))
         pxml = dump_ui()
         log("player UI check: controls=" + str('text="Fit"' in pxml) +
             " errorRetry=" + str('text="Retry"' in pxml) +
