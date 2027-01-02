@@ -2,33 +2,31 @@ package space.flip.flow.data
 
 fun readableLanguageName(raw: String): String {
     val trimmed = raw.trim()
-    val lower = trimmed.lowercase()
-    val pairs = listOf(
-        "esla" to "Spanish (LA)",
-        "ptbr" to "Portuguese (BR)",
-        "enla" to "English (LA)",
-        "enus" to "English (US)",
-        "es" to "Spanish",
-        "pt" to "Portuguese",
-        "fr" to "French",
-        "de" to "German",
-        "it" to "Italian",
-        "ja" to "Japanese",
-        "ko" to "Korean",
-        "zh" to "Chinese",
-        "ru" to "Russian",
-        "ar" to "Arabic",
-        "hi" to "Hindi"
-    )
-    var result = trimmed
-    for ((code, name) in pairs) {
-        if (lower.contains(code)) {
-            result = result.replace(Regex(code, RegexOption.IGNORE_CASE), name)
-            break
-        }
-    }
-    return result
+    val suffixMatch = Regex("(?i)\\s*(dub|sub|audio)\\s*$").find(trimmed)
+    val suffix = suffixMatch?.value?.trim().orEmpty()
+    val base = if (suffixMatch != null) trimmed.substring(0, suffixMatch.range.first).trim() else trimmed
+    val key = base.lowercase().replace(" ", "")
+    val name = LANGUAGE_DISPLAY_NAMES[key] ?: base.replaceFirstChar { it.uppercase() }
+    return if (suffix.isBlank()) name else "$name $suffix"
 }
+
+private val LANGUAGE_DISPLAY_NAMES = mapOf(
+    "ar" to "Arabic",
+    "fr" to "French",
+    "hi" to "Hindi",
+    "id" to "Indonesian",
+    "es" to "Spanish",
+    "ru" to "Russian",
+    "tl" to "Tagalog",
+    "ta" to "Tamil",
+    "ku" to "Kurdish",
+    "esla" to "Spanish (LA)",
+    "ptbr" to "Portuguese (BR)",
+    "pt" to "Portuguese",
+    "en" to "English",
+    "enla" to "English (LA)",
+    "enus" to "English (US)"
+)
 
 data class AudioTrack(
     val subjectId: String = "",

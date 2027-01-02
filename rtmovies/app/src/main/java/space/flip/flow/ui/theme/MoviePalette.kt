@@ -36,17 +36,25 @@ data class MoviePalette(
             val r = (rSum / n).toInt().coerceIn(0, 255)
             val g = (gSum / n).toInt().coerceIn(0, 255)
             val b = (bSum / n).toInt().coerceIn(0, 255)
-            // If too grey/washed, fall back to gold
             val maxc = maxOf(r, g, b); val minc = minOf(r, g, b)
             if (maxc - minc < 24) return Fallback
-            val accent = Color(r / 255f, g / 255f, b / 255f)
-            val dark = Color((r * 0.25f).coerceIn(0f, 255f) / 255f,
-                (g * 0.25f).coerceIn(0f, 255f) / 255f,
-                (b * 0.25f).coerceIn(0f, 255f) / 255f)
+            // Boost saturation and lightness while keeping hue.
+            val hsv = FloatArray(3)
+            android.graphics.Color.RGBToHSV(r, g, b, hsv)
+            hsv[1] = maxOf(hsv[1], 0.55f)
+            hsv[2] = maxOf(hsv[2], 0.65f)
+            val boosted = android.graphics.Color.HSVToColor(hsv)
+            val br = (boosted shr 16) and 0xFF
+            val bg = (boosted shr 8) and 0xFF
+            val bb = boosted and 0xFF
+            val accent = Color(br / 255f, bg / 255f, bb / 255f)
+            val dark = Color((br * 0.22f).coerceIn(0f, 255f) / 255f,
+                (bg * 0.22f).coerceIn(0f, 255f) / 255f,
+                (bb * 0.22f).coerceIn(0f, 255f) / 255f)
             val tint = Color(
-                (r * 0.7f + 255 * 0.3f).coerceIn(0f, 255f) / 255f,
-                (g * 0.7f + 255 * 0.3f).coerceIn(0f, 255f) / 255f,
-                (b * 0.7f + 255 * 0.3f).coerceIn(0f, 255f) / 255f)
+                (br * 0.7f + 255 * 0.3f).coerceIn(0f, 255f) / 255f,
+                (bg * 0.7f + 255 * 0.3f).coerceIn(0f, 255f) / 255f,
+                (bb * 0.7f + 255 * 0.3f).coerceIn(0f, 255f) / 255f)
             return MoviePalette(accent, dark, tint)
         }
     }

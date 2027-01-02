@@ -456,7 +456,7 @@ fun DetailScreen(
                         .padding(vertical = RtSpacing.Md),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Play", color = RtColors.DarkBackground, fontWeight = FontWeight.Bold)
+                    Text("Play", color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 Box(
                     modifier = Modifier
