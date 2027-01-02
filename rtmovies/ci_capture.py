@@ -648,7 +648,7 @@ def main():
 
         # queue a real download using the real resolved stream link
         tap_text("Download")
-        time.sleep(3)
+        time.sleep(6)
         log("download tap sent")
 
         sh("logcat", "-c")
