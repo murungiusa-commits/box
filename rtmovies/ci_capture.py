@@ -122,6 +122,24 @@ def tap_desc(label):
     return False
 
 
+def tap_desc_top(label, frac=0.3):
+    for _ in range(10):
+        xml = dump_ui()
+        m = re.search(r'content-desc="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(xml_escape(label)), xml, re.I)
+        if not m:
+            m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*content-desc="%s"' % re.escape(xml_escape(label)), xml, re.I)
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            ty = int(y1 + (y2 - y1) * frac)
+            sh("input", "tap", str((x1 + x2) // 2), str(ty))
+            time.sleep(1.0)
+            log(f"tapped desc {label} at ({x1},{y1})-({x2},{y2}) y={ty}")
+            return True
+        time.sleep(0.5)
+    log(f"NOT FOUND desc {label}")
+    return False
+
+
 def screen_center():
     size = sh("wm", "size")
     m = re.search(r"(\d+)x(\d+)", size)
@@ -652,7 +670,7 @@ def main():
         log("download tap sent")
 
         sh("logcat", "-c")
-        tap_desc("Play")
+        tap_desc_top("Play")
         time.sleep(6)
         _logcat = sh("logcat", "-d")
         _composed_after_play = "DetailScreen composed" in _logcat
