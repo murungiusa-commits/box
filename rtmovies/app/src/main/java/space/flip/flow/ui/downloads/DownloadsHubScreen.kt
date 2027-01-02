@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -137,7 +138,13 @@ fun DownloadsHubScreen(
 private fun QueueTab(jobs: List<DownloadJob>, queue: DownloadQueue) {
     if (jobs.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text = "Nothing queued", color = RtColors.MutedGold, fontSize = 16.sp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(RtColors.PillDark), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.size(16.dp).clip(CircleShape).background(RtColors.WarmGold))
+                }
+                Spacer(Modifier.height(RtSpacing.Sm))
+                Text(text = "Nothing queued", color = RtColors.MutedGold, fontSize = 16.sp)
+            }
         }
         return
     }
@@ -174,11 +181,7 @@ private fun DownloadRow(job: DownloadJob, queue: DownloadQueue, modifier: Modifi
                     .background(RtColors.DarkGold),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = job.fileName.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
-                    color = RtColors.PaleGold,
-                    fontWeight = FontWeight.Bold
-                )
+                Box(modifier = Modifier.size(16.dp).clip(CircleShape).background(RtColors.PaleGold))
             }
         }
         Spacer(Modifier.width(RtSpacing.Md))

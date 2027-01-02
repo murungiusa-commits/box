@@ -121,7 +121,13 @@ fun MusicScreen(onBackToMovies: () -> Unit = {}) {
         if (tab == 0) {
             if (results.isEmpty()) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(text = "No songs yet. Search for a song above.", color = RtColors.MutedGold, fontSize = 14.sp)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(RtColors.PillDark), contentAlignment = Alignment.Center) {
+                            Box(modifier = Modifier.size(16.dp).clip(CircleShape).background(RtColors.WarmGold))
+                        }
+                        Spacer(Modifier.height(RtSpacing.Sm))
+                        Text(text = "No songs yet", color = RtColors.MutedGold, fontSize = 14.sp)
+                    }
                 }
             } else {
                 LazyColumn(modifier = Modifier.weight(1f)) {

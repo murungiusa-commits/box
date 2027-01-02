@@ -27,6 +27,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -195,7 +199,12 @@ fun HomeScreen(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
-                                    imageVector =                                     Icons.Filled.Star,
+                                    imageVector = when (t) {
+                                        "Home" -> Icons.Filled.Home
+                                        "Movies" -> Icons.Filled.Movie
+                                        "Series" -> Icons.Filled.Tv
+                                        else -> Icons.Filled.AutoAwesome
+                                    },
                                     contentDescription = t,
                                     tint = if (i == selectedTab) RtColors.PaleGold else RtColors.MutedGold,
                                     modifier = Modifier.size(18.dp)
