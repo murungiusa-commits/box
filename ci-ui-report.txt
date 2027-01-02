@@ -1,18 +1,18 @@
 starting capture
-captured 01-splash.png (39426 bytes)
+captured 01-splash.png (38448 bytes)
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1482918 bytes)
+captured 02-shell.png (1483024 bytes)
 tapped text Music
-captured 11-music.png (71477 bytes)
+captured 11-music.png (71644 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (1352792 bytes)
-search last result bottom=506 keyboard top=1517
+captured 07-search.png (822415 bytes)
+search last result bottom=1164 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1353752 bytes)
+captured 05-detail.png (1353963 bytes)
 detail play button bottom=2305 screen height=2400
 tapped text Download
 download tap sent
@@ -20,7 +20,7 @@ tapped desc Play at (42,2174)-(524,2305) y=2213
 detail composed after play: False
 detail disposed after play: False
 player UI check: controls=False errorRetry=False noStream=False
-captured 06-player.png (1354318 bytes)
+captured 06-player.png (1354470 bytes)
 portrait chip row single line: False
 player content-descs:  | Back | Download | Emily in Paris | Play
 player has seek_back tag: False
