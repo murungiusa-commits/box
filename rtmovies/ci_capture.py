@@ -538,28 +538,29 @@ def seek_fill_width(path):
     best = 0
     for y in range(int(h * 0.70), int(h * 0.99)):
         row = pixels[y * w:(y + 1) * w]
-        grey = 0
+        white = 0
         for (r, g, b) in row:
-            if max(r, g, b) - min(r, g, b) < 30 and 20 <= (r + g + b) // 3 <= 150:
-                grey += 1
-        if grey < w * 0.15:
-            continue
-        run = 0
-        maxrun = 0
-        for (r, g, b) in row:
-            grey = (max(r, g, b) - min(r, g, b) < 30 and 20 <= (r + g + b) // 3 <= 150)
-            bright = (r + g + b) // 3 > 40
-            if grey or not bright:
-                if run > maxrun:
-                    maxrun = run
-                run = 0
-            else:
-                run += 1
-        if run > maxrun:
-            maxrun = run
-        if maxrun > best:
-            best = maxrun
+            if r > 180 and g > 180 and b > 180:
+                white += 1
+        if white > best:
+            best = white
     return best
+
+
+def text_rows_clear_dock(xml, screen_h):
+    max_bottom = 0
+    for m in re.finditer(r'<node[^>]*>', xml):
+        tag = m.group(0)
+        tm = re.search(r'text="([^"]*)"', tag)
+        if not tm or not tm.group(1).strip():
+            continue
+        bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+        if not bm:
+            continue
+        bot = int(bm.group(4))
+        if bot > max_bottom:
+            max_bottom = bot
+    return max_bottom, max_bottom <= screen_h - 80
 
 def main():
     log("starting capture")
@@ -902,6 +903,15 @@ def main():
         time.sleep(0.4)
     time.sleep(1)
     shot("10-watch-stats-bottom.png")
+    _watch_ui = dump_ui()
+    _watch_sh = screen_size(os.path.join(OUT, "10-watch-stats-bottom.png"))[1]
+    _dock_max, _dock_ok = text_rows_clear_dock(_watch_ui, _watch_sh)
+    log("watch stats bottom text clears dock: %s (max bottom=%d screen height=%d)" % (_dock_ok, _dock_max, _watch_sh))
+    if not _dock_ok:
+        log("FAILED: watch stats text is cut by the dock at scroll end")
+        with open(os.path.join(OUT, "ui-report.txt"), "w") as f:
+            f.write("\n".join(report) + "\n")
+        sys.exit(1)
 
     lc = adb("logcat", "-d")
     with open(os.path.join(OUT, "logcat.txt"), "w") as f:

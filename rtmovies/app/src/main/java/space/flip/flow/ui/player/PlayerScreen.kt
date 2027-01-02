@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -411,12 +412,6 @@ fun PlayerScreen(
             modifier = Modifier.fillMaxSize()
         )
 
-        if (state.buffering || loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.align(Alignment.Center),
-                color = RtColors.WarmGold
-            )
-        }
 
         if (error != null) {
             Box(
@@ -462,31 +457,45 @@ fun PlayerScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(12.dp)
                         .align(Alignment.TopCenter),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(Color.Black.copy(alpha = 0.45f))
+                            .pressClickable(onClick = onBack),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(22.dp))
                     }
                     Text(
                         text = title,
                         color = Color.White,
-                        fontSize = 16.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f).padding(start = 8.dp)
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f).padding(start = 10.dp)
                     )
-                    IconButton(onClick = { }) {
-                        Icon(Icons.Filled.Cast, contentDescription = "Cast", tint = Color.White)
-                    }
-                    IconButton(onClick = { }) {
-                        Icon(Icons.Filled.PictureInPicture, contentDescription = "Picture in picture", tint = Color.White)
-                    }
-                    IconButton(onClick = { }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Volume" }) {
-                        Icon(Icons.Filled.VolumeUp, contentDescription = "Volume", tint = Color.White)
-                    }
-                    IconButton(onClick = { }) {
-                        Icon(Icons.Filled.Language, contentDescription = "Language", tint = Color.White)
+                    listOf(
+                        Icons.Filled.Cast to "Cast",
+                        Icons.Filled.PictureInPicture to "Picture in picture",
+                        Icons.Filled.Language to "Translate"
+                    ).forEach { (icon, desc) ->
+                        Box(
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.Black.copy(alpha = 0.35f))
+                                .border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
+                                .pressClickable(onClick = { }),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(icon, contentDescription = desc, tint = Color.White, modifier = Modifier.size(20.dp))
+                        }
                     }
                 }
 
@@ -564,8 +573,14 @@ fun PlayerScreen(
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val center = Offset(size.width / 2f, size.height / 2f)
                             val r = size.minDimension / 2f
-                            if (glowAlpha > 0f) {
-                                drawCircle(color = RtColors.WarmGold.copy(alpha = glowAlpha * 0.5f), radius = r * 1.25f, center = center)
+                            if (state.buffering || loading) {
+                                val ringR = r * 1.32f
+                                for (i in 0 until 16) {
+                                    val a = Math.toRadians((i * 22.5).toDouble())
+                                    val bx = center.x + kotlin.math.cos(a).toFloat() * ringR
+                                    val by = center.y + kotlin.math.sin(a).toFloat() * ringR
+                                    drawCircle(color = RtColors.WarmGold, radius = r * 0.12f, center = Offset(bx, by))
+                                }
                             }
                             for (i in 0 until 12) {
                                 val a = Math.toRadians((i * 30).toDouble())
@@ -661,33 +676,36 @@ fun PlayerScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Canvas(modifier = Modifier.fillMaxSize()) {
-                                val trackH = 6.dp.toPx()
-                                val thumbR = 7.dp.toPx()
-                                val y = (size.height - trackH) / 2f
-                                val r = trackH / 2f
-                                // base
-                                drawRoundRect(
-                                    color = Color.White.copy(alpha = 0.3f),
-                                    topLeft = Offset(0f, y),
-                                    size = androidx.compose.ui.geometry.Size(size.width, trackH),
-                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r)
-                                )
                                 val progress = dragProgress.coerceIn(0f, 1f)
                                 val minFill = 40.dp.toPx()
                                 val fillW = if (progress > 0f) kotlin.math.max(progress * size.width, minFill).coerceAtMost(size.width) else 0f
-                                // fill
-                                drawRoundRect(
-                                    color = palette.accent,
-                                    topLeft = Offset(0f, y),
-                                    size = androidx.compose.ui.geometry.Size(fillW, trackH),
-                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r)
-                                )
-                                // thumb
-                                val tx = fillW.coerceIn(thumbR, size.width - thumbR)
-                                drawCircle(
-                                    color = palette.accent,
-                                    radius = thumbR,
-                                    center = Offset(tx, size.height / 2f)
+                                val cy = size.height / 2f
+                                val stroke = 3.dp.toPx()
+                                val amp = 4.dp.toPx()
+                                val waveLen = 16.dp.toPx()
+                                val step = 2f
+                                var x = 0f
+                                while (x <= size.width) {
+                                    val nx = (x + step).coerceAtMost(size.width)
+                                    val y1 = cy + kotlin.math.sin((x / waveLen) * (2.0 * Math.PI)).toFloat() * amp
+                                    val y2 = cy + kotlin.math.sin((nx / waveLen) * (2.0 * Math.PI)).toFloat() * amp
+                                    val played = x <= fillW
+                                    drawLine(
+                                        color = Color.White.copy(alpha = if (played) 1f else 0.4f),
+                                        start = Offset(x, y1),
+                                        end = Offset(nx, y2),
+                                        strokeWidth = stroke,
+                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                    )
+                                    x = nx
+                                }
+                                val tx = fillW.coerceIn(0f, size.width)
+                                drawLine(
+                                    color = Color.White,
+                                    start = Offset(tx, cy - 9.dp.toPx()),
+                                    end = Offset(tx, cy + 9.dp.toPx()),
+                                    strokeWidth = 3.dp.toPx(),
+                                    cap = androidx.compose.ui.graphics.StrokeCap.Round
                                 )
                             }
                         }
@@ -776,9 +794,10 @@ private fun Chip(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(RtColors.PillDark.copy(alpha = 0.8f))
+            .background(RtColors.PillDark.copy(alpha = 0.55f))
+            .border(1.dp, Color.White.copy(alpha = 0.65f), RoundedCornerShape(50))
             .pressClickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 2.dp),
+            .padding(horizontal = 8.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(text = text, color = Color.White, fontSize = 9.sp, maxLines = 1)

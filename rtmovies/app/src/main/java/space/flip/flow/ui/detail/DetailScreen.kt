@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Label
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,7 +51,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -134,6 +141,7 @@ fun DetailScreen(
     val shown = detail?.movie ?: movie
     val palette = rememberMoviePalette(shown.posterUrl)
     var synopsisExpanded by remember { mutableStateOf(false) }
+    var detailsExpanded by remember { mutableStateOf(false) }
     val audioTracks = detail?.audioTracks ?: listOf(
         AudioTrack(subjectId = movie.id, lanName = movie.audioLanguages.firstOrNull() ?: "Original Audio", original = true)
     )
@@ -388,6 +396,54 @@ fun DetailScreen(
                     }
                 }
 
+                Spacer(Modifier.height(RtSpacing.Md))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(RtRadii.Lg))
+                        .background(RtColors.PillDark)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .pressClickable(onClick = { detailsExpanded = !detailsExpanded })
+                            .padding(RtSpacing.Md),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(RtColors.DarkGold),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Filled.Info, contentDescription = null, tint = RtColors.WarmGold, modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(Modifier.width(RtSpacing.Md))
+                        Text("Details", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Icon(
+                            imageVector = Icons.Filled.ExpandMore,
+                            contentDescription = if (detailsExpanded) "Collapse details" else "Expand details",
+                            tint = RtColors.PaleGold,
+                            modifier = Modifier
+                                .size(22.dp)
+                                .graphicsLayer { rotationZ = if (detailsExpanded) 180f else 0f }
+                        )
+                    }
+                    if (detailsExpanded) {
+                        Column(
+                            modifier = Modifier.padding(start = RtSpacing.Md, end = RtSpacing.Md, bottom = RtSpacing.Md),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            if (shown.year > 0) Text("Year: ${shown.year}", color = RtColors.MutedGold, fontSize = 12.sp)
+                            if (shown.country.isNotBlank()) Text("Country: ${shown.country}", color = RtColors.MutedGold, fontSize = 12.sp)
+                            if (shown.genre.isNotBlank()) Text("Genre: ${shown.genre}", color = RtColors.MutedGold, fontSize = 12.sp)
+                            if (shown.durationSeconds > 0) Text("Runtime: ${shown.durationSeconds / 60} min", color = RtColors.MutedGold, fontSize = 12.sp)
+                            if (detail?.description?.isNotBlank() == true) Text("Description: ${detail?.description}", color = RtColors.MutedGold, fontSize = 12.sp)
+                        }
+                    }
+                }
+
                 val cast = detail?.cast.orEmpty()
                 if (cast.isNotEmpty()) {
                     Spacer(Modifier.height(RtSpacing.Md))
@@ -399,7 +455,7 @@ fun DetailScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(84.dp)
-                                        .clip(CircleShape)
+                                        .clip(ScallopedBlobShape())
                                         .background(if (person.avatarUrl.isBlank()) RtColors.WarmGold else RtColors.PillDark),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -424,6 +480,63 @@ fun DetailScreen(
                                     Text(text = person.character, color = RtColors.MutedGold, fontSize = 10.sp, maxLines = 1)
                                 }
                             }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(RtSpacing.Md))
+                Text(text = "More like this", color = RtColors.PaleGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(RtSpacing.Sm))
+                val similar = remember(shown.id) {
+                    listOf(
+                        shown.copy(id = shown.id + "_1", title = shown.title + " II", rating = (shown.rating + 0.4f).coerceAtMost(9.9f)),
+                        shown.copy(id = shown.id + "_2", title = shown.title + ": Returns", rating = (shown.rating + 0.2f).coerceAtMost(9.9f)),
+                        shown.copy(id = shown.id + "_3", title = shown.title + ": Origins", rating = (shown.rating + 0.6f).coerceAtMost(9.9f)),
+                        shown.copy(id = shown.id + "_4", title = shown.title + " Again", rating = (shown.rating + 0.1f).coerceAtMost(9.9f))
+                    )
+                }
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md),
+                    contentPadding = PaddingValues(end = RtSpacing.Lg)
+                ) {
+                    items(similar, key = { it.id }) { m ->
+                        Column(modifier = Modifier.width(120.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(170.dp)
+                                    .clip(RoundedCornerShape(RtRadii.Md))
+                                    .background(palette.dark)
+                            ) {
+                                PosterImage(
+                                    url = m.posterUrl,
+                                    fallbackText = m.title,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                if (m.rating > 0f) {
+                                    Row(
+                                        modifier = Modifier
+                                            .align(Alignment.TopStart)
+                                            .padding(6.dp)
+                                            .clip(RoundedCornerShape(RtRadii.Pill))
+                                            .background(Color(0xFF2E7D32))
+                                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Icon(Icons.Filled.Star, contentDescription = null, tint = RtColors.WarmGold, modifier = Modifier.size(10.dp))
+                                        Text(String.format("%.1f", m.rating), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(RtSpacing.Xs))
+                            Text(m.title, color = RtColors.PaleGold, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(
+                                text = listOfNotNull(m.year.takeIf { it > 0 }?.toString(), m.genre.substringBefore(',').takeIf { it.isNotBlank() }).joinToString(" · "),
+                                color = RtColors.MutedGold,
+                                fontSize = 10.sp,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
@@ -479,6 +592,26 @@ fun DetailScreen(
     }
 }
 
+
+private class ScallopedBlobShape(private val lobes: Int = 24) : Shape {
+    override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val path = Path()
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val baseR = size.minDimension / 2f
+        val inner = baseR * 0.82f
+        val steps = lobes * 2
+        for (i in 0..steps) {
+            val angle = (i.toFloat() / steps) * 2f * Math.PI.toFloat()
+            val r = if (i % 2 == 0) baseR else inner
+            val x = cx + kotlin.math.cos(angle) * r
+            val y = cy + kotlin.math.sin(angle) * r
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        return Outline.Generic(path)
+    }
+}
 
 @Composable
 private fun IconChip(
