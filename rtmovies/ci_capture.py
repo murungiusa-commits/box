@@ -652,7 +652,7 @@ def main():
         log("download tap sent")
 
         sh("logcat", "-c")
-        tap_text("Play")
+        tap_desc("Play")
         time.sleep(6)
         _logcat = sh("logcat", "-d")
         _composed_after_play = "DetailScreen composed" in _logcat
