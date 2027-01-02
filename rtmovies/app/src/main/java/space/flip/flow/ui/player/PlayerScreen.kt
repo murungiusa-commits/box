@@ -105,6 +105,7 @@ import space.flip.flow.data.source.SourceRepository
 import space.flip.flow.ui.Motion
 import space.flip.flow.ui.pressClickable
 import space.flip.flow.ui.components.rememberMoviePalette
+import space.flip.flow.ui.theme.MoviePalette
 import space.flip.flow.ui.theme.RtColors
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -119,18 +120,52 @@ fun PlayerScreen(
     initialDurationMs: Long = 0L
 ) {
     Log.i("RTPlayer", "PlayerScreen composed")
+    PlayerBody(
+        request = request,
+        repository = repository,
+        title = title,
+        onBack = onBack,
+        onNext = onNext,
+        initialPositionMs = initialPositionMs,
+        initialDurationMs = initialDurationMs
+    )
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PlayerBody(
+    request: PlayRequest?,
+    repository: SourceRepository?,
+    title: String,
+    onBack: () -> Unit,
+    onNext: (() -> Unit)?,
+    initialPositionMs: Long,
+    initialDurationMs: Long
+) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val landscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+
     val palette = rememberMoviePalette(request?.movie?.posterUrl ?: "")
+    Log.i("RTPlayer", "step palette done")
+
     val holder = remember { PlayerStateHolder() }
+    Log.i("RTPlayer", "step holder done")
+
     val state by holder.state.collectAsState()
     val animEnabled = Motion.enabled()
-    val resumeStore = remember { ResumeStore(context) }
+    val resumeStore = remember {
+        try {
+            ResumeStore(context)
+        } catch (t: Throwable) {
+            Log.e("RTPlayer", "resume store failed: ${t.message}", t)
+            null
+        }
+    }
 
     val initialPos = remember(request) {
         if (request != null) {
-            resumeStore.positionMs(request.movie.id, request.se, request.ep)
+            resumeStore?.positionMs(request.movie.id, request.se, request.ep) ?: initialPositionMs
         } else {
             initialPositionMs
         }
@@ -158,7 +193,24 @@ fun PlayerScreen(
     var retryKey by remember { mutableStateOf(0) }
     var startPosition by remember(request) { mutableStateOf(initialPos) }
 
-    val player = remember { ExoPlayer.Builder(context).build() }
+    // ExoPlayer is created off the main thread so a codec/init failure cannot
+    // hang or crash composition. The chrome renders before it exists.
+    var player by remember { mutableStateOf<ExoPlayer?>(null) }
+    LaunchedEffect(Unit) {
+        try {
+            val built = withContext(Dispatchers.IO) {
+                ExoPlayer.Builder(context).build()
+            }
+            player = built
+            Log.i("RTPlayer", "step exo built")
+        } catch (t: Throwable) {
+            Log.e("RTPlayer", "step exo failed: ${t.message}", t)
+            error = "Player could not start. Tap Retry to try again."
+            loading = false
+            holder.setBuffering(false)
+            holder.setPlaying(false)
+        }
+    }
 
     LaunchedEffect(initialDurationMs, initialPositionMs, initialPos) {
         if (initialDurationMs > 0) {
@@ -175,10 +227,11 @@ fun PlayerScreen(
             loading = false
             return@LaunchedEffect
         }
-        if (player.currentMediaItem != null && player.currentPosition > 0) {
-            startPosition = player.currentPosition
+        val p0 = player
+        if (p0 != null && p0.currentMediaItem != null && p0.currentPosition > 0) {
+            startPosition = p0.currentPosition
         }
-        runCatching { player.pause() }
+        runCatching { p0?.pause() }
         loading = true
         error = null
         streams = emptyList()
@@ -189,14 +242,14 @@ fun PlayerScreen(
             audioTrack = audioTracks.getOrNull(selectedAudio) ?: request.audioTrack,
             audioTracks = audioTracks
         )
-        android.util.Log.i("RTPlayer", "play resolve start id=${resolveRequest.movie.id} se=${resolveRequest.se} ep=${resolveRequest.ep} audio=${resolveRequest.audioTrack?.lanName}")
+        Log.i("RTPlayer", "play resolve start id=${resolveRequest.movie.id} se=${resolveRequest.se} ep=${resolveRequest.ep} audio=${resolveRequest.audioTrack?.lanName}")
         try {
             val result = withContext(Dispatchers.IO) { repository.resolvePlay(resolveRequest) }
             streams = result.streams
             subtitles = result.subtitles
-            android.util.Log.i("RTPlayer", "play resolve ok streams=${result.streams.size} subs=${result.subtitles.size}")
+            Log.i("RTPlayer", "play resolve ok streams=${result.streams.size} subs=${result.subtitles.size}")
         } catch (t: Throwable) {
-            android.util.Log.e("RTPlayer", "play resolve error: ${SourceErrors.message(t)}", t)
+            Log.e("RTPlayer", "play resolve error: ${SourceErrors.message(t)}", t)
             error = SourceErrors.message(t)
             holder.setBuffering(false)
             holder.setPlaying(false)
@@ -206,106 +259,119 @@ fun PlayerScreen(
     }
 
     // Attach the chosen real stream (progressive MP4, DASH or HLS) to ExoPlayer.
-    LaunchedEffect(streams, selectedQuality, selectedSubtitle, request) {
+    LaunchedEffect(streams, selectedQuality, selectedSubtitle, request, player) {
+        val p = player ?: return@LaunchedEffect
         if (request == null || streams.isEmpty()) return@LaunchedEffect
-        val stream = streams.getOrNull(selectedQuality) ?: return@LaunchedEffect
-        val headers = mutableMapOf(
-            "User-Agent" to SourceConfig.LOOKR_USER_AGENT,
-            "Accept" to "*/*"
-        )
-        if (stream.signCookie.isNotBlank()) headers["Cookie"] = stream.signCookie
-        val dataSourceFactory = DefaultHttpDataSource.Factory()
-            .setDefaultRequestProperties(headers)
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(15_000)
-            .setReadTimeoutMs(30_000)
-
-        val subtitleConfigs = if (selectedSubtitle in subtitles.indices) {
-            val sub = subtitles[selectedSubtitle]
-            listOf(
-                MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub.url))
-                    .setMimeType(sub.mimeType)
-                    .setLanguage(sub.language)
-                    .setLabel(sub.name)
-                    .build()
+        try {
+            val stream = streams.getOrNull(selectedQuality) ?: return@LaunchedEffect
+            val headers = mutableMapOf(
+                "User-Agent" to SourceConfig.LOOKR_USER_AGENT,
+                "Accept" to "*/*"
             )
-        } else {
-            emptyList()
-        }
-        val itemBuilder = MediaItem.Builder()
-            .setUri(Uri.parse(stream.url))
-            .setSubtitleConfigurations(subtitleConfigs)
-            .setMediaId(request.movie.id)
-        if (stream.isDash) itemBuilder.setMimeType(MimeTypes.APPLICATION_MPD)
-        if (stream.isHls) itemBuilder.setMimeType(MimeTypes.APPLICATION_M3U8)
-        val item = itemBuilder.build()
+            if (stream.signCookie.isNotBlank()) headers["Cookie"] = stream.signCookie
+            val dataSourceFactory = DefaultHttpDataSource.Factory()
+                .setDefaultRequestProperties(headers)
+                .setAllowCrossProtocolRedirects(true)
+                .setConnectTimeoutMs(15_000)
+                .setReadTimeoutMs(30_000)
 
-        val source = when {
-            stream.isDash -> DashMediaSource.Factory(dataSourceFactory).createMediaSource(item)
-            stream.isHls -> HlsMediaSource.Factory(dataSourceFactory).createMediaSource(item)
-            else -> ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(item)
+            val subtitleConfigs = if (selectedSubtitle in subtitles.indices) {
+                val sub = subtitles[selectedSubtitle]
+                listOf(
+                    MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub.url))
+                        .setMimeType(sub.mimeType)
+                        .setLanguage(sub.language)
+                        .setLabel(sub.name)
+                        .build()
+                )
+            } else {
+                emptyList()
+            }
+            val itemBuilder = MediaItem.Builder()
+                .setUri(Uri.parse(stream.url))
+                .setSubtitleConfigurations(subtitleConfigs)
+                .setMediaId(request.movie.id)
+            if (stream.isDash) itemBuilder.setMimeType(MimeTypes.APPLICATION_MPD)
+            if (stream.isHls) itemBuilder.setMimeType(MimeTypes.APPLICATION_M3U8)
+            val item = itemBuilder.build()
+
+            val source = when {
+                stream.isDash -> DashMediaSource.Factory(dataSourceFactory).createMediaSource(item)
+                stream.isHls -> HlsMediaSource.Factory(dataSourceFactory).createMediaSource(item)
+                else -> ProgressiveMediaSource.Factory(dataSourceFactory).createMediaSource(item)
+            }
+            val seekTo = startPosition
+            p.setMediaSource(source)
+            if (seekTo > 0) p.seekTo(seekTo)
+            startPosition = 0
+            p.prepare()
+            p.playWhenReady = true
+            Log.i("RTPlayer", "stream attached label=${stream.label}")
+        } catch (t: Throwable) {
+            Log.e("RTPlayer", "attach error: ${t.message}", t)
+            error = "Stream could not start. Tap Retry to try again."
+            holder.setBuffering(false)
+            holder.setPlaying(false)
         }
-        val seekTo = startPosition
-        player.setMediaSource(source)
-        if (seekTo > 0) player.seekTo(seekTo)
-        startPosition = 0
-        player.prepare()
-        player.playWhenReady = true
     }
 
     DisposableEffect(player) {
-        val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                holder.setPlaying(isPlaying)
-            }
-
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                holder.setBuffering(playbackState == Player.STATE_BUFFERING)
-                if (playbackState == Player.STATE_READY) {
-                    val d = player.duration.let { if (it == C.TIME_UNSET || it < 0) 0L else it }
-                    if (d > 0) holder.setDuration(d)
+        val p = player
+        if (p == null) {
+            onDispose { }
+        } else {
+            val listener = object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    holder.setPlaying(isPlaying)
                 }
-                if (playbackState == Player.STATE_ENDED) {
+
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    holder.setBuffering(playbackState == Player.STATE_BUFFERING)
+                    if (playbackState == Player.STATE_READY) {
+                        val d = p.duration.let { if (it == C.TIME_UNSET || it < 0) 0L else it }
+                        if (d > 0) holder.setDuration(d)
+                    }
+                    if (playbackState == Player.STATE_ENDED) {
+                        holder.setPlaying(false)
+                        val r = request
+                        if (r != null) resumeStore?.clear(r.movie.id, r.se, r.ep)
+                    }
+                }
+
+                override fun onPlayerError(playerError: PlaybackException) {
+                    holder.setBuffering(false)
                     holder.setPlaying(false)
-                    val r = request
-                    if (r != null) resumeStore.clear(r.movie.id, r.se, r.ep)
+                    val detail = playerError.message.orEmpty()
+                    error = if (detail.contains("pin", true) || detail.contains("certificate", true) ||
+                        detail.contains("SSL", true) || detail.contains("trust", true)) {
+                        "Secure connection failed. Tap Retry to try again."
+                    } else {
+                        "Stream died halfway. Tap Retry to try this title again."
+                    }
                 }
             }
-
-            override fun onPlayerError(playerError: PlaybackException) {
-                holder.setBuffering(false)
-                holder.setPlaying(false)
-                val detail = playerError.message.orEmpty()
-                error = if (detail.contains("pin", true) || detail.contains("certificate", true) ||
-                    detail.contains("SSL", true) || detail.contains("trust", true)) {
-                    "Secure connection failed. Tap Retry to try again."
-                } else {
-                    "Stream died halfway. Tap Retry to try this title again."
+            p.addListener(listener)
+            onDispose {
+                val r = request
+                if (r != null) {
+                    val pos = runCatching { p.currentPosition }.getOrDefault(0L)
+                    val dur = runCatching { p.duration }.getOrDefault(0L).let { if (it == C.TIME_UNSET || it < 0) 0L else it }
+                    resumeStore?.save(r.movie.id, r.se, r.ep, r.movie.title, pos, dur)
                 }
+                p.removeListener(listener)
+                p.release()
             }
-        }
-        player.addListener(listener)
-        onDispose {
-            val r = request
-            if (r != null) {
-                val pos = player.currentPosition
-                val dur = player.duration.let { if (it == C.TIME_UNSET || it < 0) 0L else it }
-                resumeStore.save(r.movie.id, r.se, r.ep, r.movie.title, pos, dur)
-            }
-            player.removeListener(listener)
-            player.release()
         }
     }
 
     // Position/duration sync.
     LaunchedEffect(player) {
+        val p = player ?: return@LaunchedEffect
         while (true) {
-            val d = player.duration.let { if (it == C.TIME_UNSET || it < 0) 0L else it }
+            val d = p.duration.let { if (it == C.TIME_UNSET || it < 0) 0L else it }
             if (d > 0) {
                 holder.setDuration(d)
-                holder.setPosition(player.currentPosition)
-            } else if (request == null) {
-                // tests without a stream keep the supplied position
+                holder.setPosition(p.currentPosition)
             }
             delay(500)
         }
@@ -314,20 +380,21 @@ fun PlayerScreen(
     // Resume persistence every 2 seconds.
     LaunchedEffect(player, request) {
         val r = request ?: return@LaunchedEffect
+        val p = player ?: return@LaunchedEffect
         while (true) {
             delay(2000)
-            val pos = player.currentPosition
-            val dur = player.duration.let { if (it == C.TIME_UNSET || it < 0) 0L else it }
+            val pos = p.currentPosition
+            val dur = p.duration.let { if (it == C.TIME_UNSET || it < 0) 0L else it }
             if (dur > 0 && pos >= dur * 0.97) {
-                resumeStore.clear(r.movie.id, r.se, r.ep)
+                resumeStore?.clear(r.movie.id, r.se, r.ep)
             } else if (pos >= ResumeStore.MIN_SAVE_MS) {
-                resumeStore.save(r.movie.id, r.se, r.ep, r.movie.title, pos, dur)
+                resumeStore?.save(r.movie.id, r.se, r.ep, r.movie.title, pos, dur)
             }
         }
     }
 
-    LaunchedEffect(state.speed) {
-        player.setPlaybackSpeed(state.speed)
+    LaunchedEffect(state.speed, player) {
+        player?.setPlaybackSpeed(state.speed)
     }
 
     LaunchedEffect(state.playing, state.sleepTimerMinutes) {
@@ -377,46 +444,51 @@ fun PlayerScreen(
     fun seekBy(deltaMs: Long) {
         val target = (holder.state.value.positionMs + deltaMs).coerceAtLeast(0L)
         holder.seekTo(target)
-        if (request != null) runCatching { player.seekTo(target) }
+        if (request != null) runCatching { player?.seekTo(target) }
     }
 
     fun seekTo(positionMs: Long) {
         holder.seekTo(positionMs)
-        if (request != null) runCatching { player.seekTo(positionMs) }
+        if (request != null) runCatching { player?.seekTo(positionMs) }
     }
+
+    // Heavy motion (rings, badge pop, fades) runs only after the player exists.
+    val heavyMotion = animEnabled && player != null
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
     ) {
-        AndroidView(
-            factory = { ctx ->
-                (LayoutInflater.from(ctx).inflate(space.flip.flow.R.layout.player_video_view, null, false) as PlayerView).apply {
-                    this.player = player
-                    useController = false
-                    resizeMode = if (!landscape) AspectRatioFrameLayout.RESIZE_MODE_FIT else if (effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                    setEnableComposeSurfaceSyncWorkaround(true)
-                    setOnClickListener {
-                        if (!holder.state.value.locked) {
-                            controlsVisibleState.value = !controlsVisibleState.value
+        val p = player
+        if (p != null) {
+            AndroidView(
+                factory = { ctx ->
+                    (LayoutInflater.from(ctx).inflate(space.flip.flow.R.layout.player_video_view, null, false) as PlayerView).apply {
+                        this.player = p
+                        useController = false
+                        resizeMode = if (!landscape) AspectRatioFrameLayout.RESIZE_MODE_FIT else if (effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                        setEnableComposeSurfaceSyncWorkaround(true)
+                        setOnClickListener {
+                            if (!holder.state.value.locked) {
+                                controlsVisibleState.value = !controlsVisibleState.value
+                            }
                         }
+                        setShutterBackgroundColor(android.graphics.Color.BLACK)
+                        fitsSystemWindows = false
+                        setPadding(0, 0, 0, 0)
+                        layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
                     }
-                    setShutterBackgroundColor(android.graphics.Color.BLACK)
-                    fitsSystemWindows = false
-                    setPadding(0, 0, 0, 0)
-                    layoutParams = ViewGroup.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT
-                    )
-                }
-            },
-            update = { view ->
-                view.resizeMode = if (!landscape || effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-            },
-            modifier = Modifier.fillMaxSize()
-        )
-
+                },
+                update = { view ->
+                    view.resizeMode = if (!landscape || effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
         if (error != null) {
             Box(
@@ -441,7 +513,7 @@ fun PlayerScreen(
                             .clip(RoundedCornerShape(20.dp))
                             .background(RtColors.WarmGold)
                             .clickable {
-                                startPosition = player.currentPosition.coerceAtLeast(0L)
+                                startPosition = (runCatching { player?.currentPosition }.getOrNull() ?: 0L).coerceAtLeast(0L)
                                 retryKey++
                             }
                             .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -454,8 +526,8 @@ fun PlayerScreen(
 
         AnimatedVisibility(
             visible = controlsVisible && !state.locked,
-            enter = fadeIn(animationSpec = tween(durationMillis = Motion.duration(200))),
-            exit = fadeOut(animationSpec = tween(durationMillis = Motion.duration(200))),
+            enter = fadeIn(animationSpec = tween(durationMillis = if (heavyMotion) Motion.duration(200) else 0)),
+            exit = fadeOut(animationSpec = tween(durationMillis = if (heavyMotion) Motion.duration(200) else 0)),
             modifier = Modifier.fillMaxSize()
         ) {
             Box(Modifier.fillMaxSize().testTag("controls")) {
@@ -506,8 +578,10 @@ fun PlayerScreen(
 
                 var backRingTrigger by remember { mutableStateOf(false) }
                 var fwdRingTrigger by remember { mutableStateOf(false) }
-                val backRingProgress by animateFloatAsState(targetValue = if (backRingTrigger) 1f else 0f, animationSpec = tween(durationMillis = Motion.duration(300)), label = "backRing")
-                val fwdRingProgress by animateFloatAsState(targetValue = if (fwdRingTrigger) 1f else 0f, animationSpec = tween(durationMillis = Motion.duration(300)), label = "fwdRing")
+                val backRingDuration = if (heavyMotion) Motion.duration(300) else 0
+                val fwdRingDuration = if (heavyMotion) Motion.duration(300) else 0
+                val backRingProgress by animateFloatAsState(targetValue = if (backRingTrigger) 1f else 0f, animationSpec = tween(durationMillis = backRingDuration), label = "backRing")
+                val fwdRingProgress by animateFloatAsState(targetValue = if (fwdRingTrigger) 1f else 0f, animationSpec = tween(durationMillis = fwdRingDuration), label = "fwdRing")
                 LaunchedEffect(backRingProgress) { if (backRingProgress >= 1f) backRingTrigger = false }
                 LaunchedEffect(fwdRingProgress) { if (fwdRingProgress >= 1f) fwdRingTrigger = false }
 
@@ -536,40 +610,41 @@ fun PlayerScreen(
                     val badgePressed by badgeInteraction.collectIsPressedAsState()
                     var badgePop by remember { mutableStateOf(false) }
                     LaunchedEffect(badgePop) {
-                        if (badgePop && animEnabled) {
-                            delay(150)
-                            badgePop = false
-                        } else if (badgePop) {
+                        if (badgePop) {
+                            if (heavyMotion) delay(150)
                             badgePop = false
                         }
                     }
                     val badgeScale by animateFloatAsState(
-                        targetValue = if (badgePop) 1.12f else 1f,
-                        animationSpec = tween(durationMillis = Motion.duration(150)),
+                        targetValue = if (badgePop && heavyMotion) 1.12f else 1f,
+                        animationSpec = tween(durationMillis = if (heavyMotion) Motion.duration(150) else 0),
                         label = "badgeScale"
                     )
                     val glowAlpha by animateFloatAsState(
                         targetValue = if (state.buffering || loading) 0.45f else 0f,
-                        animationSpec = tween(durationMillis = Motion.duration(300)),
+                        animationSpec = tween(durationMillis = if (heavyMotion) Motion.duration(300) else 0),
                         label = "glowAlpha"
                     )
-                    val pressScale = if (badgePressed) 0.97f else 1f
+                    val pressScale = if (badgePressed && heavyMotion) 0.97f else 1f
                     Box(
                         modifier = Modifier
                             .size(72.dp)
                             .graphicsLayer { scaleX = pressScale * badgeScale; scaleY = pressScale * badgeScale }
                             .clickable(interactionSource = badgeInteraction, indication = null) {
                                 badgePop = true
+                                val pl = player
                                 if (request == null) {
                                     holder.setPlaying(!state.playing)
-                                } else if (player.isPlaying) {
-                                    player.pause()
+                                } else if (pl == null) {
+                                    // Player not ready yet.
+                                } else if (pl.isPlaying) {
+                                    pl.pause()
                                 } else {
                                     if (error != null) {
-                                        startPosition = player.currentPosition.coerceAtLeast(0L)
+                                        startPosition = runCatching { pl.currentPosition }.getOrDefault(0L).coerceAtLeast(0L)
                                         retryKey++
                                     } else if (streams.isNotEmpty()) {
-                                        player.play()
+                                        pl.play()
                                     }
                                 }
                             },
@@ -731,7 +806,7 @@ fun PlayerScreen(
                             text = qualityLabel,
                             onClick = {
                                 if (streams.size > 1) {
-                                    startPosition = player.currentPosition.coerceAtLeast(0L)
+                                    startPosition = (runCatching { player?.currentPosition }.getOrNull() ?: 0L).coerceAtLeast(0L)
                                     selectedQuality = (selectedQuality + 1) % streams.size
                                 }
                             }
@@ -740,7 +815,7 @@ fun PlayerScreen(
                             text = audioLabel,
                             onClick = {
                                 if (audioTracks.size > 1) {
-                                    startPosition = player.currentPosition.coerceAtLeast(0L)
+                                    startPosition = (runCatching { player?.currentPosition }.getOrNull() ?: 0L).coerceAtLeast(0L)
                                     selectedAudio = (selectedAudio + 1) % audioTracks.size
                                 }
                             },
@@ -750,7 +825,7 @@ fun PlayerScreen(
                             text = subtitleLabel,
                             onClick = {
                                 if (subtitles.isNotEmpty()) {
-                                    startPosition = player.currentPosition.coerceAtLeast(0L)
+                                    startPosition = (runCatching { player?.currentPosition }.getOrNull() ?: 0L).coerceAtLeast(0L)
                                     selectedSubtitle = if (selectedSubtitle + 1 >= subtitles.size) 0 else selectedSubtitle + 1
                                 }
                             }
@@ -793,6 +868,7 @@ fun PlayerScreen(
             )
         }
     }
+    Log.i("RTPlayer", "composition end")
 }
 
 @Composable

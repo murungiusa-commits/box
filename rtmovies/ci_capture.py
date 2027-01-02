@@ -685,6 +685,12 @@ def main():
 
         sh("logcat", "-c")
         tap_play_center()
+        _crash_buf = adb("logcat", "-d", "-b", "crash", "-t", "60")
+        log("crash buffer: " + _crash_buf[-1500:].replace(chr(10), " | "))
+        _focus = sh("dumpsys window | grep -m3 -E \"mCurrentFocus|mFocusedApp\"")
+        log("focus: " + _focus.strip().replace(chr(10), " | "))
+        _top_act = sh("dumpsys activity top | head -20")
+        log("top activity: " + _top_act.strip().replace(chr(10), " | "))
         _player_ready = False
         for _ in range(6):
             time.sleep(0.5)
@@ -705,6 +711,12 @@ def main():
         log("play trace: " + _play_trace[-900:].replace(chr(10), " | "))
         _nav_trace = sh("logcat", "-d", "-s", "RTNav:I")
         log("nav trace: " + _nav_trace[-900:].replace(chr(10), " | "))
+        _rtplayer_lines = sh("logcat", "-d", "-s", "RTPlayer:I")
+        log("RTPlayer lines: " + _rtplayer_lines[-900:].replace(chr(10), " | "))
+        if "composition end" not in _rtplayer_lines:
+            log("FAILED: player composition did not finish")
+        _crash_after = adb("logcat", "-d", "-b", "crash", "-t", "60")
+        log("crash buffer after wait: " + _crash_after[-1500:].replace(chr(10), " | "))
         pxml = dump_ui()
         log("player UI check: controls=" + str('text="Fit"' in pxml) +
             " errorRetry=" + str('text="Retry"' in pxml) +
