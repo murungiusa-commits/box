@@ -76,7 +76,8 @@ def expect_screen(screen, label, prefix=False):
 
 
 def tap_text(label, prefix=False, min_y=0):
-    for _ in range(10):
+    # Cold emulator launches can take several seconds before Compose starts.
+    for _ in range(50):
         xml = dump_ui()
         patterns = []
         if prefix:
