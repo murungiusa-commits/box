@@ -147,6 +147,8 @@ jobs:
           rsync -a --exclude='build/' --exclude='.gradle/' --exclude='local.properties' --exclude='__pycache__/' --exclude='.kotlin/' rtmovies/ apks/new-app-source/
           (cd apks && zip -r RTMovies-new-app-latest.zip new-app-source)
           rm -rf apks/new-app-source
+          rm -f apks/RTMovies-both-latest.zip
+          (cd apks && zip -0 RTMovies-both-latest.zip RTMovies-old-app-latest.zip RTMovies-new-app-latest.zip)
           if [ ! -f apks/RTMovies-old-app-latest.zip ]; then
             curl -L -o /tmp/RTMovies-4.9.1.apk "https://github.com/murungiusa-commits/box/releases/download/v4.9.1/RTMovies-4.9.1.apk"
             (cd apks && zip -j RTMovies-old-app-latest.zip /tmp/RTMovies-4.9.1.apk)
@@ -154,7 +156,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
           git pull --rebase origin main || true
-          git add -f apks/RTMovies-new-app-latest.zip apks/RTMovies-old-app-latest.zip
+          git add -f apks/RTMovies-new-app-latest.zip apks/RTMovies-old-app-latest.zip apks/RTMovies-both-latest.zip
           git commit -m "apks: latest old and new app" || true
           git push || true
 
