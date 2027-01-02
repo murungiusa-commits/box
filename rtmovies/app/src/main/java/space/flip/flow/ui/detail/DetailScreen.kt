@@ -563,7 +563,7 @@ fun DetailScreen(
                         .weight(1f)
                         .clip(RoundedCornerShape(RtRadii.Pill))
                         .background(if (loading) RtColors.MutedGold else palette.accent)
-                        .pressClickable(onClick = { if (!loading && detail != null) onPlay(request) })
+                        .pressClickable(onClick = { if (!loading) onPlay(request) })
                         .testTag("detail_play")
                         .semantics { contentDescription = "Play" }
                         .padding(vertical = RtSpacing.Md),
