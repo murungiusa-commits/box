@@ -23,6 +23,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -123,7 +125,7 @@ fun MusicScreen(onBackToMovies: () -> Unit = {}) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(RtColors.PillDark), contentAlignment = Alignment.Center) {
-                            Box(modifier = Modifier.size(16.dp).clip(CircleShape).background(RtColors.WarmGold))
+                            Icon(imageVector = Icons.Filled.MusicNote, contentDescription = "Music", tint = RtColors.WarmGold, modifier = Modifier.size(32.dp))
                         }
                         Spacer(Modifier.height(RtSpacing.Sm))
                         Text(text = "No songs yet", color = RtColors.MutedGold, fontSize = 14.sp)
@@ -143,7 +145,7 @@ fun MusicScreen(onBackToMovies: () -> Unit = {}) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(RtColors.PillDark), contentAlignment = Alignment.Center) {
-                                Box(modifier = Modifier.size(16.dp).clip(CircleShape).background(RtColors.WarmGold))
+                                Icon(imageVector = Icons.Filled.MusicNote, contentDescription = "Music", tint = RtColors.WarmGold, modifier = Modifier.size(24.dp))
                             }
                             Spacer(Modifier.width(RtSpacing.Md))
                             Column(modifier = Modifier.weight(1f)) {
@@ -191,7 +193,7 @@ private fun PlayerCard() {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)).background(RtColors.WarmGold), contentAlignment = Alignment.Center) {
-                Box(modifier = Modifier.size(20.dp).clip(CircleShape).background(RtColors.DarkBackground))
+                Icon(imageVector = Icons.Filled.MusicNote, contentDescription = "Music", tint = RtColors.DarkBackground, modifier = Modifier.size(32.dp))
             }
             Spacer(Modifier.width(RtSpacing.Md))
             Column(modifier = Modifier.weight(1f)) {

@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -157,6 +158,11 @@ private fun QueueTab(jobs: List<DownloadJob>, queue: DownloadQueue) {
 
 @Composable
 private fun DownloadRow(job: DownloadJob, queue: DownloadQueue, modifier: Modifier = Modifier) {
+    val animatedProgress by animateFloatAsState(
+        targetValue = job.progress,
+        animationSpec = tween(durationMillis = Motion.duration(300)),
+        label = "dlProgress"
+    )
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -195,17 +201,6 @@ private fun DownloadRow(job: DownloadJob, queue: DownloadQueue, modifier: Modifi
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(4.dp))
-            val animatedProgress by animateFloatAsState(
-                targetValue = job.progress,
-                animationSpec = tween(durationMillis = Motion.duration(300)),
-                label = "dlProgress"
-            )
-            LinearProgressIndicator(
-                progress = { animatedProgress },
-                modifier = Modifier.fillMaxWidth(),
-                color = RtColors.WarmGold,
-                trackColor = RtColors.DarkBackground
-            )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = buildString {
@@ -218,14 +213,21 @@ private fun DownloadRow(job: DownloadJob, queue: DownloadQueue, modifier: Modifi
             )
         }
         Spacer(Modifier.width(RtSpacing.Sm))
+        CircularProgressIndicator(
+            progress = { animatedProgress },
+            modifier = Modifier.size(36.dp),
+            color = RtColors.WarmGold,
+            trackColor = RtColors.DarkBackground
+        )
+        Spacer(Modifier.width(RtSpacing.Sm))
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (job.state == DownloadState.DOWNLOADING) {
-                ActionPill("Pause") { queue.pause(job.id) }
+                ActionPill("II") { queue.pause(job.id) }
             } else if (job.state == DownloadState.PAUSED || job.state == DownloadState.FAILED || job.state == DownloadState.QUEUED) {
-                ActionPill("Resume") { queue.resume(job.id) }
+                ActionPill(">") { queue.resume(job.id) }
             }
             if (job.state != DownloadState.COMPLETED && job.state != DownloadState.CANCELLED) {
-                ActionPill("Cancel") { queue.cancel(job.id) }
+                ActionPill("x") { queue.cancel(job.id) }
             }
         }
     }
