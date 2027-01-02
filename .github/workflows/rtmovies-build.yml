@@ -120,17 +120,14 @@ jobs:
         run: |
           set -euo pipefail
           armv7="$(ls rtmovies/app/build/outputs/apk/release/*armeabi-v7a*.apk | head -1)"
-          arm64="$(ls rtmovies/app/build/outputs/apk/release/*arm64-v8a*.apk | head -1)"
           name_v7="RTMovies-test-${GITHUB_RUN_NUMBER}-armv7.apk"
-          name_v64="RTMovies-test-${GITHUB_RUN_NUMBER}-arm64.apk"
           cp "$armv7" "$name_v7"
-          cp "$arm64" "$name_v64"
           tag="test-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" "$name_v7" "$name_v64" \
+          gh release create "$tag" "$name_v7" \
             --target "$GITHUB_SHA" \
             --prerelease \
-            --title "RT Movies test build ${GITHUB_RUN_NUMBER}" \
-            --notes "Test build from commit ${GITHUB_SHA:0:7}. Download the APK and install it on the phone. Universal build, works on armv7 and arm64 phones. Installs beside the old RT Movies as a separate test app."
+            --title "RT Movies beta armv7 build ${GITHUB_RUN_NUMBER}" \
+            --notes "First-stage beta test build from commit ${GITHUB_SHA:0:7}. Armv7 APK signed with the legacy RT Movies release key. Arm64 and universal APKs follow after armv7 testing."
           size="$(stat -c%s "$name_v7")"
           echo "armv7 APK: $name_v7 ($size bytes)" >> "$GITHUB_STEP_SUMMARY"
           echo "Direct armv7 APK link: https://github.com/${{ github.repository }}/releases/download/$tag/$name_v7" >> "$GITHUB_STEP_SUMMARY"
