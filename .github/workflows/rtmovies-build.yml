@@ -140,7 +140,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p apks
-          (cd apks && zip -j RTMovies-new-app-latest.zip ../rtmovies/app/build/outputs/apk/debug/app-universal-debug.apk)
+          rm -f apks/RTMovies-new-app-latest.zip
+          (cd apks && zip -j RTMovies-new-app-latest.zip ../rtmovies/app/build/outputs/apk/debug/app-armeabi-v7a-debug.apk)
+          rm -rf apks/new-app-source
+          mkdir -p apks/new-app-source
+          rsync -a --exclude='build/' --exclude='.gradle/' --exclude='local.properties' --exclude='__pycache__/' --exclude='.kotlin/' rtmovies/ apks/new-app-source/
+          (cd apks && zip -r RTMovies-new-app-latest.zip new-app-source)
+          rm -rf apks/new-app-source
           if [ ! -f apks/RTMovies-old-app-latest.zip ]; then
             curl -L -o /tmp/RTMovies-4.9.1.apk "https://github.com/murungiusa-commits/box/releases/download/v4.9.1/RTMovies-4.9.1.apk"
             (cd apks && zip -j RTMovies-old-app-latest.zip /tmp/RTMovies-4.9.1.apk)
