@@ -135,6 +135,23 @@ jobs:
           echo "armv7 APK: $name_v7 ($size bytes)" >> "$GITHUB_STEP_SUMMARY"
           echo "Direct armv7 APK link: https://github.com/${{ github.repository }}/releases/download/$tag/$name_v7" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Update latest app zips
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          mkdir -p apks
+          (cd apks && zip -j RTMovies-new-app-latest.zip ../rtmovies/app/build/outputs/apk/debug/app-universal-debug.apk)
+          if [ ! -f apks/RTMovies-old-app-latest.zip ]; then
+            curl -L -o /tmp/RTMovies-4.9.1.apk "https://github.com/murungiusa-commits/box/releases/download/v4.9.1/RTMovies-4.9.1.apk"
+            (cd apks && zip -j RTMovies-old-app-latest.zip /tmp/RTMovies-4.9.1.apk)
+          fi
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git pull --rebase origin main || true
+          git add -f apks/RTMovies-new-app-latest.zip apks/RTMovies-old-app-latest.zip
+          git commit -m "apks: latest old and new app" || true
+          git push || true
+
   screenshot:
     name: Empty app screenshot
     runs-on: ubuntu-latest
