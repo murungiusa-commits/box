@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
@@ -160,6 +161,7 @@ fun SearchScreen(
                     .weight(1f)
                     .testTag("search_field")
                     .onFocusChanged { focused = it.isFocused }
+                    .then(if (focused) Modifier.shadow(6.dp, RoundedCornerShape(RtRadii.Pill), ambientColor = RtColors.WarmGold, spotColor = RtColors.WarmGold) else Modifier)
             )
             AnimatedVisibility(
                 visible = focused,
