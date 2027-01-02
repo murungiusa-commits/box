@@ -983,7 +983,12 @@ def main():
             f.write("\n".join(report) + "\n")
         sys.exit(1)
 
-    # update centre row is already visible at the bottom of settings
+    # Scroll down to the Updates section before opening Update centre.
+    for _ in range(3):
+        if re.search(r'text="Check for a new version and see what changed"', dump_ui()):
+            break
+        sh("input", "swipe", "540", "1900", "540", "700", "350")
+        time.sleep(0.5)
     tap_text("Check for a new version and see what changed")
     wait_for_text("This install", tries=10)
     expect_screen("update centre", "This install", prefix=True)
