@@ -3,6 +3,9 @@ package space.flip.flow.ui
 import android.provider.Settings
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 
 import androidx.compose.foundation.clickable
@@ -49,7 +52,14 @@ object Motion {
 fun Modifier.pressClickable(onClick: () -> Unit): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val s = if (pressed) 0.97f else 1f
+    val s by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "pressScale"
+    )
     return this
         .graphicsLayer { scaleX = s; scaleY = s }
         .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)

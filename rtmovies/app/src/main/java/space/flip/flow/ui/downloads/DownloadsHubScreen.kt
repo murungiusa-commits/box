@@ -18,16 +18,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import space.flip.flow.data.downloads.DownloadJob
 import space.flip.flow.data.downloads.DownloadManager
 import space.flip.flow.data.downloads.DownloadQueue
@@ -60,10 +64,16 @@ fun DownloadsHubScreen(
     onClose: () -> Unit = {}
 ) {
     val queue = downloadManager.queue()
-    val jobs = queue.snapshot()
+    var jobs by remember { mutableStateOf(queue.snapshot()) }
+    LaunchedEffect(queue) {
+        while (true) {
+            jobs = queue.snapshot()
+            delay(500)
+        }
+    }
 
     var selectedTab by remember { mutableStateOf(0) }
-    val tabs = listOf("Queue", "Stats", "Backup")
+    val tabs = listOf("Queue", "Stats", "Backup", "Alerts", "Settings")
 
     Column(
         modifier = Modifier
@@ -137,29 +147,115 @@ fun DownloadsHubScreen(
         when (selectedTab) {
             0 -> QueueTab(jobs, queue)
             1 -> StatsTab(downloadManager)
-            else -> BackupTab(downloadManager)
+            2 -> BackupTab(downloadManager)
+            else -> PlaceholderTab(if (selectedTab == 3) "No alerts" else "Downloads settings")
         }
     }
 }
 
 @Composable
 private fun QueueTab(jobs: List<DownloadJob>, queue: DownloadQueue) {
-    if (jobs.isEmpty()) {
+    var query by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf("All") }
+    val filters = listOf("All", "Active", "Paused", "Done", "Failed")
+    val filtered = jobs.filter { job ->
+        val matchesQuery = query.isBlank() || job.fileName.contains(query, ignoreCase = true)
+        val matchesFilter = when (filter) {
+            "Active" -> job.state == DownloadState.DOWNLOADING || job.state == DownloadState.QUEUED
+            "Paused" -> job.state == DownloadState.PAUSED
+            "Done" -> job.state == DownloadState.COMPLETED
+            "Failed" -> job.state == DownloadState.FAILED
+            else -> true
+        }
+        matchesQuery && matchesFilter
+    }
+    val active = jobs.count { it.state == DownloadState.DOWNLOADING || it.state == DownloadState.QUEUED }
+    val paused = jobs.count { it.state == DownloadState.PAUSED }
+    val done = jobs.count { it.state == DownloadState.COMPLETED }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(RtRadii.Pill))
+            .background(RtColors.PillDark)
+            .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Md),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Filled.Search, contentDescription = null, tint = RtColors.MutedGold, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(RtSpacing.Sm))
+        BasicTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(color = RtColors.PaleGold, fontSize = 13.sp),
+            modifier = Modifier.weight(1f),
+            decorationBox = { inner ->
+                if (query.isBlank()) Text("Search downloads", color = RtColors.MutedGold, fontSize = 13.sp)
+                inner()
+            }
+        )
+    }
+
+    Spacer(Modifier.height(RtSpacing.Md))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(RtSpacing.Sm)
+    ) {
+        filters.forEach { label ->
+            val selected = label == filter
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(RtRadii.Pill))
+                    .background(if (selected) RtColors.WarmGold else RtColors.PillDark)
+                    .pressClickable { filter = label }
+                    .padding(horizontal = RtSpacing.Md, vertical = RtSpacing.Sm)
+            ) {
+                Text(label, color = if (selected) RtColors.DarkBackground else RtColors.PaleGold, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+            }
+        }
+    }
+
+    Spacer(Modifier.height(RtSpacing.Md))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(RtRadii.Lg))
+            .background(RtColors.PillDark)
+            .padding(RtSpacing.Md),
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        SummaryValue(active.toString(), "active", RtColors.WarmGold)
+        SummaryValue(paused.toString(), "paused", RtColors.WarmGold)
+        SummaryValue(done.toString(), "done", Color(0xFF4CAF50))
+    }
+
+    Spacer(Modifier.height(RtSpacing.Md))
+    if (filtered.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(RtColors.PillDark), contentAlignment = Alignment.Center) {
                     Box(modifier = Modifier.size(16.dp).clip(CircleShape).background(RtColors.WarmGold))
                 }
                 Spacer(Modifier.height(RtSpacing.Sm))
-                Text(text = "Nothing queued", color = RtColors.MutedGold, fontSize = 16.sp)
+                Text(text = if (jobs.isEmpty()) "No downloads yet" else "No matching downloads", color = RtColors.PaleGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(RtSpacing.Xs))
+                Text(text = if (jobs.isEmpty()) "Start a download from a movie, then manage it here." else "Try another filter or search.", color = RtColors.MutedGold, fontSize = 12.sp)
             }
         }
         return
     }
     LazyColumn(contentPadding = PaddingValues(bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(RtSpacing.Md)) {
-        items(jobs, key = { it.id }) { job ->
+        items(filtered, key = { it.id }) { job ->
             DownloadRow(job = job, queue = queue, modifier = Modifier.animateItem())
         }
+    }
+}
+
+@Composable
+private fun SummaryValue(value: String, label: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, color = color, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = RtColors.MutedGold, fontSize = 11.sp)
     }
 }
 

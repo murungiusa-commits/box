@@ -3,6 +3,12 @@ package space.flip.flow.ui.shell
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,13 +81,24 @@ fun ShellScreen(
     val configuration = LocalConfiguration.current
     val landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     Box(modifier = Modifier.fillMaxSize().background(RtColors.DarkBackground)) {
-        when (selected) {
-            ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = onPlayClick, onMusicClick = onMusicClick, repository = repository)
-            ShellTab.Downloads -> DownloadsHubScreen(downloadManager = downloadManager, onClose = { selected = ShellTab.Home })
-            ShellTab.Settings -> SettingsScreen(downloadManager = downloadManager, onOpenDownloads = { selected = ShellTab.Downloads }, onBack = { selected = ShellTab.Home }, onOpenUpdateCentre = onOpenUpdateCentre, onOpenDiagnostics = onOpenDiagnostics)
-            ShellTab.YourSpace -> WatchStatsScreen()
-            else -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(text = selected.label, color = RtColors.PaleGold, fontSize = 20.sp)
+        AnimatedContent(
+            targetState = selected,
+            transitionSpec = {
+                if (targetState.ordinal >= initialState.ordinal) {
+                    (fadeIn(tween(Motion.duration(180))) + slideInHorizontally(tween(Motion.duration(220))) { it / 12 })
+                        .togetherWith(fadeOut(tween(Motion.duration(120))) + slideOutHorizontally(tween(Motion.duration(180))) { -it / 18 })
+                } else {
+                    (fadeIn(tween(Motion.duration(180))) + slideInHorizontally(tween(Motion.duration(220))) { -it / 12 })
+                        .togetherWith(fadeOut(tween(Motion.duration(120))) + slideOutHorizontally(tween(Motion.duration(180))) { it / 18 })
+                }
+            },
+            label = "shellTab"
+        ) { tab ->
+            when (tab) {
+                ShellTab.Home -> HomeScreen(onSearchClick = onSearchClick, onMovieClick = onMovieClick, onPlayClick = onPlayClick, onMusicClick = onMusicClick, repository = repository)
+                ShellTab.Downloads -> DownloadsHubScreen(downloadManager = downloadManager, onClose = { selected = ShellTab.Home })
+                ShellTab.Settings -> SettingsScreen(downloadManager = downloadManager, onOpenDownloads = { selected = ShellTab.Downloads }, onBack = { selected = ShellTab.Home }, onOpenUpdateCentre = onOpenUpdateCentre, onOpenDiagnostics = onOpenDiagnostics)
+                ShellTab.YourSpace -> WatchStatsScreen()
             }
         }
         // floating dock: hidden in landscape so it never covers card text
@@ -117,7 +134,7 @@ fun ShellScreen(
 @Composable
 private fun PillDock(selected: ShellTab, onSelect: (ShellTab) -> Unit) {
     val tabs = ShellTab.entries
-    val itemWidth = 84.dp
+    val itemWidth = 64.dp
     val index = tabs.indexOf(selected)
     val indicatorOffset by animateDpAsState(
         targetValue = (index * itemWidth.value + 4f).dp,
