@@ -119,16 +119,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          apk="$(ls rtmovies/app/build/outputs/apk/debug/*.apk | head -1)"
-          name="RTMovies-test-${GITHUB_RUN_NUMBER}.apk"
-          cp "$apk" "$name"
+          armv7="$(ls rtmovies/app/build/outputs/apk/debug/*armeabi-v7a*.apk | head -1)"
+          arm64="$(ls rtmovies/app/build/outputs/apk/debug/*arm64-v8a*.apk | head -1)"
+          name_v7="RTMovies-test-${GITHUB_RUN_NUMBER}-armv7.apk"
+          name_v64="RTMovies-test-${GITHUB_RUN_NUMBER}-arm64.apk"
+          cp "$armv7" "$name_v7"
+          cp "$arm64" "$name_v64"
           tag="test-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" "$name" \
+          gh release create "$tag" "$name_v7" "$name_v64" \
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "RT Movies test build ${GITHUB_RUN_NUMBER}" \
             --notes "Test build from commit ${GITHUB_SHA:0:7}. Download the APK and install it on the phone. Universal build, works on armv7 and arm64 phones. Installs beside the old RT Movies as a separate test app."
-          echo "Direct APK link: https://github.com/${{ github.repository }}/releases/download/$tag/$name" >> "$GITHUB_STEP_SUMMARY"
+          size="$(stat -c%s "$name_v7")"
+          echo "armv7 APK: $name_v7 ($size bytes)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Direct armv7 APK link: https://github.com/${{ github.repository }}/releases/download/$tag/$name_v7" >> "$GITHUB_STEP_SUMMARY"
 
   screenshot:
     name: Empty app screenshot
@@ -194,7 +199,7 @@ jobs:
           SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
           export PATH="$SDK/platform-tools:$PATH"
           mkdir -p screenshots
-          APK="$(ls rtmovies-apk/*.apk | head -1)"
+          APK="$(ls rtmovies-apk/*universal*.apk | head -1)"
           echo "Installing $APK" > screenshots/ui-report.txt
           adb install -r "$APK" >> screenshots/ui-report.txt 2>&1
           adb shell settings put global window_animation_scale 0.0 || true
