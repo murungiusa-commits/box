@@ -65,6 +65,8 @@ private suspend fun loadPoster(url: String): Bitmap? = withContext(Dispatchers.I
     }
 }
 
+private data class PosterLoad(val bitmap: Bitmap?, val done: Boolean)
+
 /** Loads a real poster URL with a small in-memory cache; shows a letter tile while loading. */
 @Composable
 fun PosterImage(
@@ -73,28 +75,38 @@ fun PosterImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop
 ) {
-    val bitmap by produceState<Bitmap?>(initialValue = if (url.isBlank()) null else PosterCache.get(url), url) {
-        value = if (url.isBlank()) null else loadPoster(url)
+    val load by produceState(
+        initialValue = PosterLoad(if (url.isBlank()) null else PosterCache.get(url), done = url.isBlank() || PosterCache.get(url) != null),
+        url
+    ) {
+        value = if (url.isBlank()) PosterLoad(null, true) else PosterLoad(loadPoster(url), true)
     }
+    val bitmap = load.bitmap
     val imageAlpha by animateFloatAsState(
         targetValue = if (bitmap != null) 1f else 0f,
-        animationSpec = tween(durationMillis = Motion.duration(300)),
+        animationSpec = tween(durationMillis = Motion.duration(420)),
         label = "posterAlpha"
     )
     Box(
-        modifier = modifier.background(Color(0xFF2A2418)),
+        modifier = modifier.background(Color(0xFF1E1B13)),
         contentAlignment = Alignment.Center
     ) {
-        val bmp = bitmap
-        if (bmp != null) {
+        if (bitmap != null) {
             Image(
-                bitmap = bmp.asImageBitmap(),
+                bitmap = bitmap.asImageBitmap(),
                 contentDescription = fallbackText,
                 contentScale = contentScale,
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = imageAlpha }
+                    .graphicsLayer {
+                        alpha = imageAlpha
+                        val s = 1.06f - 0.06f * imageAlpha
+                        scaleX = s
+                        scaleY = s
+                    }
             )
+        } else if (!load.done) {
+            Box(Modifier.fillMaxSize().shimmer())
         } else {
             Text(
                 text = fallbackText.trim().take(1).uppercase().ifBlank { "?" },

@@ -9,6 +9,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
@@ -422,7 +423,7 @@ private fun PlayerBody(
     val effectiveFit = if (landscape && !fitExplicitlySet) false else state.fit
     LaunchedEffect(controlsVisible, state.playing) {
         if (controlsVisible && state.playing) {
-            delay(12000)
+            delay(5000)
             if (!state.locked) controlsVisible = false
         }
     }
@@ -553,6 +554,81 @@ private fun PlayerBody(
             }
         }
 
+        var seekFlashSide by remember { mutableStateOf(0) }
+        var seekFlashCount by remember { mutableStateOf(0) }
+        LaunchedEffect(seekFlashSide, seekFlashCount) {
+            if (seekFlashSide != 0) {
+                delay(650)
+                seekFlashSide = 0
+                seekFlashCount = 0
+            }
+        }
+        if (!state.locked) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("gesture_layer")
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onTap = { controlsVisibleState.value = !controlsVisibleState.value },
+                            onDoubleTap = { offset ->
+                                val third = size.width / 3f
+                                val side = when {
+                                    offset.x < third -> -1
+                                    offset.x > third * 2 -> 1
+                                    else -> 0
+                                }
+                                if (side == 0) {
+                                    controlsVisibleState.value = !controlsVisibleState.value
+                                } else {
+                                    seekBy(side * 10_000L)
+                                    seekFlashCount = if (seekFlashSide == side) seekFlashCount + 1 else 1
+                                    seekFlashSide = side
+                                }
+                            }
+                        )
+                    }
+            )
+        }
+        AnimatedVisibility(
+            visible = seekFlashSide != 0,
+            enter = fadeIn(tween(if (animEnabled) 120 else 0)),
+            exit = fadeOut(tween(if (animEnabled) 260 else 0)),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            val side = if (seekFlashSide == 0) 1 else seekFlashSide
+            Box(Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .align(if (side < 0) Alignment.CenterStart else Alignment.CenterEnd)
+                        .fillMaxHeight()
+                        .fillMaxWidth(0.34f)
+                        .clip(
+                            if (side < 0) RoundedCornerShape(topEndPercent = 50, bottomEndPercent = 50)
+                            else RoundedCornerShape(topStartPercent = 50, bottomStartPercent = 50)
+                        )
+                        .background(Color.White.copy(alpha = 0.10f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = if (side < 0) Icons.Filled.Replay10 else Icons.Filled.Forward10,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(34.dp)
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "${if (side < 0) "-" else "+"}${10 * seekFlashCount.coerceAtLeast(1)}s",
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+
         AnimatedVisibility(
             visible = controlsVisible && !state.locked,
             enter = fadeIn(animationSpec = tween(durationMillis = if (heavyMotion) Motion.duration(200) else 0)),
@@ -560,6 +636,20 @@ private fun PlayerBody(
             modifier = Modifier.fillMaxSize()
         ) {
             Box(Modifier.fillMaxSize().testTag("controls")) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.28f)
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent)))
+                )
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.38f)
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.82f))))
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -593,10 +683,10 @@ private fun PlayerBody(
                         Box(
                             modifier = Modifier
                                 .padding(start = 8.dp)
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(Color.Black.copy(alpha = 0.35f))
-                                .border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.12f))
+                                .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
                                 .pressClickable(onClick = { }),
                             contentAlignment = Alignment.Center
                         ) {
@@ -679,32 +769,46 @@ private fun PlayerBody(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val center = Offset(size.width / 2f, size.height / 2f)
-                            val r = size.minDimension / 2f
-                            if (state.buffering || loading) {
-                                val ringR = r * 1.32f
-                                for (i in 0 until 16) {
-                                    val a = Math.toRadians((i * 22.5).toDouble())
-                                    val bx = center.x + kotlin.math.cos(a).toFloat() * ringR
-                                    val by = center.y + kotlin.math.sin(a).toFloat() * ringR
-                                    drawCircle(color = RtColors.WarmGold, radius = r * 0.12f, center = Offset(bx, by))
-                                }
-                            }
-                            for (i in 0 until 12) {
-                                val a = Math.toRadians((i * 30).toDouble())
-                                val bx = center.x + kotlin.math.cos(a).toFloat() * (r * 0.72f)
-                                val by = center.y + kotlin.math.sin(a).toFloat() * (r * 0.72f)
-                                drawCircle(color = RtColors.WarmGold, radius = r * 0.26f, center = Offset(bx, by))
-                            }
-                            drawCircle(color = RtColors.WarmGold, radius = r * 0.55f, center = center)
-                        }
-                        Icon(
-                            imageVector = if (state.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                            contentDescription = "Play/Pause",
-                            tint = Color.Black,
-                            modifier = Modifier.size(40.dp)
+                        val isBusy = state.buffering || loading
+                        val spin = androidx.compose.animation.core.rememberInfiniteTransition(label = "busySpin")
+                        val spinAngle by spin.animateFloat(
+                            initialValue = 0f,
+                            targetValue = 360f,
+                            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                                tween(durationMillis = 1100, easing = androidx.compose.animation.core.LinearEasing)
+                            ),
+                            label = "busyAngle"
                         )
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val r = size.minDimension / 2f
+                            drawCircle(color = palette.accent.copy(alpha = glowAlpha * 0.6f), radius = r * 1.18f)
+                            drawCircle(color = RtColors.WarmGold, radius = r)
+                            if (isBusy) {
+                                val strokeW = 3.dp.toPx()
+                                val inset = r * 1.16f
+                                drawArc(
+                                    color = RtColors.PaleGold,
+                                    startAngle = if (heavyMotion) spinAngle else -90f,
+                                    sweepAngle = 100f,
+                                    useCenter = false,
+                                    topLeft = Offset(size.width / 2f - inset, size.height / 2f - inset),
+                                    size = androidx.compose.ui.geometry.Size(inset * 2, inset * 2),
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeW, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                                )
+                            }
+                        }
+                        androidx.compose.animation.Crossfade(
+                            targetState = state.playing,
+                            animationSpec = tween(if (heavyMotion) 160 else 0),
+                            label = "playIcon"
+                        ) { playing ->
+                            Icon(
+                                imageVector = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                contentDescription = "Play/Pause",
+                                tint = RtColors.DarkBackground,
+                                modifier = Modifier.size(38.dp)
+                            )
+                        }
                     }
                     Box(
                         modifier = Modifier
@@ -898,7 +1002,21 @@ private fun PlayerBody(
                     .pointerInput(Unit) {
                         detectTapGestures(onDoubleTap = { holder.unlock() })
                     }
-            )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 32.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.Black.copy(alpha = 0.55f))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.Lock, contentDescription = null, tint = RtColors.PaleGold, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Screen locked · double-tap to unlock", color = RtColors.PaleGold, fontSize = 12.sp)
+                }
+            }
         }
     }
     Log.i("RTPlayer", "composition end")
