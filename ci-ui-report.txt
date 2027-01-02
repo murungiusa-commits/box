@@ -1,74 +1,33 @@
 starting capture
 launch package space.flip.flow.test
-captured 01-splash.png (39124 bytes)
-splash badge pixels found: True
-splash RT text contrast: True
-captured 02-shell.png (1286089 bytes)
-tapped text Music
-captured 11-music.png (72308 bytes)
-tapped text Movies
-tapped desc Search
-tapped text Search movies, series...
-search try 1: result
-captured 07-search.png (884458 bytes)
-search last result bottom=487 keyboard top=1517
-search last row clears keyboard: True
-tapped text Emily in Paris
-captured 05-detail.png (1354606 bytes)
-detail play button bottom=2305 screen height=2400
-captured 05-detail-bottom.png (657202 bytes)
-detail bottom last text: Play
-Play bounds=(42,2174)-(524,2305) tap=(283,2239)
-crash buffer: 
-focus: mCurrentFocus=Window{666744e u0 space.flip.flow.test/space.flip.flow.MainActivity} |   mFocusedApp=ActivityRecord{72080de u0 space.flip.flow.test/space.flip.flow.MainActivity t8}
-top activity: TASK null id=7 userId=0 displayId=0(type=INTERNAL) |   ACTIVITY com.google.android.apps.nexuslauncher/.NexusLauncherActivity 698bdc0 pid=1078 userId=0 uid=10169 displayId=0(type=INTERNAL) |     Local Activity 509e207 State: |       mResumed=false mStopped=true mFinished=false |       mIsInMultiWindowMode=false mIsInPictureInPictureMode=false |       mChangingConfigurations=false |       mCurrentConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.7 fontWeightAdjustment=0} |       mLoadersStarted=true |       FragmentManager misc state: |         mHost=android.app.Activity$HostCallbacks@c634ee4 |         mContainer=android.app.Activity$HostCallbacks@c634ee4 |         mCurState=3 mStateSaved=true mDestroyed=false |     ViewRoot: |       mAdded=true |       mRemoved=false |       mStopped=true |       mPausedForTransition=false |       mConsumeBatchedInputScheduled=false |       mConsumeBatchedInputImmediatelyScheduled=false |       mPendingInputEventCount=0
-player ready after play: True
-main thread pid: 3369
-main thread stack: no main thread section
-play logcat tail: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING | 01-02 14:51:18.762   522   549 E system_server: No package ID 7f found for resource ID 0x7f080107. | 01-02 14:51:18.762   522   549 E system_server: No package ID 7f found for resource ID 0x7f150560. | 01-02 14:51:19.096  5446  5530 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ] | 01-02 14:51:19.619  5446  5624 E Pay     : [SeTosMigration] payCapabilities gating flag: enabled [CONTEXT service_id=198 ] | 01-02 14:51:19.621  5446  5624 E Pay     : [SeTosMigration] payCapabilities RoW use_wallet: true, use_wallet_jp: false [CONTEXT service_id=198 ] | 01-02 14:51:19.662   827  6102 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION | 01-02 14:51:19.664   827  6102 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING | 01-02 14:51:20.754   827  6102 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION | 01-02 14:51:20.761   827  6102 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING | 
-detail composed after play: False
-detail disposed after play: True
-play trace: 01-02 14:51:24.544  3369  3369 I RTPlayer: step palette done | 01-02 14:51:24.544  3369  3369 I RTPlayer: step holder done | 01-02 14:51:24.556  3369  3369 I RTPlayer: composition end | 01-02 14:51:25.056  3369  3369 I RTPlayer: step palette done | 01-02 14:51:25.056  3369  3369 I RTPlayer: step holder done | 01-02 14:51:25.066  3369  3369 I RTPlayer: composition end | 01-02 14:51:25.655  3369  3369 I RTPlayer: step palette done | 01-02 14:51:25.659  3369  3369 I RTPlayer: step holder done | 01-02 14:51:25.674  3369  3369 I RTPlayer: composition end | 01-02 14:51:26.142  3369  3369 I RTPlayer: step palette done | 01-02 14:51:26.142  3369  3369 I RTPlayer: step holder done | 01-02 14:51:26.156  3369  3369 I RTPlayer: composition end | 01-02 14:51:26.688  3369  3369 I RTPlayer: step palette done | 01-02 14:51:26.689  3369  3369 I RTPlayer: step holder done | 01-02 14:51:26.698  3369  3369 I RTPlayer: composition end | 
-nav trace: --------- beginning of main | 01-02 14:51:17.584  3369  3369 I RTNav   : onPlay received id=8378894317280187160 | 01-02 14:51:17.584  3369  3369 I RTNav   : screen set to Player | 01-02 14:51:17.591  3369  3369 I RTNav   : compose screen=Player | 
-RTPlayer lines: 01-02 14:51:25.056  3369  3369 I RTPlayer: step palette done | 01-02 14:51:25.056  3369  3369 I RTPlayer: step holder done | 01-02 14:51:25.066  3369  3369 I RTPlayer: composition end | 01-02 14:51:25.655  3369  3369 I RTPlayer: step palette done | 01-02 14:51:25.659  3369  3369 I RTPlayer: step holder done | 01-02 14:51:25.674  3369  3369 I RTPlayer: composition end | 01-02 14:51:26.142  3369  3369 I RTPlayer: step palette done | 01-02 14:51:26.142  3369  3369 I RTPlayer: step holder done | 01-02 14:51:26.156  3369  3369 I RTPlayer: composition end | 01-02 14:51:26.688  3369  3369 I RTPlayer: step palette done | 01-02 14:51:26.689  3369  3369 I RTPlayer: step holder done | 01-02 14:51:26.698  3369  3369 I RTPlayer: composition end | 01-02 14:51:27.208  3369  3369 I RTPlayer: step palette done | 01-02 14:51:27.208  3369  3369 I RTPlayer: step holder done | 01-02 14:51:27.220  3369  3369 I RTPlayer: composition end | 
-crash buffer after wait: 
-player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (88459 bytes)
-portrait chip row single line: True
-player content-descs:  | Audio | Back | Back 10 seconds | Cast | Forward 10 seconds | Picture in picture | Play/Pause | Translate | Volume
-player has seek_back tag: False
-player has 10>> text: False
-player Fit count: 1
-player dump len: 16115
-player count 10: 26
-player count seek_back: 0
-player count raquo: 0
-player dump snippet: <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation="0"><node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="space.flip.flow.test" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[0,0][1080,240
-player top buttons: cast=True pip=True translate=True
-player bottom volume control: True
-player circular 10s buttons: True
-portrait video area is black: False
-seek fill width at 0:04: 401px
-controls visible before landscape shot: True
-chip row Next bounds=(1747,904)-(1806,967) screenWidth=2400 inside=True
-captured 06-player-landscape.png (1814598 bytes)
-seek fill width at 0:19: 908px
-seek fill widths: 401px (0:04) vs 908px (0:19)
-landscape player covered: True
-captured 06-player-landscape-clean.png (2091710 bytes)
-clean landscape shot has no chips: True
-landscape chips have pill background: True
-tapped desc Back
-tapped text Download
-download tap sent
-tapped desc Back
-tapped text Downloads
-captured 03-downloads.png (159835 bytes)
-NOT FOUND text Cancel
-tapped text Settings
-captured 04-settings.png (79742 bytes)
-settings max filtered node: <node index="1" text="Downloads" resource-id="" class="android.widget.TextView" package="space.flip.flow.test" content-d bounds=[372,2148][540,2264]
-settings last content bottom=2264 screen height=2400
-settings last row clears dock: True
-NOT FOUND text Check for a new version and see what changed
-FAILED: expected update centre screen (text 'This install' not found)
+captured 01-splash.png (42487 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+captured 01-splash.png (1286974 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+captured 01-splash.png (1285934 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+captured 01-splash.png (1285956 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+captured 01-splash.png (1285956 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+captured 01-splash.png (1285956 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+captured 01-splash.png (1285920 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+captured 01-splash.png (1285920 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+captured 01-splash.png (1285920 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+captured 01-splash.png (1286060 bytes)
+splash badge pixels found: False
+splash RT text contrast: False
+FAILED: splash badge is not visible (launch package space.flip.flow.test)
