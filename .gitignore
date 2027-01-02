@@ -16,3 +16,4 @@ rtmovies/local.properties
 rtmovies/.gradle/
 rtmovies/app/build/
 rtmovies/build/
+.env
