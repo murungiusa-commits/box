@@ -1,18 +1,18 @@
 starting capture
-captured 01-splash.png (39178 bytes)
+captured 01-splash.png (38985 bytes)
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1515830 bytes)
+captured 02-shell.png (1515621 bytes)
 tapped text Music
-captured 11-music.png (74342 bytes)
+captured 11-music.png (74145 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (922871 bytes)
-search last result bottom=889 keyboard top=1517
+captured 07-search.png (768704 bytes)
+search last result bottom=1139 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1354726 bytes)
+captured 05-detail.png (1354606 bytes)
 detail play button bottom=2305 screen height=2400
 tapped text Download
 download tap sent
@@ -20,7 +20,7 @@ tapped text Play
 detail composed after play: False
 detail disposed after play: True
 player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (167271 bytes)
+captured 06-player.png (65926 bytes)
 portrait chip row single line: True
 player content-descs:  | Back | Back 10 seconds | Cast | Forward 10 seconds | Language | Picture in picture | Play/Pause | Sleep timer | Volume
 player has seek_back tag: False
@@ -34,10 +34,10 @@ player dump snippet: <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hi
 player volume pill: True
 player circular 10s buttons: True
 portrait video area is black: False
-seek fill width at 0:04: 97px
+seek fill width at 0:04: 129px
 controls visible before landscape shot: True
 chip row Next bounds=(1685,907)-(1744,970) screenWidth=2400 inside=True
-captured 06-player-landscape.png (1754443 bytes)
+captured 06-player-landscape.png (1821548 bytes)
 seek fill width at 0:19: 0px
-seek fill widths: 97px (0:04) vs 0px (0:19)
+seek fill widths: 129px (0:04) vs 0px (0:19)
 FAILED: seek bar fill is too narrow or not growing
