@@ -1,18 +1,18 @@
 starting capture
-captured 01-splash.png (38476 bytes)
+captured 01-splash.png (38892 bytes)
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1701034 bytes)
+captured 02-shell.png (1701472 bytes)
 tapped text Music
-captured 11-music.png (74270 bytes)
+captured 11-music.png (74053 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (764635 bytes)
+captured 07-search.png (758122 bytes)
 search last result bottom=1139 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1354602 bytes)
+captured 05-detail.png (1354264 bytes)
 detail play button bottom=2305 screen height=2400
 tapped text Download
 download tap sent
@@ -20,7 +20,7 @@ tapped text Play
 detail composed after play: False
 detail disposed after play: True
 player UI check: controls=True errorRetry=False noStream=False
-captured 06-player.png (64959 bytes)
+captured 06-player.png (77358 bytes)
 portrait chip row single line: True
 player content-descs:  | Back | Back 10 seconds | Cast | Forward 10 seconds | Language | Picture in picture | Play/Pause | Sleep timer | Volume
 player has seek_back tag: False
@@ -36,9 +36,42 @@ player circular 10s buttons: True
 portrait video area is black: False
 controls visible before landscape shot: True
 chip row Next bounds=(1685,907)-(1744,970) screenWidth=2400 inside=True
-captured 06-player-landscape.png (1831240 bytes)
+captured 06-player-landscape.png (1839247 bytes)
 landscape player covered: True
-captured 06-player-landscape-clean.png (1823177 bytes)
-captured 06-player-landscape-clean.png (2148605 bytes)
-clean landscape shot has no chips: False
-FAILED: clean landscape shot still shows chips
+captured 06-player-landscape-clean.png (1866777 bytes)
+clean landscape shot has no chips: True
+landscape chips have pill background: True
+tapped desc Back
+tapped desc Back
+tapped text Downloads
+captured 03-downloads.png (124297 bytes)
+tapped text Cancel
+tapped text Settings
+captured 04-settings.png (164768 bytes)
+settings max filtered node: <node index="1" text="Check for a new version and see what changed" resource-id="" class="android.widget.TextView" packa bounds=[169,2269][916,2301]
+settings last content bottom=2301 screen height=2400
+settings last row clears dock: True
+tapped text Check for a new version and see what changed
+captured 14-update-centre.png (114323 bytes)
+tapped text Close
+tapped text Settings
+tapped text Last login, search, play info and stream URL result
+tapped text Full URL hidden
+captured 15-diagnostics.png (124587 bytes)
+tapped desc Back
+tapped text Settings
+captured 12-notifications.png (175620 bytes)
+tapped text Quiet hours start
+captured 13-quiet-hours.png (129363 bytes)
+tapped text Cancel
+tapped text Downloads
+tapped text Stats
+captured 08-stats.png (146207 bytes)
+tapped text Backup
+captured 09-backup.png (179135 bytes)
+tapped text Close
+tapped text Your space
+captured 10-watch-stats.png (139730 bytes)
+captured 10-watch-stats-bottom.png (139510 bytes)
+no crash in logcat
+all screenshots distinct
