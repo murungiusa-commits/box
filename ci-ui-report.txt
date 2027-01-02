@@ -1,26 +1,28 @@
 starting capture
-captured 01-splash.png (39164 bytes)
+captured 01-splash.png (39174 bytes)
 splash badge pixels found: True
 splash RT text contrast: True
-captured 02-shell.png (1483747 bytes)
+captured 02-shell.png (1483745 bytes)
 tapped text Music
 captured 11-music.png (72353 bytes)
 tapped text Movies
 tapped desc Search
 tapped text Search movies, series...
-captured 07-search.png (773384 bytes)
+captured 07-search.png (775930 bytes)
 search last result bottom=1139 keyboard top=1517
 search last row clears keyboard: True
 tapped text Emily in Paris
-captured 05-detail.png (1354300 bytes)
+captured 05-detail.png (1354289 bytes)
 detail play button bottom=2305 screen height=2400
 Play bounds=(42,2174)-(524,2305) tap=(283,2239)
-play logcat tail: :38:18.820  5647  5751 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012) | 01-02 08:38:19.113  5647  5684 E NanoAppLogging: Failed to begin contexthub communication | 01-02 08:38:19.432  1536  1904 E PhenotypeModule: PhenotypeModule.handlePhenotypeConfigurationUpdates():268 Get empty configurations. | 01-02 08:38:19.565  5715  5879 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ] | 01-02 08:38:19.992  5647  5756 E NanoAppLogging: Failed to begin contexthub communication | 01-02 08:38:20.096  5715  5807 E MDD     : FileGroupManager: Trying to add expired group enpromo-state-config. | 01-02 08:38:20.188  5715  5816 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ] | 01-02 08:38:20.843  5647  5693 E NanoAppLogging: Failed to begin contexthub communication | 01-02 08:38:21.001  5715  5879 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ] | 01-02 08:38:21.204  5647  5756 E NanoAppLogging: Failed to begin contexthub communication | 01-02 08:38:21.277  5715  5873 E MDD     : FileGroupManager: Trying to add expired group enpromo-state-config. | 01-02 08:38:21.415  5715  5816 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ] | 01-02 08:38:22.519   521   549 E system_server: No package ID 7f found for resource ID 0x7f080107. | 01-02 08:38:22.519   521   549 E system_server: No package ID 7f found for resource ID 0x7f150560. | 
+player ready after play: False
+play logcat tail: 8:55:39.823   826  1007 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION | 01-02 08:55:39.824   826  1007 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING | 01-02 08:55:41.344  5637  5897 E NanoAppLogging: Failed to begin contexthub communication | 01-02 08:55:41.903  5696  5786 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ] | 01-02 08:55:43.141  1749  2330 E ModelDnldProcssHelpr: pending download info for pending_hotword_model_download_info is null | 01-02 08:55:43.141  1749  2330 E ModelDnldProcssHelpr: pending download info for pending_xgoogle_hotword_model_download_info is null | 01-02 08:55:43.421   521   547 E system_server: No package ID 7f found for resource ID 0x7f080107. | 01-02 08:55:43.421   521   547 E system_server: No package ID 7f found for resource ID 0x7f150560. | 01-02 08:55:46.878  5637  5666 E NanoAppLogging: Failed to begin contexthub communication | 01-02 08:55:47.354  5696  5786 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ] | 01-02 08:55:49.638   521   547 E system_server: No package ID 7f found for resource ID 0x7f080107. | 01-02 08:55:49.638   521   547 E system_server: No package ID 7f found for resource ID 0x7f150560. | 
 detail composed after play: False
-detail disposed after play: False
-play trace: --------- beginning of main | 01-02 08:38:19.173  3452  3452 I RTDetail: Detail Play clicked | 01-02 08:38:19.173  3452  3452 I RTDetail: Detail Play request id=8378894317280187160 se=1 ep=1 audio=Original Audio | 
+detail disposed after play: True
+play trace: --------- beginning of main | 01-02 08:55:38.573  3626  3626 I RTDetail: Detail Play clicked | 01-02 08:55:38.573  3626  3626 I RTDetail: Detail Play request id=8378894317280187160 se=1 ep=1 audio=Original Audio | 01-02 08:55:38.573  3626  3626 I RTNav   : onPlay received id=8378894317280187160 | 01-02 08:55:38.574  3626  3626 I RTNav   : screen set to Player | 01-02 08:55:38.583  3626  3626 I RTNav   : compose screen=Player | 01-02 08:55:38.599  3626  3626 I RTPlayer: PlayerScreen composed | 01-02 08:55:39.164  3626  3626 I RTDetail: DetailScreen disposed | 
+nav trace: --------- beginning of main | 01-02 08:55:38.573  3626  3626 I RTNav   : onPlay received id=8378894317280187160 | 01-02 08:55:38.574  3626  3626 I RTNav   : screen set to Player | 01-02 08:55:38.583  3626  3626 I RTNav   : compose screen=Player | 
 player UI check: controls=False errorRetry=False noStream=False
-captured 06-player.png (1354300 bytes)
+captured 06-player.png (1354719 bytes)
 portrait chip row single line: False
 player content-descs:  | Back | Download | Emily in Paris | Play
 player has seek_back tag: False
