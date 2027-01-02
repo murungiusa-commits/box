@@ -670,7 +670,7 @@ def main():
             if 'text="Resolving..."' not in dump_ui():
                 break
             time.sleep(0.5)
-        time.sleep(3)
+        time.sleep(5)
         log("download tap sent")
 
         sh("logcat", "-c")
