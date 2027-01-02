@@ -800,10 +800,7 @@ def main():
             f.write("\n".join(report) + "\n")
         sys.exit(1)
 
-    # update centre shot (scroll a little so the row is on screen)
-    for _ in range(2):
-        sh("input", "swipe", "540", "1800", "540", "900", "250")
-        time.sleep(0.3)
+    # update centre row is already visible at the bottom of settings
     tap_text("Check for a new version and see what changed")
     wait_for_text("This install", tries=10)
     expect_screen("update centre", "This install", prefix=True)
