@@ -700,6 +700,15 @@ def main():
                 break
         log(f"player ready after play: {_player_ready}")
         time.sleep(3)
+        _pid = sh("pidof space.flip.flow").strip().replace("\r", "")
+        log("main thread pid: " + _pid)
+        if _pid:
+            sh(f"kill -3 {_pid}")
+            time.sleep(2)
+            _dump = adb("logcat", "-d", "-t", "4000")
+            _mt_idx = _dump.find('"main" prio')
+            _mt = _dump[_mt_idx:_mt_idx + 2500] if _mt_idx >= 0 else "no main thread section"
+            log("main thread stack: " + _mt.replace(chr(10), " | "))
         _play_err_after = sh("logcat", "-d", "*:E")
         log("play logcat tail: " + _play_err_after[-1500:].replace(chr(10), " | "))
         _logcat = sh("logcat", "-d")

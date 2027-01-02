@@ -461,6 +461,7 @@ private fun PlayerBody(
             .background(Color.Black)
     ) {
         val p = player
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         if (p != null) {
             AndroidView(
                 factory = { ctx ->
@@ -468,7 +469,6 @@ private fun PlayerBody(
                         this.player = p
                         useController = false
                         resizeMode = if (!landscape) AspectRatioFrameLayout.RESIZE_MODE_FIT else if (effectiveFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                        setEnableComposeSurfaceSyncWorkaround(true)
                         setOnClickListener {
                             if (!holder.state.value.locked) {
                                 controlsVisibleState.value = !controlsVisibleState.value
@@ -488,6 +488,9 @@ private fun PlayerBody(
                 },
                 modifier = Modifier.fillMaxSize()
             )
+        } else {
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black))
+        }
         }
 
         if (error != null) {
