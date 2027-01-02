@@ -306,11 +306,6 @@ def splash_mark_centered(xml, path):
 
 
 def report_search_keyboard_clear(xml, screenshot_path):
-    # debug: log nodes containing Emily
-    for _nm in re.finditer(r'<node\b[^>]*>', xml):
-        _tag = _nm.group(0)
-        if "Emily" in _tag:
-            log("search debug node: " + _tag[:250])
     title = re.search(r'<node(?=[^>]*text="Maxton Hall: The World Between Us)[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
     if not title:
         title = re.search(r'<node(?=[^>]*text="Emily in Paris)[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
@@ -321,7 +316,6 @@ def report_search_keyboard_clear(xml, screenshot_path):
             m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
             if m:
                 keyboard_bounds.append(tuple(map(int, m.groups())))
-    log("search title match: " + str(title))
     last_bottom = int(title.group(4)) if title else -1
     keyboard_top = min((b[1] for b in keyboard_bounds), default=-1)
     if keyboard_top < 0:
@@ -594,8 +588,7 @@ def main():
         time.sleep(1.5)
         search_ok = wait_for_text("Emily in Paris", tries=40, prefix=True)
         if not search_ok:
-            sxml = dump_ui()
-            log("search screen texts: " + str(re.findall(r'text="([^"]+)"', sxml)[:40]))
+            dump_ui()
         time.sleep(0.5)
         # Expose the final result row above the keyboard so the screenshot
         # measures the scrollable end state provided by the IME bottom padding.
@@ -796,19 +789,6 @@ def main():
         if _b > _max_bottom:
             _max_bottom = _b
             _max_tag = _tag[:120] + " bounds=[%d,%d][%d,%d]" % (_l,_t,_r,_b)
-    # debug: log node with max bottom
-    _dbg_max = 0
-    _dbg_tag = ""
-    for _nm in re.finditer(r'<node\b[^>]*>', _ui):
-        _tag = _nm.group(0)
-        _bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', _tag)
-        if not _bm:
-            continue
-        _b = int(_bm.group(4))
-        if _b > _dbg_max:
-            _dbg_max = _b
-            _dbg_tag = _tag[:200]
-    log("settings dbg max node: " + _dbg_tag)
     log("settings max filtered node: " + _max_tag)
     _last = _max_bottom
     log("settings last content bottom=%d screen height=%d" % (_last, _sh))
@@ -820,16 +800,6 @@ def main():
             f.write("\n".join(report) + "\n")
         sys.exit(1)
 
-    # debug: list settings text nodes containing Update/centre
-    _ui = dump_ui()
-    _hits = []
-    for _nm in re.finditer(r'<node\b[^>]*>', _ui):
-        _tag = _nm.group(0)
-        _tm = re.search(r'text="([^"]*)"', _tag)
-        if _tm and _tm.group(1).strip():
-            _bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', _tag)
-            _hits.append(repr(_tm.group(1)) + " " + (_bm.group(0) if _bm else ""))
-    log("settings all texts: " + " | ".join(_hits))
     # update centre shot (scroll a little so the row is on screen)
     for _ in range(2):
         sh("input", "swipe", "540", "1800", "540", "900", "250")
