@@ -632,10 +632,7 @@ def main():
     log("launch package space.flip.flow.test")
     sh("am", "force-stop", "space.flip.flow.test")
     sh("monkey", "-p", "space.flip.flow.test", "-c", "android.intent.category.LAUNCHER", "1")
-    for _ in range(30):
-        if "space.flip.flow.test" in sh("dumpsys", "window"):
-            break
-        time.sleep(1)
+    time.sleep(0.5)
     # Let the splash badge's entrance animation settle before capture, retrying timing.
     _badge_ok = False
     _contrast_ok = False

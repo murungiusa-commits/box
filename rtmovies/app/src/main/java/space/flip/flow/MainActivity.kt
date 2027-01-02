@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
                         }
                         }
                     }
-                    if (!splashFinished || !updateChecked) {
+                    if (!splashFinished) {
                         SplashScreen(onFinished = { splashFinished = true })
                     }
                 }

@@ -34,7 +34,7 @@ fun SplashScreen(onFinished: () -> Unit) {
     val scale = remember { Animatable(0.6f) }
     LaunchedEffect(Unit) {
         scale.animateTo(1f, animationSpec = tween(600))
-        if (space.flip.flow.BuildConfig.DEBUG) delay(6000) else delay(1500)
+        delay(if (space.flip.flow.BuildConfig.DEBUG) 1500 else 900)
         onFinished()
     }
     Box(
