@@ -767,20 +767,24 @@ private fun PlayerBody(
                                 val amp = 4.dp.toPx()
                                 val waveLen = 16.dp.toPx()
                                 val step = 2f
-                                var x = 0f
-                                while (x <= size.width) {
-                                    val nx = (x + step).coerceAtMost(size.width)
-                                    val y1 = cy + kotlin.math.sin((x / waveLen) * (2.0 * Math.PI)).toFloat() * amp
-                                    val y2 = cy + kotlin.math.sin((nx / waveLen) * (2.0 * Math.PI)).toFloat() * amp
-                                    val played = x <= fillW
-                                    drawLine(
-                                        color = Color.White.copy(alpha = if (played) 1f else 0.4f),
-                                        start = Offset(x, y1),
-                                        end = Offset(nx, y2),
-                                        strokeWidth = stroke,
-                                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                                    )
-                                    x = nx
+                                val width = size.width
+                                if (width > 0f) {
+                                    var x = 0f
+                                    while (x < width) {
+                                        val nx = (x + step).coerceAtMost(width)
+                                        if (nx <= x) break
+                                        val y1 = cy + kotlin.math.sin((x / waveLen) * (2.0 * Math.PI)).toFloat() * amp
+                                        val y2 = cy + kotlin.math.sin((nx / waveLen) * (2.0 * Math.PI)).toFloat() * amp
+                                        val played = x <= fillW
+                                        drawLine(
+                                            color = Color.White.copy(alpha = if (played) 1f else 0.4f),
+                                            start = Offset(x, y1),
+                                            end = Offset(nx, y2),
+                                            strokeWidth = stroke,
+                                            cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                        )
+                                        x = nx
+                                    }
                                 }
                                 val tx = fillW.coerceIn(0f, size.width)
                                 drawLine(
