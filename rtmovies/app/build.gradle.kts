@@ -20,7 +20,7 @@ android {
 
     signingConfigs {
         create("rtmovies") {
-            storeFile = file("../Raytech-MovieBox-source/rtmovies-release.keystore")
+            storeFile = file("../../Raytech-MovieBox-source/rtmovies-release.keystore")
             storePassword = "rtmovies"
             keyAlias = "rtmovies"
             keyPassword = "rtmovies"
