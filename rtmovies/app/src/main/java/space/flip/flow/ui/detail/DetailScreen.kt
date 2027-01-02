@@ -3,6 +3,7 @@ package space.flip.flow.ui.detail
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -158,6 +159,15 @@ fun DetailScreen(
         se = if (isSeries) selectedSeason.coerceAtLeast(1) else 0,
         ep = if (isSeries) selectedEp.coerceIn(1, maxEp.coerceAtLeast(1)) else 0
     )
+
+    val playInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val downloadInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+
+    fun startPlay() {
+        android.util.Log.i("RTDetail", "Detail Play clicked")
+        android.util.Log.i("RTDetail", "Detail Play request id=${request.movie.id} se=${request.se} ep=${request.ep} audio=${request.audioTrack?.lanName}")
+        onPlay(request)
+    }
 
     fun startDownload() {
         if (downloading) return
@@ -547,47 +557,44 @@ fun DetailScreen(
             }
         }
 
-        Box(
-            modifier = Modifier.fillMaxSize().zIndex(10f),
-            contentAlignment = Alignment.BottomCenter
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .zIndex(10f)
+                .background(RtColors.DarkBackground)
+                .navigationBarsPadding()
+                .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Md)
+                .testTag("detail_buttons"),
+            horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)
         ) {
-            Row(
+            Box(
                 modifier = Modifier
-                    .background(RtColors.DarkBackground)
-                    .navigationBarsPadding()
-                    .padding(horizontal = RtSpacing.Lg, vertical = RtSpacing.Md)
-                    .testTag("detail_buttons"),
-                horizontalArrangement = Arrangement.spacedBy(RtSpacing.Md)
+                    .weight(1f)
+                    .clip(RoundedCornerShape(RtRadii.Pill))
+                    .background(if (loading) RtColors.MutedGold else palette.accent)
+                    .clickable(interactionSource = playInteraction, indication = null, enabled = true, onClick = { startPlay() })
+                    .testTag("detail_play")
+                    .semantics { contentDescription = "Play" }
+                    .padding(vertical = RtSpacing.Md),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(RtRadii.Pill))
-                        .background(if (loading) RtColors.MutedGold else palette.accent)
-                        .pressClickable(onClick = { onPlay(request) })
-                        .testTag("detail_play")
-                        .semantics { contentDescription = "Play" }
-                        .padding(vertical = RtSpacing.Md),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Play", color = Color.White, fontWeight = FontWeight.Bold)
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(RtRadii.Pill))
-                        .background(RtColors.DarkGold)
-                        .pressClickable(onClick = { if (!downloading && detail != null && downloadManager != null && repository != null) startDownload() })
-                        .semantics { contentDescription = "Download" }
-                        .padding(vertical = RtSpacing.Md),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if (downloading) "Resolving..." else "Download",
-                        color = RtColors.PaleGold,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                Text("Play", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(RtRadii.Pill))
+                    .background(RtColors.DarkGold)
+                    .clickable(interactionSource = downloadInteraction, indication = null, enabled = true, onClick = { if (!downloading && detail != null && downloadManager != null && repository != null) startDownload() })
+                    .semantics { contentDescription = "Download" }
+                    .padding(vertical = RtSpacing.Md),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (downloading) "Resolving..." else "Download",
+                    color = RtColors.PaleGold,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }

@@ -187,11 +187,14 @@ fun PlayerScreen(
             audioTrack = audioTracks.getOrNull(selectedAudio) ?: request.audioTrack,
             audioTracks = audioTracks
         )
+        android.util.Log.i("RTPlayer", "play resolve start id=${resolveRequest.movie.id} se=${resolveRequest.se} ep=${resolveRequest.ep} audio=${resolveRequest.audioTrack?.lanName}")
         try {
             val result = withContext(Dispatchers.IO) { repository.resolvePlay(resolveRequest) }
             streams = result.streams
             subtitles = result.subtitles
+            android.util.Log.i("RTPlayer", "play resolve ok streams=${result.streams.size} subs=${result.subtitles.size}")
         } catch (t: Throwable) {
+            android.util.Log.e("RTPlayer", "play resolve error: ${SourceErrors.message(t)}", t)
             error = SourceErrors.message(t)
             holder.setBuffering(false)
             holder.setPlaying(false)

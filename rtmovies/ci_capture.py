@@ -693,6 +693,8 @@ def main():
         _disposed_after_play = "DetailScreen disposed" in _logcat
         log(f"detail composed after play: {_composed_after_play}")
         log(f"detail disposed after play: {_disposed_after_play}")
+        _play_trace = sh("logcat", "-d", "-s", "RTDetail:I", "RTPlayer:I")
+        log("play trace: " + _play_trace[-900:].replace(chr(10), " | "))
         pxml = dump_ui()
         log("player UI check: controls=" + str('text="Fit"' in pxml) +
             " errorRetry=" + str('text="Retry"' in pxml) +
